@@ -237,7 +237,7 @@ table.cost tr.tot td{font-weight:700;border-top:.3mm solid #181F37;border-bottom
 .chartp svg{display:block;width:100%;max-width:112mm;height:auto;margin:0 auto}
 .chartp .empty{font-size:8pt;color:#94A3B8;padding:5mm 0;text-align:center}
 .apr{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm;margin-top:3.5mm}
-.apb{border:.2mm solid #CBD5E1;border-radius:1.5mm;padding:2.6mm 3mm;height:36mm;display:flex;flex-direction:column;gap:1.2mm;break-inside:avoid}
+.apb{border:.2mm solid #CBD5E1;border-radius:1.5mm;padding:2.6mm 3mm;min-height:36mm;display:flex;flex-direction:column;gap:1.2mm;break-inside:avoid}
 .apb small{font-size:6.6pt;color:#64748B;text-transform:uppercase;letter-spacing:.04em}
 .apb b{font-size:9pt;min-height:4.5mm;overflow-wrap:anywhere}
 .apb .ck{font-size:7.6pt;color:#334155}
@@ -715,11 +715,17 @@ function sched(){
 }
 function ganttSVG(){
   const g=sched();if(!g.rows.length||g.tot<=0)return '<div class="empty">Informe as fases e as durações para ver o cronograma.</div>';
-  const W=400,LW=136,top=22,rh=22,N=g.months,cw=(W-LW-4)/N,H=top+g.rows.length*rh+6,wk=cw/4.345;
+  const W=400,LW=150,top=22,N=g.months,cw=(W-LW-4)/N,wk=cw/4.345;
+  const quebra=(t,n)=>{const p=String(t).split(/\s+/),o=[];let c='';p.forEach(x=>{if(c&&(c+' '+x).length>n){o.push(c);c=x;}else c=c?c+' '+x:x;});if(c)o.push(c);return o.length?o.slice(0,3):[''];};
+  const L=g.rows.map(r=>quebra(r.nome,27));
+  const RH=L.map(l=>Math.max(22,l.length*10+10));
+  const ys=[];let acc=top;RH.forEach(h=>{ys.push(acc);acc+=h;});
+  const H=acc+6;
   let s='';for(let m=0;m<N;m++){s+=`<rect x="${(LW+m*cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}" fill="${m%2?'#F8FAFC':'#fff'}"/><text x="${(LW+m*cw+cw/2).toFixed(1)}" y="14" font-size="8.5" font-weight="700" text-anchor="middle" fill="#64748B">Mês ${m+1}</text>`;}
   s+=`<line x1="${LW}" x2="${W-4}" y1="${top-3}" y2="${top-3}" stroke="#CBD5E1" stroke-width=".8"/>`;
-  s+=g.rows.map((r,i)=>{const y=top+i*rh,x=LW+r.s*wk,w=Math.max(r.d*wk,2),c=PAL[i%PAL.length];
-    return `<text x="${LW-6}" y="${y+14}" font-size="9" text-anchor="end" fill="#0F172A">${esc(cut(r.nome,29))}</text><rect x="${x.toFixed(1)}" y="${y+3}" width="${w.toFixed(1)}" height="14" rx="2.5" fill="${c}"/><text x="${(x+w+4).toFixed(1)}" y="${y+14}" font-size="8.5" font-weight="700" fill="#334155">${r.d} sem</text>`;}).join('');
+  s+=g.rows.map((r,i)=>{const y=ys[i],h=RH[i],by=y+h/2,x=LW+r.s*wk,w=Math.max(r.d*wk,2),c=PAL[i%PAL.length],ln=L[i];
+    const rot=ln.map((t,k)=>`<tspan x="${LW-6}" dy="${k?10:0}">${esc(t)}</tspan>`).join('');
+    return `<text x="${LW-6}" y="${(by-(ln.length-1)*5+3.2).toFixed(1)}" font-size="9" text-anchor="end" fill="#0F172A">${rot}</text><rect x="${x.toFixed(1)}" y="${(by-7).toFixed(1)}" width="${w.toFixed(1)}" height="14" rx="2.5" fill="${c}"/><text x="${(x+w+4).toFixed(1)}" y="${(by+3.5).toFixed(1)}" font-size="8.5" font-weight="700" fill="#334155">${r.d} sem</text>`;}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
 }
 function renderGantt(){
@@ -1040,6 +1046,14 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
     return {t: p[0], h: p[1], b: p[2]};
   }
   async function gerarPdf(libs, prog){
+    /* o PDF é medido e capturado com o tema claro (o tema escuro só vale na tela) */
+    const temaEl = document.getElementById('gd-tema'), classeAnt = document.documentElement.className;
+    if (temaEl && temaEl.sheet) temaEl.sheet.disabled = true;
+    document.documentElement.className = '';
+    try { return await gerarPdfInterno(libs, prog); }
+    finally { if (temaEl && temaEl.sheet) temaEl.sheet.disabled = false; document.documentElement.className = classeAnt; }
+  }
+  async function gerarPdfInterno(libs, prog){
     draftMode = false;
     buildPrint();
     await Promise.all($$('#print img').map(i => i.decode ? i.decode().catch(() => {}) : null));
@@ -1073,9 +1087,12 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
       const alt = Math.ceil(el.getBoundingClientRect().height);
       const th = el.querySelector('table.wrap > thead');
       const hh = th ? Math.ceil(th.getBoundingClientRect().height) : 0;
-      /* pontos de quebra: evita cortar linhas/blocos no meio */
-      const atomos = [...el.querySelectorAll('tr,p,li,h1,h2,h3,h4,h5,img,svg,.idrow,.card,.box,.ganttbox')].map(x => {
-        const r = x.getBoundingClientRect(); return {t: r.top - topo, b: r.bottom - topo, h: r.height};
+      /* pontos de quebra: blocos inteiros (cartões, linhas, títulos) nunca são cortados no meio */
+      const SEL_BLOCO = 'tr,p,li,h1,h2,h3,h4,h5,img,svg,.idrow,.card,.box,.ganttbox,.px,.pk,.cbp,.bx,.apb,.st,.crow,.g2,.g3,.g4,.steps4,.apr,.finp,.keep,.psec,.kpi,.abox,.cen,.pbox,.tbox,.chartp,.kv2,.note,.sec-t,.sub';
+      const SEL_TITULO = '.sec-t,h1,h2,h3,h4,h5,.sub';
+      const titulos = new Set([...el.querySelectorAll(SEL_TITULO)]);
+      const atomos = [...el.querySelectorAll(SEL_BLOCO)].map(x => {
+        const r = x.getBoundingClientRect(); return {t: r.top - topo, b: r.bottom - topo, h: r.height, hd: titulos.has(x)};
       }).filter(x => x.h > 2 && x.h <= ch * 0.6);
       const cortes = []; let y0 = 0;
       while (y0 < alt - 1) {
@@ -1085,6 +1102,8 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
         else {
           const cand = atomos.filter(x => x.t < y1 - 1 && x.b > y1 + 1 && x.t > y0 + cap * 0.3);
           if (cand.length) y1 = Math.min(...cand.map(x => x.t));
+          const ult = atomos.filter(x => x.b <= y1 + 1 && x.t > y0 + cap * 0.3).reduce((a, x) => (!a || x.b > a.b) ? x : a, null);
+          if (ult && ult.hd && ult.t > y0 + cap * 0.3) y1 = ult.t;
         }
         if (alt - y1 < 40 && y1 < alt) y1 = alt;
         cortes.push([y0, Math.max(y1, y0 + 20)]); y0 = cortes[cortes.length - 1][1];
@@ -1092,7 +1111,7 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
       }
       const J = window.jspdf.jsPDF, pdf = new J({orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true});
       const esc2 = 2, mmPx = 25.4 / 96;
-      const cap = (y, h) => window.html2canvas(el, {scale: esc2, backgroundColor: '#fff', useCORS: true, logging: false, x: 0, y, width: cw, height: Math.max(1, Math.ceil(h)), windowWidth: Math.max(document.documentElement.clientWidth, cw + 100)});
+      const cap = (y, h) => window.html2canvas(el, {scale: esc2, backgroundColor: '#fff', useCORS: true, logging: false, x: 0, y, width: cw, height: Math.max(1, Math.ceil(h)), windowWidth: Math.max(document.documentElement.clientWidth, cw + 100), onclone: (doc) => { doc.documentElement.className = ''; doc.querySelectorAll('style#gd-tema, script#gd-tema-js').forEach(n => n.remove()); }});
       let cabec = null;
       if (hh && cortes.length > 1) cabec = await cap(0, hh);
       for (let i = 0; i < cortes.length; i++) {
