@@ -3114,7 +3114,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1795872563"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1795888529"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -3275,7 +3275,7 @@ function renderOrcamentos(){
   const v = $("v-orcamentos");
   if (perfil() !== "admin" && perfil() !== "gp") { v.innerHTML = `<div class="card empty">Área exclusiva do PMO e dos gerentes de projeto.</div>`; return; }
   if (!spLigado()) { v.innerHTML = `<div class="card empty">O Orçamentos TI lê as planilhas direto do SharePoint. Entre com a conta Microsoft pelo indicador do topo e abra esta aba de novo.</div>`; return; }
-  v.innerHTML = `<iframe class="aloc-fr" src="orcamentos.html?v=${ALOC_VER}" title="Orçamentos TI"></iframe>`;
+  v.innerHTML = `<iframe class="aloc-fr" src="orcamentos.html?v=${Date.now()}" title="Orçamentos TI"></iframe>`;
 }
 /* ================= ABA E-MAILS ================= */
 let emFiltro = "pendente";

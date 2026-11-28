@@ -38,6 +38,7 @@ h1{margin:2px 0 4px;font-size:26px;color:var(--hi)}.sub{color:var(--muted);margi
 #msBox .ml{max-height:320px;overflow:auto;padding:4px}#msBox label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13px}#msBox label:hover{background:var(--surface3)}
 #msBox label span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#msBox label small{color:var(--muted);font-variant-numeric:tabular-nums}
 #msBox .mf{display:flex;justify-content:space-between;align-items:center;padding:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.hb.fora{opacity:.42}.hb.fora:hover{opacity:.8}.hb.sel .nm{color:var(--hi);font-weight:700}.hb.sel .nm::before{content:"✓ ";color:#7fd3e6}
 .acum{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px}.acum>span{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12.5px}.acum b{color:var(--hi)}
 #acBox{position:fixed;z-index:9999;background:var(--surface2);border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.45);max-height:320px;overflow:auto;padding:4px;display:none;min-width:220px}
 #acBox div{padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -211,9 +212,9 @@ const chaveL=r=>[r.forn,r.nf,r.valor,r.emis].join("|"); /* chave estável entre 
 const uniq=k=>[...new Set(L.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
 const mesesDisp=()=>[...new Set(L.filter(r=>!F.ano||String(r.ano)===F.ano).map(r=>r.mRef).filter(Boolean))].sort();
 const rotMes=m=>`${MESES[+m.slice(5,7)-1]}/${m.slice(2,4)}`;
-function filtrar(){
+function filtrar(sem){ /* sem: ignora o filtro de fornecedor ou projeto (para os gráficos de clique) */
   const q=semAc(F.q);
-  return L.filter(r=>(!F.ano||String(r.ano)===F.ano)&&(!q||semAc([r.forn,r.serv,r.nf,r.ped,r.sc,r.obs,r.proj].join(" ")).includes(q))&&(!F.forn.length||F.forn.includes(r.forn))&&(!F.proj.length||F.proj.includes(r.proj))&&(!F.emp||r.emp===F.emp)&&(!F.tipo||r.tipo===F.tipo)&&(!F.forma||r.forma===F.forma)
+  return L.filter(r=>(!F.ano||String(r.ano)===F.ano)&&(!q||semAc([r.forn,r.serv,r.nf,r.ped,r.sc,r.obs,r.proj].join(" ")).includes(q))&&(sem==="forn"||!F.forn.length||F.forn.includes(r.forn))&&(sem==="proj"||!F.proj.length||F.proj.includes(r.proj))&&(!F.emp||r.emp===F.emp)&&(!F.tipo||r.tipo===F.tipo)&&(!F.forma||r.forma===F.forma)
     &&(!F.venc||(F.venc==="passou"?r.iVe&&r.iVe<HOJE_ISO:r.iVe&&r.iVe>=HOJE_ISO&&r.iVe<=isoMais(+F.venc)))&&(!F.vde||r.iVe>=F.vde)&&(!F.vate||(r.iVe&&r.iVe<=F.vate))
     &&(!F.cc||r.cc===F.cc)&&(!F.de||(r.mRef||r.iEm.slice(0,7))>=F.de)&&(!F.ate||(r.mRef||r.iEm.slice(0,7))<=F.ate)&&(!F.semPed||(r.ped==="N"||!r.ped))&&(!F.comQ||(Q[chaveL(r)]||[]).length));
 }
@@ -257,8 +258,8 @@ function renderLanc(){
 /* ---- indicadores ---- */
 function agrega(lst,k){const m={};lst.forEach(r=>{const kk=r[k]||"(não informado)";const a=m[kk]=m[kk]||{n:kk,c:0,o:0,q:0};r.tipo==="Capex"?a.c+=r.valor:a.o+=r.valor;a.q++;});return Object.values(m).sort((a,b)=>(b.c+b.o)-(a.c+a.o));}
 function barrasH(lista,k,max){
-  const top=lista.slice(0,max),mx=Math.max(1,...top.map(x=>x.c+x.o));
-  return top.map(x=>`<div class="hb" data-fil="${k}" data-v="${esc(x.n)}" data-tip="<b>${esc(x.n)}</b><br>Capex ${brl(x.c)}<br>Opex ${brl(x.o)}<br>${x.q} lançamento(s)"><span class="nm" title="${esc(x.n)}">${esc(x.n)}</span><span class="tr">${x.c?`<i style="width:${x.c/mx*100}%;background:${C.capex}"></i>`:""}${x.o?`<i style="width:${x.o/mx*100}%;background:${C.opex}"></i>`:""}</span><b>${brlK(x.c+x.o)}</b></div>`).join("")+(lista.length>max?`<p class="muted" style="font-size:12px;margin:6px 0 0">+ ${lista.length-max} outros · ${brlK(lista.slice(max).reduce((a,x)=>a+x.c+x.o,0))}</p>`:"");
+  const top=lista.slice(0,max),marc=MULTI.includes(k)?F[k]:[];lista.slice(max).forEach(x=>{if(marc.includes(x.n))top.push(x);});mx=Math.max(1,...top.map(x=>x.c+x.o));
+  return top.map(x=>`<div class="hb${marc.length?(marc.includes(x.n)?" sel":" fora"):""}" data-fil="${k}" data-v="${esc(x.n)}" data-tip="<b>${esc(x.n)}</b><br>Capex ${brl(x.c)}<br>Opex ${brl(x.o)}<br>${x.q} lançamento(s)"><span class="nm" title="${esc(x.n)}">${esc(x.n)}</span><span class="tr">${x.c?`<i style="width:${x.c/mx*100}%;background:${C.capex}"></i>`:""}${x.o?`<i style="width:${x.o/mx*100}%;background:${C.opex}"></i>`:""}</span><b>${brlK(x.c+x.o)}</b></div>`).join("")+(lista.length>max?`<p class="muted" style="font-size:12px;margin:6px 0 0">+ ${lista.length-max} outros · ${brlK(lista.slice(max).reduce((a,x)=>a+x.c+x.o,0))}</p>`:"");
 }
 function mensal(lst,claro){
   const ms={};lst.forEach(r=>{const m=r.mRef;if(!m)return;const a=ms[m]=ms[m]||{c:0,o:0};r.tipo==="Capex"?a.c+=r.valor:a.o+=r.valor;});
@@ -285,8 +286,8 @@ function renderInd(){
   <div class="card ch" style="margin-bottom:12px">${projecaoHtml(lst)}</div>
   <div class="card ch" style="margin-bottom:12px">${vencHtml(lst)}</div>
   <div class="grid2">
-    <div class="card ch"><h3>Maiores fornecedores</h3><p>Clique para filtrar.</p><div class="lg"><span><i style="background:${C.capex}"></i>Capex</span><span><i style="background:${C.opex}"></i>Opex</span></div>${barrasH(agrega(lst,"forn"),"forn",12)}</div>
-    <div class="card ch"><h3>Por projeto</h3><p>"Sem projeto" são os lançamentos marcados com * na planilha.</p><div class="lg"><span><i style="background:${C.capex}"></i>Capex</span><span><i style="background:${C.opex}"></i>Opex</span></div>${barrasH(agrega(lst,"proj"),"proj",12)}</div>
+    <div class="card ch"><h3>Maiores fornecedores</h3><p>Clique para somar ao filtro (pode marcar vários).</p><div class="lg"><span><i style="background:${C.capex}"></i>Capex</span><span><i style="background:${C.opex}"></i>Opex</span></div>${barrasH(agrega(filtrar("forn"),"forn"),"forn",12)}</div>
+    <div class="card ch"><h3>Por projeto</h3><p>Clique para somar ao filtro (pode marcar vários). "Sem projeto" = * na planilha.</p><div class="lg"><span><i style="background:${C.capex}"></i>Capex</span><span><i style="background:${C.opex}"></i>Opex</span></div>${barrasH(agrega(filtrar("proj"),"proj"),"proj",12)}</div>
     <div class="card ch"><h3>Por empresa</h3><p>Clique para filtrar.</p>${barrasH(agrega(lst,"emp"),"emp",10)}</div>
     <div class="card ch"><h3>Por forma de pagamento</h3><p>Clique para filtrar.</p>${barrasH(agrega(lst,"forma"),"forma",10)}</div>
   </div>`;
@@ -710,7 +711,9 @@ document.addEventListener("click",e=>{
   const pg=t.closest("[data-pg]");if(pg){S.pag+=+pg.dataset.pg;render();return;}
   const rm=t.closest("[data-rmf]");if(rm){const k=rm.dataset.rmf;if(MULTI.includes(k))F[k]=F[k].filter(x=>x!==rm.dataset.v);else F[k]=vazio(F[k]);S.pag=0;renderFiltros();render();return;}
   if(t.closest("#fLimpa")){Object.keys(F).forEach(k=>F[k]=vazio(F[k]));F.ano="2026";S.pag=0;renderFiltros();render();return;}
-  const hb=t.closest("[data-fil]");if(hb){const k=hb.dataset.fil;F[k]=MULTI.includes(k)?[hb.dataset.v]:hb.dataset.v;S.pag=0;renderFiltros();render();toast(`Filtro aplicado: ${hb.dataset.v}`);return;}
+  const hb=t.closest("[data-fil]");if(hb){const k=hb.dataset.fil,v=hb.dataset.v;
+    if(MULTI.includes(k)){F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v];S.pag=0;renderFiltros();render();toast(F[k].length?`${MS_ROT[k]}: ${F[k].length} selecionado(s) · clique em outro para somar, ou de novo para tirar`:"Filtro removido.");return;}
+    F[k]=v;S.pag=0;renderFiltros();render();toast(`Filtro aplicado: ${hb.dataset.v}`);return;}
   const tr=t.closest("tbody tr[data-id]");if(tr&&tr.dataset.id&&!t.closest(".drawer")){abrirL(tr.dataset.id);return;}
   if(t.closest("[data-fechaD]")||t.id==="dOv"){fecharL();return;}
   const rs=t.closest("[data-resolve]");if(rs&&S.abre&&ADM){const qs=Q[chaveL(S.abre)];Object.assign(qs[+rs.dataset.resolve],{status:"resolvido",resolvidoEm:new Date().toISOString(),resolvidoPor:API.usuario()});const id=S.abre.id;fecharL();abrirL(id);render();salvarQ();toast("Questionamento marcado como resolvido.");return;}
