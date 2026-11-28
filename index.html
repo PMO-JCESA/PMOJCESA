@@ -468,6 +468,7 @@ body.ro .tcm-btn.so-leitura{display:none}
 .pc-dates b{color:var(--text);font-weight:700}
 .pc-prog span{min-width:34px;text-align:right;font-weight:700;color:var(--text)}
 .pc-foot{font-size:11.5px;color:var(--muted)}
+.pc-acts{display:flex;justify-content:flex-end;margin-top:2px}
 
 /* ===== v5: Gantt ===== */
 .leg{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 12px;font-size:12px;color:var(--muted)}
@@ -3849,6 +3850,7 @@ function pcardHtml(r, agrup){
       <div class="pc-dates"><span>Início <b>${esc(dataBR(r.Inicio))}</b></span><span>Fim <b>${esc(dataBR(r.Fim))}</b></span>${tagPrazo(r)}</div>
       <div class="pc-prog"><div class="prog"><i style="width:${p ?? 0}%"></i></div><span>${p == null ? "—" : p + "%"}</span></div>
       <div class="pc-foot">${ts.length ? `${ts.length} tarefa(s)${atr ? ` · <span class="warn">${atr} em atraso</span>` : ""}` : "sem tarefas"}</div>
+      <div class="pc-acts"><button type="button" class="btn sm" data-open-docs="${esc(r.ID)}" title="Abrir os documentos do projeto (visualização)">Documentos</button></div>
     </a>`;
 }
 function renderGestaoLista(){
@@ -6558,7 +6560,7 @@ setInterval(() => demAtualizar(false), DEM_INTERVALO);
 setTimeout(() => demAtualizar(false), 10000);
 
 /* ================= GUIA DO PROJETO (PMO e GP): ciclo de vida, fluxos e formulários ================= */
-const GUIA_V = "89";
+const GUIA_V = "90";
 const GUIA_DIR = "guia/";
 const GUIA_D = [{"k":"ini","n":"Iniciação","sub":"Solicitação e formalização do projeto","entra":"Solicitação do setor (FORM01)","sai":"Projeto autorizado","desc":"A demanda entra pelo setor, é justificada e o projeto é formalizado com stakeholders, governança e papéis definidos.","acts":[{"t":"Receber a Solicitação","d":"A demanda chega do setor pelo formulário de solicitação (FORM01) e entra na lista de Demandas do PMO.","r":"Área solicitante, PMO","f":"FORM01"},{"t":"Criar a Pasta do Projeto","d":"Criar a pasta do projeto na biblioteca PMO-Projetos do SharePoint. Os PDFs e documentos do projeto ficam nela.","r":"PMO, GP","f":"","lk":"https://nordtechmaquinas.sharepoint.com/sites/PortalTecnologia/Documentos%20Compartilhados/Forms/AllItems.aspx?id=%2Fsites%2FPortalTecnologia%2FDocumentos%20Compartilhados%2FPMO%2DProjetos%2F01%2EProjetos&viewid=039abd9b%2D3b27%2D489f%2Db785%2Dea30496c7b96&viewpath=%2Fsites%2FProjetosJCE%2FDocumentos%20Compartilhados%2FForms%2FAllItems%2Easpx&share=cgo3PmX7TnPwSrcDOmaE7tQFEgUDm3YnaEXOseXRa0qaYkkFRg","lkt":"Abrir a pasta no SharePoint"},{"t":"Elaborar Business Case","d":"Justificativa formal do investimento, custos, benefícios e retorno esperado.","r":"GP, PMO, Sponsor","f":"FORM02"},{"t":"Registrar Stakeholders","d":"Identificação e análise das partes interessadas no projeto.","r":"GP, PMO","f":"FORM03"},{"t":"Definir Governança","d":"Organização interna do projeto e fluxo de decisão por nível.","r":"GP, PMO","f":"FORM04"},{"t":"Definir Papéis","d":"Criação da Matriz RACI com as responsabilidades de cada ator.","r":"GP, PMO","f":"FORM05"},{"t":"Obter Autorização","d":"Assinatura formal do Sponsor autorizando o início do projeto.","r":"Sponsor","f":""}],"forms":[{"c":"FORM01","n":"Solicitação de Projeto","d":"Entrada das demandas dos setores (equivalente ao TAP). Chega pelo formulário de solicitação e é analisada pelo PMO em Demandas; não é responsabilidade do GP.","w":"Recebido pelo PMO antes do início do projeto.","tipo":"Controle","at":"Específica","f":"","ext":1},{"c":"FORM02","n":"Business Case","d":"Justificativa financeira e estratégica do projeto.","w":"Após a solicitação ser aceita pelo PMO.","tipo":"Controle","at":"Específica","f":"form02-business-case.html"},{"c":"FORM03","n":"Registro de Stakeholders","d":"Partes interessadas, influência e interesse.","w":"Ao formalizar o projeto.","tipo":"Controle","at":"Contínua","f":"form03-registro-de-stakeholders.html"},{"c":"FORM04","n":"Governança do Projeto","d":"Organização interna e fluxo de decisão.","w":"Ao formalizar o projeto.","tipo":"Controle","at":"Específica","f":"form04-governanca-do-projeto.html"},{"c":"FORM05","n":"Matriz RACI","d":"Responsável, Aprovador, Consultado e Informado por atividade.","w":"Ao definir os papéis da equipe.","tipo":"Controle","at":"Específica","f":"form05-matriz-raci.html"}]},{"k":"pla","n":"Planejamento","sub":"Estruturação e baseline","entra":"Projeto autorizado","sai":"Plano do projeto aprovado (baseline)","desc":"Define o que será entregue, os requisitos, o custo, os riscos e como a comunicação vai funcionar.","acts":[{"t":"Levantar Escopo","d":"Delimitação do que está dentro e fora do projeto.","r":"GP, Equipe","f":"FORM06"},{"t":"Levantar Requisitos","d":"Requisitos funcionais, não funcionais e regras de negócio.","r":"GP, Área de negócio","f":"FORM07"},{"t":"Definir Cronograma","d":"Cronograma detalhado do projeto no Portal PMO, na aba Gestão.","r":"GP, Equipe","f":"","lk":"#/gestao","lkt":"Abrir a Gestão"},{"t":"Elaborar Orçamento","d":"Detalhamento do orçamento por categoria.","r":"GP, PMO","f":"FORM08"},{"t":"Identificar Riscos","d":"Probabilidade, impacto e plano de resposta.","r":"GP, Equipe","f":"FORM09"},{"t":"Planejar Comunicação","d":"Quem recebe o quê, quando e por qual canal.","r":"GP","f":"FORM10"},{"t":"Aprovar Baseline","d":"Aprovação do escopo, prazo e custo de referência.","r":"Sponsor, Comitê","f":""}],"forms":[{"c":"FORM06","n":"Levantamento de Escopo","d":"O que está dentro e fora do escopo.","w":"Início do planejamento.","tipo":"Controle","at":"Específica","f":"form06-levantamento-de-escopo.html"},{"c":"FORM07","n":"Levantamento de Requisitos","d":"Requisitos funcionais, não funcionais e regras de negócio.","w":"Depois do escopo.","tipo":"Controle","at":"Específica","f":"form07-levantamento-de-requisitos.html"},{"c":"FORM08","n":"Detalhamento do Orçamento","d":"Orçamento por categoria com gráficos.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Contínua","f":"form08-detalhamento-do-orcamento.html"},{"c":"FORM09","n":"Matriz de Riscos","d":"Riscos, probabilidade, impacto e resposta.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Contínua","f":"form09-matriz-de-riscos.html"},{"c":"FORM10","n":"Plano de Comunicação","d":"Público, frequência e canal de cada comunicação.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Específica","f":"form10-plano-de-comunicacao.html"}]},{"k":"exe","n":"Execução","sub":"Construção das entregas","entra":"Plano do projeto aprovado","sai":"Entregas concluídas","desc":"Construção das entregas. Toda mudança de escopo, prazo ou custo passa pela Gestão de Mudanças, o único registro que guarda histórico.","acts":[{"t":"Kick off","d":"Formalizar o Kick off do projeto: benefícios, entregas, premissas, restrições, riscos e o roadmap de implantação, aprovado pelo Sponsor.","r":"GP, PMO, Sponsor","f":"FORM11A"},{"t":"Executar Entregas","d":"Desenvolvimento dos pacotes de trabalho conforme o escopo.","r":"GP, Equipe","f":""},{"t":"Gerenciar Equipe","d":"Coordenação, motivação e resolução de conflitos.","r":"GP","f":""},{"t":"Gerenciar Mudanças","d":"Abertura e decisão das Change Requests no portal.","r":"GP, Sponsor","f":"FORM11"},{"t":"Garantir Qualidade","d":"Inspeção contínua e validação técnica das entregas.","r":"GP, Qualidade","f":""},{"t":"Gerenciar Fornecedores","d":"Acompanhamento de contratos e entregas de terceiros.","r":"GP","f":""},{"t":"Comunicar Progresso","d":"Atualização dos stakeholders sobre o andamento.","r":"GP","f":""}],"forms":[{"c":"FORM11A","n":"Kick off","d":"Benefícios, entregas, premissas, restrições, riscos, equipe e roadmap de implantação com mini cronograma.","w":"No início da execução, antes da primeira entrega.","tipo":"Controle","at":"Específica","f":"form11a-kick-off.html"},{"c":"FORM11","n":"Gestão de Mudanças","d":"Portal por projeto: Change Requests, painel de gestão e PDFs. Único com histórico salvo.","w":"Durante todo o projeto, a cada mudança.","tipo":"Controle","at":"Contínua","f":"form11-gestao-de-mudancas.html"}]},{"k":"hom","n":"Homologação e Testes","sub":"Testes, aceite e Go-Live","entra":"Entregas concluídas","sai":"Aceite do Go-Live","desc":"Testes, aceite do negócio, preparação da virada e implantação em produção.","acts":[{"t":"Realizar Testes","d":"Testes funcionais e de integração das entregas.","r":"Qualidade","f":"FORM12"},{"t":"Corrigir Não Conformidades","d":"Ajustes dos defeitos encontrados nos testes.","r":"Equipe, GP","f":""},{"t":"Obter Aceite dos Testes","d":"Aprovação formal das entregas pelo negócio.","r":"Cliente, Sponsor","f":"FORM13"},{"t":"Planejar Cutover e Rollback","d":"Roteiro da virada e plano de reversão.","r":"GP, TI","f":"FORM14 · FORM15"},{"t":"Autorizar Go-Live","d":"Autorização formal para implantar em produção.","r":"Sponsor, Comitê","f":"FORM16"},{"t":"Implantar e Estabilizar","d":"Deploy em produção e acompanhamento (Hypercare).","r":"TI, GP","f":""},{"t":"Obter Aceite de Implantação","d":"Validação pós-implantação e início da operação.","r":"Sponsor, Cliente","f":"FORM17"}],"forms":[{"c":"FORM12","n":"Relatório de Testes","d":"Resultados, casos aprovados/reprovados e defeitos.","w":"Ao fim da rodada de testes.","tipo":"Report","at":"Específica","f":"form12-relatorio-de-testes.html"},{"c":"FORM13","n":"Termo de Aceite dos Testes","d":"Aceite formal das entregas pelo negócio.","w":"Após os testes aprovados.","tipo":"Controle","at":"Específica","f":"form13-termo-de-aceite-dos-testes.html"},{"c":"FORM14","n":"Plano de Cutover","d":"Sequência e responsáveis pela virada.","w":"Antes da implantação.","tipo":"Controle","at":"Específica","f":"form14-plano-de-cutover.html"},{"c":"FORM15","n":"Plano de Rollback","d":"Passos para reverter em caso de falha.","w":"Antes da implantação.","tipo":"Controle","at":"Específica","f":"form15-plano-de-rollback.html"},{"c":"FORM16","n":"Termo de Aceite do Go Live","d":"Autorização para implantar em produção.","w":"Antes da virada.","tipo":"Controle","at":"Específica","f":"form16-termo-de-aceite-do-go-live.html"},{"c":"FORM17","n":"Termo de Aceite de Implantação","d":"Validação pós-implantação.","w":"Depois da virada.","tipo":"Controle","at":"Específica","f":"form17-termo-de-aceite-de-implantacao.html"}]},{"k":"enc","n":"Encerramento","sub":"Formalização e lições aprendidas","entra":"Aceite do Go-Live","sai":"Projeto encerrado e arquivado","desc":"Registro das lições, verificação do escopo entregue e arquivamento dos PDFs nas pastas do projeto no SharePoint.","acts":[{"t":"Ajustes Pós Go-Live","d":"Suporte imediato e estabilização da solução.","r":"Equipe, GP","f":""},{"t":"Encerrar Pagamentos e Contratos","d":"Finalização das pendências financeiras e com fornecedores.","r":"GP, PMO","f":""},{"t":"Passagem para Sustentação","d":"Treinamentos, documentos técnicos e acessos entregues à sustentação, com evidências.","r":"GP, Sustentação","f":"FORM18"},{"t":"Lições Aprendidas","d":"Registro dos aprendizados para os próximos projetos.","r":"GP","f":"FORM19"},{"t":"Termo de Encerramento","d":"Verificação da entrega do escopo e assinaturas.","r":"GP, Sponsor","f":"FORM20"},{"t":"Arquivar o Projeto","d":"Salvar os PDFs nas pastas do projeto no SharePoint e concluir o projeto no Portal PMO.","r":"GP","f":"","lk":"#/gestao","lkt":"Abrir a Gestão"}],"forms":[{"c":"FORM18","n":"Termo de Passagem para Sustentação","d":"Checklist da transição para a operação (treinamentos, documentação, acessos) com evidências e aceite da sustentação.","w":"Ao fim da operação assistida.","tipo":"Controle","at":"Específica","f":"form18-termo-de-passagem-para-sustentacao.html"},{"c":"FORM19","n":"Lições Aprendidas","d":"O que manter, o que ajustar e plano de ação.","w":"Após o Go-Live.","tipo":"Controle","at":"Específica","f":"form19-licoes-aprendidas.html"},{"c":"FORM20","n":"Termo de Encerramento do Projeto","d":"Confirma se todos os pontos do escopo foram entregues.","w":"Último documento do projeto.","tipo":"Controle","at":"Específica","f":"form20-termo-de-encerramento-do-projeto.html"}]}];
 /* Termo de Aceite de Implantação (FORM17) excluído do processo (era a última ação da Homologação: não desloca as demais) */
@@ -7743,13 +7745,70 @@ function flxPaHtml(){
   return `<h3>Pasta de documentos do SharePoint</h3>
     <p class="note" style="margin:0 0 6px">Navegue pelas pastas e marque o documento.</p>
     <div class="flx-spc">${crumb}</div><div class="flx-spl" style="max-height:260px">${lista}</div>
-    <div class="flx-acts"><button type="button" class="btn" data-pa-fechar>Cancelar</button><button type="button" class="btn primary" data-pa-ok ${n ? "" : "disabled"}>Anexar ${n ? n + " arquivo(s)" : ""}</button></div>`;
+    <div class="flx-acts"><button type="button" class="btn" data-pa-fechar>Cancelar</button>${/^definir:/.test(flxPa.ctx) ? `<button type="button" class="btn primary" data-pa-definir>Usar esta pasta como pasta do projeto</button>` : `<button type="button" class="btn primary" data-pa-ok ${n ? "" : "disabled"}>Anexar ${n ? n + " arquivo(s)" : ""}</button>`}</div>`;
 }
 async function flxPaRender(){
   flxModal(`<p class="note">Carregando a pasta…</p>`);
   try { flxPa.erro = ""; flxPa.itens = await flxPaListar(); } catch (e) { flxPa.erro = "Não foi possível abrir a pasta: " + e.message; flxPa.itens = []; }
   flxModal(flxPaHtml());
 }
+/* ---- Documentos do projeto (acesso rápido, leitura): pasta do projeto no SharePoint ---- */
+let docsRap = null;
+function docsRapSemPastaHtml(){
+  return podeEditar()
+    ? `<p class="note" style="margin:6px 0">Não encontrei a pasta deste projeto no SharePoint. Indique a pasta de documentos do projeto.</p>
+       <div class="flx-acts" style="justify-content:flex-start"><button type="button" class="btn primary" data-docs-indicar="1">Indicar pasta do projeto</button></div>`
+    : `<p class="note" style="margin:6px 0">A pasta deste projeto ainda não foi indicada no SharePoint. Peça ao gerente do projeto para indicá-la na Gestão.</p>`;
+}
+async function docsRapidoAbrir(pid){
+  const r = achar(pid); if (!r) return;
+  docsRap = {pid, base: null, nav: [], itens: []};
+  flxModal(`<h3>Documentos do projeto</h3>
+    <p class="note" style="margin:0 0 8px">#${esc(r.ID)} · ${esc(r["Título"])}</p>
+    <div id="docsRapBox"><p class="note" style="margin:6px 0">Procurando a pasta do projeto no SharePoint…</p></div>
+    <div class="flx-acts"><button type="button" class="btn" data-docs-tela="1">Abrir na Gestão do projeto</button><button type="button" class="btn" data-flx="fechar">Fechar</button></div>`);
+  await docsRapidoCarregar();
+}
+async function docsRapidoCarregar(){
+  const box = $("docsRapBox"); if (!box || !docsRap) return;
+  const r = achar(docsRap.pid); if (!r) return;
+  if (!spLigado()) { box.innerHTML = `<p class="note" style="margin:6px 0">Conecte o portal ao SharePoint (botão no topo, com a conta Microsoft) para ver os documentos do projeto.</p>`; return; }
+  if (!docsRap.base) {
+    try {
+      flxPa = {ctx: "docs", pid: r.ID, base: [], caminho: [], itens: [], sel: {}, fixa: false, erro: ""};
+      const achada = await flxPaAcharPasta(r);
+      flxPa = null;
+      if (!achada) { box.innerHTML = docsRapSemPastaHtml(); return; }
+      docsRap.base = achada;
+    } catch (e) { flxPa = null; box.innerHTML = `<p class="note" style="margin:6px 0;color:#f3b0a8">Não foi possível procurar a pasta: ${esc(e.message)}</p>`; return; }
+  }
+  await docsRapidoListar();
+}
+async function docsRapidoListar(){
+  const box = $("docsRapBox"); if (!box || !docsRap) return;
+  box.innerHTML = `<p class="note" style="margin:6px 0">Carregando…</p>`;
+  try {
+    flxPa = {ctx: "docs", base: docsRap.base, caminho: docsRap.nav, itens: [], sel: {}, fixa: false, erro: ""};
+    docsRap.itens = await flxPaListar();
+    flxPa = null;
+  } catch (e) { flxPa = null; docsRap.itens = []; box.innerHTML = `<p class="note" style="margin:6px 0;color:#f3b0a8">Não foi possível abrir a pasta: ${esc(e.message)}</p>`; return; }
+  const trilha = [docsRap.base[docsRap.base.length - 1]].concat(docsRap.nav);
+  const crumb = trilha.map((c, i) => `<button type="button" class="btn sm" data-docs-nav="${i}">${esc(c)}</button>`).join(" › ");
+  const lista = docsRap.itens.length ? docsRap.itens.map((it, i) => it.folder
+      ? `<button type="button" class="flx-spi" data-docs-pasta="${i}"><span>📁</span><b>${esc(it.name)}</b></button>`
+      : `<a class="flx-spi" href="${esc(it.webUrl || "#")}" target="_blank" rel="noopener"><span>📄</span><b>${esc(it.name)}</b><small>${Math.max(1, Math.round((it.size || 0) / 1024))} KB</small></a>`).join("")
+    : `<p class="note" style="margin:6px 0">Pasta vazia.</p>`;
+  box.innerHTML = `<div class="flx-spc">${crumb}</div><div class="flx-spl" style="max-height:340px">${lista}</div>
+    <p class="note" style="margin:6px 0 0">Somente leitura: os arquivos abrem no SharePoint.</p>`;
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-docs-nav],[data-docs-pasta],[data-docs-indicar],[data-docs-tela]"); if (!t || !docsRap) return;
+  e.preventDefault();
+  if (t.dataset.docsNav !== undefined) { docsRap.nav = docsRap.nav.slice(0, +t.dataset.docsNav); await docsRapidoListar(); return; }
+  if (t.dataset.docsPasta !== undefined) { const it = docsRap.itens[+t.dataset.docsPasta]; if (it) { docsRap.nav = docsRap.nav.concat(it.name); await docsRapidoListar(); } return; }
+  if (t.dataset.docsIndicar !== undefined) { await flxPaAbrir("definir:docs", docsRap.pid); return; }
+  if (t.dataset.docsTela !== undefined) { const pid = docsRap.pid; docsRap = null; flxFechar(); pVisao = "docs"; if (location.hash === "#/gestao/" + pid) route(); else location.hash = "#/gestao/" + pid; }
+});
 async function flxPaAbrir(ctx, pidForce, estado, nome){
   const pid = pidForce || (ctx === "drawer" ? (drawerCtx && drawerCtx.pid) : currentProjId()), r = achar(pid);
   const unico = /^(evid|aprov):/.test(ctx), salvar = /^salvar:/.test(ctx);
@@ -7769,6 +7828,7 @@ document.addEventListener("click", async e => {
   if (b.dataset.paDefinir !== undefined) {
     const r = achar(flxPa.pid); if (!r) return;
     r.pastaSp = flxPa.caminho.join("/"); flxPa.base = flxPa.caminho.slice(); flxPa.caminho = []; flxPa.fixa = true; salvar();
+    if (/^definir:/.test(flxPa.ctx)) { const pid = flxPa.pid; flxPa = null; flxFechar(); await docsRapidoAbrir(pid); return; }
     await flxPaRender(); return;
   }
   if (b.dataset.paSalvar !== undefined) {
@@ -7927,8 +7987,11 @@ function flxCadBase(){
   const nomes = new Set();
   cadastros.gerentes.forEach(g => nomes.add(g.nome)); cadastros.solicitantes.forEach(x => nomes.add(x.nome));
   try { pessoas.forEach(e => { const n = nomeCompletoDe(e); if (n) nomes.add(n); }); } catch (x) {}
+  const chaveNome = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const emails = {};
+  [...cadastros.gerentes, ...cadastros.solicitantes].forEach(x => { if (x.nome && x.email) emails[chaveNome(x.nome)] = String(x.email).trim().toLowerCase(); });
   return {gerentes: cadastros.gerentes.map(g => g.nome), solicitantes: cadastros.solicitantes.map(x => ({nome: x.nome, dep: x.departamento || ""})),
-    departamentos: cadastros.departamentos.map(d => d.nome), pessoas: [...nomes].filter(Boolean).sort((a, b) => a.localeCompare(b, "pt-BR"))};
+    departamentos: cadastros.departamentos.map(d => d.nome), pessoas: [...nomes].filter(Boolean).sort((a, b) => a.localeCompare(b, "pt-BR")), emails};
 }
 /* Por que o formulário abre só para leitura (e se mudou depois, ex.: o SharePoint conectou) */
 function flxRoEstado(cod){
@@ -8753,6 +8816,12 @@ $("rdBack").addEventListener("click", fecharEdicaoReport);
 $("rdClose").addEventListener("click", fecharEdicaoReport);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && repCtx) fecharEdicaoReport(); });
 document.addEventListener("click", e => { if (e.target.closest("[data-open-report]")) pVisao = "report"; });
+/* acesso rápido aos documentos do projeto (todos os perfis; visualizador e responsável veem em somente leitura) */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-open-docs]"); if (!b) return;
+  e.preventDefault();
+  docsRapidoAbrir(b.dataset.openDocs);
+});
 
 /* ================= DRAWER DA TAREFA ================= */
 let drawerCtx = null;

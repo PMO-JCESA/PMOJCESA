@@ -1069,6 +1069,17 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
     const q = norm(el.value), toks = q.split(' ').filter(Boolean);
     d.innerHTML = toks.length ? opcoes(l.slice(4)).filter(x => { const h = norm(x); return toks.every(t => h.indexOf(t) >= 0); }).slice(0, 8).map(x => '<option value="' + esc(x) + '">').join('') : '';
   }, true);
+  /* e-mail do cadastro: ao escolher/digitar o nome de uma pessoa, preenche o contato da mesma linha (se estiver vazio) */
+  function autoContato(el){
+    if (!CAD || !CAD.emails || !el || !el.dataset) return;
+    const m = /^([a-z]+)\.(\d+)\.nome$/.exec(el.dataset.path || ''); if (!m) return;
+    const ct = document.querySelector('[data-path="' + m[1] + '.' + m[2] + '.contato"]'); if (!ct || ct.value.trim()) return;
+    const em = CAD.emails[norm(el.value)]; if (!em) return;
+    ct.value = em; ct.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  function autoContatos(){ document.querySelectorAll('[data-path$=".nome"]').forEach(autoContato); }
+  document.addEventListener('input', e => autoContato(e.target), true);
+  document.addEventListener('change', e => autoContato(e.target), true);
   let autoN = 0;
   function marcarAuto(paths){
     if (!paths || !paths.length) return;
@@ -1127,6 +1138,7 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
       if (m.patch) fillEmpty(S, m.patch);
       refresh();
       listas(); revisar();
+      autoContatos();
       barra();
       const a = document.querySelector('.gpback');
       if (a) { a.dataset.gdHash = '#/gestao/' + (m.proj ? m.proj.id : ''); a.textContent = '← Documentos do projeto'; }
@@ -1144,6 +1156,7 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
       fillEmpty(S, m.patch || {});
       refresh();
       listas(); revisar();
+      autoContatos();
     } else if (m.t === 'gerarpdf' && ativo) { executarPdf(m);
     } else if (m.t === 'pdfok' && ativo) {
       limpo();
