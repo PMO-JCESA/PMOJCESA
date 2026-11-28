@@ -1202,8 +1202,6 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 :root.claro .flx-guia li,:root.claro .flx-doc{border-top-color:rgba(12,27,56,.22)}
 :root.claro .flx-guia li i,:root.claro .flx-steps li i{background:#D6DDEA;color:#0C1B38}
 :root.claro .flx-guia a:not(.btn){color:#0B5A6B;font-weight:600}
-.btn.sm.on[data-flx="guia-fase"]{background:var(--teal);color:#fff;border-color:var(--teal)}
-:root.claro .btn.sm.on[data-flx="guia-fase"]{background:#0B5A6B;color:#fff;border-color:#0B5A6B}
 :root.claro .flx-ck li:before{color:#2E7D4F}
 .flx-drline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:700px){.flx-doc{grid-template-columns:1fr}.flx-doc .flx-da{grid-column:1}}
@@ -3391,7 +3389,6 @@ function route(){
   const [v, id, idTarefa, idExtra, idModo] = h.split("/");
   let view = ["home","lista","gestao","base","projeto","editar","concluidos","perfil","demandas","guia","alocacao","orcamentos"].includes(v) ? v : (perfil() === "viewer" ? "gestao" : "home");
   if (view === "gestao" && id) view = "gestao-projeto";
-  { const pidAtual = view === "gestao-projeto" ? id : ""; if (pidAtual !== flxPidGuia) { flxGuiaAberto.clear(); flxPidGuia = pidAtual; } }
   if (view === "guia" && !(id === "form" && idExtra && achar(idExtra))) { location.hash = idExtra && achar(idExtra) ? "#/gestao/" + idExtra : viewInicial(); return; }
   if (["projeto","editar","gestao-projeto"].includes(view) && !achar(id)) view = view === "gestao-projeto" ? "gestao" : "home";
   { const pidEq = view === "gestao-projeto" || view === "editar" ? id : view === "guia" ? idExtra : "";
@@ -4009,11 +4006,9 @@ function faseHtml(r, f){
         <h3>${esc(f.nome)}</h3>
         <span class="note" style="margin:0">${ts.length} tarefa(s)</span>
         <div class="fase-prog"><div class="prog"><i style="width:${pf ?? 0}%"></i></div><span>${pf == null ? "—" : pf + "%"}</span></div>
-        ${flxGuiaLink(f)}
         ${vazia && !aberta && podeEditar() ? `<button class="btn sm" data-add="${f.key}" data-add-b="backlog">+ Nova tarefa</button>` : ""}
         <button class="btn sm" data-toggle-fase="${f.key}" data-vazia="${vazia ? 1 : 0}">${aberta ? "Recolher" : "Expandir"}</button>
       </div>
-      ${flxGuiaFaseHtml(r, f.key)}
       ${novoForm && novoForm.fase === f.key ? novaTarefaFormHtml(f) : ""}
       <div class="kanban" ${aberta ? "" : "hidden"}>${colunas}</div>
     </section>`;
@@ -7243,8 +7238,7 @@ function flxDocsHtml(r){
   const aviso = fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si e as fases abrem em sequência.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`;
   const secoes = flxListaDocs(r).map(({s, fase, docs}) => {
     const lib = flxFaseLib(r, fase);
-    return `<section class="card flx-sec ${lib ? "" : "lock"}"><div class="flx-sh"><h4>${esc(s.n)}</h4>${lib ? "" : `<span class="flx-badge bloq">🔒 Fase bloqueada</span>`}${flxGuiaLink({key: fase})}</div>
-      ${flxGuiaFaseHtml(r, fase, true)}
+    return `<section class="card flx-sec ${lib ? "" : "lock"}"><div class="flx-sh"><h4>${esc(s.n)}</h4>${lib ? "" : `<span class="flx-badge bloq">🔒 Fase bloqueada</span>`}</div>
       ${docs.map(f => flxDocHtml(r, f)).join("")}</section>`;
   }).join("");
   const pasta = flxPasta();
@@ -7253,7 +7247,7 @@ function flxDocsHtml(r){
     <div class="card flx-top">
       <div><h3 style="margin:0">Repositório de documentos do projeto</h3>
       <p class="note" style="margin:4px 0 0">O Kanban gerencia o projeto; os documentos o apoiam. Cada documento concluído guarda o PDF no card correspondente, que segue para o SharePoint sem duplicar arquivos. Aprovações acontecem fora do portal: anexe a evidência.</p></div>
-      <div class="flx-topa">${pasta ? `<a class="btn sm" href="${esc(pasta)}" target="_blank" rel="noopener">Pasta do projeto no SharePoint ${GUIA_EXT}</a>` : ""}${temReq && podeEditar() ? `<button class="btn sm" data-flx="req-modal">Requisitos → cards</button>` : ""}</div>
+      <div class="flx-topa">${flxPastaBtns(r)}${temReq && podeEditar() ? `<button class="btn sm" data-flx="req-modal">Requisitos → cards</button>` : ""}</div>
     </div>
     ${flxRef && flxRef.pid === r.ID ? flxRefPanelHtml(r) : ""}
     ${flxUltima && flxUltima.pid === r.ID ? flxUltimaHtml(r) : ""}
@@ -7275,24 +7269,10 @@ function flxFaseBloqHtml(r, f){
   return `<section class="fase-card flx-lock"><div class="fase-h"><h3>${esc(f.nome)}</h3><span class="flx-badge bloq">🔒 Bloqueada</span>
     <span class="note" style="margin:0">Libera após concluir Escopo e Requisitos.</span><button class="btn sm" data-flx="ir-docs">Ver documentos</button></div></section>`;
 }
-const flxGuiaAberto = new Set();
-let flxPidGuia = "";
-const flxGuiaLink = f => `<button class="btn sm ${flxGuiaAberto.has(f.key) ? "on" : ""}" data-flx="guia-fase" data-fase="${f.key}" title="Ver o processo desta fase">Guia da fase</button>`;
-function flxGuiaFaseHtml(r, fase, semDocs){
-  if (!flxGuiaAberto.has(fase)) return "";
-  const s = GUIA_D.find(x => x.k === flxFaseKey(fase));
-  const atos = (flxAtosFase()[fase] || []).filter(x => x.key !== "guia:hom:6");
-  const lin = atos.map(({a, key}, i) => {
-    const t = r.tarefas.find(x => x.origem === key);
-    const f = a.f && guiaForm(a.f.split(" · ")[0]);
-    const st = t ? efetivo(t) : "";
-    const doc = !f ? "" : f.ext ? flxSolicBtn(r, false) : `<a class="btn sm" href="#/guia/form/${f.c}/${esc(r.ID)}">${esc(f.c)}</a>`;
-    return `<li><i>${i + 1}</i><div><b>${esc(a.t)}</b><small>${esc(a.d)}</small><small>Responsáveis: ${esc(a.r || "—")}</small></div><span>${doc}${t ? ` <a class="flx-card" href="#/gestao/${esc(r.ID)}/${esc(t.id)}">${esc(t.numero)} · ${esc(bucketNome(st))}</a>` : ""}</span></li>`;
-  }).join("");
-  return `<div class="flx-guia"><div class="flx-guia-h"><b>${esc(s ? s.n : "")}</b><span>${s ? "Entra: " + esc(s.entra) + " · Sai: " + esc(s.sai) : ""}</span></div>
-    <p class="note" style="margin:0 0 8px">${s ? esc(s.desc) : ""}</p>
-    ${!semDocs ? `<h5 style="margin:6px 0">Documentos da fase</h5>${(flxListaDocs(r).find(x => x.fase === fase) || {docs: []}).docs.map(f => flxDocHtml(r, f)).join("")}` : ""}
-    <h5 style="margin:10px 0 4px">Etapas do processo</h5><ol>${lin}</ol></div>`;
+/* repositório do projeto: a pasta é definida pelo ADM/GP; visualizador e responsável só veem essa pasta */
+function flxPastaBtns(r){
+  const dep = r.pastaSp ? `<span class="note" style="margin:0">Pasta: <b>${esc(r.pastaSp.split("/").pop())}</b></span>` : `<span class="note" style="margin:0">Pasta do projeto ainda não indicada</span>`;
+  return `${dep}<button type="button" class="btn sm" data-docs-abrir="${esc(r.ID)}">Ver documentos</button>${podeEditar() ? `<button type="button" class="btn sm" data-repo-pasta="${esc(r.ID)}">${r.pastaSp ? "Alterar pasta do projeto" : "Definir pasta do projeto"}</button>` : ""}`;
 }
 function flxBadgeCard(t){
   const b = [];
@@ -7773,6 +7753,8 @@ async function docsRapidoCarregar(){
   const box = $("docsRapBox"); if (!box || !docsRap) return;
   const r = achar(docsRap.pid); if (!r) return;
   if (!spLigado()) { box.innerHTML = `<p class="note" style="margin:6px 0">Conecte o portal ao SharePoint (botão no topo, com a conta Microsoft) para ver os documentos do projeto.</p>`; return; }
+  if (!docsRap.base && r.pastaSp) docsRap.base = r.pastaSp.split("/");
+  if (!docsRap.base && !podeEditar()) { box.innerHTML = docsRapSemPastaHtml(); return; }
   if (!docsRap.base) {
     try {
       flxPa = {ctx: "docs", pid: r.ID, base: [], caminho: [], itens: [], sel: {}, fixa: false, erro: ""};
@@ -7809,6 +7791,12 @@ document.addEventListener("click", async e => {
   if (t.dataset.docsIndicar !== undefined) { await flxPaAbrir("definir:docs", docsRap.pid); return; }
   if (t.dataset.docsTela !== undefined) { const pid = docsRap.pid; docsRap = null; flxFechar(); pVisao = "docs"; if (location.hash === "#/gestao/" + pid) route(); else location.hash = "#/gestao/" + pid; }
 });
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-docs-abrir]");
+  if (a) { e.preventDefault(); docsRapidoAbrir(a.dataset.docsAbrir); return; }
+  const d = e.target.closest("[data-repo-pasta]");
+  if (d) { e.preventDefault(); flxPaAbrir("definir:repo", d.dataset.repoPasta); }
+});
 async function flxPaAbrir(ctx, pidForce, estado, nome){
   const pid = pidForce || (ctx === "drawer" ? (drawerCtx && drawerCtx.pid) : currentProjId()), r = achar(pid);
   const unico = /^(evid|aprov):/.test(ctx), salvar = /^salvar:/.test(ctx);
@@ -7828,7 +7816,7 @@ document.addEventListener("click", async e => {
   if (b.dataset.paDefinir !== undefined) {
     const r = achar(flxPa.pid); if (!r) return;
     r.pastaSp = flxPa.caminho.join("/"); flxPa.base = flxPa.caminho.slice(); flxPa.caminho = []; flxPa.fixa = true; salvar();
-    if (/^definir:/.test(flxPa.ctx)) { const pid = flxPa.pid; flxPa = null; flxFechar(); await docsRapidoAbrir(pid); return; }
+    if (/^definir:/.test(flxPa.ctx)) { const pid = flxPa.pid, ctxD = flxPa.ctx; flxPa = null; flxFechar(); if (ctxD === "definir:repo") route(); else await docsRapidoAbrir(pid); return; }
     await flxPaRender(); return;
   }
   if (b.dataset.paSalvar !== undefined) {
@@ -8096,7 +8084,6 @@ document.addEventListener("click", async e => {
   const ac = b.dataset.flx;
   const pid = flxPid() || (drawerCtx ? drawerCtx.pid : "");
   if (ac === "fechar") { flxFechar(); return; }
-  if (ac === "guia-fase") { const k = b.dataset.fase; if (flxGuiaAberto.has(k)) flxGuiaAberto.delete(k); else flxGuiaAberto.add(k); rotaMantemY = true; route(); return; }
   if (ac === "abrir-card") { flxFechar(); return; }
   const r = achar(drawerCtx && ["vinc-ok","vinc-desfaz"].includes(ac) ? drawerCtx.pid : (ac === "ref-usar" || ac === "ref-nao") && flxRef ? flxRef.pid : pid);
   if (ac === "ir-docs") { e.preventDefault(); flxIrDocs(r ? r.ID : pid); return; }
