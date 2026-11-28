@@ -527,7 +527,7 @@ function acAbrir(el){
 function acEscolher(i){
   const o=AC.itens[i],el=AC.el;if(!o||!el)return;const [g,k]=el.dataset.ac.split(":");acFechar();
   if(g==="f"){F[k]=MULTI.includes(k)?[o.v]:o.v;S.pag=0;renderFiltros();render();return;}
-  if(k==="forn"){H.forn=o.v;H.q="";renderHist();window.scrollTo({top:0,behavior:"smooth"});return;}
+  if(k==="forn"){H.forn=o.v;H.q="";renderHist();return;}
   if(k==="cmp"){if(H.cmp.length>=5){toast("Compare até 5 fornecedores por vez.");return;}
     H.cmp.push(o.v);const y=window.scrollY;renderHist();window.scrollTo(0,y);const n=$("cmpIn");if(n)n.focus();}
 }
@@ -560,7 +560,7 @@ document.addEventListener("click",e=>{
   const t=e.target;
   const an=t.closest("[data-ano]");if(an){const a=+an.dataset.ano;H.anos=H.anos.includes(a)?H.anos.filter(x=>x!==a):[...H.anos,a].sort();if(!H.anos.length)H.anos=[a];renderHist();return;}
   const ho=t.closest("[data-ho]");if(ho){const k=ho.dataset.ho;if(H.ord===k)H.dir=-H.dir;else{H.ord=k;H.dir=k==="n"?1:-1;}renderHist();return;}
-  const fr=t.closest("tr[data-forn]");if(fr){H.forn=fr.dataset.forn;renderHist();window.scrollTo({top:0,behavior:"smooth"});return;}
+  const fr=t.closest("tr[data-forn]");if(fr){H.forn=fr.dataset.forn;renderHist();return;}
   if(t.closest("[data-fechaF]")){H.forn=null;renderHist();return;}
   const f26=t.closest("[data-fil26]");if(f26){const nome=uniq("forn").find(n=>normF(n)===normF(f26.dataset.fil26));F.forn=nome?[nome]:[];F.q=nome?"":f26.dataset.fil26;S.aba="lanc";renderFiltros();render();return;}
 },true);
@@ -604,7 +604,7 @@ async function atualizar(manual){
   $("sDot").classList.add("busy");$("bAtu").disabled=true;$("sTxt").textContent="Lendo as planilhas no SharePoint…";
   try{await carregar(true,manual?null:[2026]);S.ultima=new Date();if(manual)toast("Dados atualizados das planilhas.");}
   catch(e){toast("Não foi possível atualizar: "+(e.message||e));}
-  $("sDot").classList.remove("busy");$("bAtu").disabled=false;avisoErros();syncTxt();renderFiltros();render();
+  $("sDot").classList.remove("busy");$("bAtu").disabled=false;avisoErros();syncTxt();if(!$("filtros").contains(document.activeElement))renderFiltros();render();
 }
 function avisoErros(){const a=$("aviso"),k=Object.keys(ERROS);a.hidden=!k.length;a.textContent=k.length?"Não foi possível ler: "+k.map(x=>`Contratos_TI_${x} (${ERROS[x]})`).join(" · ")+(L.length?" · mostrando a última leitura disponível":""):"";}
 setInterval(()=>atualizar(false),HORA);
@@ -651,6 +651,11 @@ document.addEventListener("input",e=>{if(e.target.id==="msQ")msLista();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")msFechar();});
 window.addEventListener("resize",msFechar);
 window.addEventListener("scroll",e=>{if(MS.k&&!(e.target.closest&&e.target.closest("#msBox"))&&e.target!==$("msBox"))msFechar();},true);
+/* ---- posição de rolagem: qualquer redesenho mantém onde você estava ---- */
+const _render=render,_renderHist=renderHist,_renderFiltros=renderFiltros;
+render=function(){const y=window.scrollY;_render();window.scrollTo(0,y);};
+renderHist=function(){const y=window.scrollY;_renderHist();window.scrollTo(0,y);};
+renderFiltros=function(){const y=window.scrollY;_renderFiltros();window.scrollTo(0,y);};
 /* ---- ações reais (pelo portal) ---- */
 const emails=v=>String(v||"").split(/[;,\s]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
 const nomeDe=e=>(PADRAO_PARA.concat(PADRAO_CC).find(p=>p.email===e)||{nome:e}).nome;

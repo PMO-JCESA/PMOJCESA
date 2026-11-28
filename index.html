@@ -3114,7 +3114,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1795888529"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1795894253"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -3199,6 +3199,9 @@ async function renderAlocacao(){
   if (perfil() !== "admin" && perfil() !== "gp") { v.innerHTML = `<div class="card empty">Área exclusiva do PMO e dos gerentes de projeto.</div>`; return; }
   if (!alocLido && spLigado()) { v.innerHTML = `<div class="card empty">Carregando a alocação do SharePoint…</div>`; await alocCarregar(); }
   if (location.hash.replace(/^#\/?/, "").split("/")[0] !== "alocacao") return;
+  const chave = perfil() + "|" + (spSt.conta || "");
+  if (v.dataset.chave === chave && v.querySelector("iframe.aloc-fr")) return;
+  v.dataset.chave = chave;
   v.innerHTML = `${spLigado() ? "" : `<div class="dem-aviso" style="margin-bottom:10px">Sem conexão com o SharePoint: o que você lançar fica só neste navegador e os e-mails não saem. Entre com a conta Microsoft pelo indicador do topo.</div>`}
     <iframe class="aloc-fr" src="alocacao.html?v=${ALOC_VER}" title="Alocação do time de Tecnologia"></iframe>`;
 }
@@ -3275,6 +3278,10 @@ function renderOrcamentos(){
   const v = $("v-orcamentos");
   if (perfil() !== "admin" && perfil() !== "gp") { v.innerHTML = `<div class="card empty">Área exclusiva do PMO e dos gerentes de projeto.</div>`; return; }
   if (!spLigado()) { v.innerHTML = `<div class="card empty">O Orçamentos TI lê as planilhas direto do SharePoint. Entre com a conta Microsoft pelo indicador do topo e abra esta aba de novo.</div>`; return; }
+  /* o iframe é criado uma vez: recriá-lo a cada atualização do portal reiniciaria a análise (filtros, aba e posição) */
+  const chave = perfil() + "|" + (spSt.conta || "");
+  if (v.dataset.chave === chave && v.querySelector("iframe.aloc-fr")) return;
+  v.dataset.chave = chave;
   v.innerHTML = `<iframe class="aloc-fr" src="orcamentos.html?v=${Date.now()}" title="Orçamentos TI"></iframe>`;
 }
 /* ================= ABA E-MAILS ================= */
@@ -8368,8 +8375,14 @@ $("baseDir").addEventListener("click", e => {
   dirSel[tipo] = marcar ? [] : dirOrdem().filter(r => !isConcluido(r)).map(r => String(r.ID));
   dirSalvarSel();
   document.querySelectorAll(`input[data-dsel="${tipo}"]`).forEach(c => { c.checked = marcar; });
+  if (tipo === "tabela" && marcar) dirLigaReport(dirOrdem().filter(r => !isConcluido(r)).map(r => String(r.ID)));
   dirAtualizaNums();
 });
+/* Marca o(s) status report(s) dos projetos informados (sem travar: depois dá para desmarcar qualquer um) */
+function dirLigaReport(ids){
+  dirSel.reports = dirSel.reports.filter(x => !ids.includes(x));
+  ids.forEach(id => { const c = document.querySelector(`input[data-dsel="reports"][data-id="${id}"]`); if (c) c.checked = true; });
+}
 $("baseDir").addEventListener("change", e => {
   const c = e.target;
   if (!c.matches || !c.matches("input[data-dsel]") || perfil() !== "admin") return;
@@ -8377,6 +8390,7 @@ $("baseDir").addEventListener("change", e => {
   const ex = dirSel[tipo].filter(x => x !== id);
   if (!c.checked) ex.push(id);
   dirSel[tipo] = ex;
+  if (tipo === "tabela" && c.checked) dirLigaReport([id]);
   dirSalvarSel();
   dirAtualizaNums();
 });
