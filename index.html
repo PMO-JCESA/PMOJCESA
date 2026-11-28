@@ -3114,7 +3114,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1795894253"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1795895153"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -8375,13 +8375,14 @@ $("baseDir").addEventListener("click", e => {
   dirSel[tipo] = marcar ? [] : dirOrdem().filter(r => !isConcluido(r)).map(r => String(r.ID));
   dirSalvarSel();
   document.querySelectorAll(`input[data-dsel="${tipo}"]`).forEach(c => { c.checked = marcar; });
-  if (tipo === "tabela" && marcar) dirLigaReport(dirOrdem().filter(r => !isConcluido(r)).map(r => String(r.ID)));
+  if (tipo === "tabela") { dirSincReport(dirOrdem().filter(r => !isConcluido(r)).map(r => String(r.ID)), marcar); dirSalvarSel(); }
   dirAtualizaNums();
 });
-/* Marca o(s) status report(s) dos projetos informados (sem travar: depois dá para desmarcar qualquer um) */
-function dirLigaReport(ids){
-  dirSel.reports = dirSel.reports.filter(x => !ids.includes(x));
-  ids.forEach(id => { const c = document.querySelector(`input[data-dsel="reports"][data-id="${id}"]`); if (c) c.checked = true; });
+/* A tabela comanda o report de cada projeto: marcar/desmarcar o projeto marca/desmarca o report dele.
+   Depois disso dá para desmarcar ou marcar qualquer report individualmente. */
+function dirSincReport(ids, marcar){
+  dirSel.reports = marcar ? dirSel.reports.filter(x => !ids.includes(x)) : [...new Set([...dirSel.reports, ...ids])];
+  ids.forEach(id => { const c = document.querySelector(`input[data-dsel="reports"][data-id="${id}"]`); if (c) c.checked = marcar; });
 }
 $("baseDir").addEventListener("change", e => {
   const c = e.target;
@@ -8390,7 +8391,7 @@ $("baseDir").addEventListener("change", e => {
   const ex = dirSel[tipo].filter(x => x !== id);
   if (!c.checked) ex.push(id);
   dirSel[tipo] = ex;
-  if (tipo === "tabela" && c.checked) dirLigaReport([id]);
+  if (tipo === "tabela") dirSincReport([id], c.checked);
   dirSalvarSel();
   dirAtualizaNums();
 });
