@@ -3114,7 +3114,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1795895153"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1795901125"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -3883,6 +3883,7 @@ function renderGestaoLista(){
     }).join("");
   }
   $("gDica").hidden = !(gVisao === "cards" && (agrup === "fase" || agrup === "status"));
+  if (lista.length) html = guiaLoteCard() + html;
   $("gConteudo").innerHTML = html;
   const emGestao = rows.filter(r => !isConcluido(r)).length;
   $("gContador").textContent = `${lista.length} de ${emGestao} projetos em gestão`;
@@ -6591,6 +6592,47 @@ function guiaChip(cod){
     : `<a class="gd-chip" href="#/guia/form/${f.c}" title="Abrir ${esc(f.n)}">${esc(f.c)}</a>`;
 }
 const guiaSubnav = atual => `<div class="gd-seg"><a href="#/guia" class="${atual === "home" ? "on" : ""}">Visão geral do ciclo</a><a href="#/guia/rapido" class="${atual === "rapido" ? "on" : ""}">Acesso rápido aos documentos</a></div>`;
+/* ---------- Projetos antigos: ativação do fluxo guiado em lote (somente administrador) ---------- */
+const flxSemFluxo = () => rows.filter(r => !isConcluido(r) && !fluxoAtivo(r)).sort((a, b) => (parseInt(a.ID, 10) || 0) - (parseInt(b.ID, 10) || 0));
+const flxTemGuia = r => r.tarefas.some(t => t.origem || t.doc);
+function guiaLoteCard(){
+  if (perfil() !== "admin") return "";
+  const n = flxSemFluxo().length;
+  if (!n) return "";
+  return `<div class="card gd-entrada" style="margin-bottom:12px"><span class="gd-entrada-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg></span>
+    <div><b>${n} projeto(s) antigo(s) sem o fluxo guiado</b><small>No formulário de solicitação (FORM01) eles ainda abrem o link externo do portal de solicitação. Ativando o fluxo, passa a aparecer "Carregar solicitação" no portal.</small></div>
+    <div class="gd-entrada-acts"><button type="button" class="btn sm primary" data-guia-lote="abrir">Revisar e ativar</button></div></div>`;
+}
+function guiaLoteAbrir(){
+  const lista = flxSemFluxo();
+  if (!lista.length) { toast("Todos os projetos abertos já estão com o fluxo guiado."); return; }
+  const ov = document.createElement("div"); ov.className = "dlg-ov"; ov.id = "guiaLote";
+  ov.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="Ativar fluxo guiado" style="width:min(640px,94vw)">
+    <div class="dlg-h"><h3 class="dlg-t">Ativar o fluxo guiado nos projetos antigos</h3></div>
+    <div class="dlg-b" style="white-space:normal">
+      <p style="margin:0 0 8px">Os cards já criados são mantidos. Nas fases sem cards manuais, o fluxo bloqueia os documentos até concluir Escopo e Requisitos. Marque os projetos que devem ser ativados:</p>
+      <div style="display:flex;gap:8px;margin:0 0 8px"><button type="button" class="btn sm" data-lote-todos="1">Marcar todos</button><button type="button" class="btn sm" data-lote-todos="0">Desmarcar todos</button></div>
+      <div style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px">${lista.map(r => `<label style="display:flex;gap:10px;align-items:center;padding:7px 9px;border-radius:7px;cursor:pointer"><input type="checkbox" data-lote-id="${esc(r.ID)}" ${flxTemGuia(r) ? "checked" : ""}><span style="flex:1">#${esc(r.ID)} · ${esc(r["Título"])}</span><small class="muted">${flxTemGuia(r) ? "com documentos da guia" : "sem documentos da guia"}</small></label>`).join("")}</div>
+    </div>
+    <div class="dlg-f"><button type="button" class="btn" data-lote-cancela="1">Cancelar</button><button type="button" class="btn primary" data-lote-ok="1">Ativar nos selecionados</button></div></div>`;
+  document.body.appendChild(ov);
+  const fecha = () => ov.remove();
+  ov.addEventListener("click", e => {
+    if (e.target === ov || e.target.closest("[data-lote-cancela]")) { fecha(); return; }
+    const t = e.target.closest("[data-lote-todos]");
+    if (t) { ov.querySelectorAll("[data-lote-id]").forEach(c => { c.checked = t.dataset.loteTodos === "1"; }); return; }
+    if (e.target.closest("[data-lote-ok]")) {
+      const ids = [...ov.querySelectorAll("[data-lote-id]:checked")].map(c => c.dataset.loteId);
+      if (!ids.length) { toast("Marque ao menos um projeto."); return; }
+      if (!confirm(`Ativar o fluxo guiado em ${ids.length} projeto(s)?`)) return;
+      let n = 0;
+      ids.forEach(id => { const r = achar(id); if (r && !fluxoAtivo(r)) { fluxoIniciar(r); n++; } });
+      fecha(); salvar(); route();
+      toast(`Fluxo guiado ativado em ${n} projeto(s).`);
+    }
+  });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-guia-lote]"); if (b) guiaLoteAbrir(); });
 function guiaHome(){
   return `
     <div class="page-h"><div><span class="eyebrow">Guia do gerente de projeto</span><h1>Guia do Projeto</h1><p>O ciclo de vida do projeto em ${GUIA_D.length} etapas. Clique em uma etapa para ver o fluxo de atividades e abrir os formulários.</p></div><div class="acts">${guiaSubnav("home")}</div></div>
