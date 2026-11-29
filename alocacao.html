@@ -152,6 +152,20 @@ html{color-scheme:dark}
 input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.9}
 input[type=date]{min-height:38px}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="pmo-padrao">
+/* Padrão visual do Portal PMO: mesma fonte, abas em pílula e tema claro/escuro do portal */
+body{font-family:Manrope,"Segoe UI",system-ui,sans-serif}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px}
+.tab{border-bottom:0 !important;border-radius:999px;padding:7px 16px;font-weight:700}
+.tab:hover{background:var(--surface2)}
+.tab.on{background:var(--hi);color:var(--bg)}
+.card{border-radius:18px}
+html.claro{--bg:#F3F5F9;--side:#EEF2F8;--surface:#FFFFFF;--surface2:#E8EDF5;--surface3:#F7F9FC;--line:rgba(12,27,56,.10);--line2:rgba(12,27,56,.20);--text:#1B2740;--muted:#5B6780;--hi:#0C1B38;--teal-l:#2C7A8B;color-scheme:light}
+html.claro body{background:var(--bg);color:var(--text)}
+html.claro select option{background:#fff;color:#1B2740}
+</style>
+<script id="pmo-tema">(function(){function ap(){var c=false;try{c=window.parent&&window.parent!==window&&window.parent.document.documentElement.classList.contains("claro")}catch(e){try{c=localStorage.getItem("projetos_ti_tema")==="claro"}catch(e2){}}if(window.parent===window){try{c=localStorage.getItem("projetos_ti_tema")==="claro"}catch(e3){}}document.documentElement.classList.toggle("claro",!!c)}ap();try{new MutationObserver(ap).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["class"]})}catch(e){window.addEventListener("storage",ap)}})();</script>
 </head>
 <body>
 <div class="wrap">
