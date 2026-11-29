@@ -10248,7 +10248,7 @@ function projEquipe(r){
 function projAcesso(r){
   if (!r) return false;
   const p = perfil();
-  if (p === "admin" || !(r.membros || []).length) return true;
+  if (p === "admin" || p === "viewer" || !(r.membros || []).length) return true; /* visualizador: vê todos os projetos, só leitura */
   const eu = String((sessao && sessao.email) || "").toLowerCase();
   if (!eu) return false;
   if (projEquipe(r).has(eu)) return true;
