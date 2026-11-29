@@ -4490,7 +4490,7 @@ function desenharDepsGantt(r){
   if (!ganttDepsOn) return;
   const base = g.getBoundingClientRect();
   const caixa = tid => {
-    const el = [...g.querySelectorAll(".g-track .g-bar[data-tid], .g-track .g-mile[data-tid]")].find(e => e.dataset.tid === tid);
+    const el = [...g.querySelectorAll(".g-track .g-bar[data-tid], .g-track .g-mile[data-tid], .g-track .g-nodate[data-tid]")].find(e => e.dataset.tid === tid);
     if (!el) return null;
     const b = el.getBoundingClientRect();
     return {x1: b.left - base.left, x2: b.right - base.left, y: b.top - base.top + b.height / 2, top: b.top - base.top, bot: b.bottom - base.top};
