@@ -1654,8 +1654,12 @@ tbody tr:last-child td{border-bottom:0}
 .ccard.conc .cc-acts{display:flex;flex-wrap:wrap;gap:6px}
 .cc-feito{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;font-size:12px;background:color-mix(in srgb,var(--st5) 16%,var(--surface3));color:var(--text)}
 .cc-feito span{flex:1;color:var(--muted)}
-body.frame-fit main{padding-bottom:0}
-body.frame-fit{overflow:hidden}
+/* Alocação e Orçamentos: a tela vai até a borda direita e o fim da janela; a única barra de rolagem fica na borda da janela */
+.shell{overflow-x:clip}
+body.frame-fit main{padding-right:0;padding-bottom:0;max-width:none}
+body.frame-fit .topbar{padding-right:32px}
+body.frame-fit #v-alocacao>:not(iframe),body.frame-fit #v-orcamentos>:not(iframe){margin-right:32px}
+body.frame-fit #v-alocacao .aloc-fr,body.frame-fit #v-orcamentos .aloc-fr{border-radius:16px 0 0 0}
 </style>
 </head>
 <body>
@@ -3363,7 +3367,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1795968095"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1795968663"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -3678,7 +3682,8 @@ function molduraAjustar(){
   if (!vis) return;
   const fr = vis.querySelector("iframe.aloc-fr"); if (!fr) return;
   const top = fr.getBoundingClientRect().top;
-  fr.style.height = Math.max(360, Math.floor((window.innerHeight - top - 10) / uiZ())) + "px";
+  fr.style.height = Math.max(360, Math.floor((window.innerHeight - top) / uiZ()) - 1) + "px";
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
 }
 window.addEventListener("resize", () => molduraAjustar());
 document.addEventListener("load", e => { if (e.target && e.target.matches && e.target.matches("iframe.aloc-fr")) molduraAjustar(); }, true);
