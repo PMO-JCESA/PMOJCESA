@@ -251,6 +251,8 @@ table.editgrid td{padding:5px 5px}
 table.editgrid input,table.editgrid select{width:100%;min-width:130px;padding:6px 8px;font-size:13px}
 table.editgrid input.id{min-width:64px;width:70px;color:var(--muted)}
 table.editgrid input.wide{min-width:260px}
+table.editgrid input[type="date"]{min-width:150px;color-scheme:dark}
+:root.claro table.editgrid input[type="date"]{color-scheme:light}
 table.editgrid input.url{min-width:220px}
 input.ro,textarea.ro,select.ro{color:var(--muted) !important;background:transparent !important}
 .del{color:#FF7A9A;border:none;background:none;cursor:pointer;font-size:15px;padding:2px 6px;border-radius:6px}
@@ -10153,6 +10155,7 @@ function renderBaseProjetos(){
       if (c === "Fase") return `<td>${faseSelectHtml(r[c], `data-i="${i}" data-c="Fase"`)}</td>`;
       if (LISTAS[c]) return `<td>${listaSelectHtml(c, r[c], `data-i="${i}" data-c="${esc(c)}"`)}</td>`;
       if (CAD_CAMPO[c]) return `<td>${cadSelectHtml(CAD_CAMPO[c], r[c], `data-i="${i}" data-c="${esc(c)}"`)}</td>`;
+      if (DATE_COLS.includes(c) && (!r[c] || /^\d{4}-\d{2}-\d{2}$/.test(r[c]))) return `<td><input type="date" data-i="${i}" data-c="${esc(c)}" value="${esc(r[c] || "")}"></td>`;
       const cls = TEXT_WIDE.includes(c) ? "wide" : "";
       const dica = DATE_COLS.includes(c) ? ` placeholder="AAAA-MM-DD ou DD/MM/AAAA"` : "";
       return `<td><input class="${cls}" data-i="${i}" data-c="${esc(c)}" value="${esc(r[c])}"${dica}></td>`;
