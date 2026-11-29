@@ -2945,7 +2945,7 @@ $("loginForm").addEventListener("submit", async e => {
   let nova;
   if (p === "admin") {
     if (!senhaAdminOk(senha)) return erro("Senha incorreta.");
-    nova = {perfil: "admin", nome: "Administrador", email: ""};
+    nova = {perfil: "admin", nome: "Administrador", email: "alisson.santos@jcesa.com.br"}; /* e-mail do administrador (responsável ao salvar) */
   } else if (p === "gp") {
     const g = cadastros.gerentes.find(x => (x.email || "").toLowerCase() === email);
     if (!email) return erro("Informe o seu e-mail.");
@@ -7119,10 +7119,9 @@ function flxFecharCard(r, cod){
 }
 /* Responsável do card encerrado pelo documento: quem salvou (e-mail do cadastro; se não houver, o nome) */
 function flxRespAtual(){
-  const em = (typeof sessao !== "undefined" && sessao && sessao.email) || "";
-  if (em) return String(em).trim().toLowerCase();
-  const c = [...cadastros.gerentes, ...cadastros.solicitantes].find(x => x.nome === autor && x.email);
-  return c ? String(c.email).trim().toLowerCase() : String(autor || "");
+  /* e-mail de quem salvou: sessão (GP/responsável) ou conta Microsoft conectada (Administrador) */
+  const em = (sessao && sessao.email) || (typeof spSt !== "undefined" && spSt.conta) || "";
+  return String(em).trim().toLowerCase();
 }
 /* Início padrão de um documento: o dia em que o documento anterior da sequência foi encerrado (ou hoje) */
 function flxInicioPadrao(r, t){
@@ -7136,7 +7135,7 @@ function flxEncerrarDoc(r, t, cod){
   if (!t.inicio) t.inicio = flxInicioPadrao(r, t);
   if (!t.fimReal) t.fimReal = hojeISO();
   if (t.inicio > t.fimReal) t.inicio = t.fimReal;
-  t.responsavel = flxRespAtual(); /* sempre quem salvou o documento */
+  { const rs = flxRespAtual(); if (rs) t.responsavel = rs; } /* sempre quem salvou o documento (e-mail) */
   if (t.bucket !== "concluido") { setBucket(t, "concluido"); registrar(r, `Card "${t.nome}" concluído pelo documento ${cod || t.doc}`); }
   const i = r.tarefas.indexOf(t);
   const prox = r.tarefas.slice(i + 1).find(x => x.doc && x.bucket !== "concluido");
@@ -7852,6 +7851,8 @@ async function flxPaAbrir(ctx, pidForce, estado, nome){
   const unico = /^(evid|aprov):/.test(ctx), salvar = /^salvar:/.test(ctx);
   if (!r) return;
   flxPa = {ctx, pid, unico, salvar, nome, estado, base: [], caminho: [], itens: [], sel: {}, fixa: false, erro: ""};
+  /* Ao salvar um documento, o seletor já abre na pasta do projeto (como no envio de arquivos) */
+  if (salvar && r) { try { if (r.pastaSp) flxPa.caminho = r.pastaSp.split("/"); else { const achou = await flxPaAcharPasta(r); flxPa.base = []; flxPa.caminho = achou || []; } } catch (er) {} }
   await flxPaRender();
 }
 document.addEventListener("click", async e => {
