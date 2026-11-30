@@ -911,6 +911,22 @@ async function fBaixarPdf(){
   toast("Gerando o PDF…");
   try{const doc=await fGerarPdf();doc.save(fArq()+".pdf");toast("PDF gerado.");}catch(e){toast("Não foi possível gerar o PDF: "+(e.message||e));}
 }
+/* corpo do e-mail da FTE: parágrafos de verdade (o Outlook ignora quebras de linha soltas) e o resumo em quadro */
+function fMailHtml(corpo,R,tot,mes){
+  const par=String(corpo||"").replace(/\r/g,"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const kpi=(v,r,c,ult)=>`<td width="25%" style="padding:12px 8px;text-align:center;${ult?"":"border-right:1px solid #E3E8F1;"}"><div style="font-size:20px;font-weight:800;color:${c}">${v}</div><div style="font-size:11px;color:#5B6780;text-transform:uppercase;letter-spacing:.06em;margin-top:2px">${r}</div></td>`;
+  const pcx=v=>tot?` <span style="font-size:12px;font-weight:600;color:#5B6780">(${pc(v/tot)})</span>`:"";
+  const miolo=par.map(p=>{
+    if(/^Resumo:/i.test(p))return `<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E3E8F1;border-radius:10px;margin:2px 0 16px;border-collapse:separate;background:#F7F9FC"><tr>${kpi(R.pessoas,"Pessoas","#0C1B38")}${kpi(fte(tot),"FTE total","#0C1B38")}${kpi(fte(R.capex)+pcx(R.capex),"CAPEX","#2C7A8B")}${kpi(fte(R.opex)+pcx(R.opex),"OPEX","#A8642A",true)}</tr></table>`;
+    return `<p style="margin:0 0 14px">${esc(p).replace(/\n/g,"<br>")}</p>`;
+  }).join("");
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#F3F5F9"><table width="100%" cellpadding="0" cellspacing="0" style="background:#F3F5F9"><tr><td align="center" style="padding:20px 10px">
+  <table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#FFFFFF;border:1px solid #E3E8F1;border-radius:12px;font-family:'Segoe UI',Arial,sans-serif;color:#1B2740;font-size:14px;line-height:1.55">
+  <tr><td style="background:#0C1B38;padding:18px 24px;border-bottom:3px solid #ED174F;border-radius:12px 12px 0 0"><div style="font-size:11px;font-weight:700;letter-spacing:.12em;color:#FF8FAA;text-transform:uppercase">JCE SA · PMO · Tecnologia da Informação</div><div style="font-size:20px;font-weight:800;color:#FFFFFF;margin-top:4px">Alocação FTE · ${esc(mes)}</div></td></tr>
+  <tr><td style="padding:22px 24px 6px">${miolo}</td></tr>
+  <tr><td style="padding:0 24px 20px"><div style="font-size:12px;color:#5B6780;border-top:1px solid #E3E8F1;padding-top:10px">Anexos: ${esc(fArq())}.pdf e ${esc(fArq())}.xlsx</div></td></tr>
+  </table></td></tr></table></body></html>`;
+}
 async function fMandar(btn){
   if(!API){toast("Abra esta página pelo portal para enviar.");return;}
   const para=$("fPara").value.split(/[;,\s]+/).filter(x=>/@/.test(x));
@@ -928,7 +944,7 @@ async function fMandar(btn){
     const xls=await API.xlsxBase64(fPlanilhas());
     btn.textContent="Enviando…";
     const corpo=$("fMsg").value;
-    const r=await API.enviarEmail({para,cc,assunto:$("fAss").value,html:`<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1B2740;white-space:pre-wrap">${esc(corpo)}</div>`,
+    const r=await API.enviarEmail({para,cc,assunto:$("fAss").value,html:fMailHtml(corpo,RR,RR.capex+RR.opex,`${MESES_F[F.m]}/${FTE.ano}`),
       anexos:[{nome:fArq()+".pdf",tipo:"application/pdf",b64:pdfB64},{nome:fArq()+".xlsx",tipo:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",b64:xls}]});
     if(!r||!r.ok)throw new Error((r&&r.erro)||"o Outlook recusou o envio");
     FTE.enviado[F.m]=agora().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});fSalvar();
