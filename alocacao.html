@@ -200,6 +200,12 @@ html.claro select option{background:#fff;color:#1B2740}
 .pmo-nav [data-t="heat"],.pmo-nav [data-mod="heat"]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M16%203v4M8%203v4M3%2011h18%22/%3E%3C/svg%3E")}
 .pmo-nav [data-t="proj"],.pmo-nav [data-mod="proj"]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%207a2%202%200%200%201%202-2h4l2%202h8a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%22/%3E%3C/svg%3E")}
 .wrap{max-width:none !important;margin:0 !important;padding-left:20px !important;padding-right:28px !important}
+.ctl .ctl-ch{display:flex;flex-wrap:wrap;gap:6px}
+.ctl-p{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line2)}
+.ctl-p b{font-weight:800;opacity:.85}
+.ctl-p.ok{background:rgba(79,163,107,.16);color:#7FD39A;border-color:rgba(79,163,107,.35)}
+.ctl-p.pend{background:rgba(217,162,59,.16);color:#F0C46E;border-color:rgba(217,162,59,.35)}
+html.claro .ctl-p.ok{color:#1D5C35}html.claro .ctl-p.pend{color:#6B4A0C}
 </style>
 <script id="pmo-tema">(function(){function ap(){var c=false;try{c=window.parent&&window.parent!==window&&window.parent.document.documentElement.classList.contains("claro")}catch(e){try{c=localStorage.getItem("projetos_ti_tema")==="claro"}catch(e2){}}if(window.parent===window){try{c=localStorage.getItem("projetos_ti_tema")==="claro"}catch(e3){}}document.documentElement.classList.toggle("claro",!!c)}ap();try{new MutationObserver(ap).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["class"]})}catch(e){window.addEventListener("storage",ap)}})();</script>
 <script id="pmo-nav-js">document.addEventListener("DOMContentLoaded",function(){
@@ -737,7 +743,102 @@ function fResumo(m){
   fTime().forEach(n=>{const l=fLinhas(m,n),t=fTot(m,n);if(!l.length){r.sem.push(n);return;}r.pessoas++;if(!(FTE.pessoas[n].forn||"").trim())r.semForn.push(n);if(!FTE.pessoas[n].reg)r.semReg.push(n);l.forEach(x=>{if(x[1]==="OPEX")r.opex+=x[2];else r.capex+=x[2];});if(!fOk(t))r.pend.push(n);});
   return r;
 }
+/* ===== Planilha Controle - TI (mesmos arquivos do Orçamentos TI, um por ano): lançamentos do mês para vincular aos projetos CAPEX ===== */
+const ORC=(()=>{try{return parent&&parent!==window&&parent.ORC_API?parent.ORC_API:null;}catch(e){return null;}})();
+const CTL={estado:"",erro:"",linhas:[]};
+const ctlP2=n=>String(n).padStart(2,"0");
+const ctlBrl=v=>"R$ "+(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ctlIso=d=>{const x=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d||"");return x&&+x[2]>0?`${x[3]}-${x[2]}-${x[1]}`:"";};
+function ctlDt(v){if(v==null||v==="")return "";if(typeof v==="number"){if(v<20000||v>80000)return String(v);const d=new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));return `${ctlP2(d.getUTCDate())}/${ctlP2(d.getUTCMonth()+1)}/${d.getUTCFullYear()}`;}
+  const t=String(v).trim(),x=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/.exec(t);return x?`${ctlP2(x[1])}/${ctlP2(x[2])}/${x[3].length===2?"20"+x[3]:x[3]}`:t;}
+function ctlNum(v){if(typeof v==="number")return v;const t=String(v||"").replace(/R\$|\s/g,"");if(!t||t==="-")return null;const n=+(/,\d{1,2}$/.test(t)?t.replace(/\./g,"").replace(",","."):t.replace(/,/g,""));return isFinite(n)?n:null;}
+const ctlTxt=v=>v==null?"":String(v).trim();
+const CTL_COLS=[["forn",h=>h==="fornecedor"],["emis",h=>h.startsWith("emiss")],["venc",h=>h.startsWith("venc")],["emp",h=>h.startsWith("empresa")],["serv",h=>h.startsWith("servi")],["sc",h=>h==="sc"],["ped",h=>h.startsWith("pedido")],["valor",h=>h.startsWith("valor")],["nf",h=>h.startsWith("nf")],["envio",h=>h.startsWith("envio")],["proj",h=>h.startsWith("projeto")],["tipo",h=>/despesa|capex|opex/.test(h)],["obs",h=>h.startsWith("observ")]];
+function ctlLerAba(linhas,ano,mesAba){
+  const hi=linhas.slice(0,8).findIndex(l=>(l||[]).some(c=>semAc(ctlTxt(c))==="fornecedor"));if(hi<0)return [];
+  const cab=linhas[hi].map(c=>semAc(ctlTxt(c)).replace(/\s+/g," ")),ix={};
+  CTL_COLS.forEach(([k,f])=>{const i=cab.findIndex(f);if(i>=0)ix[k]=i;});
+  const g=(l,k)=>ix[k]==null?"":l[ix[k]];const out=[];
+  linhas.slice(hi+1).forEach(l=>{
+    const forn=ctlTxt(g(l,"forn")),valor=ctlNum(g(l,"valor"));if(!forn||valor==null||/^total/i.test(forn))return;
+    let nf=ctlTxt(g(l,"nf"));if(ix.nf==null){const o=ctlTxt(g(l,"obs"));nf=(/(NF|Fatura)[^;,]*/i.exec(o)||[""])[0];}
+    const pj=ctlTxt(g(l,"proj")),tp=ctlTxt(g(l,"tipo"));
+    out.push({forn,emis:ctlDt(g(l,"emis")),venc:ctlDt(g(l,"venc")),sc:ctlTxt(g(l,"sc")),ped:ctlTxt(g(l,"ped")),valor,nf,envio:ctlDt(g(l,"envio")),proj:pj&&pj!=="*"?pj:"Sem projeto",tipo:ix.tipo!=null?(/capex/i.test(tp)?"Capex":"Opex"):"Opex",mesAba});
+  });
+  return out;
+}
+async function ctlCarregar(forcar){
+  if(!ORC){CTL.estado="erro";CTL.erro="abra esta página pelo portal";return;}
+  if(CTL.estado==="lendo")return;CTL.estado="lendo";
+  const ano=+FTE.ano;
+  try{
+    const res=await ORC.planilhas([ano],(nome,a)=>a>=2026?/^geral/i.test(nome.trim()):/^\s*(\d{1,2})\s*-/.test(nome),!!forcar);
+    const r=res[ano];if(!r||r.erro)throw new Error((r&&r.erro)||"planilha não lida");
+    let lst=[];r.abas.forEach(ab=>{const mm=/^\s*(\d{1,2})\s*-/.exec(ab.nome);lst=lst.concat(ctlLerAba(ab.linhas,ano,ano>=2026?0:(mm?+mm[1]:0)));});
+    lst.forEach(x=>{const en=ctlIso(x.envio),em=ctlIso(x.emis);x.iEn=en;x.iEm=em;x.mRef=x.mesAba?`${ano}-${ctlP2(x.mesAba)}`:((en||em).slice(0,7).startsWith(String(ano))?(en||em).slice(0,7):"");});
+    CTL.linhas=lst;CTL.estado="ok";CTL.erro="";
+  }catch(e){CTL.estado="erro";CTL.erro=e.message||String(e);}
+  if($("mFte")&&!$("mFte").hidden)renderFte();
+}
+const ctlMesChave=m=>`${FTE.ano}-${ctlP2(m+1)}`;
+const ctlCapexMes=m=>CTL.linhas.filter(x=>x.mRef===ctlMesChave(m)&&x.tipo==="Capex").sort((a,b)=>(a.iEn||a.iEm||"").localeCompare(b.iEn||b.iEm||"")||a.forn.localeCompare(b.forn,"pt-BR"));
+function ctlProjetosMes(m){const g={};ctlCapexMes(m).forEach(x=>{const k=x.proj;g[k]=g[k]||{v:0,n:0};g[k].v+=x.valor;g[k].n++;});return g;}
+const ctlNorm=s=>semAc(s).replace(/[^a-z0-9]/g,"");
+const ctlCasa=(a,b)=>{const x=ctlNorm(a),y=ctlNorm(b);if(!x||!y)return false;if(x===y)return true;
+  if(x.length>=4&&y.length>=4)return x.includes(y)||y.includes(x);
+  const pal=t=>" "+semAc(t).replace(/[^a-z0-9]+/g," ").trim()+" ",curto=x.length<y.length?a:b,longo=x.length<y.length?b:a;return pal(longo).includes(pal(curto));};
+const fCapexAlocados=m=>[...new Set(fTime().flatMap(n=>fLinhas(m,n).filter(x=>x[1]==="CAPEX"&&x[0].trim()).map(x=>x[0].trim())))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+function ctlPainelHtml(m){
+  if(!ORC)return "";
+  const mesTxt=`${MESES_F[m].toLowerCase()}/${FTE.ano}`,tit=`Projetos com lançamento CAPEX em ${mesTxt} · planilha Controle – TI`;
+  if(!CTL.estado||CTL.estado==="lendo")return `<div class="alerts ctl"><h3>${tit}</h3><p class="sub" style="margin:0">Lendo a planilha no SharePoint…</p></div>`;
+  if(CTL.estado==="erro")return `<div class="alerts ctl"><h3>${tit}</h3><p class="sub" style="margin:0">Não foi possível ler a planilha: ${esc(CTL.erro)}. <button class="btn sm" data-ctl-atu>Tentar de novo</button></p></div>`;
+  const g=ctlProjetosMes(m),ks=Object.keys(g).sort((a,b)=>g[b].v-g[a].v),aloc=fCapexAlocados(m);
+  const tem=k=>aloc.some(a=>ctlCasa(a,k)),semL=aloc.filter(a=>!ks.some(k=>ctlCasa(a,k)));
+  const tot=ks.reduce((a,k)=>a+g[k].v,0);
+  return `<div class="alerts ctl"><h3>${tit} <button class="btn sm" data-ctl-atu style="margin-left:8px">Atualizar</button></h3>
+    ${ks.length?`<p class="sub" style="margin:0 0 8px">${ctlCapexMes(m).length} lançamento(s) · ${ctlBrl(tot)}. Ao escolher CAPEX numa linha, a lista de produtos traz primeiro estes projetos. Verde: já tem gente alocada · amarelo: ninguém alocado ainda.</p>
+      <div class="ctl-ch">${ks.map(k=>`<span class="ctl-p ${tem(k)?"ok":"pend"}" title="${g[k].n} lançamento(s)">${esc(k)} <b>${ctlBrl(g[k].v)}</b></span>`).join("")}</div>`
+      :`<p class="sub" style="margin:0">Nenhum lançamento CAPEX com envio em ${mesTxt} na planilha.</p>`}
+    ${semL.length?`<p class="sub" style="margin:8px 0 0">Alocados em CAPEX sem lançamento no mês: <b>${semL.map(esc).join(", ")}</b>.</p>`:""}</div>`;
+}
+function ctlDatalist(m){
+  const g=ctlProjetosMes(m),ks=Object.keys(g).sort((a,b)=>g[b].v-g[a].v);
+  const resto=fProdutos().filter(p=>!ks.some(k=>ctlNorm(k)===ctlNorm(p)));
+  return ks.map(k=>`<option value="${esc(k)}" label="Lançado em ${MESES_F[m].slice(0,3).toLowerCase()}: ${ctlBrl(g[k].v)}">`).join("")+resto.map(p=>`<option value="${esc(p)}">`).join("");
+}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-ctl-atu]")){CTL.estado="";ctlCarregar(true);renderFte();}});
+/* tabelas do relatório (e-mail): alocação de recursos e projetos/lançamentos do mês */
+function fAlocTabelaMail(m){
+  const th=`style="text-align:left;padding:7px 8px;background:#E8EDF5;color:#0C1B38;font-size:11px;text-transform:uppercase;letter-spacing:.05em"`;
+  let linhas="";
+  ["PJ","CLT",""].forEach(rg=>{const ns=fTime().filter(n=>(FTE.pessoas[n].reg||"")===rg&&fLinhas(m,n).length);if(!ns.length)return;
+    linhas+=`<tr><td colspan="3" style="padding:8px;background:#0C1B38;color:#fff;font-weight:700;font-size:12px">${rg||"Regime não informado"}</td></tr>`;
+    ns.forEach(n=>{linhas+=`<tr><td colspan="3" style="padding:7px 8px 3px;font-weight:700;border-top:1px solid #E3E8F1">${esc(n)}</td></tr>`+fLinhas(m,n).filter(x=>x[0].trim()&&x[2]>0).sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(x=>`<tr><td style="padding:2px 8px 2px 20px;color:#33405A">${esc(x[0])}</td><td style="padding:2px 8px;text-align:right">${x[1]==="CAPEX"?pc(x[2]):""}</td><td style="padding:2px 8px;text-align:right">${x[1]==="OPEX"?pc(x[2]):""}</td></tr>`).join("");});});
+  return `<p style="margin:16px 0 6px;font-weight:800;color:#0C1B38">Alocação de recursos</p><table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E3E8F1;border-collapse:collapse;font-size:12.5px;margin-bottom:14px"><tr><th ${th}>Pessoa · projeto</th><th ${th.replace("left","right")}>CAPEX</th><th ${th.replace("left","right")}>OPEX</th></tr>${linhas}</table>`;
+}
+function fLancTabelaMail(m){
+  if(CTL.estado!=="ok")return "";
+  const l=ctlCapexMes(m);if(!l.length)return "";
+  const th=t=>`<th style="text-align:${t==="Valor"?"right":"left"};padding:6px;background:#E8EDF5;color:#0C1B38;font-size:10.5px;text-transform:uppercase;white-space:nowrap">${t}</th>`;
+  const td=(v,x)=>`<td style="padding:5px 6px;border-top:1px solid #E3E8F1;${x||""}">${v}</td>`;
+  const tot=l.reduce((a,x)=>a+x.valor,0);
+  return `<p style="margin:16px 0 6px;font-weight:800;color:#0C1B38">Projetos / Lançamentos · ${MESES_F[m].toLowerCase()}/${FTE.ano}</p><table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E3E8F1;border-collapse:collapse;font-size:11.5px;margin-bottom:14px"><tr>${["Fornecedor","Emissão Doc.","Vencimento","SC","Pedido","Valor","NF/Fatura","Envio","Projeto"].map(th).join("")}</tr>
+    ${l.map(x=>`<tr>${td(esc(x.forn))}${td(esc(x.emis),"white-space:nowrap")}${td(esc(x.venc),"white-space:nowrap")}${td(esc(x.sc))}${td(esc(x.ped))}${td(ctlBrl(x.valor),"text-align:right;white-space:nowrap")}${td(esc(x.nf))}${td(esc(x.envio),"white-space:nowrap")}${td(esc(x.proj))}</tr>`).join("")}
+    <tr>${td("<b>Total</b>")}${td("")}${td("")}${td("")}${td("")}${td(`<b>${ctlBrl(tot)}</b>`,"text-align:right;white-space:nowrap")}${td("")}${td("")}${td(`<b>${l.length} lançamento(s)</b>`)}</tr></table>`;
+}
+function fPdfLancPg(m,cab,rod,pg){
+  if(CTL.estado!=="ok")return "";
+  const l=ctlCapexMes(m);if(!l.length)return "";
+  const tot=l.reduce((a,x)=>a+x.valor,0);
+  return `<div class="pg">${cab("Projetos / Lançamentos CAPEX · "+MESES_F[m]+"/"+FTE.ano,"Planilha Controle – TI · lançamentos com envio no mês")}
+    <table><thead><tr><th>Fornecedor</th><th>Emissão</th><th>Vencimento</th><th>SC</th><th>Pedido</th><th class="n">Valor</th><th>NF/Fatura</th><th>Envio</th><th>Projeto</th></tr></thead><tbody>
+    ${l.map(x=>`<tr><td>${esc(x.forn)}</td><td>${esc(x.emis)}</td><td>${esc(x.venc)}</td><td>${esc(x.sc)}</td><td>${esc(x.ped)}</td><td class="n">${ctlBrl(x.valor)}</td><td>${esc(x.nf)}</td><td>${esc(x.envio)}</td><td>${esc(x.proj)}</td></tr>`).join("")}
+    <tr class="tg"><td>Total · ${l.length} lançamento(s)</td><td></td><td></td><td></td><td></td><td class="n">${ctlBrl(tot)}</td><td></td><td></td><td></td></tr></tbody></table>
+    ${rod(pg)}</div>`;
+}
 function renderFte(){
+  if(!CTL.estado&&ORC)ctlCarregar(false);
   const m=F.m,R=fResumo(m),tot=R.capex+R.opex,env=F.enviado[m];
   const nomes=fTime().filter(n=>(!F.busca||(n+" "+(FTE.pessoas[n].forn||"")).toLowerCase().includes(F.busca.toLowerCase()))&&(!F.reg||FTE.pessoas[n].reg===F.reg)&&(!F.pend||R.pend.includes(n)||R.sem.includes(n)));
   const regs=["PJ","CLT",""];
@@ -766,9 +867,10 @@ function renderFte(){
     <div class="kpi ${R.pend.length?"warn":"ok"}"><small>Pendências</small><b>${R.pend.length}</b><span>${R.pend.length?"pessoa(s) com total diferente de 100%":"todos fecham 100%"}${R.sem.length?` · ${R.sem.length} sem alocação`:""}</span></div>
   </div>
   ${R.pend.length||R.sem.length||R.semForn.length||R.semReg.length?`<div class="alerts"><h3>Antes de enviar</h3><ul>${R.pend.map(n=>`<li><i class="dot" style="background:var(--sobre)"></i><span><b>${esc(n)}</b> soma ${pc(fTot(m,n))}: ajuste para fechar 100%.</span></li>`).join("")}${R.semReg.length?`<li><i class="dot" style="background:var(--sobre)"></i><span>Regime (CLT ou PJ) não informado: <b>${R.semReg.map(esc).join(", ")}</b>.</span></li>`:""}${R.semForn.length?`<li><i class="dot" style="background:var(--amber)"></i><span>Sem razão social preenchida: <b>${R.semForn.map(esc).join(", ")}</b>. No PDF a coluna Fornecedor fica em branco.</span></li>`:""}${R.sem.length?`<li><i class="dot" style="background:var(--amber)"></i><span>Sem alocação em ${MESES_F[m].toLowerCase()}: <b>${R.sem.map(esc).join(", ")}</b>. Ficam fora do PDF. Se ainda fazem parte do time, use "Copiar do mês anterior" ou adicione os produtos.</span></li>`:""}</ul></div>`:""}
+  ${ctlPainelHtml(m)}
   ${(()=>{const fo=fForaCad();return fo.length?`<div class="alerts"><h3>Histórico de quem não está no cadastro</h3><ul><li><i class="dot" style="background:var(--amber)"></i><span>A planilha tem histórico de <b>${fo.map(esc).join(", ")}</b>, mas essas pessoas não estão no Cadastro de pessoas com departamento Tecnologia. Elas não aparecem aqui nem entram no PDF e no Excel. Para incluir, cadastre a pessoa com departamento Tecnologia (o nome do cadastro precisa conter o nome usado na planilha, ex.: "Itamar" → "José Itamar"): o histórico dela é puxado sozinho.</span></li></ul></div>`:"";})()}
   ${cards||`<div class="card" style="padding:20px">Nenhuma pessoa com esses filtros.</div>`}
-  <datalist id="fProds">${fProdutos().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>`;
+  <datalist id="fProds">${fProdutos().map(p=>`<option value="${esc(p)}">`).join("")}</datalist><datalist id="fProdsCapex">${ctlDatalist(m)}</datalist>`;
 }
 function fCardHtml(m,n){
   const p=FTE.pessoas[n],l=fLinhas(m,n),t=fTot(m,n),cls=!l.length?"zero":fOk(t)?"ok":"no";
@@ -779,7 +881,7 @@ function fCardHtml(m,n){
       <select data-freg="${esc(n)}" title="Regime">${p.reg?"":`<option value="" selected>Regime?</option>`}<option ${p.reg==="PJ"?"selected":""}>PJ</option><option ${p.reg==="CLT"?"selected":""}>CLT</option></select>
       <span class="tot ${cls}">${l.length?pc(t):"0%"}</span></div>
     <input class="fp-forn" data-fforn="${esc(n)}" value="${esc(p.forn||"")}" placeholder="${p.reg==="CLT"?"Razão social (CLT): nome completo do colaborador":"Razão social do fornecedor (PJ)"}" title="${p.reg==="CLT"?"Razão social (CLT)":"Razão social (PJ)"}">
-    ${l.map((x,i)=>`<div class="fl"><input list="fProds" data-fprod="${i}" value="${esc(x[0])}" placeholder="Produto ou projeto"><select data-fcx="${i}"><option ${x[1]==="CAPEX"?"selected":""}>CAPEX</option><option ${x[1]==="OPEX"?"selected":""}>OPEX</option></select><input type="number" min="0" max="100" step="5" data-fpct="${i}" value="${Math.round(x[2]*1000)/10}" title="% de dedicação"><button class="rm" data-frm="${i}" title="Remover">✕</button></div>`).join("")}
+    ${l.map((x,i)=>`<div class="fl"><input list="${x[1]==="CAPEX"?"fProdsCapex":"fProds"}" data-fprod="${i}" value="${esc(x[0])}" placeholder="Produto ou projeto"><select data-fcx="${i}"><option ${x[1]==="CAPEX"?"selected":""}>CAPEX</option><option ${x[1]==="OPEX"?"selected":""}>OPEX</option></select><input type="number" min="0" max="100" step="5" data-fpct="${i}" value="${Math.round(x[2]*1000)/10}" title="% de dedicação"><button class="rm" data-frm="${i}" title="Remover">✕</button></div>`).join("")}
     <div class="fq"><button class="btn sm add" data-fadd>+ Produto</button>${["Gestão de Equipe - PMO","Gestão de Equipe - Sustentação","Férias"].filter(g=>!l.some(x=>x[0]===g)).map(g=>`<button class="btn sm" data-fgest="${esc(g)}">+ ${esc(g)}</button>`).join("")}</div>
   </div>`;
 }
@@ -833,6 +935,7 @@ function fPdfHtml(m){
   <div class="pg">${cab("% Alocação no ano · janeiro a "+MESES_F[m].toLowerCase()+"/"+FTE.ano,"Por pessoa, CAPEX/OPEX e produto, mês a mês")}
     <table><thead><tr><th>Pessoa · Produto</th>${mesesAte.map(mm=>`<th class="n">${MESES_F[mm].slice(0,3)}</th>`).join("")}<th class="n">FTE·mês</th></tr></thead><tbody>${anoRows}</tbody></table>
     ${rod(4)}</div>
+  ${fPdfLancPg(m,cab,rod,5)}
   </body></html>`;
 }
 function fModalPdf(){
@@ -848,7 +951,7 @@ function fModalMail(){
     ${R.pend.length?`<p class="hint" style="color:#ff8fa8">Atenção: ${R.pend.length} pessoa(s) não fecham 100% (${R.pend.join(", ")}). Ajuste antes de enviar.</p>`:""}
     <div class="mail-f"><label class="f" style="margin:0">Para</label><input type="text" id="fPara" value="${esc(F.para)}" title="Separe vários e-mails com ponto e vírgula">
     <label class="f" style="margin:0">Cc</label><input type="text" id="fCc" value="${esc(FTE.cc!=null?FTE.cc:(API?API.pmoEmail():"alisson.santos@jcesa.com.br"))}" placeholder="e-mails em cópia, separados por ponto e vírgula" title="Pessoas em cópia. Separe vários e-mails com ponto e vírgula. O portal guarda a lista para os próximos envios.">
-    <label class="f" style="margin:0">Assunto</label><input type="text" id="fAss" value="Alocação FTE · Tecnologia · ${mes}"></div>
+    <label class="f" style="margin:0">Assunto</label><input type="text" id="fAss" value="Capex NTA - ${MESES_F[F.m].slice(0,3)}'${String(FTE.ano).slice(2)}"></div>
     <label class="f">Mensagem</label>
     <textarea id="fMsg" style="width:100%;min-height:150px;background:var(--surface3);border:1px solid var(--line2);border-radius:9px;padding:10px;color:var(--text);font:inherit">Olá, equipe de Contabilidade.
 
@@ -856,7 +959,7 @@ Segue a alocação FTE do time de Tecnologia referente a ${mes}.
 
 Resumo: ${R.pessoas} pessoas · ${fte(tot)} FTE · CAPEX ${fte(R.capex)} (${tot?pc(R.capex/tot):"—"}) · OPEX ${fte(R.opex)} (${tot?pc(R.opex/tot):"—"}).
 
-O PDF anexo traz o mapa por pessoa e produto, o resumo por produto, o detalhado e o acumulado do ano. A planilha segue anexa no mesmo formato.
+Acima estão a alocação de recursos e os projetos/lançamentos CAPEX do mês (planilha Controle – TI). O PDF anexo traz o mapa por pessoa e produto, o resumo por produto, o detalhado, o acumulado do ano e os lançamentos; a planilha segue anexa no mesmo formato.
 
 Qualquer dúvida, fico à disposição.
 PMO · Tecnologia da Informação</textarea>
@@ -872,7 +975,9 @@ function fPlanilhas(){
   const ano=[["Pessoa","Capex/Opex","Produto",...ms.map(mm=>`${String(mm+1).padStart(2,"0")}.${MESES_F[mm].slice(0,3)}`),"Total Geral"]];
   fTime().forEach(n=>{const ch={};ms.forEach(mm=>fLinhas(mm,n).forEach(x=>{const k=x[1]+"|"+x[0].trim();ch[k]=ch[k]||Array(F.m+1).fill("");ch[k][mm]=(+ch[k][mm]||0)+x[2];}));
     Object.keys(ch).sort().forEach(k=>ano.push([n,k.split("|")[0],k.split("|")[1],...ch[k],ch[k].reduce((a,b)=>a+(+b||0),0)]));});
-  return [{nome:"Detalhado",linhas:det,pct:[7]},{nome:"MAPA FTE",linhas:mapa,pct:[4,5]},{nome:"%Alocação",linhas:ano,pct:ms.map(x=>x+3).concat(F.m+3)}];
+  const abas=[{nome:"Detalhado",linhas:det,pct:[7]},{nome:"MAPA FTE",linhas:mapa,pct:[4,5]},{nome:"%Alocação",linhas:ano,pct:ms.map(x=>x+3).concat(F.m+3)}];
+  if(CTL.estado==="ok"){const lc=ctlCapexMes(F.m);if(lc.length)abas.push({nome:"Lançamentos CAPEX",linhas:[["Fornecedor","Emissão Doc.","Vencimento","SC","Pedido","Valor","NF/Fatura","Envio","Projeto"],...lc.map(x=>[x.forn,x.emis,x.venc,x.sc,x.ped,x.valor,x.nf,x.envio,x.proj])]});}
+  return abas;
 }
 const fArq=()=>`Alocacao_FTE_${FTE.ano}-${String(F.m+1).padStart(2,"0")}`;
 async function fCsv(){
@@ -912,17 +1017,19 @@ async function fBaixarPdf(){
   try{const doc=await fGerarPdf();doc.save(fArq()+".pdf");toast("PDF gerado.");}catch(e){toast("Não foi possível gerar o PDF: "+(e.message||e));}
 }
 /* corpo do e-mail da FTE: parágrafos de verdade (o Outlook ignora quebras de linha soltas) e o resumo em quadro */
-function fMailHtml(corpo,R,tot,mes){
+function fMailHtml(corpo,R,tot,mes,m){
   const par=String(corpo||"").replace(/\r/g,"").split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   const kpi=(v,r,c,ult)=>`<td width="25%" style="padding:12px 8px;text-align:center;${ult?"":"border-right:1px solid #E3E8F1;"}"><div style="font-size:20px;font-weight:800;color:${c}">${v}</div><div style="font-size:11px;color:#5B6780;text-transform:uppercase;letter-spacing:.06em;margin-top:2px">${r}</div></td>`;
   const pcx=v=>tot?` <span style="font-size:12px;font-weight:600;color:#5B6780">(${pc(v/tot)})</span>`:"";
-  const miolo=par.map(p=>{
+  let iTab=par.findIndex(p=>/^Resumo:/i.test(p));if(iTab<0)iTab=Math.min(1,par.length-1);
+  const tabelas=m==null?"":fAlocTabelaMail(m)+fLancTabelaMail(m);
+  const miolo=par.map((p,ip)=>(ip===iTab?(q=>q+tabelas):(q=>q))((()=>{
     if(/^Resumo:/i.test(p))return `<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E3E8F1;border-radius:10px;margin:2px 0 16px;border-collapse:separate;background:#F7F9FC"><tr>${kpi(R.pessoas,"Pessoas","#0C1B38")}${kpi(fte(tot),"FTE total","#0C1B38")}${kpi(fte(R.capex)+pcx(R.capex),"CAPEX","#2C7A8B")}${kpi(fte(R.opex)+pcx(R.opex),"OPEX","#A8642A",true)}</tr></table>`;
     return `<p style="margin:0 0 14px">${esc(p).replace(/\n/g,"<br>")}</p>`;
-  }).join("");
+  })())).join("");
   return `<!doctype html><html><body style="margin:0;padding:0;background:#F3F5F9"><table width="100%" cellpadding="0" cellspacing="0" style="background:#F3F5F9"><tr><td align="center" style="padding:20px 10px">
   <table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#FFFFFF;border:1px solid #E3E8F1;border-radius:12px;font-family:'Segoe UI',Arial,sans-serif;color:#1B2740;font-size:14px;line-height:1.55">
-  <tr><td style="background:#0C1B38;padding:18px 24px;border-bottom:3px solid #ED174F;border-radius:12px 12px 0 0"><div style="font-size:11px;font-weight:700;letter-spacing:.12em;color:#FF8FAA;text-transform:uppercase">JCE SA · PMO · Tecnologia da Informação</div><div style="font-size:20px;font-weight:800;color:#FFFFFF;margin-top:4px">Alocação FTE · ${esc(mes)}</div></td></tr>
+  <tr><td style="background:#0C1B38;padding:18px 24px;border-bottom:3px solid #ED174F;border-radius:12px 12px 0 0"><div style="font-size:11px;font-weight:700;letter-spacing:.12em;color:#FF8FAA;text-transform:uppercase">JCE SA · PMO · Tecnologia da Informação</div><div style="font-size:20px;font-weight:800;color:#FFFFFF;margin-top:4px">Alocação FTE e lançamentos CAPEX · ${esc(mes)}</div></td></tr>
   <tr><td style="padding:22px 24px 6px">${miolo}</td></tr>
   <tr><td style="padding:0 24px 20px"><div style="font-size:12px;color:#5B6780;border-top:1px solid #E3E8F1;padding-top:10px">Anexos: ${esc(fArq())}.pdf e ${esc(fArq())}.xlsx</div></td></tr>
   </table></td></tr></table></body></html>`;
@@ -944,7 +1051,7 @@ async function fMandar(btn){
     const xls=await API.xlsxBase64(fPlanilhas());
     btn.textContent="Enviando…";
     const corpo=$("fMsg").value;
-    const r=await API.enviarEmail({para,cc,assunto:$("fAss").value,html:fMailHtml(corpo,RR,RR.capex+RR.opex,`${MESES_F[F.m]}/${FTE.ano}`),
+    const r=await API.enviarEmail({para,cc,assunto:$("fAss").value,html:fMailHtml(corpo,RR,RR.capex+RR.opex,`${MESES_F[F.m]}/${FTE.ano}`,F.m),
       anexos:[{nome:fArq()+".pdf",tipo:"application/pdf",b64:pdfB64},{nome:fArq()+".xlsx",tipo:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",b64:xls}]});
     if(!r||!r.ok)throw new Error((r&&r.erro)||"o Outlook recusou o envio");
     FTE.enviado[F.m]=agora().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});fSalvar();
@@ -1080,7 +1187,7 @@ document.addEventListener("change",e=>{
   if(t.dataset.freg!==undefined){const pp=FTE.pessoas[n];pp.reg=t.value;if(t.value==="CLT"&&!(pp.forn||"").trim()&&n.includes(" ")){pp.forn=n.toUpperCase();toast(`Razão social preenchida com o nome do Cadastro: ${pp.forn}.`);}renderFte();return;}
   if(t.dataset.fforn!==undefined){FTE.pessoas[n].forn=t.value;return;}
   if(t.dataset.fprod!==undefined){const i=+t.dataset.fprod;l[i][0]=t.value;if(!l[i][2]||l[i][1]==="CAPEX")l[i][1]=fCxPadrao(t.value);renderFte();return;}
-  if(t.dataset.fcx!==undefined){l[+t.dataset.fcx][1]=t.value;renderFte();return;}
+  if(t.dataset.fcx!==undefined){const i=+t.dataset.fcx;l[i][1]=t.value;renderFte();if(t.value==="CAPEX"){const c=document.querySelector(`[data-fp="${CSS.escape(n)}"] [data-fprod="${i}"]`);if(c){c.focus();c.select();}}return;}
   if(t.dataset.fpct!==undefined){l[+t.dataset.fpct][2]=Math.max(0,Math.min(100,+t.value||0))/100;renderFte();return;}
 });
 document.addEventListener("input",e=>{if(e.target.id==="fBusca"){F.busca=e.target.value;const pos=e.target.selectionStart;renderFte();const b=$("fBusca");b.focus();b.setSelectionRange(pos,pos);}});

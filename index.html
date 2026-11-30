@@ -1680,14 +1680,14 @@ main{max-width:none}
         <div class="lg-perfis" role="radiogroup" aria-label="Perfil de acesso">
         <label class="lg-p"><input type="radio" name="perfil" value="admin" checked><span class="av av-ic" style="width:44px;height:44px;background:#ED174F"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Administrador</b><small>Acesso total, incluindo a Base</small></label>
         <label class="lg-p"><input type="radio" name="perfil" value="gp" ><span class="av av-ic" style="width:44px;height:44px;background:#4697A8"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span><b>Gerente de Projeto</b><small>Projetos e tarefas</small></label>
-        <label class="lg-p"><input type="radio" name="perfil" value="resp"><span class="av av-ic" style="width:44px;height:44px;background:#3E8E57"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><b>Responsável de tarefa</b><small>Só as próprias tarefas</small></label>
+        <label class="lg-p"><input type="radio" name="perfil" value="resp"><span class="av av-ic" style="width:44px;height:44px;background:#3E8E57"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><b>Usuário</b><small>Projetos em que está incluído</small></label>
         <label class="lg-p"><input type="radio" name="perfil" value="viewer" ><span class="av av-ic" style="width:44px;height:44px;background:#8A8A89"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>Visualizador</b><small>Só a Gestão, sem alterar</small></label>
         </div>
       </div>
       <div class="fld" data-lg="email"><label>E-mail</label><input type="email" name="email" placeholder="Digite seu nome ou e-mail" list="lgEmails" data-sugere="login" autocomplete="off"><datalist id="lgEmails"></datalist></div>
       <div class="fld" data-lg="senha"><label>Senha</label><input type="password" name="senha" placeholder="Digite a senha"></div>
       <p class="note lg-info" data-lg="viewer">Somente para visualizar a Gestão. Nada pode ser alterado.</p>
-      <p class="note lg-info" id="lgSoAdmin" hidden>Gerente de Projeto, Responsável de tarefa e Visualizador ficam liberados depois de entrar com Microsoft.</p>
+      <p class="note lg-info" id="lgSoAdmin" hidden>Gerente de Projeto, Usuário e Visualizador ficam liberados depois de entrar com Microsoft.</p>
       <p class="lg-erro" id="lgErro"></p>
       <button class="btn primary" type="submit">Entrar</button>
     </form>
@@ -2966,7 +2966,7 @@ function notificarAtribuicao(t, email, papel, r){
   if (!r) return;
   enfileirar({chave: `atrib:${t.id}:${email}:${papel}`, tipo: "Atribuição", para: [email.toLowerCase()], projetoId: r.ID,
     assunto: `[Portal PMO] Você é ${papel} da tarefa "${t.nome}"`,
-    corpo: `Olá, ${nomeDe(email)}.\n\nVocê foi indicado(a) como ${papel} da tarefa "${t.nome}", no projeto ${r["Título"]} (#${r.ID})${autor ? ", por " + autor : ""}.\n\nFim previsto: ${dataBR(t.fimPrevisto)}\nPrioridade: ${t.prioridade}\n\nVocê pode atualizar esta tarefa entrando no sistema com o perfil Responsável de tarefa.\n\nAbrir o projeto: ${linkProjeto(r)}`});
+    corpo: `Olá, ${nomeDe(email)}.\n\nVocê foi indicado(a) como ${papel} da tarefa "${t.nome}", no projeto ${r["Título"]} (#${r.ID})${autor ? ", por " + autor : ""}.\n\nFim previsto: ${dataBR(t.fimPrevisto)}\nPrioridade: ${t.prioridade}\n\nVocê pode atualizar esta tarefa entrando no Portal PMO com o perfil Usuário (seu e-mail).\n\nAbrir o projeto: ${linkProjeto(r)}`});
   salvarFila();
 }
 function verificarRotinas(){
@@ -3040,7 +3040,7 @@ const sessaoAvatar = size => (perfil() === "gp" || perfil() === "resp") ? avatar
 /* ================= ACESSO E PERFIS ================= */
 const SENHAS_KEY = "projetos_ti_senhas", SESSAO_KEY = "projetos_ti_sessao";
 const SENHA_PADRAO = {admin: "123456", gp: "gpJCE2026", resp: "tarefaJCE2026"};
-const PERFIS = {admin: "Administrador", gp: "Gerente de Projeto", resp: "Responsável de tarefa", viewer: "Visualizador"};
+const PERFIS = {admin: "Administrador", gp: "Gerente de Projeto", resp: "Usuário", viewer: "Visualizador"};
 let senhas = (() => { const s = lerJSON(SENHAS_KEY); return s && typeof s === "object" ? {admin: s.admin || "", gp: s.gp || {}, gpPadrao: s.gpPadrao || "", respPadrao: s.respPadrao || ""} : {admin: "", gp: {}, gpPadrao: "", respPadrao: ""}; })();
 let sessao = (() => { try { return JSON.parse(sessionStorage.getItem(SESSAO_KEY) || "null"); } catch (e) { return null; } })();
 const fnv = s => { let h = 0x811c9dc5; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); };
@@ -3144,7 +3144,7 @@ function aplicarPerfil(){
   document.body.classList.toggle("resp", p === "resp");
   if (p !== "viewer") autor = sessao.nome;
   atualizarBadgeEmails();
-  $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? "Acesso total" : p === "resp" ? "Responsável de tarefa" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
+  $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? "Acesso total" : p === "resp" ? "Usuário" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
   $("topUser").innerHTML = `
     <button class="tu-btn" data-tu aria-haspopup="true">
       <span class="tu-txt"><b>${esc(sessao.nome)}</b><span>${(p === "gp" || p === "resp") ? PERFIS[p] + " · " + esc(sessao.email) : p === "admin" ? "Acesso total" : "Somente visualização"}</span></span>
@@ -3175,7 +3175,7 @@ function ajustarLogin(){
   $("lgSoAdmin").hidden = spLigado();
   const p = $("loginForm").perfil.value;
   $("loginForm").querySelector('[data-lg="email"]').hidden = !(p === "gp" || p === "resp");
-  DL_FONTES.login = () => (p === "resp" ? emailsEquipe().map(e => ({v: e, l: nomeCompletoDe(e)})) : cadastros.gerentes.filter(g => g.email).map(g => ({v: g.email, l: g.nome})));
+  DL_FONTES.login = () => (p === "resp" ? emailsUsuarios().map(e => ({v: e, l: nomeCompletoDe(e)})) : cadastros.gerentes.filter(g => g.email).map(g => ({v: g.email, l: g.nome})));
   $("lgEmails").innerHTML = "";
   $("loginForm").querySelector('[data-lg="senha"]').hidden = p === "viewer" || p === "resp";
   $("loginForm").querySelector('[data-lg="viewer"]').hidden = p !== "viewer";
@@ -3208,7 +3208,7 @@ $("loginForm").addEventListener("submit", async e => {
     nova = {perfil: "gp", nome: g.nome, email};
   } else if (p === "resp") {
     if (!email) return erro("Informe o seu e-mail.");
-    if (!emailsEquipe().includes(email)) return erro("E-mail não encontrado entre as pessoas das tarefas. Peça ao gerente do projeto.");
+    if (!emailsUsuarios().includes(email)) return erro("E-mail não encontrado nos projetos. Peça ao gerente para incluir você na equipe do projeto (Acesso ao projeto) ou num card.");
     nova = {perfil: "resp", nome: nomeCompletoDe(email), email};
   } else {
     nova = {perfil: "viewer", nome: "Visualizador", email: ""};
@@ -3275,7 +3275,7 @@ function renderPerfil(){
       </div>
       <div class="card">
         <h3>Senha dos responsáveis de tarefa</h3>
-        <p class="note">Senha única para quem entra como Responsável de tarefa (responsáveis e apoios indicados pelos gerentes). Hoje: ${senhas.respPadrao ? "personalizada" : "a senha inicial do sistema"}.</p>
+        <p class="note">Senha única para quem entra como Usuário (pessoas incluídas na equipe de um projeto ou indicadas como responsável ou apoio de um card). Hoje: ${senhas.respPadrao ? "personalizada" : "a senha inicial do sistema"}.</p>
         <form id="pfResp" class="fgrid" autocomplete="off" style="grid-template-columns:1fr">
           <div class="fld"><label>Nova senha (mínimo 6 caracteres)</label><input type="password" name="nova"></div>
           <div class="fld"><label>Confirmar</label><input type="password" name="conf"></div>
@@ -3369,7 +3369,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796047828"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796050246"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4109,7 +4109,7 @@ function filtrarGestaoBase(){
     (!fF || faseMacro(r.Fase) === fF) && (!fG || separaNomes(r["Responsável TI"]).includes(fG)) && (!fP || String(r["Nome do Programa"] || "").trim() === fP) &&
     !isConcluido(r) &&
     projAcesso(r) &&
-    (perfil() !== "resp" || r.tarefas.some(minhaTarefa)) &&
+    (perfil() !== "resp" || usuarioIncluso(r)) &&
     (m === "" || (m === "ativos" && emAndamento(r)) || (m === "paralisados" && isParalisado(r))));
 }
 function ordenarGestao(list){
@@ -9687,6 +9687,17 @@ document.addEventListener("focusout", e => {
 function emailsEquipe(){
   return [...new Set([...pessoas.map(e => e.toLowerCase()), ...pessoasAuto().map(p => p.email), ...spUsuariosSite().map(u => u.email)])];
 }
+/* quem pode entrar como Usuário: pessoas das tarefas + quem está na equipe de algum projeto */
+function emailsUsuarios(){
+  return [...new Set([...emailsEquipe(), ...rows.flatMap(r => [...projEquipe(r)])].map(e => String(e || "").trim().toLowerCase()).filter(e => /@/.test(e)))];
+}
+/* o Usuário está incluído no projeto: na equipe (Acesso ao projeto, gerente ou analista) ou como responsável/apoio de um card */
+function usuarioIncluso(r){
+  const eu = String((sessao && sessao.email) || "").toLowerCase();
+  if (!r || !eu) return false;
+  if (projEquipe(r).has(eu)) return true;
+  return r.tarefas.some(t => String(t.responsavel || "").toLowerCase() === eu || (t.apoio || []).map(x => String(x).toLowerCase()).includes(eu));
+}
 function pessoasOptions(atual){
   const lista = emailsEquipe();
   if (atual && !lista.includes(atual)) lista.push(atual);
@@ -10929,6 +10940,7 @@ function projEquipe(r){
 function projAcesso(r){
   if (!r) return false;
   const p = perfil();
+  if (p === "resp") return usuarioIncluso(r);
   if (p === "admin" || p === "viewer" || !(r.membros || []).length) return true; /* visualizador: vê todos os projetos, só leitura */
   const eu = String((sessao && sessao.email) || "").toLowerCase();
   if (!eu) return false;
