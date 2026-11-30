@@ -251,6 +251,7 @@ html.claro select option{background:#fff;color:#1B2740}
       <button class="btn" id="bCopSem" title="Preenche esta semana com as horas da semana anterior">Igual à semana anterior</button>
       <button class="btn" id="bSug">Sugerir pelas tarefas</button>
       <button class="btn" id="bCfg">Disparo semanal</button>
+      <button class="btn" id="bPdf" title="Baixa em PDF o placar da semana que está na tela">PDF da semana</button>
       <button class="btn primary" id="bMail">Prévia do e-mail</button>
     </div>
   </div>
@@ -552,10 +553,10 @@ function modalMail(quem){
   const ass=CFG.assunto.replace("{sem}",SEMANAS[wm].n);
   const html=htmlEmail(wm,quem);
   abrirModal(`<h3>Prévia do e-mail semanal</h3><p class="hint"><b>Assunto:</b> ${esc(ass)} &nbsp;·&nbsp; <b>Para:</b> ${PESSOAS_TODAS.filter(p=>visMail(p.id)).length} pessoa(s) do time de tecnologia &nbsp;·&nbsp; <b>${semLabel(wm)}</b> &nbsp;·&nbsp; o e-mail é sempre semanal e traz o acumulado do mês</p>
-  <label class="f" style="margin-top:0">Visualizar como (a linha da pessoa vem destacada)</label>
+  <label class="f" style="margin-top:0">Visualizar como / enviar só para (a linha da pessoa vem destacada)</label>
   <select id="mQuem" style="margin-bottom:12px">${PESSOAS.map(p=>`<option value="${p.id}" ${p.id===quem?"selected":""}>${esc(p.nome)}</option>`).join("")}</select>
   <iframe class="mail" id="mIf"></iframe>
-  <div class="mfoot"><button class="btn" data-fm>Fechar</button><button class="btn" id="mCopia">Copiar HTML</button><button class="btn" id="mTeste">Enviar teste para mim</button><button class="btn primary" id="mEnviar">Enviar agora ao time</button></div>`,true);
+  <div class="mfoot"><button class="btn" data-fm>Fechar</button><button class="btn" id="mCopia">Copiar HTML</button><button class="btn" id="mPdf">Baixar PDF da semana</button><button class="btn" id="mTeste">Enviar teste para mim</button>${(()=>{const p=PESSOAS.find(x=>x.id===quem);return p?`<button class="btn" id="mUma" data-rot="Enviar só para ${esc(p.nome.split(" ")[0])}">Enviar só para ${esc(p.nome.split(" ")[0])}</button>`:"";})()}<button class="btn primary" id="mEnviar">Enviar agora ao time</button></div>`,true);
   $("mIf").srcdoc=html;
 }
 function modalSug(){
@@ -576,6 +577,45 @@ function modalSug(){
   abrirModal(`<h3>Sugestão a partir das tarefas</h3><p class="hint">Para cada pessoa, o portal pega as tarefas abertas em que ela é responsável ou apoio e que caem nesta semana, e divide a capacidade (menos ausências) entre os projetos na proporção das tarefas. Revise antes de aplicar.</p>
   <table><thead><tr><th>Pessoa</th><th>Lançado</th><th>Sugerido</th><th>Diferença</th><th>Base</th></tr></thead><tbody>${linhas}</tbody></table>
   <div class="mfoot"><button class="btn" data-fm>Descartar</button><button class="btn primary" id="sAplicar">Aplicar sugestão na ${semLabel(w).split(" · ")[0].toLowerCase()}</button></div>`,true);
+}
+/* envio do placar para uma pessoa só (a linha dela vem destacada) */
+async function plEnviarUma(w,id){
+  if(!API){return {ok:0,erro:1,erros:["abra esta página pelo portal"]};}
+  const p=PESSOAS_TODAS.find(x=>x.id===id)||PESSOAS.find(x=>x.id===id);
+  if(!p||!p.id){return {ok:0,erro:1,erros:["pessoa sem e-mail no cadastro"]};}
+  const ass=CFG.assunto.replace("{sem}",SEMANAS[w].n);
+  try{const r=await API.enviarEmail({para:[p.id],assunto:ass,html:htmlEmail(w,PESSOAS.some(x=>x.id===p.id)?p.id:null)});return r&&r.ok?{ok:1,erro:0,nome:p.nome}:{ok:0,erro:1,erros:[(r&&r.erro)||"falhou"]};}
+  catch(e){return {ok:0,erro:1,erros:[e.message||String(e)]};}
+}
+/* PDF da alocação da semana (mesmo conteúdo do e-mail, visão do time), sem cortar pessoas entre as páginas */
+async function plBaixarPdf(){
+  if(!API){toast("Abra esta página pelo portal para gerar o PDF.");return;}
+  const wm=S.nivel==="semana"?S.w:CUR;
+  toast("Gerando o PDF da semana…");
+  let host=null;
+  try{
+    fLibs();
+    host=document.createElement("iframe");host.style.cssText="position:fixed;left:-30000px;top:0;width:820px;height:1400px;border:0";document.body.appendChild(host);
+    host.srcdoc=htmlEmail(wm,null).replace(/<a [^>]*>Abrir no Portal PMO<\/a>/,"").replace(/Enviado automaticamente toda [^<]*\./,"Gerado pelo Portal PMO em "+agora().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+".");
+    await new Promise(r=>host.onload=r);await new Promise(r=>setTimeout(r,200));
+    const d=host.contentDocument,alvo=d.body;
+    const cv=await window.html2canvas(alvo,{scale:1.6,backgroundColor:"#ffffff",windowWidth:820});
+    const k=cv.width/Math.max(1,alvo.scrollWidth);
+    const cortes=[...d.querySelectorAll("tr")].map(tr=>Math.round(tr.getBoundingClientRect().bottom*k)).filter(v=>v>0).sort((a,b)=>a-b);
+    const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+    const pxPorPag=Math.floor(cv.width*297/210);let y=0,primeira=true;
+    while(y<cv.height-4){
+      let fim=Math.min(cv.height,y+pxPorPag);
+      if(fim<cv.height){const c=cortes.filter(v=>v>y+pxPorPag*.5&&v<=fim).pop();if(c)fim=c;}
+      const h=fim-y,c=document.createElement("canvas");c.width=cv.width;c.height=h;
+      c.getContext("2d").drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+      if(!primeira)doc.addPage();primeira=false;
+      doc.addImage(c.toDataURL("image/jpeg",.88),"JPEG",0,0,210,h*210/cv.width);
+      y=fim;
+    }
+    doc.save(`Alocacao_semana_${SEMANAS[wm].n}_${SEMANAS[wm].ini}.pdf`);toast("PDF da semana gerado.");
+  }catch(e){toast("Não foi possível gerar o PDF: "+(e.message||e));}
+  finally{if(host)host.remove();}
 }
 /* envio do placar: um e-mail por pessoa, com a linha dela destacada */
 async function plEnviar(w,apenasEu){
@@ -614,6 +654,8 @@ document.addEventListener("click",e=>{
     plSalvar();fecharModal();render();toast("Configuração salva.");return;
   }
   if(t.id==="mCopia"){const h=$("mIf").srcdoc;(navigator.clipboard?navigator.clipboard.writeText(h):Promise.reject()).then(()=>toast("HTML do e-mail copiado.")).catch(()=>toast("Não foi possível copiar neste ambiente."));return;}
+  if(t.id==="mPdf"||t.closest("#bPdf")){plBaixarPdf();return;}
+  if(t.id==="mUma"){const wm=S.nivel==="semana"?S.w:CUR,id=$("mQuem").value;t.disabled=true;t.textContent="Enviando…";plEnviarUma(wm,id).then(r=>{t.disabled=false;t.textContent=t.dataset.rot;toast(r.ok?`Placar da semana ${SEMANAS[wm].n} enviado só para ${r.nome}.`:"Não enviou: "+((r.erros||[])[0]||""));});return;}
   if(t.id==="mTeste"){if(!BOOT.email){toast("Conecte a conta Microsoft no portal para enviar o teste.");return;}t.disabled=true;t.textContent="Enviando…";const wm=S.nivel==="semana"?S.w:CUR;plEnviar(wm,true).then(r=>{t.disabled=false;t.textContent="Enviar teste para mim";toast(r.ok?`Teste enviado para ${BOOT.email}.`:"Não enviou: "+((r.erros||[])[0]||""));});return;}
   if(t.id==="mEnviar"){const wm=S.nivel==="semana"?S.w:CUR;t.disabled=true;t.textContent="Enviando…";plEnviar(wm,false).then(r=>{fecharModal();render();toast(r.erro?`Enviado a ${r.ok} pessoa(s); ${r.erro} com erro: ${r.erros[0]}`:`Placar da semana ${SEMANAS[wm].n} enviado a ${r.ok} pessoa(s).`);});return;}
   if(t.id==="sAplicar"){PESSOAS.forEach(p=>{const a=sem[S.w];Object.keys(a[p.id]||{}).forEach(k=>delete a[p.id][k]);a[p.id]=Object.assign(a[p.id]||{},S.sug[p.id]);});plSalvar();fecharModal();render();toast("Sugestão aplicada à semana.");return;}

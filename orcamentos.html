@@ -158,6 +158,12 @@ html.claro select option{background:#fff;color:#1B2740}
 .pmo-nav [data-t="heat"],.pmo-nav [data-mod="heat"]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M16%203v4M8%203v4M3%2011h18%22/%3E%3C/svg%3E")}
 .pmo-nav [data-t="proj"],.pmo-nav [data-mod="proj"]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%207a2%202%200%200%201%202-2h4l2%202h8a2%202%200%200%201%202%202v8a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%22/%3E%3C/svg%3E")}
 .wrap{max-width:none !important;margin:0 !important;padding-left:20px !important;padding-right:28px !important}
+.msel{margin-top:12px;padding:12px;border-radius:12px;background:var(--surface3);border:1px solid var(--line)}
+.msel-b{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.msel-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.msel-r small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.msel-r b{font-size:20px;font-weight:800;color:var(--hi)}
+@media (max-width:700px){.msel-r{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script id="pmo-tema">(function(){function ap(){var c=false;try{c=window.parent&&window.parent!==window&&window.parent.document.documentElement.classList.contains("claro")}catch(e){try{c=localStorage.getItem("projetos_ti_tema")==="claro"}catch(e2){}}if(window.parent===window){try{c=localStorage.getItem("projetos_ti_tema")==="claro"}catch(e3){}}document.documentElement.classList.toggle("claro",!!c)}ap();try{new MutationObserver(ap).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["class"]})}catch(e){window.addEventListener("storage",ap)}})();</script>
 <script id="pmo-nav-js">document.addEventListener("DOMContentLoaded",function(){
@@ -340,14 +346,38 @@ function barrasH(lista,k,max){
   const top=lista.slice(0,max),marc=MULTI.includes(k)?F[k]:[];lista.slice(max).forEach(x=>{if(marc.includes(x.n))top.push(x);});mx=Math.max(1,...top.map(x=>x.c+x.o));
   return top.map(x=>`<div class="hb${marc.length?(marc.includes(x.n)?" sel":" fora"):""}" data-fil="${k}" data-v="${esc(x.n)}" data-tip="<b>${esc(x.n)}</b><br>Capex ${brl(x.c)}<br>Opex ${brl(x.o)}<br>${x.q} lançamento(s)"><span class="nm" title="${esc(x.n)}">${esc(x.n)}</span><span class="tr">${x.c?`<i style="width:${x.c/mx*100}%;background:${C.capex}"></i>`:""}${x.o?`<i style="width:${x.o/mx*100}%;background:${C.opex}"></i>`:""}</span><b>${brlK(x.c+x.o)}</b></div>`).join("")+(lista.length>max?`<p class="muted" style="font-size:12px;margin:6px 0 0">+ ${lista.length-max} outros · ${brlK(lista.slice(max).reduce((a,x)=>a+x.c+x.o,0))}</p>`:"");
 }
+/* ---- médias por meses escolhidos no gráfico "Valor por mês" ---- */
+function mesesDe(lst){const ms={};lst.forEach(r=>{const m=r.mRef;if(!m)return;const a=ms[m]=ms[m]||{c:0,o:0};r.tipo==="Capex"?a.c+=r.valor:a.o+=r.valor;});return ms;}
+function mesDesloc(m,n){const [a,mm]=m.split("-").map(Number);const d=new Date(a,mm-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function mediaHtml(lst){
+  const ms=mesesDe(lst),sel=(S.mSel||[]).slice().sort();
+  const bts=[[2,"Últimos 2 meses"],[3,"Últimos 3 meses"],[6,"Últimos 6 meses"],[12,"Últimos 12 meses"],["todos","Todo o período"]].map(([k,t])=>`<button class="btn sm" data-msel="${k}">${t}</button>`).join("")+(sel.length?`<button class="btn sm" data-msel="limpar">Limpar seleção</button>`:"");
+  let res;
+  if(!sel.length)res=`<span class="muted">Clique nas colunas do gráfico para escolher os meses (clique de novo para tirar) ou use um atalho. A média respeita os filtros aplicados.</span>`;
+  else{const v=sel.map(m=>ms[m]||{c:0,o:0}),n=sel.length,sc=v.reduce((a,x)=>a+x.c,0),so=v.reduce((a,x)=>a+x.o,0);
+    res=`<div class="msel-r"><div><small>Média mensal</small><b>${brl((sc+so)/n)}</b></div><div><small>Capex · média</small><b style="color:${C.capex}">${brl(sc/n)}</b></div><div><small>Opex · média</small><b style="color:${C.opex}">${brl(so/n)}</b></div><div><small>Soma de ${n} ${n===1?"mês":"meses"}</small><b>${brl(sc+so)}</b></div></div>
+    <div class="muted" style="margin-top:8px">Meses: ${sel.map(rotMes).join(", ")}${sel.some(m=>!ms[m])?" · meses sem lançamento contam como zero":""}</div>`;}
+  return `<div class="msel"><div class="msel-b">${bts}</div>${res}</div>`;
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest&&e.target.closest("[data-mes]");
+  if(g){const m=g.dataset.mes,at=S.mSel||[];S.mSel=at.includes(m)?at.filter(x=>x!==m):[...at,m];render();return;}
+  const b=e.target.closest&&e.target.closest("[data-msel]");
+  if(b){const k=b.dataset.msel,ks=Object.keys(mesesDe(filtrar())).sort(),ult=ks[ks.length-1];
+    if(k==="limpar")S.mSel=[];
+    else if(k==="todos"){const out=[];if(ks.length){let m=ks[0];while(m<=ult){out.push(m);m=mesDesloc(m,1);}}S.mSel=out;}
+    else{const n=+k;S.mSel=ult?Array.from({length:n},(_,i)=>mesDesloc(ult,i-n+1)):[];}
+    render();return;}
+});
 function mensal(lst,claro){
   const ms={};lst.forEach(r=>{const m=r.mRef;if(!m)return;const a=ms[m]=ms[m]||{c:0,o:0};r.tipo==="Capex"?a.c+=r.valor:a.o+=r.valor;});
   const ks=Object.keys(ms).sort(),W=900,H=250,pl=62,pb=26,pt=10,bw=(W-pl-10)/Math.max(ks.length,1);
   const mx=Math.max(1,...ks.map(m=>ms[m].c+ms[m].o)),passo=Math.pow(10,Math.floor(Math.log10(mx))),topo=Math.ceil(mx/passo)*passo,y=v=>pt+(H-pt-pb)*(1-v/topo);
   const ln=claro?"#E1E6EF":"rgba(224,224,224,.10)",tx=claro?"#5B6780":"";
   let g="";for(let i=0;i<=4;i++){const v=topo*i/4;g+=`<line x1="${pl}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="${ln}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" ${tx?`fill="${tx}"`:""}>${brlK(v).replace("R$ ","")}</text>`;}
-  const bars=ks.map((m,i)=>{const a=ms[m],x=pl+i*bw+bw*.18,w=bw*.64,yc=y(a.c),yo=y(a.c+a.o);
-    return `<g class="mb" data-tip="<b>${rotMes(m)}</b><br>Capex ${brl(a.c)}<br>Opex ${brl(a.o)}<br>Total ${brl(a.c+a.o)}"><rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent"/>
+  const selM=claro?[]:(S.mSel||[]);
+  const bars=ks.map((m,i)=>{const a=ms[m],x=pl+i*bw+bw*.18,w=bw*.64,yc=y(a.c),yo=y(a.c+a.o),on=selM.includes(m),dim=selM.length&&!on;
+    return `<g class="mb" ${claro?"":`data-mes="${m}" style="cursor:pointer${dim?";opacity:.4":""}"`} data-tip="<b>${rotMes(m)}</b><br>Capex ${brl(a.c)}<br>Opex ${brl(a.o)}<br>Total ${brl(a.c+a.o)}${claro?"":`<br><i>${on?"Clique para tirar da média":"Clique para incluir na média"}</i>`}"><rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" rx="6" fill="${on?"rgba(116,191,205,.16)":"transparent"}" ${on?`stroke="rgba(116,191,205,.55)"`:""}/>
       ${a.c?`<rect x="${x}" y="${yc}" width="${w}" height="${Math.max(0,H-pb-yc)}" rx="2" fill="${C.capex}"/>`:""}${a.o?`<rect x="${x}" y="${yo}" width="${w}" height="${Math.max(0,yc-yo-2)}" rx="3" fill="${C.opex}"/>`:""}
       <text x="${x+w/2}" y="${H-8}" text-anchor="middle" ${tx?`fill="${tx}"`:""}>${rotMes(m)}</text></g>`;}).join("");
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Valor por mês de emissão, Capex e Opex">${g}${bars}</svg>`;
@@ -361,7 +391,7 @@ function renderInd(){
   const lst=filtrar();
   $("view").innerHTML=`<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px"><button class="btn" id="bPdf">Baixar PDF</button>${ADM?`<button class="btn primary" id="bMailInd">Enviar por e-mail com o PDF</button>`:""}</div>
   <div class="kpis">${kpisHtml(lst).map(k=>`<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b><span>${k[2]}</span></div>`).join("")}</div>
-  <div class="card ch" style="margin-bottom:12px"><h3>Valor por mês</h3><p>Mês de lançamento (envio). Capex e Opex empilhados. Passe o mouse para ver os valores.</p><div class="lg"><span><i style="background:${C.capex}"></i>Capex</span><span><i style="background:${C.opex}"></i>Opex</span></div>${mensal(lst)}</div>
+  <div class="card ch" style="margin-bottom:12px"><h3>Valor por mês</h3><p>Mês de lançamento (envio). Capex e Opex empilhados. Passe o mouse para ver os valores e clique nas colunas para calcular a média dos meses escolhidos.</p><div class="lg"><span><i style="background:${C.capex}"></i>Capex</span><span><i style="background:${C.opex}"></i>Opex</span></div>${mensal(lst)}${mediaHtml(lst)}</div>
   <div class="card ch" style="margin-bottom:12px">${projecaoHtml(lst)}</div>
   <div class="card ch" style="margin-bottom:12px">${vencHtml(lst)}</div>
   <div class="grid2">
