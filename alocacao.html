@@ -698,13 +698,33 @@ const FTE=BOOT.fte&&BOOT.fte.meses?BOOT.fte:fteMigrar(FTE_SEED);
 FTE.enviado=FTE.enviado||{};FTE.para=FTE.para||"contabilidade@jcesa.com.br";FTE.ano=FTE.ano||ANO;
 BOOT.time.forEach(p=>{if(!FTE.pessoas[p.nome])FTE.pessoas[p.nome]={forn:"",reg:""};});
 const TIME_NOMES=new Set(BOOT.time.map(p=>p.nome));
+/* Histórico da planilha: junta o nome curto (ex.: "Itamar") à pessoa do cadastro (ex.: "José Itamar") quando só uma pessoa do time combina.
+   Só aparece no FTE quem está no Cadastro de pessoas com departamento Tecnologia; o histórico de quem não está fica guardado, mas oculto. */
+function fteVincular(){
+  const time=[...TIME_NOMES];let mudou=false;
+  Object.keys(FTE.pessoas).forEach(curto=>{
+    if(TIME_NOMES.has(curto))return;
+    const pal=semAc(curto).split(/\s+/).filter(Boolean);if(!pal.length)return;
+    const c=time.filter(n=>{const ws=semAc(n).split(/\s+/);return pal.every(w=>ws.includes(w));});
+    if(c.length!==1)return;
+    const novo=c[0];
+    Object.values(FTE.meses).forEach(mm=>{if(!mm[curto])return;if(mm[curto].length&&!(mm[novo]&&mm[novo].length))mm[novo]=mm[curto];delete mm[curto];});
+    const p0=FTE.pessoas[curto]||{},pn=FTE.pessoas[novo]||(FTE.pessoas[novo]={forn:"",reg:""});
+    if(!pn.forn&&p0.forn)pn.forn=p0.forn;if(!pn.reg&&p0.reg)pn.reg=p0.reg;
+    delete FTE.pessoas[curto];mudou=true;
+  });
+  return mudou;
+}
+const FTE_VINC=fteVincular();
+const fForaCad=()=>Object.keys(FTE.pessoas).filter(n=>!TIME_NOMES.has(n)&&Object.values(FTE.meses).some(mm=>(mm[n]||[]).length)).sort((a,b)=>a.localeCompare(b,"pt-BR"));
 let fTimer=0;
 function fSalvar(){if(SO_LEITURA)return;clearTimeout(fTimer);fTimer=setTimeout(()=>{if(API)API.salvar("fte",FTE).catch(e=>toast("Não salvou no SharePoint: "+(e.message||e)));},700);}
+if(FTE_VINC)fSalvar();
 const MESES_F=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const F={m:Math.max(0,HOJE.getMonth()-(HOJE.getDate()<20?1:0)),busca:"",reg:"",pend:false};
 Object.defineProperty(F,"enviado",{get:()=>FTE.enviado});Object.defineProperty(F,"para",{get:()=>FTE.para,set:v=>{FTE.para=v;}});
 for(let m=0;m<12;m++) if(!FTE.meses[m]) FTE.meses[m]={};
-const fTime=()=>Object.keys(FTE.pessoas).filter(n=>!(FTE.ocultos||[]).includes(n)).filter(n=>TIME_NOMES.has(n)||Object.values(FTE.meses).some(mm=>(mm[n]||[]).length)).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+const fTime=()=>Object.keys(FTE.pessoas).filter(n=>TIME_NOMES.has(n)&&!(FTE.ocultos||[]).includes(n)).sort((a,b)=>a.localeCompare(b,"pt-BR"));
 const fProdutos=()=>{const s=new Set(["Gestão de Equipe - PMO","Gestão de Equipe - Sustentação","Sustentação","Férias"]);Object.values(FTE.meses).forEach(mm=>Object.values(mm).forEach(l=>l.forEach(x=>s.add(x[0].trim()))));return [...s].filter(Boolean).sort((a,b)=>a.localeCompare(b,"pt-BR"));};
 const fCxPadrao=prod=>{if(/sustenta|f[eé]rias/i.test(prod))return "OPEX";for(let m=11;m>=0;m--)for(const l of Object.values(FTE.meses[m]))for(const x of l)if(x[0].trim()===prod.trim())return x[1];return "CAPEX";};
 const pc=v=>(Math.round(v*1000)/10).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
@@ -746,6 +766,7 @@ function renderFte(){
     <div class="kpi ${R.pend.length?"warn":"ok"}"><small>Pendências</small><b>${R.pend.length}</b><span>${R.pend.length?"pessoa(s) com total diferente de 100%":"todos fecham 100%"}${R.sem.length?` · ${R.sem.length} sem alocação`:""}</span></div>
   </div>
   ${R.pend.length||R.sem.length||R.semForn.length||R.semReg.length?`<div class="alerts"><h3>Antes de enviar</h3><ul>${R.pend.map(n=>`<li><i class="dot" style="background:var(--sobre)"></i><span><b>${esc(n)}</b> soma ${pc(fTot(m,n))}: ajuste para fechar 100%.</span></li>`).join("")}${R.semReg.length?`<li><i class="dot" style="background:var(--sobre)"></i><span>Regime (CLT ou PJ) não informado: <b>${R.semReg.map(esc).join(", ")}</b>.</span></li>`:""}${R.semForn.length?`<li><i class="dot" style="background:var(--amber)"></i><span>Sem razão social preenchida: <b>${R.semForn.map(esc).join(", ")}</b>. No PDF a coluna Fornecedor fica em branco.</span></li>`:""}${R.sem.length?`<li><i class="dot" style="background:var(--amber)"></i><span>Sem alocação em ${MESES_F[m].toLowerCase()}: <b>${R.sem.map(esc).join(", ")}</b>. Ficam fora do PDF. Se ainda fazem parte do time, use "Copiar do mês anterior" ou adicione os produtos.</span></li>`:""}</ul></div>`:""}
+  ${(()=>{const fo=fForaCad();return fo.length?`<div class="alerts"><h3>Histórico de quem não está no cadastro</h3><ul><li><i class="dot" style="background:var(--amber)"></i><span>A planilha tem histórico de <b>${fo.map(esc).join(", ")}</b>, mas essas pessoas não estão no Cadastro de pessoas com departamento Tecnologia. Elas não aparecem aqui nem entram no PDF e no Excel. Para incluir, cadastre a pessoa com departamento Tecnologia (o nome do cadastro precisa conter o nome usado na planilha, ex.: "Itamar" → "José Itamar"): o histórico dela é puxado sozinho.</span></li></ul></div>`:"";})()}
   ${cards||`<div class="card" style="padding:20px">Nenhuma pessoa com esses filtros.</div>`}
   <datalist id="fProds">${fProdutos().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>`;
 }
@@ -754,7 +775,7 @@ function fCardHtml(m,n){
   const cx=l.filter(x=>x[1]==="CAPEX").reduce((a,x)=>a+x[2],0),ox=t-cx;
   return `<div class="fp ${cls==="no"?"erro":""}" data-fp="${esc(n)}">
     <div class="fp-h"><span class="av" style="background:${["#4697A8","#ED174F","#8a6fd1","#C39366","#4FA36B","#5B7BB8","#E7B24A","#c0507a"][n.length%8]}">${ini(n)}</span>
-      <div class="nm"><b>${esc(n)}</b>${TIME_NOMES.has(n)?"":` <span class="cx o" title="Não está com departamento Tecnologia no Cadastro de pessoas">fora do time no cadastro</span>`}<small>${l.length?`<span class="cx c">CAPEX ${pc(cx)}</span> <span class="cx o">OPEX ${pc(ox)}</span>`:"sem alocação neste mês"}</small></div>
+      <div class="nm"><b>${esc(n)}</b><small>${l.length?`<span class="cx c">CAPEX ${pc(cx)}</span> <span class="cx o">OPEX ${pc(ox)}</span>`:"sem alocação neste mês"}</small></div>
       <select data-freg="${esc(n)}" title="Regime">${p.reg?"":`<option value="" selected>Regime?</option>`}<option ${p.reg==="PJ"?"selected":""}>PJ</option><option ${p.reg==="CLT"?"selected":""}>CLT</option></select>
       <span class="tot ${cls}">${l.length?pc(t):"0%"}</span></div>
     <input class="fp-forn" data-fforn="${esc(n)}" value="${esc(p.forn||"")}" placeholder="${p.reg==="CLT"?"Razão social (CLT): nome completo do colaborador":"Razão social do fornecedor (PJ)"}" title="${p.reg==="CLT"?"Razão social (CLT)":"Razão social (PJ)"}">
@@ -826,7 +847,7 @@ function fModalMail(){
   abrirModal(`<h3>Enviar à contabilidade</h3>
     ${R.pend.length?`<p class="hint" style="color:#ff8fa8">Atenção: ${R.pend.length} pessoa(s) não fecham 100% (${R.pend.join(", ")}). Ajuste antes de enviar.</p>`:""}
     <div class="mail-f"><label class="f" style="margin:0">Para</label><input type="text" id="fPara" value="${esc(F.para)}" title="Separe vários e-mails com ponto e vírgula">
-    <label class="f" style="margin:0">Cc</label><input type="text" value="PMO (${esc(API?API.pmoEmail():"alisson.santos@jcesa.com.br")})" disabled>
+    <label class="f" style="margin:0">Cc</label><input type="text" id="fCc" value="${esc(FTE.cc!=null?FTE.cc:(API?API.pmoEmail():"alisson.santos@jcesa.com.br"))}" placeholder="e-mails em cópia, separados por ponto e vírgula" title="Pessoas em cópia. Separe vários e-mails com ponto e vírgula. O portal guarda a lista para os próximos envios.">
     <label class="f" style="margin:0">Assunto</label><input type="text" id="fAss" value="Alocação FTE · Tecnologia · ${mes}"></div>
     <label class="f">Mensagem</label>
     <textarea id="fMsg" style="width:100%;min-height:150px;background:var(--surface3);border:1px solid var(--line2);border-radius:9px;padding:10px;color:var(--text);font:inherit">Olá, equipe de Contabilidade.
@@ -894,21 +915,24 @@ async function fMandar(btn){
   if(!API){toast("Abra esta página pelo portal para enviar.");return;}
   const para=$("fPara").value.split(/[;,\s]+/).filter(x=>/@/.test(x));
   if(!para.length){toast("Informe o e-mail da contabilidade.");return;}
+  const ccTxt=($("fCc")||{}).value||"",cc=[...new Set(ccTxt.split(/[;,\s]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))].filter(x=>!para.map(p=>p.toLowerCase()).includes(x));
+  const ruins=ccTxt.split(/[;,\s]+/).map(x=>x.trim()).filter(x=>x&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+  if(ruins.length){toast("Confira os e-mails em cópia: "+ruins.join(", "));return;}
   const RR=fResumo(F.m);
   if(!RR.pessoas){toast(`Não há alocação lançada em ${MESES_F[F.m].toLowerCase()}. Use "Copiar do mês anterior" ou preencha antes de enviar.`);return;}
   if(RR.pend.length&&!confirm(`${RR.pend.length} pessoa(s) não fecham 100% (${RR.pend.join(", ")}). Enviar mesmo assim?`))return;
-  FTE.para=para.join("; ");btn.disabled=true;btn.textContent="Gerando PDF…";
+  FTE.para=para.join("; ");FTE.cc=cc.join("; ");btn.disabled=true;btn.textContent="Gerando PDF…";
   try{
     const doc=await fGerarPdf(),pdfB64=doc.output("datauristring").split(",")[1];
     btn.textContent="Gerando planilha…";
     const xls=await API.xlsxBase64(fPlanilhas());
     btn.textContent="Enviando…";
     const corpo=$("fMsg").value;
-    const r=await API.enviarEmail({para,cc:[API.pmoEmail()],assunto:$("fAss").value,html:`<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1B2740;white-space:pre-wrap">${esc(corpo)}</div>`,
+    const r=await API.enviarEmail({para,cc,assunto:$("fAss").value,html:`<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1B2740;white-space:pre-wrap">${esc(corpo)}</div>`,
       anexos:[{nome:fArq()+".pdf",tipo:"application/pdf",b64:pdfB64},{nome:fArq()+".xlsx",tipo:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",b64:xls}]});
     if(!r||!r.ok)throw new Error((r&&r.erro)||"o Outlook recusou o envio");
     FTE.enviado[F.m]=agora().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});fSalvar();
-    fecharModal();renderFte();toast(`Enviado a ${para.join(", ")} com o PDF e a planilha.`);
+    fecharModal();renderFte();toast(`Enviado a ${para.join(", ")}${cc.length?` (cópia: ${cc.join(", ")})`:""} com o PDF e a planilha.`);
   }catch(e){btn.disabled=false;btn.textContent="Enviar pelo Outlook";toast("Não foi possível enviar: "+(e.message||e));}
 }
 
