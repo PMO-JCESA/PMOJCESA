@@ -5673,7 +5673,7 @@ function reportViewHtml(r){
     ${perfil() === "admin" || perfil() === "gp" ? `
     <div class="sr-envio">
       <button class="btn primary" data-sr="outlook">Enviar no Outlook</button>
-      <span class="note" style="margin:0">Prepara um e-mail com a análise deste status report e o PDF anexado. Só falta adicionar os destinatários e enviar.</span>
+      <span class="note" style="margin:0">Prepara um e-mail com a análise deste status report e o PDF anexado${(() => { const cc = emailsTimeProjeto(r); return cc.length ? `, já com o time do projeto em cópia: ${esc(cc.map(e => nomeCompletoDe(e)).join(", "))}` : ""; })()}. Só falta colocar o destinatário principal e enviar.${(r.membros || []).length ? "" : ` Para incluir mais pessoas em cópia, marque-as em <b>Acesso ao projeto</b>.`}</span>
     </div>` : ""}`;
 }
 function emailStatusReport(r){
@@ -6034,10 +6034,18 @@ async function spTokenMail(){
 async function spVerificarMail(){
   try { await spTokenMail(); spSt.mailOk = true; } catch (e) { spSt.mailOk = false; }
 }
-async function spRascunhoGraph(assunto, html, anexo, tkDado){
+/* Time do projeto em cópia no status report: equipe marcada no projeto + gerente + analista (menos quem envia) */
+function emailsTimeProjeto(r){
+  const eu = String((typeof euEmail === "function" ? euEmail() : "") || "").toLowerCase();
+  const emailDoNome = n => { const g = [...cadastros.gerentes, ...cadastros.solicitantes].find(x => semAcento(x.nome) === semAcento(n)); return g && g.email ? g.email : ""; };
+  const l = [...(r.membros || []), ...separaNomes(r["Responsável TI"]).map(emailDoNome), ...separaNomes(r["Analista Funcional"]).map(emailDoNome)];
+  return [...new Set(l.map(e => String(e || "").trim().toLowerCase()).filter(e => /@/.test(e) && e !== eu))];
+}
+async function spRascunhoGraph(assunto, html, anexo, tkDado, cc){
   const tk = tkDado || await spTokenMail();
   const resp = await fetch(GRAPH + "/me/messages", {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": "application/json"},
     body: JSON.stringify({subject: assunto, body: {contentType: "HTML", content: html},
+      ccRecipients: (cc || []).map(e => ({emailAddress: {address: e, name: nomeCompletoDe(e)}})),
       attachments: [{"@odata.type": "#microsoft.graph.fileAttachment", name: anexo.nome, contentType: "application/pdf", contentBytes: anexo.base64}]})});
   const j = await resp.json().catch(() => null);
   if (!resp.ok || !j || !j.webLink) throw new Error(resp.status + " " + ((j && j.error && j.error.message) || ""));
@@ -6070,9 +6078,10 @@ async function enviarComPdf(tipo, r){
     const pdf = tipo === "report" ? await pdfDoReport() : tipo === "diretoria" ? await pdfPortfolio() : await pdfDaHome();
     const base = tipo === "report" ? nomeReport(r) : tipo === "diretoria" ? arqDir : nomeHome();
     const anexo = {nome: base + ".pdf", base64: pdf.output("datauristring").split(",")[1]};
-    const link = await spRascunhoGraph(m.assunto, corpoHtml(m.corpo), anexo, tk);
+    const cc = tipo === "report" && r ? emailsTimeProjeto(r) : [];
+    const link = await spRascunhoGraph(m.assunto, corpoHtml(m.corpo), anexo, tk, cc);
     if (janela && !janela.closed) janela.location.href = link; else window.open(link, "_blank");
-    toast("E-mail criado no seu Outlook, com o PDF anexado. Confira os destinatários e envie.");
+    toast(cc.length ? `E-mail criado no seu Outlook, com o PDF anexado e ${cc.length} pessoa(s) do time do projeto em cópia. Coloque o destinatário principal e envie.` : "E-mail criado no seu Outlook, com o PDF anexado. Confira os destinatários e envie.");
     return true;
   } catch (err) {
     if (janela) janela.close();
