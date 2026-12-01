@@ -1173,6 +1173,17 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .dem-aviso{padding:10px 12px;border-radius:8px;border:1px solid var(--st2);background:rgba(224,164,88,.10);font-size:13px;margin:0 0 14px;color:var(--hi)}
 .dem-longo{white-space:pre-wrap;max-height:240px;overflow:auto;background:var(--surface3);border-radius:8px;padding:8px 10px;font-size:12.5px}
 .dem-linha.atraso td:first-child{box-shadow:inset 3px 0 0 var(--st3)}
+.dem-linha.rep td{background:rgba(229,72,96,.13)}
+.dem-linha.rep td:first-child{box-shadow:inset 4px 0 0 #E54860}
+.dem-linha.apr td{background:rgba(62,142,87,.15)}
+.dem-linha.apr td:first-child{box-shadow:inset 4px 0 0 #3E8E57}
+.dem-linha.rep:hover td,.dem-linha.apr:hover td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.dem-ms{position:relative}
+.dem-ms>summary{list-style:none;cursor:pointer;font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi);user-select:none}
+.dem-ms>summary::-webkit-details-marker{display:none}
+.dem-ms-b{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:260px;max-height:360px;overflow:auto;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.dem-ms-q{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.dem-ms-b label{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 2px;color:var(--hi)}
 .dem-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--st2);color:var(--st2);margin-left:6px;white-space:nowrap}
 .dem-tag.atr{border-color:var(--st3);color:var(--st3)}
 .dem-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
@@ -1804,7 +1815,7 @@ main{max-width:none}
     <div class="dcats" id="demCats"></div>
     <div class="toolbar dem-tb"><input type="search" id="demBusca" placeholder="Buscar por título, setor, status, tipo ou categoria…" aria-label="Buscar demandas">
       <select id="demFSetor" aria-label="Filtrar por setor"><option value="">Todos os setores</option></select>
-      <select id="demFStatus" aria-label="Filtrar por status"><option value="">Todos os status</option></select>
+      <details class="dem-ms" id="demFStatusBox"><summary id="demFStatusTxt">Status</summary><div class="dem-ms-b"><div class="dem-ms-q"><button type="button" class="btn sm" data-dem-st="todos">Marcar todos</button><button type="button" class="btn sm" data-dem-st="nenhum">Desmarcar todos</button></div><div id="demFStatusList"></div></div></details>
       <select id="demFFaixa" aria-label="Filtrar por faixa de prioridade"><option value="">Todas as faixas</option><option value="a">Alta</option><option value="m">Média</option><option value="b">Baixa</option><option value="n">Sem critério</option></select>
       <select id="demFTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option></select>
       <label class="dem-tg"><input type="checkbox" id="demFAtr"> Só atrasadas</label>
@@ -3379,7 +3390,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796143189"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796143902"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6457,7 +6468,7 @@ const DEM_CATS = [
   ["Melhoria de sistema", /melhoria|ajuste|alterac|correc|\bcampo\b|\btela\b|\berp\b|sistema/]
 ];
 const DEM_CAT_NOMES = DEM_CATS.map(c => c[0]).concat("Outros");
-let demIndAberto = false, demVis = "kanban", demFCat = "", demFSetor = "", demFEnc = false, demFVazias = false, demFStatus = "", demFFaixa = "", demFTipo = "", demFAtr = false;
+let demIndAberto = false, demVis = "kanban", demFCat = "", demFSetor = "", demFEnc = false, demFVazias = false, demFStatus = "", demFFaixa = "", demFTipo = "", demFAtr = false, demFStOff = new Set();
 const demFinal = it => DEM_FINAIS.includes(demStatus(it));
 const DEM_SEM_PONTUAR = ["benef", "status", "just", "orient", "info", "notif", "desde", "decPor", "decEm", "ultJust", "ultOrient", "hist", "pdf", "notaPmo", "prioPmo", "reclass", "cat"];
 /* textos que o solicitante escreveu (campo → texto); campos do fluxo do PMO (decisões, status, histórico) não pontuam */
@@ -6592,7 +6603,7 @@ function demFiltrados(){
     const cat = demCategoria(it).nome, setor = demTxt(demValor(it, "setor"));
     if (demFCat && cat !== demFCat) return false;
     if (demFSetor && setor !== demFSetor) return false;
-    if (demFStatus && demStatus(it) !== demFStatus) return false;
+    if (demFStOff.size && demFStOff.has(demStatus(it))) return false;
     if (demFFaixa && demFaixa(demNota(it).pts) !== demFFaixa) return false;
     if (demFTipo && demTxt(demValor(it, "tipo")) !== demFTipo) return false;
     if (demFAtr && !demAtrasado(it)) return false;
@@ -6605,8 +6616,10 @@ function demPreencherFiltros(){
   const fs = $("demFSetor");
   if (fs) fs.innerHTML = `<option value="">Todos os setores</option>` + ss.map(c => `<option ${c === demFSetor ? "selected" : ""}>${esc(c)}</option>`).join("");
   const sts = [...new Set([...DEM_STATUS, ...demItens.map(it => demStatus(it))].filter(Boolean))];
-  const fst = $("demFStatus");
-  if (fst) fst.innerHTML = `<option value="">Todos os status</option>` + sts.map(c => `<option value="${esc(c)}" ${c === demFStatus ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const fsl = $("demFStatusList");
+  if (fsl) fsl.innerHTML = sts.map(c => `<label><input type="checkbox" data-dem-st-chk="${esc(c)}" ${demFStOff.has(c) ? "" : "checked"}> ${esc(c)}</label>`).join("");
+  const fsx = $("demFStatusTxt");
+  if (fsx) fsx.textContent = demFStOff.size ? `Status (${sts.filter(c => !demFStOff.has(c)).length} de ${sts.length})` : "Status";
   const tps = [...new Set(demItens.map(it => demTxt(demValor(it, "tipo"))).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const ftp = $("demFTipo");
   if (ftp) ftp.innerHTML = `<option value="">Todos os tipos</option>` + tps.map(c => `<option value="${esc(c)}" ${c === demFTipo ? "selected" : ""}>${esc(c)}</option>`).join("");
@@ -7039,7 +7052,7 @@ function demRenderLista(){
   $("demTabela").innerHTML = lista.length
     ? `<div class="tbl-wrap"><table class="dir-tb"><thead><tr><th>ID</th><th>Título</th><th>Pontos</th><th>Critérios</th><th>Categoria</th><th>Status</th><th>No status</th><th>Tipo</th><th>Setor</th><th>Criada em</th><th>PDF</th></tr></thead><tbody>${lista.map(it => {
         const c = it.campos, pdf = demUrl(demValor(it, "pdf")), st = demStatus(it), dias = demDias(it), atr = demAtrasado(it);
-        return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td>${esc(demTxt(c.Title) || "—")}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips">${demCritTags(demNota(it), 3)}</span></td><td>${esc(demCategoria(it).nome)}</td>`
+        return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td>${esc(demTxt(c.Title) || "—")}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips">${demCritTags(demNota(it), 3)}</span></td><td>${esc(demCategoria(it).nome)}</td>`
           + `<td><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${demPendenteFluxo(it) ? `<span class="dem-tag" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>` : ""}</td>`
           + `<td>${dias == null ? "—" : dias + (dias === 1 ? " dia" : " dias")}${atr ? `<span class="dem-tag atr">atrasado</span>` : ""}</td>`
           + `<td>${esc(demTxt(demValor(it, "tipo")) || "—")}</td><td>${esc(demTxt(demValor(it, "setor")) || "—")}</td><td>${demDataBR(it.criado)}</td>`
@@ -7205,12 +7218,25 @@ $("demBusca").addEventListener("input", e => { demBusca = e.target.value; demRen
 document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("dem-ind")) demIndAberto = e.target.open; }, true);
 $("demFSetor").addEventListener("change", e => { demFSetor = e.target.value; demRenderTabela(); });
 $("demFEnc").addEventListener("change", e => { demFEnc = e.target.checked; demRenderTabela(); });
-$("demFStatus").addEventListener("change", e => { demFStatus = e.target.value; demRenderTabela(); });
+document.addEventListener("change", e => {
+  const c = e.target.closest && e.target.closest("[data-dem-st-chk]");
+  if (!c) return;
+  if (c.checked) demFStOff.delete(c.dataset.demStChk); else demFStOff.add(c.dataset.demStChk);
+  demRenderTabela();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-dem-st]");
+  if (!b) return;
+  e.preventDefault();
+  const sts = [...new Set([...DEM_STATUS, ...demItens.map(it => demStatus(it))].filter(Boolean))];
+  demFStOff = b.dataset.demSt === "nenhum" ? new Set(sts) : new Set();
+  demRenderTabela();
+});
 $("demFFaixa").addEventListener("change", e => { demFFaixa = e.target.value; demRenderTabela(); });
 $("demFTipo").addEventListener("change", e => { demFTipo = e.target.value; demRenderTabela(); });
 $("demFAtr").addEventListener("change", e => { demFAtr = e.target.checked; demRenderTabela(); });
 $("demFLimpar").addEventListener("click", () => {
-  demFStatus = demFFaixa = demFTipo = demFSetor = demFCat = ""; demFAtr = demFEnc = false; demBusca = "";
+  demFStOff = new Set(); demFFaixa = demFTipo = demFSetor = demFCat = ""; demFAtr = demFEnc = false; demBusca = "";
   $("demBusca").value = ""; $("demFAtr").checked = false; $("demFEnc").checked = false; $("demFSetor").value = "";
   demRenderTabela();
 });
