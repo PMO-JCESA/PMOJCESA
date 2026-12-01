@@ -1298,7 +1298,11 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .flx-badge.bloq{background:color-mix(in srgb,#7D879C 26%,var(--surface2));color:#c5ccd9}
 .flx-badge.and{background:color-mix(in srgb,#C07F2A 30%,var(--surface2));color:#f3cf94}
 .flx-badge.disp{background:color-mix(in srgb,#4697A8 30%,var(--surface2));color:#a9e1ec}
-.flx-badge.pmo,.flx-badge.na{background:color-mix(in srgb,#8a6fd1 26%,var(--surface2));color:#d4c7f5}
+.flx-badge.pmo{background:color-mix(in srgb,#8a6fd1 26%,var(--surface2));color:#d4c7f5}
+.flx-badge.na{background:color-mix(in srgb,#7d8597 34%,var(--surface2));color:#d5d9e2}
+.flx-doc.st-na{opacity:.78;background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(125,133,151,.09) 10px 20px)}
+.flx-doc.st-na .flx-dm b{text-decoration:line-through;text-decoration-color:rgba(125,133,151,.7)}
+:root.claro .flx-badge.na{background:#E1E5EC;color:#3F4A60}
 .flx-top{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;padding:16px;margin-bottom:12px}
 .flx-topa{display:flex;gap:8px;flex-wrap:wrap}
 .flx-steps{display:flex;gap:10px;flex-wrap:wrap;list-style:none;margin:0 0 14px;padding:0}
@@ -3369,7 +3373,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796050246"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796141724"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7444,8 +7448,8 @@ $("v-guia").addEventListener("input", e => {
               Requisitos (FORM07) → libera todas as fases, cria os cards pré-definidos e a escolha dos requisitos-card. */
 const FLX_PDF_MAX = 1.5 * 1024 * 1024;
 const FLX_BASE = ["FORM06", "FORM07"];
-/* Documentos obrigatórios: não bloqueiam fases, mas o card só encerra com o documento concluído e o PDF salvo */
-const FLX_OBRIG_DOC = ["FORM03", "FORM04", "FORM05", "FORM09", "FORM10", "FORM11A", "FORM13", "FORM16", "FORM18", "FORM19", "FORM20"];
+/* Documentos obrigatórios (além de Escopo e Requisitos, em FLX_BASE): Termo de Passagem para Sustentação e Termo de Encerramento. Não podem ser marcados como não se aplica nem excluídos. Os demais podem ser marcados como "não se aplica". */
+const FLX_OBRIG_DOC = ["FORM18", "FORM20"];
 const FLX_EXCLUIDOS = ["FORM17"];
 const flxDocTrava = c => c === "FORM01" || FLX_BASE.includes(c) || FLX_OBRIG_DOC.includes(c);
 /* PLACEHOLDER: documentos que só o PMO edita (o GP apenas consulta). A matriz real ainda será definida. */
@@ -7559,7 +7563,7 @@ function flxEstadoDoc(r, f){
   const c = f.c, d = flxDoc(r, c);
   if (!fluxoAtivo(r)) return f.ext ? {k: "ok", txt: "Origem do projeto"} : {k: "disp", txt: "Disponível"};
   if (f.ext) return r.fluxo.solic ? {k: "ok", txt: "Solicitação carregada"} : {k: "disp", txt: "Carregar solicitação"};
-  if (d && d.na) return {k: "na", txt: "Não se aplica"};
+  if (d && d.na) return {k: "na", txt: "Não será utilizado"};
   if (d && d.ok) return {k: "ok", txt: "Concluído"};
   let bloq = "";
   const etapaIni = f.etapa.k === "ini" || FLX_BASE.includes(c);
@@ -7911,6 +7915,7 @@ function flxDocHtml(r, f){
   }
   if (edit && st.k === "ok" && !f.ext && fluxoAtivo(r)) acoes += spLigado() ? ` <button type="button" class="btn sm" data-pa-abrir="aprov:${f.c}" title="Escolha a evidência no SharePoint">Anexar evidência de aprovação</button>` : ` <label class="btn sm flx-file" title="Aprovação feita fora do portal (e-mail, Teams): guarde a evidência">Anexar evidência de aprovação<input type="file" data-flx-aprov="${f.c}" hidden></label>`;
   if (fluxoAtivo(r) && edit && st.k !== "bloq" && st.k !== "ok" && st.k !== "na" && st.k !== "pmo" && !f.ext && !FLX_BASE.includes(f.c) && !FLX_OBRIG_DOC.includes(f.c)) acoes += ` <button class="btn sm" data-flx="na" data-cod="${f.c}">Não se aplica</button>`;
+  if (st.k === "na") acoes = edit ? `<button class="btn sm" data-flx="na-desfazer" data-cod="${f.c}">Voltar a usar</button>` : "";
   const card = flxCardDoc(r, f.c);
   const evid = card ? card.anexos.filter(a => a.flx === f.c) : [];
   const info = [];
@@ -8021,7 +8026,7 @@ function flxDrawerHtml(r, t){
       <p class="note" style="margin:6px 0">${ok ? "O PDF e as evidências ficam anexados a este card." : "Este card só pode ser concluído depois que o documento for concluído."}${evid.length ? " " + evid.length + " arquivo(s) de evidência." : ""}</p>
       ${f.ext ? flxSolicBtn(r, true) : `<a class="btn sm ${ok ? "" : "primary"}" href="#/guia/form/${f.c}/${esc(r.ID)}">${ok ? "Ver documento" : "Abrir documento"}</a>`}` : ""}
     ${vinc}
-    ${t.obrig ? `<p class="note" style="margin:8px 0 0">Card pré-definido pelo guia. Você pode editar ou excluir.</p>` : ""}
+    ${t.obrig ? `<p class="note" style="margin:8px 0 0">Card obrigatório do guia: pode ser editado ou cancelado, mas não excluído.</p>` : ""}
   </div>`;
 }
 
@@ -8885,6 +8890,16 @@ document.addEventListener("click", async e => {
     toast(`${res.nc} card(s) criados em Execução (${res.nh} história(s)); ${res.na} atividade(s) de validação ligadas aos testes.`);
     if (location.hash === "#/gestao/" + r.ID) route(); else location.hash = "#/gestao/" + r.ID;
     return;
+  }
+  if (ac === "na-desfazer") {
+    if (!podeEditar()) return;
+    const cod = b.dataset.cod, f = guiaForm(cod);
+    if (!flxDoc(r, cod) || !flxDoc(r, cod).na) return;
+    delete r.fluxo.docs[cod];
+    const t = flxCardDoc(r, cod);
+    if (t) { if (t.bucket === "cancelado") setBucket(t, bucketPorDatas(t)); t.descricao = (t.descricao || "").replace(/\n?Não se aplica: [^\n]*/g, ""); }
+    registrar(r, `Documento ${cod} (${f ? f.n : cod}) voltou a ser utilizado`);
+    salvar(); route(); return;
   }
   if (ac === "na") {
     if (!podeEditar() || FLX_OBRIG_DOC.includes(b.dataset.cod)) return;
@@ -9885,6 +9900,7 @@ $("drawer").addEventListener("click", e => {
   const t = acharTarefa(r, drawerCtx.tid);
   if (!t) return;
   const act = btn.dataset.act;
+  if (act === "excluir" && t.obrig) { toast("Card obrigatório do guia: não pode ser excluído. Cancele-o se não for usar."); return; }
   if (!podeEditarTarefa(t) || (!podeEditar() && (act === "excluir" || act === "rm-apoio"))) { bloqueado(); return; }
   if (act === "concluir") { setAndamento(t, "Concluído"); toast("Tarefa concluída · fim real registrado"); }
   else if (act === "cancelar") { setBucket(t, "cancelado"); toast("Tarefa cancelada"); }
@@ -10304,6 +10320,7 @@ document.addEventListener("click", e => {
   else if (act === "dup-ok") { if (!podeEditar()) { bloqueado(); return; } tcmDuplicar(r, t); }
   else if (act === "excluir") {
     if (!podeEditar()) { bloqueado(); return; }
+    if (t.obrig) { toast("Card obrigatório do guia: não pode ser excluído."); return; }
     if (!confirm(`Excluir a tarefa "${t.nome}"?`)) return;
     tcmFechar();
     r.tarefas = r.tarefas.filter(x => x.id !== t.id);
