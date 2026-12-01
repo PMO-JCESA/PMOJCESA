@@ -1804,6 +1804,12 @@ main{max-width:none}
     <div class="dcats" id="demCats"></div>
     <div class="toolbar dem-tb"><input type="search" id="demBusca" placeholder="Buscar por título, setor, status, tipo ou categoria…" aria-label="Buscar demandas">
       <select id="demFSetor" aria-label="Filtrar por setor"><option value="">Todos os setores</option></select>
+      <select id="demFStatus" aria-label="Filtrar por status"><option value="">Todos os status</option></select>
+      <select id="demFFaixa" aria-label="Filtrar por faixa de prioridade"><option value="">Todas as faixas</option><option value="a">Alta</option><option value="m">Média</option><option value="b">Baixa</option><option value="n">Sem critério</option></select>
+      <select id="demFTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option></select>
+      <label class="dem-tg"><input type="checkbox" id="demFAtr"> Só atrasadas</label>
+      <button type="button" class="btn sm" id="demFLimpar">Limpar filtros</button>
+      <span class="note" id="demFCont" style="margin:0"></span>
       <label class="dem-tg"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas</label>
       <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Kanban</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div></div>
     <div id="demTabela"></div>
@@ -3373,7 +3379,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796141724"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796143189"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6124,6 +6130,8 @@ const DEM_LISTA = "SolicitacoesPMO";
 const DEM_FINAIS = ["Reprovado", "Cancelada", "Convertido em Projeto", "Convertido em Melhoria"];
 /* RN-PMO-001: o que espera ação do PMO (badge), prazos de alerta (RL-18 / F4) e regra RL-01 */
 const DEM_ACAO_PMO = ["Pré escopo (Em Análise)", "Aguardando análise", "Repriorizado"];
+/* Painel "Prioridades sugeridas": só o que está em pré escopo ou bloqueado aguardando complemento do solicitante */
+const DEM_PRIO_STATUS = ["Pré escopo (Em Análise)", "Bloqueado (Pendente Usuário)"];
 const DEM_ATRASO = {"Pré escopo (Em Análise)": 5, "Aguardando análise": 5, "Backlog": 30};
 const DEM_MIN = 5;
 const DEM_MSG_RL01 = "Para mudar o status, preencha a Justificativa da decisão e a Orientação ao solicitante (mínimo 5 caracteres cada).";
@@ -6449,7 +6457,7 @@ const DEM_CATS = [
   ["Melhoria de sistema", /melhoria|ajuste|alterac|correc|\bcampo\b|\btela\b|\berp\b|sistema/]
 ];
 const DEM_CAT_NOMES = DEM_CATS.map(c => c[0]).concat("Outros");
-let demIndAberto = false, demVis = "kanban", demFCat = "", demFSetor = "", demFEnc = false, demFVazias = false;
+let demIndAberto = false, demVis = "kanban", demFCat = "", demFSetor = "", demFEnc = false, demFVazias = false, demFStatus = "", demFFaixa = "", demFTipo = "", demFAtr = false;
 const demFinal = it => DEM_FINAIS.includes(demStatus(it));
 const DEM_SEM_PONTUAR = ["benef", "status", "just", "orient", "info", "notif", "desde", "decPor", "decEm", "ultJust", "ultOrient", "hist", "pdf", "notaPmo", "prioPmo", "reclass", "cat"];
 /* textos que o solicitante escreveu (campo → texto); campos do fluxo do PMO (decisões, status, histórico) não pontuam */
@@ -6584,6 +6592,10 @@ function demFiltrados(){
     const cat = demCategoria(it).nome, setor = demTxt(demValor(it, "setor"));
     if (demFCat && cat !== demFCat) return false;
     if (demFSetor && setor !== demFSetor) return false;
+    if (demFStatus && demStatus(it) !== demFStatus) return false;
+    if (demFFaixa && demFaixa(demNota(it).pts) !== demFFaixa) return false;
+    if (demFTipo && demTxt(demValor(it, "tipo")) !== demFTipo) return false;
+    if (demFAtr && !demAtrasado(it)) return false;
     if (q && !demNorm([it.campos.Title, setor, demStatus(it), demValor(it, "tipo"), cat, "#" + (it.campos.ID || it.id)].map(demTxt).join(" ")).includes(q)) return false;
     return true;
   });
@@ -6592,6 +6604,12 @@ function demPreencherFiltros(){
   const ss = [...new Set(demItens.map(it => demTxt(demValor(it, "setor"))).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const fs = $("demFSetor");
   if (fs) fs.innerHTML = `<option value="">Todos os setores</option>` + ss.map(c => `<option ${c === demFSetor ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const sts = [...new Set([...DEM_STATUS, ...demItens.map(it => demStatus(it))].filter(Boolean))];
+  const fst = $("demFStatus");
+  if (fst) fst.innerHTML = `<option value="">Todos os status</option>` + sts.map(c => `<option value="${esc(c)}" ${c === demFStatus ? "selected" : ""}>${esc(c)}</option>`).join("");
+  const tps = [...new Set(demItens.map(it => demTxt(demValor(it, "tipo"))).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const ftp = $("demFTipo");
+  if (ftp) ftp.innerHTML = `<option value="">Todos os tipos</option>` + tps.map(c => `<option value="${esc(c)}" ${c === demFTipo ? "selected" : ""}>${esc(c)}</option>`).join("");
   const base = demItens.filter(it => demFEnc || !demFinal(it) || demStatus(it) === "Reprovado");
   const cont = {};
   base.forEach(it => { const c = demCategoria(it).nome; cont[c] = (cont[c] || 0) + 1; });
@@ -6632,14 +6650,13 @@ function demRenderKanban(lista){
 function demRenderPrio(){
   const box = $("demPrio"); if (!box) return;
   if (perfil() !== "admin" || !spLigado() || !demItens.length) { box.innerHTML = ""; return; }
-  const abertas = demItens.filter(it => !demFinal(it) && !demBloqueado(demStatus(it)));
-  const top = abertas.filter(it => demNota(it).pts > 0).sort(demOrdenar).slice(0, 5);
+  const top = demItens.filter(it => DEM_PRIO_STATUS.includes(demStatus(it)) && demNota(it).pts > 0).sort(demOrdenar).slice(0, 5);
   const crit = demCriterios().filter(c => c.ativo !== false && +c.peso > 0).sort((a, b) => b.peso - a.peso);
   box.innerHTML = `<section class="dpr">
     <div class="dpr-h"><div><h3>Prioridades sugeridas</h3><p>Pontos pelos critérios: ${crit.map(c => `${esc(c.nome)} <b>${c.peso}</b>`).join(" · ")}</p></div>
       <div class="dpr-acts"><button type="button" class="btn" id="demCrit">Critérios de priorização</button><button type="button" class="btn primary" id="demAnalisar">Analisar priorização</button></div></div>
     ${top.length ? `<div class="dpr-top">${top.map((it, i) => { const n = demNota(it); return `<button type="button" class="dpr-card" data-dem-ir="${esc(it.id)}"><span class="dpr-n">${i + 1}</span><span class="dpr-b"><span class="dpr-t">${esc(demTxt(it.campos.Title))}</span><span class="dpr-m">#${esc(it.campos.ID || it.id)} · ${esc(demTxt(demValor(it, "setor")) || "—")}</span><span class="dkb-chips">${demCritTags(n, 2)}</span></span><span class="dkb-sc ${demFaixa(n.pts)}"><b>${demNotaTxt(n.pts)}</b><small>pontos</small></span></button>`; }).join("")}</div>`
-      : `<p class="note" style="margin:0">Nenhuma demanda aberta atende aos critérios. Revise os critérios ou o benefício estratégico das solicitações.</p>`}
+      : `<p class="note" style="margin:0">Nenhuma demanda em pré escopo ou bloqueada aguardando complemento tem pontuação. Revise os critérios ou o benefício estratégico das solicitações.</p>`}
   </section>`;
 }
 function demAnaliseHtml(){
@@ -7011,6 +7028,8 @@ function demPrioSecHtml(it){
 }
 function demRenderTabela(){
   demPreencherFiltros();
+  const nF = demFiltrados().length, cF = $("demFCont");
+  if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
   if (demVis === "kanban") { const l = demFiltrados(); $("demTabela").innerHTML = l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`; return; }
   return demRenderLista();
@@ -7186,6 +7205,15 @@ $("demBusca").addEventListener("input", e => { demBusca = e.target.value; demRen
 document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("dem-ind")) demIndAberto = e.target.open; }, true);
 $("demFSetor").addEventListener("change", e => { demFSetor = e.target.value; demRenderTabela(); });
 $("demFEnc").addEventListener("change", e => { demFEnc = e.target.checked; demRenderTabela(); });
+$("demFStatus").addEventListener("change", e => { demFStatus = e.target.value; demRenderTabela(); });
+$("demFFaixa").addEventListener("change", e => { demFFaixa = e.target.value; demRenderTabela(); });
+$("demFTipo").addEventListener("change", e => { demFTipo = e.target.value; demRenderTabela(); });
+$("demFAtr").addEventListener("change", e => { demFAtr = e.target.checked; demRenderTabela(); });
+$("demFLimpar").addEventListener("click", () => {
+  demFStatus = demFFaixa = demFTipo = demFSetor = demFCat = ""; demFAtr = demFEnc = false; demBusca = "";
+  $("demBusca").value = ""; $("demFAtr").checked = false; $("demFEnc").checked = false; $("demFSetor").value = "";
+  demRenderTabela();
+});
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-dem-vis]"); if (v) { demVis = v.dataset.demVis; demRenderTabela(); return; }
   const ir = e.target.closest("[data-dem-ir]"); if (ir) { e.preventDefault(); demSel = ir.dataset.demIr; demRenderTabela(); demRenderDetalhe(); return; }
