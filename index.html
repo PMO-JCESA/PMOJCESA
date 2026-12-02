@@ -3448,7 +3448,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796216357"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796216773"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6885,25 +6885,28 @@ const DEM_QD_CAT = {
 const DEM_QD_MAPA = {Alto: [5, 5, 3], "Médio": [5, 3, 2], Baixo: [4, 2, 1]};
 const DEM_QD_REALIZ = ["Convertido em Projeto", "Convertido em Melhoria"];
 let demQdAba = "exec", demQdPend = null;
+/* Dados do quadrante: ficam no arquivo de ajustes do PMO (demandas_pmo_config.json, em reclass[id].qd), sem colunas novas na lista.
+   Se a lista tiver as colunas, elas valem quando o arquivo não tiver o dado. */
+function demQdCampo(it, k){ const q = (demRec(it) || {}).qd; return q && q[k] != null && q[k] !== "" ? q[k] : demValor(it, k); }
 const demQdNivel = v => { const n = demNorm(demTxt(v)); return n.startsWith("alt") ? "Alto" : n.startsWith("med") ? "Médio" : n.startsWith("baix") ? "Baixo" : ""; };
 function demQdValor(it){
-  const v = demValor(it, "retValor");
+  const v = demQdCampo(it, "retValor");
   if (v == null || v === "") return null;
   const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
   return isFinite(n) ? n : null;
 }
 function demQdDinheiro(it){
-  const nv = demQdNivel(demValor(it, "retNivel"));
+  const nv = demQdNivel(demQdCampo(it, "retNivel"));
   if (nv) return nv;
   const v = demQdValor(it);
   return v == null ? "" : v >= DEM_QD_REGUA.alto ? "Alto" : v >= DEM_QD_REGUA.medio ? "Médio" : "Baixo";
 }
 function demQdPos(it){
-  const e = demQdNivel(demValor(it, "esforco")), d = demQdDinheiro(it);
+  const e = demQdNivel(demQdCampo(it, "esforco")), d = demQdDinheiro(it);
   return e && d ? {e, d, cat: DEM_QD_MAPA[e][DEM_QD_NIV.indexOf(d)]} : null;
 }
 function demQdSit(it){
-  const s = demNorm(demTxt(demValor(it, "retSit")));
+  const s = demNorm(demTxt(demQdCampo(it, "retSit")));
   if (s.startsWith("em aval")) return "em avaliação";
   if (s.startsWith("em lev")) return "em levantamento";
   if (s.startsWith("proj")) return "projetado";
@@ -6965,7 +6968,7 @@ function demQdAbrir(){
   if (bx) { bx.classList.add("qd-box"); bx.style.width = "min(1240px,100%)"; }
 }
 function demQdFormHtml(it){
-  const pos = demQdPos(it), v = demQdValor(it), sit = demTxt(demValor(it, "retSit")), niv = demQdNivel(demValor(it, "retNivel")), esf = demQdNivel(demValor(it, "esforco"));
+  const pos = demQdPos(it), v = demQdValor(it), sit = demTxt(demQdCampo(it, "retSit")), niv = demQdNivel(demQdCampo(it, "retNivel")), esf = demQdNivel(demQdCampo(it, "esforco"));
   const auto = v == null ? "sem valor" : (v >= DEM_QD_REGUA.alto ? "Alto" : v >= DEM_QD_REGUA.medio ? "Médio" : "Baixo");
   return `<form id="demQForm" class="dem-qform"><h5>Quadrante de priorização (esforço × dinheiro)</h5>
     <label>Esforço<select name="esforco"><option value="">—</option>${DEM_QD_NIV.map(o => `<option ${esf === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>
@@ -6973,7 +6976,7 @@ function demQdFormHtml(it){
     <label>Faixa de retorno<select name="retNivel"><option value="">Pelo valor (${auto})</option>${DEM_QD_NIV.map(o => `<option ${niv === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>
     <label>Situação do retorno<select name="retSit"><option value="">Automática</option>${DEM_QD_SIT.map(o => `<option ${demNorm(sit) === demNorm(o) ? "selected" : ""}>${o}</option>`).join("")}</select></label>
     <button type="submit" class="btn">Salvar quadrante</button>
-    <p class="note">${pos ? `Posição: <b>${pos.cat} · ${DEM_QD_CAT[pos.cat].nome}</b> (esforço ${pos.e.toLowerCase()}, dinheiro ${pos.d.toLowerCase()}).` : "Fora do quadrante: informe o esforço e o retorno (valor ou faixa)."} Sem faixa, o valor define a coluna: abaixo de R$ 20 mil é baixo, de R$ 20 mil a R$ 100 mil é médio, acima é alto. Salvar não envia e-mail ao solicitante.</p></form>`;
+    <p class="note">${pos ? `Posição: <b>${pos.cat} · ${DEM_QD_CAT[pos.cat].nome}</b> (esforço ${pos.e.toLowerCase()}, dinheiro ${pos.d.toLowerCase()}).` : "Fora do quadrante: informe o esforço e o retorno (valor ou faixa)."} Sem faixa, o valor define a coluna: abaixo de R$ 20 mil é baixo, de R$ 20 mil a R$ 100 mil é médio, acima é alto. Fica salvo no arquivo de ajustes do PMO no SharePoint, sem e-mail ao solicitante.</p></form>`;
 }
 async function demQdGravar(id, num, mud){
   const corpo = {};
@@ -6990,18 +6993,20 @@ async function demSalvarQuad(){
   const tv = f.elements.retValor.value.trim();
   const novo = {esforco: f.elements.esforco.value, retNivel: f.elements.retNivel.value, retValor: tv === "" ? null : Number(tv), retSit: f.elements.retSit.value};
   if (novo.retValor != null && !(isFinite(novo.retValor) && novo.retValor >= 0)) { toast("Retorno estimado inválido."); return; }
-  const atual = {esforco: demQdNivel(demValor(it, "esforco")), retNivel: demQdNivel(demValor(it, "retNivel")), retValor: demQdValor(it), retSit: demTxt(demValor(it, "retSit"))};
-  const mud = {};
-  Object.keys(novo).forEach(k => { if ((novo[k] ?? "") !== (atual[k] ?? "")) mud[k] = novo[k]; });
-  if (!Object.keys(mud).length) { toast("Nenhuma alteração no quadrante."); return; }
+  const atual = {esforco: demQdNivel(demQdCampo(it, "esforco")), retNivel: demQdNivel(demQdCampo(it, "retNivel")), retValor: demQdValor(it), retSit: demTxt(demQdCampo(it, "retSit"))};
+  if (!Object.keys(novo).some(k => (novo[k] ?? "") !== (atual[k] ?? ""))) { toast("Nenhuma alteração no quadrante."); return; }
   const num = it.campos.ID || it.id;
-  if (demColunas.length && Object.keys(mud).some(k => !demAchar(k))) {
-    demQdPend = {id: it.id, num, mud};
-    flxModal(`<h3>Colunas do quadrante</h3><p>Para guardar esforço e retorno, a lista <b>SolicitacoesPMO</b> precisa de 4 colunas novas: <b>Esforço</b>, <b>Faixa de retorno</b>, <b>Retorno estimado (R$/ano)</b> e <b>Situação do retorno</b>. Elas são criadas uma única vez.</p>
-      <div class="flx-acts"><button class="btn" data-dem-fechar>Cancelar</button><button class="btn primary" data-qd-criar>Criar colunas e salvar</button></div>`);
-    return;
-  }
-  await demQdGravar(it.id, num, mud);
+  try {
+    const onde = await demCfgSalvar(() => {
+      const r = Object.assign({}, demRecs[it.id] || {}), q = {};
+      Object.keys(novo).forEach(k => { if (novo[k] != null && novo[k] !== "") q[k] = novo[k]; });
+      q.em = new Date().toISOString(); q.por = autor || "";
+      if (Object.keys(q).length > 2) r.qd = q; else delete r.qd;
+      demRecs[it.id] = r;
+    });
+    toast(`Quadrante da demanda #${num} salvo${onde === "sp" ? " no SharePoint (vale para todos)" : " (só neste navegador)"}; sem e-mail ao solicitante.`);
+    demRender();
+  } catch (e) { toast("Não consegui gravar no SharePoint: " + (e.message || e)); }
 }
 async function demQdCriarColunas(){
   flxModal(`<h3>Criando as colunas…</h3><p class="note">Aguarde alguns segundos.</p>`);
