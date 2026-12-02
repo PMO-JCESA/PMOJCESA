@@ -1209,7 +1209,7 @@ a.qd-bt{text-decoration:none;display:inline-block}
 .qd-print .qd-hd h3 .qd-po{font-size:14px;font-weight:600;color:#4A5568}
 .qd-print .qd-hd p{margin:0;font-size:12.5px;color:#4A5568}
 .qd-print .qd-g{grid-template-rows:repeat(3,minmax(120px,auto)) auto auto}
-.qd-print .qd-cel.c5{background:#FCE9EF}
+.qd-print .qd-cel.c6{background:#FCE9EF}
 .qdm-aviso,.qdm .com-rem{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:#F1F5F9;border:1px solid #DCE3EB;font-size:12.5px;color:#3F4A60}
 .qdm .com-rem.aviso{background:#FFF8E6;border-color:#F3DFA8}
 .qdm-g{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -1257,8 +1257,9 @@ a.qd-bt{text-decoration:none;display:inline-block}
 .qd-cel.c1{background:#C8E5ED;border-color:#8FC4D2}
 .qd-cel.c2{background:#DDEEF2;border-color:#BCDCE4}
 .qd-cel.c3{background:#EBF4F6;border-color:#CFE3E8}
-.qd-cel.c4{background:#F3F5F8;border-color:#DCE1E8}
-.qd-cel.c5{background:repeating-linear-gradient(135deg,#FFF6F8 0 9px,#F9D7E1 9px 11px);border-color:#F2C2D0}
+.qd-cel.c4{background:#FFF6E6;border-color:#F0D9A8}
+.qd-cel.c5{background:#F3F5F8;border-color:#DCE1E8}
+.qd-cel.c6{background:repeating-linear-gradient(135deg,#FFF6F8 0 9px,#F9D7E1 9px 11px);border-color:#F2C2D0}
 .qd-ch{display:flex;gap:10px;align-items:flex-start}
 .qd-ch div{display:grid;gap:1px;padding-top:1px}
 .qd-ch b{font-size:14px;font-weight:700;color:#0C1B38}
@@ -3584,7 +3585,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796243145"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796243872"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7022,11 +7023,13 @@ const DEM_QD_CAT = {
   1: {nome: "Fazer já", sub: "alto valor, pouco esforço", cor: "#0C1B38"},
   2: {nome: "Fazer em seguida", sub: "bom valor para o esforço", cor: "#2C6B78"},
   3: {nome: "Planejar", sub: "vale, mas exige mais esforço", cor: "#4A9BAA"},
-  4: {nome: "Se sobrar capacidade", sub: "pouco valor, pouco esforço", cor: "#7D8597"},
-  5: {nome: "Evitar", sub: "esforço alto para pouco valor", cor: "#E8174F"}
+  4: {nome: "Analisar", sub: "rever escopo, fatiar ou buscar mais valor", cor: "#C98A2B"},
+  5: {nome: "Se sobrar capacidade", sub: "pouco valor, pouco esforço", cor: "#7D8597"},
+  6: {nome: "Evitar", sub: "esforço alto para pouco valor", cor: "#E8174F"}
 };
 /* linha = esforço; posições = valor Baixo, Médio, Alto */
-const DEM_QD_MAPA = {Alto: [5, 5, 3], "Médio": [5, 3, 2], Baixo: [4, 2, 1]};
+/* só esforço alto + valor baixo é "Evitar"; os vizinhos dele viram "Analisar" */
+const DEM_QD_MAPA = {Alto: [6, 4, 3], "Médio": [4, 3, 2], Baixo: [5, 2, 1]};
 const DEM_QD_FX = {a: "Alto", m: "Médio", b: "Baixo", n: "Baixo"};
 const DEM_QD_FXTXT = {Alto: "Alta", "Médio": "Média", Baixo: "Baixa"};
 const DEM_ESF_KEY = "portal_pmo_criterios_esforco";
@@ -7037,7 +7040,7 @@ const DEM_ESF_PADRAO = {criterios: [
   {k: "forn", nome: "Dependência de fornecedor", dica: "Contratação, licença ou entrega de terceiro", peso: 2, chaves: "fornecedor, contratação, contratar, licença, consultoria, terceiro, parceiro externo"},
   {k: "dados", nome: "Migração ou saneamento de dados", dica: "Carga, limpeza ou conversão de base", peso: 2, chaves: "migração, migrar, saneamento, carga de dados, histórico, base de dados, limpeza de dados, conversão de dados"},
   {k: "trein", nome: "Treinamento ou mudança de processo", dica: "Pessoas precisam aprender um jeito novo", peso: 1, chaves: "treinamento, treinar, capacitação, mudança de processo, novo procedimento, novo processo"}
-], faixas: {alto: 7, medio: 3}, valor: {modo: "relativo", alto: 25, baixo: 35}};
+], faixas: {alto: 7, medio: 3}, valor: {modo: "relativo", alto: 25, baixo: 35, notaAlta: 8}};
 function demEsfCfg(){
   try { const j = JSON.parse(localStorage.getItem(DEM_ESF_KEY) || "null"); if (j && Array.isArray(j.criterios) && j.criterios.length && j.faixas) { if (!j.valor) j.valor = Object.assign({}, DEM_ESF_PADRAO.valor); return j; } } catch (e) {}
   return JSON.parse(JSON.stringify(DEM_ESF_PADRAO));
@@ -7088,6 +7091,9 @@ function demQdCortes(){
   const kA = Math.max(1, Math.round(N * pa / 100)), kB = Math.max(1, Math.round(N * pb / 100));
   let altoMin = ns[kA - 1];
   if (kA < N && ns[kA] === altoMin) { const acima = ns.filter(x => x > altoMin); altoMin = acima.length ? Math.min(...acima) : altoMin; }
+  /* piso fixo: nota a partir dele é sempre valor alto, mesmo fora do percentual (padrão 8) */
+  const piso = vr.notaAlta == null ? 8 : +vr.notaAlta;
+  if (piso > 0) altoMin = Math.min(altoMin, piso);
   const baixoMax = Math.min(ns[N - kB], altoMin - 0.01);
   const nivel = new Map(), faixa = {Alto: [], "Médio": [], Baixo: []};
   lista.forEach(it => {
@@ -7096,7 +7102,7 @@ function demQdCortes(){
     nivel.set(it.id, v); faixa[v].push(n);
   });
   const rng = a => a.length ? [Math.min(...a), Math.max(...a)] : null;
-  return {modo: "relativo", nivel, pa, pb, rAlto: rng(faixa.Alto), rMedio: rng(faixa["Médio"]), rBaixo: rng(faixa.Baixo)};
+  return {modo: "relativo", nivel, pa, pb, altoMin, rAlto: rng(faixa.Alto), rMedio: rng(faixa["Médio"]), rBaixo: rng(faixa.Baixo)};
 }
 function demQdValorNivel(it, ct){
   const n = demNota(it).pts || 0, c = ct || demQdCortes();
@@ -7127,7 +7133,7 @@ function demQuadHtml(){
   base.forEach(it => { const st = demStatus(it) || "Sem status"; contSt[st] = (contSt[st] || 0) + 1; });
   const sts = [...DEM_STATUS, "Sem status"].filter(x => contSt[x]).concat(Object.keys(contSt).filter(x => !DEM_STATUS.includes(x) && x !== "Sem status"));
   const vis = demQdListaF(), pos = vis.map(it => ({it, p: demQdPos(it)}));
-  const cont = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}; pos.forEach(x => cont[x.p.cat]++);
+  const cont = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}; pos.forEach(x => cont[x.p.cat]++);
   const divs = vis.filter(demQdDiverge), est = vis.filter(it => !demEsf(it).conf);
   const fv = demFaixaLim(), fe = demEsfCfg().faixas;
   const num = c => `<i class="qd-num" style="background:${DEM_QD_CAT[c].cor}">${c}</i>`;
@@ -7166,7 +7172,7 @@ function demQuadHtml(){
       <div class="qd-acts qd-np"><span class="qd-fs" title="Tamanho da letra"><button type="button" data-qd-fs="-1" aria-label="Diminuir letra">A−</button><em>${Math.round(demQdFonte * 100)}%</em><button type="button" data-qd-fs="1" aria-label="Aumentar letra">A+</button></span><button type="button" class="qd-bt" data-qd-dens title="Alterna entre cartões compactos e detalhados">${demQdCmp ? "Detalhar cartões" : "Compactar"}</button><button type="button" class="qd-bt" data-qd-cfg>Réguas e critérios</button><button type="button" class="qd-bt" data-qd-pdf>Baixar PDF</button><button type="button" class="qd-bt pri" data-qd-mail>Enviar por e-mail</button><button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div></div>
     <div class="qd-top">
       ${sts.length ? `<div class="qd-sts"><span class="qd-sts-l">Status</span>${sts.map(x => `<button type="button" class="qd-stc${demQdStOff.has(x) ? "" : " on"}" data-qd-st="${esc(x)}"><i style="background:${demCorStatus(x)}"></i>${esc(x)} <b>${contSt[x]}</b></button>`).join("")}${demQdStOff.size ? `<button type="button" class="qd-stc lk qd-np" data-qd-st-todos>Mostrar todos</button>` : ""}</div>` : ""}
-      <div class="qd-leg">${[1, 2, 3, 4, 5].map(c => `<span>${num(c)}<b>${DEM_QD_CAT[c].nome}</b><em>(${cont[c]})</em></span>`).join("")}</div>
+      <div class="qd-leg">${[1, 2, 3, 4, 5, 6].map(c => `<span>${num(c)}<b>${DEM_QD_CAT[c].nome}</b><em>(${cont[c]})</em></span>`).join("")}</div>
     </div>
     ${divs.length ? `<div class="qd-alerta"><b>! ${divs.length} demanda(s) de prioridade Alta com esforço Alto</b> — ${divs.map(it => `#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title))}`).join(" · ")}. Considere fatiar em entregas menores.</div>` : ""}
     ${est.length ? `<div class="qd-alerta ok qd-np"><b>${est.length} de ${vis.length} com esforço só estimado</b> pelo texto. Abra o cartão e confirme o checklist.</div>` : ""}
@@ -7175,7 +7181,7 @@ function demQuadHtml(){
       ${LIN.map((e, i) => `<div class="qd-yl" style="grid-row:${i + 1};grid-column:2">${e}<small>${e === "Alto" ? "≥ " + fe.alto + " pts" : e === "Médio" ? fe.medio + " a " + (fe.alto - 1) + " pts" : "< " + fe.medio + " pts"}</small></div>`).join("")}
       <div class="qd-ax" style="grid-row:1/4;grid-column:3/6"><span class="qd-mais">↑ mais esforço</span></div>
       ${LIN.map(e => DEM_QD_NIV.map(v => cel(e, v)).join("")).join("")}
-      ${DEM_QD_NIV.map((v, i) => { const c = demQdCt, r = c.modo === "relativo" ? c["r" + (v === "Médio" ? "Medio" : v)] : null, faixaTxt = r ? (r[0] === r[1] ? "nota " + demNotaTxt(r[0]) : "notas " + demNotaTxt(r[0]) + " a " + demNotaTxt(r[1])) : ""; const sub = c.modo === "relativo" ? (v === "Alto" ? `${c.pa}% do topo do ranking${faixaTxt ? " · " + faixaTxt : ""}` : v === "Baixo" ? `${c.pb}% do fim do ranking${faixaTxt ? " · " + faixaTxt : ""}` : `meio do ranking${faixaTxt ? " · " + faixaTxt : ""}`) : (v === "Alto" ? "nota ≥ " + nt(c.alto) : v === "Médio" ? "nota " + nt(c.medio) + " a " + nt(c.alto - 0.5) : "nota < " + nt(c.medio)); return `<div class="qd-xl" style="grid-row:4;grid-column:${i + 3}">${v} valor<small>${sub}</small></div>`; }).join("")}
+      ${DEM_QD_NIV.map((v, i) => { const c = demQdCt, r = c.modo === "relativo" ? c["r" + (v === "Médio" ? "Medio" : v)] : null, faixaTxt = r ? (r[0] === r[1] ? "nota " + demNotaTxt(r[0]) : "notas " + demNotaTxt(r[0]) + " a " + demNotaTxt(r[1])) : ""; const sub = c.modo === "relativo" ? (v === "Alto" ? `nota ≥ ${demNotaTxt(c.altoMin)} ou ${c.pa}% do topo${faixaTxt ? " · " + faixaTxt : ""}` : v === "Baixo" ? `${c.pb}% do fim do ranking${faixaTxt ? " · " + faixaTxt : ""}` : `meio do ranking${faixaTxt ? " · " + faixaTxt : ""}`) : (v === "Alto" ? "nota ≥ " + nt(c.alto) : v === "Médio" ? "nota " + nt(c.medio) + " a " + nt(c.alto - 0.5) : "nota < " + nt(c.medio)); return `<div class="qd-xl" style="grid-row:4;grid-column:${i + 3}">${v} valor<small>${sub}</small></div>`; }).join("")}
       <div class="qd-xt" style="grid-row:5;grid-column:2/6"><b>0</b><span>VALOR PELOS CRITÉRIOS DE PRIORIZAÇÃO →</span><i class="qd-nota">nota</i></div>
     </div>
   </div>`;
@@ -7212,6 +7218,7 @@ function demQdCfgHtml(){
     </tbody></table>
     <div class="qd-regua"><b>Régua do valor:</b>
       <label><input type="radio" name="qdVm" value="relativo" ${(cfg.valor || {}).modo !== "painel" ? "checked" : ""}> Relativa (recomendada): as <input type="number" min="5" max="60" step="5" id="qdVa" value="${(cfg.valor || {}).alto || 25}">% maiores notas são valor alto e as <input type="number" min="5" max="60" step="5" id="qdVb" value="${(cfg.valor || {}).baixo || 35}">% menores são valor baixo</label>
+      <label style="padding-left:22px">Nota a partir de <input type="number" min="0" max="30" step="0.5" id="qdVn" value="${(cfg.valor || {}).notaAlta == null ? 8 : cfg.valor.notaAlta}"> é sempre valor alto (0 = sem piso)</label>
       <label><input type="radio" name="qdVm" value="painel" ${(cfg.valor || {}).modo === "painel" ? "checked" : ""}> Mesma régua de faixas do painel (Alta / Média / Baixa)</label></div>
     <div class="qd-regua"><b>Régua do esforço (pontos):</b> Alto a partir de <input type="number" min="1" step="1" id="qdEfA" value="${cfg.faixas.alto}"> Médio a partir de <input type="number" min="1" step="1" id="qdEfM" value="${cfg.faixas.medio}"></div>
     <div class="qd-mf"><button type="button" class="qd-bt" data-qd-cfg-padrao>Restaurar padrão</button><button type="button" class="qd-bt" data-qd-cfg-x>Cancelar</button><button type="button" class="qd-bt pri" data-qd-cfg-ok>Salvar critérios</button></div></div>`;
@@ -7318,7 +7325,7 @@ function demQdPessoas(){
 }
 function demQdResumoTxt(){
   const pos = demQdListaF().map(it => ({it, p: demQdPos(it)})).filter(x => x.p);
-  return [1, 2, 3, 4, 5].map(c => {
+  return [1, 2, 3, 4, 5, 6].map(c => {
     const its = pos.filter(x => x.p.cat === c).map(x => x.it);
     return `• ${c}. ${DEM_QD_CAT[c].nome}: ${its.length}${its.length ? " (" + its.slice(0, 6).map(it => demTxt(it.campos.Title)).join("; ") + (its.length > 6 ? "; …" : "") + ")" : ""}`;
   }).join("\n");
@@ -7449,7 +7456,8 @@ document.addEventListener("click", e => {
     cfg.faixas = {alto: a, medio: m};
     const vm = (document.querySelector('input[name="qdVm"]:checked') || {}).value || "relativo", va = +$("qdVa").value, vb = +$("qdVb").value;
     if (!(va >= 5 && vb >= 5 && va + vb <= 90)) { toast("Régua do valor inválida: use de 5% a 60% e some no máximo 90%."); return; }
-    cfg.valor = {modo: vm, alto: va, baixo: vb};
+    const vn = Math.max(0, +$("qdVn").value || 0);
+    cfg.valor = {modo: vm, alto: va, baixo: vb, notaAlta: vn};
     demCfgSalvar(() => { localStorage.setItem(DEM_ESF_KEY, JSON.stringify(cfg)); demEsfCache.clear(); })
       .then(onde => { demQdCfgAberto = false; demQdAtualizarTudo(); toast("Critérios de esforço salvos" + (onde === "sp" ? " no SharePoint (valem para todos)." : " (só neste navegador).")); })
       .catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
