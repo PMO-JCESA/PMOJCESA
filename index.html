@@ -1097,6 +1097,15 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .flx-box.qd-full>.qd{flex:1 0 auto;display:flex;flex-direction:column}
 .flx-box.qd-full .qd-g{flex:1 0 auto;grid-template-rows:repeat(3,minmax(104px,1fr)) auto auto}
 .qd-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qd-sts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 420px}
+.qd-sts-l{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5B6678;margin-right:4px}
+.qd-stc{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #DCE1E8;background:#F6F7F9;color:#8A93A3;cursor:pointer;text-decoration:line-through}
+.qd-stc i{width:8px;height:8px;border-radius:50%;opacity:.45}
+.qd-stc b{font-weight:800}
+.qd-stc.on{background:#fff;color:#0C1B38;border-color:#B9C3D0;text-decoration:none}.qd-stc.on i{opacity:1}
+.qd-stc.lk{background:transparent;border-color:transparent;color:#0B5A6B;text-decoration:underline}
+.qd-st{display:flex;align-items:center;gap:5px;font-style:normal;font-size:11px;color:#5B6678;margin-top:1px}
+.qd-st i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
 .qd-bt{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:9px;border:1px solid #CBD3DE;background:#fff;color:#0C1B38;cursor:pointer}
 .qd-bt:hover{background:#F1F3F6}
 .qd-bt.pri{background:#0C1B38;border-color:#0C1B38;color:#fff}.qd-bt.pri:hover{background:#1B2E55}
@@ -3484,7 +3493,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796218060"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796219683"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6920,7 +6929,7 @@ const DEM_QD_CAT = {
 /* linha = esforço; posições = dinheiro Baixo, Médio, Alto */
 const DEM_QD_MAPA = {Alto: [5, 5, 3], "Médio": [5, 3, 2], Baixo: [4, 2, 1]};
 const DEM_QD_REALIZ = ["Convertido em Projeto", "Convertido em Melhoria"];
-let demQdAba = "exec", demQdPend = null;
+let demQdAba = "exec", demQdPend = null, demQdStOff = new Set(["Reprovado", "Cancelada"]);
 /* Dados do quadrante: ficam no arquivo de ajustes do PMO (demandas_pmo_config.json, em reclass[id].qd), sem colunas novas na lista.
    Se a lista tiver as colunas, elas valem quando o arquivo não tiver o dado. */
 function demQdCampo(it, k){ const q = (demRec(it) || {}).qd; return q && q[k] != null && q[k] !== "" ? q[k] : demValor(it, k); }
@@ -6953,22 +6962,20 @@ function demQdMoeda(v){
   return v >= 1e6 ? `R$ ${f(v / 1e6)} mi` : v >= 1e3 ? `R$ ${f(v / 1e3)} mil` : `R$ ${Math.round(v).toLocaleString("pt-BR")}`;
 }
 const demQdSubTxt = it => { const v = demQdValor(it); return v == null ? "valor em levantamento" : `${demQdMoeda(v)}/ano · ${demQdSit(it)}`; };
-function demQdLista(aba){
-  return demItens.filter(it => {
-    const st = demStatus(it);
-    if (st === "Reprovado" || st === "Cancelada") return false;
-    const real = DEM_QD_REALIZ.includes(st);
-    return aba === "todas" ? (real || !demFinal(it)) : aba === "real" ? real : !demFinal(it);
-  });
-}
+/* O quadrante filtra só por status (padrão: tudo menos Reprovado e Cancelada) */
+function demQdLista(){ return demItens.slice(); }
+const demQdListaF = () => demQdLista(demQdAba).filter(it => !demQdStOff.has(demStatus(it) || "Sem status"));
 function demQuadHtml(){
-  const pos = demQdLista(demQdAba).map(it => ({it, p: demQdPos(it)}));
+  const base = demQdLista(demQdAba), contSt = {};
+  base.forEach(it => { const st = demStatus(it) || "Sem status"; contSt[st] = (contSt[st] || 0) + 1; });
+  const sts = [...DEM_STATUS, "Sem status"].filter(x => contSt[x]).concat(Object.keys(contSt).filter(x => !DEM_STATUS.includes(x) && x !== "Sem status"));
+  const pos = demQdListaF().map(it => ({it, p: demQdPos(it)}));
   const sem = pos.filter(x => !x.p).map(x => x.it).sort(demOrdenar);
   const cont = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0};
   pos.forEach(x => { if (x.p) cont[x.p.cat]++; });
   const ord = (a, b) => ((demQdValor(b) ?? -1) - (demQdValor(a) ?? -1)) || demOrdenar(a, b);
   const num = c => `<i class="qd-num" style="background:${DEM_QD_CAT[c].cor}">${c}</i>`;
-  const card = it => `<button type="button" class="qd-card${demQdSit(it) === "projetado" && demQdValor(it) != null ? "" : " tr"}" data-qd-ir="${esc(it.id)}" title="#${esc(it.campos.ID || it.id)} · ${esc(demStatus(it) || "—")}"><b>${esc(demTxt(it.campos.Title) || "—")}</b><small>${esc(demQdSubTxt(it))}</small></button>`;
+  const card = it => `<button type="button" class="qd-card${demQdSit(it) === "projetado" && demQdValor(it) != null ? "" : " tr"}" data-qd-ir="${esc(it.id)}" title="#${esc(it.campos.ID || it.id)} · ${esc(demStatus(it) || "—")}"><b>${esc(demTxt(it.campos.Title) || "—")}</b><small>${esc(demQdSubTxt(it))}</small><em class="qd-st"><i style="background:${demCorStatus(demStatus(it))}"></i>#${esc(it.campos.ID || it.id)} · ${esc(demStatus(it) || "Sem status")}</em></button>`;
   const LIN = ["Alto", "Médio", "Baixo"];
   const cel = (e, d) => {
     const c = DEM_QD_MAPA[e][DEM_QD_NIV.indexOf(d)], k = DEM_QD_CAT[c];
@@ -6981,10 +6988,10 @@ function demQuadHtml(){
   const abas = [["exec", "A executar"], ["todas", "Todas"], ["real", "Já realizadas"]];
   const npos = pos.filter(x => x.p).length;
   return `<div class="qd">
-    <div class="qd-hd"><div><h3>Quadrante de priorização<span class="qd-po"> · ${abas.find(a => a[0] === demQdAba)[1]} · ${dataBR(hojeISO())}</span></h3><p class="qd-np">Esforço × dinheiro gerado ou economizado. Para posicionar uma demanda, abra-a e preencha <b>Priorização › Quadrante</b> (esforço e retorno).</p><p class="qd-po">Esforço × dinheiro gerado ou economizado · Portal PMO · JCE SA</p></div>
+    <div class="qd-hd"><div><h3>Quadrante de priorização<span class="qd-po"> · ${dataBR(hojeISO())}</span></h3><p class="qd-np">Esforço × dinheiro gerado ou economizado. Para posicionar uma demanda, abra-a e preencha <b>Priorização › Quadrante</b> (esforço e retorno).</p><p class="qd-po">Esforço × dinheiro gerado ou economizado · Status: ${esc(sts.filter(x => !demQdStOff.has(x)).join(", ") || "nenhum")} · Portal PMO · JCE SA</p></div>
       <div class="qd-acts qd-np"><button type="button" class="qd-bt" data-qd-pdf>Baixar PDF</button><button type="button" class="qd-bt pri" data-qd-mail>Enviar por e-mail</button><button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div></div>
     <div class="qd-top">
-      <div class="qd-seg">${abas.map(([k, t]) => `<button type="button" class="${demQdAba === k ? "on" : ""}" data-qd-aba="${k}">${t}</button>`).join("")}</div>
+      ${sts.length ? `<div class="qd-sts"><span class="qd-sts-l">Status</span>${sts.map(x => `<button type="button" class="qd-stc${demQdStOff.has(x) ? "" : " on"}" data-qd-st="${esc(x)}"><i style="background:${demCorStatus(x)}"></i>${esc(x)} <b>${contSt[x]}</b></button>`).join("")}${demQdStOff.size ? `<button type="button" class="qd-stc lk qd-np" data-qd-st-todos>Mostrar todos</button>` : ""}</div>` : ""}
       <div class="qd-leg">${[1, 2, 3, 4, 5].map(c => `<span>${num(c)}<b>${DEM_QD_CAT[c].nome}</b><em>(${cont[c]})</em></span>`).join("")}</div>
     </div>
     ${sem.length ? `<div class="qd-sem qd-np"><b>${npos ? `${sem.length} demanda(s) fora do quadrante` : `Nenhuma demanda posicionada ainda: ${sem.length} sem esforço ou retorno`}.</b> Clique para abrir e preencher: ${sem.slice(0, 12).map(it => `<a href="#" data-qd-ir="${esc(it.id)}">#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title) || "—")}</a>`).join(" · ")}${sem.length > 12 ? ` e mais ${sem.length - 12}` : ""}</div>` : ""}
@@ -7054,7 +7061,7 @@ function demQdPessoas(){
   return [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 function demQdResumoTxt(){
-  const pos = demQdLista(demQdAba).map(it => ({it, p: demQdPos(it)})).filter(x => x.p);
+  const pos = demQdListaF().map(it => ({it, p: demQdPos(it)})).filter(x => x.p);
   return [1, 2, 3, 4, 5].map(c => {
     const its = pos.filter(x => x.p.cat === c).map(x => x.it);
     return `• ${c}. ${DEM_QD_CAT[c].nome}: ${its.length}${its.length ? " (" + its.slice(0, 6).map(it => demTxt(it.campos.Title)).join("; ") + (its.length > 6 ? "; …" : "") + ")" : ""}`;
@@ -7064,10 +7071,9 @@ async function demQdMailAbrir(){
   try {
     toast("Preparando o PDF do quadrante…");
     const pdf = await demQdPdf();
-    const aba = {exec: "A executar", todas: "Todas", real: "Já realizadas"}[demQdAba];
     demQdMail = {sel: new Set(), busca: "", b64: pdf.output("datauristring").split(",")[1], pdf,
       assunto: `[Portal PMO] Quadrante de priorização das demandas · ${dataBR(hojeISO())}`,
-      msg: `Olá,\n\nSegue em anexo o quadrante de priorização das demandas (visão: ${aba}), com esforço × dinheiro gerado ou economizado.\n\nRESUMO\n${demQdResumoTxt()}\n\nAtenciosamente,\n${(sessao && sessao.nome) || autor || "PMO · Tecnologia da Informação"}`};
+      msg: `Olá,\n\nSegue em anexo o quadrante de priorização das demandas (status: ${[...new Set(demQdLista().map(it => demStatus(it) || "Sem status"))].filter(x => !demQdStOff.has(x)).join(", ") || "nenhum"}), com esforço × dinheiro gerado ou economizado.\n\nRESUMO\n${demQdResumoTxt()}\n\nAtenciosamente,\n${(sessao && sessao.nome) || autor || "PMO · Tecnologia da Informação"}`};
     demQdMailRender();
   } catch (e) { toast("Não foi possível preparar o e-mail: " + (e.message || e)); }
 }
@@ -7159,6 +7165,8 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => {
   if (!e.target.closest) return;
   if (e.target.closest("[data-qd-pdf]")) { demQdBaixarPdf(); return; }
+  const qs = e.target.closest("[data-qd-st]"); if (qs) { const x = qs.dataset.qdSt; if (demQdStOff.has(x)) demQdStOff.delete(x); else demQdStOff.add(x); demQdAbrir(); return; }
+  if (e.target.closest("[data-qd-st-todos]")) { demQdStOff.clear(); demQdAbrir(); return; }
   if (e.target.closest("[data-qd-mail]")) { demQdMailAbrir(); return; }
   if (!demQdMail) return;
   if (e.target.closest("[data-qd-pdf-mail]")) { demQdMail.pdf.save(demQdNomeArq() + ".pdf"); return; }
