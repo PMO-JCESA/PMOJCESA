@@ -1098,6 +1098,31 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .flx-box.qd-full .qd-g{flex:1 0 auto;grid-template-rows:repeat(3,minmax(104px,1fr)) auto auto}
 .qd-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .qd-card{width:240px}.qd-card.sel{outline:2px solid #0C1B38;outline-offset:1px}
+/* modo compacto: tudo cabe na tela; as células crescem só quando há mais cartões */
+.flx-box.qd-full .qd.cmp .qd-g{grid-template-rows:repeat(3,minmax(72px,1fr)) auto auto;gap:6px;padding-top:26px}
+.qd.cmp .qd-hd{margin-bottom:8px}.qd.cmp .qd-hd h3{font-size:16px!important}.qd.cmp .qd-hd p{font-size:11.5px!important}
+.qd.cmp .qd-top{margin-bottom:6px}.qd.cmp .qd-leg{gap:12px}.qd.cmp .qd-leg span{font-size:12.5px}
+.qd.cmp .qd-stc{padding:3px 9px;font-size:12px}
+.qd.cmp .qd-alerta{padding:5px 10px;margin-bottom:6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qd.cmp .qd-cel{padding:7px 9px 9px}
+.qd.cmp .qd-ch{gap:7px;align-items:center}.qd.cmp .qd-ch div{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.qd.cmp .qd-ch b{font-size:13px}.qd.cmp .qd-ch small{font-size:11px}
+.qd.cmp .qd-num{width:20px;height:20px;font-size:11px}
+.qd.cmp .qd-comece{top:7px;right:8px;font-size:10.5px;padding:2px 7px}
+.qd.cmp .qd-cel.c1 .qd-ch{padding-right:96px}
+.qd.cmp .qd-cards{gap:5px;margin-top:6px;flex-direction:row;flex-wrap:wrap}
+.qd.cmp .qd-bt{padding:6px 11px;font-size:12px}
+.qd-bt{white-space:nowrap}.qd.cmp .qd-x{width:30px;height:30px}
+.qd.cmp .qd-acts{flex-wrap:nowrap}
+.qd-card.c{width:auto;max-width:220px;min-width:150px;gap:3px;padding:5px 8px;border-left-width:3px}
+.qd-card.c b{display:flex;align-items:center;gap:5px;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.qd-card.c b{display:block}
+.qd-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.qd-card.c .qd-m{gap:4px}.qd-card.c .qd-pill{padding:1px 6px;font-size:10.5px}
+.qd-ok{font-size:11px;font-weight:800;color:#1F6B41}
+.qd-bang{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#E8174F;color:#fff;font-size:10px;font-weight:900}
+.qd-card.c.dv{border-color:#F2A9BD}
+.qd.cmp .qd-yl,.qd.cmp .qd-xl{font-size:13px}.qd.cmp .qd-xl{margin-top:6px}.qd.cmp .qd-xt{margin-top:2px}
 .qd-m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px}
 .qd-pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-weight:800;font-size:11px}
 .qd-pill.a{background:#E3F3EA;color:#1F6B41}.qd-pill.m{background:#FFF2D9;color:#8A5A00}.qd-pill.b{background:#F1F3F6;color:#5B6678}.qd-pill.e{background:#EEF1F6;color:#3F4A60}
@@ -3549,7 +3574,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796241699"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796242187"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7042,6 +7067,7 @@ function demQdPos(it){
 }
 const demQdDiverge = it => { const p = demQdPos(it); return p.v === "Alto" && p.e === "Alto"; };
 let demQdPend = null, demQdStOff = new Set(["Reprovado", "Cancelada"]), demQdSel = null, demQdCfgAberto = false;
+let demQdCmp = (() => { try { return localStorage.getItem("portal_pmo_qd_dens") !== "det"; } catch (e) { return true; } })();
 /* O quadrante filtra só por status (padrão: tudo menos Reprovado e Cancelada) */
 function demQdLista(){ return demItens.slice(); }
 const demQdListaF = () => demQdLista().filter(it => !demQdStOff.has(demStatus(it) || "Sem status"));
@@ -7061,6 +7087,13 @@ function demQuadHtml(){
   const LIN = ["Alto", "Médio", "Baixo"];
   const card = it => {
     const e = demEsf(it), st = demStatus(it), val = demNota(it).valores || [];
+    if (demQdCmp) {
+      const n = demNota(it), dv = demQdDiverge(it);
+      const tit = `#${it.campos.ID || it.id} · ${demTxt(it.campos.Title) || "—"}\nStatus: ${st || "Sem status"}\nNota ${n.pts ? demNotaTxt(n.pts) : "–"} · esforço ${e.pts} pts (${e.conf ? "confirmado" : "estimado"})${dv ? "\nAlta prioridade com esforço alto: avaliar fatiar" : ""}`;
+      return `<button type="button" class="qd-card c${e.conf ? "" : " tr"}${demQdSel === it.id ? " sel" : ""}${dv ? " dv" : ""}" data-qd-ver="${esc(it.id)}" title="${esc(tit)}">
+        <b><i class="qd-dot" style="background:${demCorStatus(st)}"></i>${esc(demTxt(it.campos.Title) || "—")}</b>
+        <span class="qd-m">${demQdPill(it)}<span class="qd-pill e">E ${e.pts}</span>${e.conf ? `<span class="qd-ok" title="esforço confirmado">✓</span>` : ""}${dv ? `<span class="qd-bang" title="Alta prioridade com esforço alto">!</span>` : ""}</span></button>`;
+    }
     return `<button type="button" class="qd-card${e.conf ? "" : " tr"}${demQdSel === it.id ? " sel" : ""}" data-qd-ver="${esc(it.id)}">
       <b>${esc(demTxt(it.campos.Title) || "—")}</b>
       <span class="qd-m">${demQdPill(it)}<span class="qd-pill e">esforço ${e.pts} pts</span>${val.length ? `<span class="qd-rs">${esc(val[0])}</span>` : ""}</span>
@@ -7076,16 +7109,16 @@ function demQuadHtml(){
       ${its.length ? `<div class="qd-cards">${its.map(card).join("")}</div>` : ""}</div>`;
   };
   const nt = x => String(x).replace(".", ",");
-  return `<div class="qd">
+  return `<div class="qd${demQdCmp ? " cmp" : ""}">
     <div class="qd-hd"><div><h3>Quadrante de priorização · Valor × Esforço<span class="qd-po"> · ${dataBR(hojeISO())}</span></h3>
       <p class="qd-np"><b>Valor</b> = nota de priorização do painel (mesmos critérios e mesma régua). <b>Esforço</b> = critérios de esforço, sugeridos pelo texto e confirmados pelo PMO. Clique num cartão para ver e ajustar.</p>
       <p class="qd-po">Valor pela nota de priorização × esforço · Status: ${esc(sts.filter(x => !demQdStOff.has(x)).join(", ") || "nenhum")} · Portal PMO · JCE SA</p></div>
-      <div class="qd-acts qd-np"><button type="button" class="qd-bt" data-qd-cfg>Critérios de esforço</button><button type="button" class="qd-bt" data-qd-pdf>Baixar PDF</button><button type="button" class="qd-bt pri" data-qd-mail>Enviar por e-mail</button><button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div></div>
+      <div class="qd-acts qd-np"><button type="button" class="qd-bt" data-qd-dens title="Alterna entre cartões compactos e detalhados">${demQdCmp ? "Detalhar cartões" : "Compactar"}</button><button type="button" class="qd-bt" data-qd-cfg>Critérios de esforço</button><button type="button" class="qd-bt" data-qd-pdf>Baixar PDF</button><button type="button" class="qd-bt pri" data-qd-mail>Enviar por e-mail</button><button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div></div>
     <div class="qd-top">
       ${sts.length ? `<div class="qd-sts"><span class="qd-sts-l">Status</span>${sts.map(x => `<button type="button" class="qd-stc${demQdStOff.has(x) ? "" : " on"}" data-qd-st="${esc(x)}"><i style="background:${demCorStatus(x)}"></i>${esc(x)} <b>${contSt[x]}</b></button>`).join("")}${demQdStOff.size ? `<button type="button" class="qd-stc lk qd-np" data-qd-st-todos>Mostrar todos</button>` : ""}</div>` : ""}
       <div class="qd-leg">${[1, 2, 3, 4, 5].map(c => `<span>${num(c)}<b>${DEM_QD_CAT[c].nome}</b><em>(${cont[c]})</em></span>`).join("")}</div>
     </div>
-    ${divs.length ? `<div class="qd-alerta"><b>${divs.length} demanda(s) de prioridade Alta com esforço Alto</b> — ${divs.map(it => `#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title))}`).join(" · ")}. Considere fatiar em entregas menores.</div>` : ""}
+    ${divs.length ? `<div class="qd-alerta"><b>! ${divs.length} demanda(s) de prioridade Alta com esforço Alto</b> — ${divs.map(it => `#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title))}`).join(" · ")}. Considere fatiar em entregas menores.</div>` : ""}
     ${est.length ? `<div class="qd-alerta ok qd-np"><b>${est.length} de ${vis.length} com esforço só estimado</b> pelo texto. Abra o cartão e confirme o checklist.</div>` : ""}
     <div class="qd-g">
       <div class="qd-yt" style="grid-row:1/4;grid-column:1">ESFORÇO</div>
@@ -7338,6 +7371,7 @@ document.addEventListener("click", e => {
   const qv = e.target.closest("[data-qd-ver]"); if (qv) { demQdSel = qv.dataset.qdVer; demQdCfgAberto = false; demQdAtualizarTudo(); return; }
   if (e.target.closest("[data-qd-pn-x]")) { demQdSel = null; demQdAtualizarTudo(); return; }
   const qc = e.target.closest("[data-qd-conf]"); if (qc) { const id = qc.dataset.qdConf, it = demItens.find(x => x.id === id); if (it) { demEsfGuardar(id, {marc: [...demEsf(it).marc], conf: true}); demQdAtualizarTudo(id); } return; }
+  if (e.target.closest("[data-qd-dens]")) { demQdCmp = !demQdCmp; try { localStorage.setItem("portal_pmo_qd_dens", demQdCmp ? "cmp" : "det"); } catch (er) {} demQdAtualizarTudo(); return; }
   if (e.target.closest("[data-qd-cfg]")) { demQdCfgAberto = true; demQdCamada(); return; }
   if (e.target.closest("[data-qd-cfg-x]")) { demQdCfgAberto = false; demQdCamada(); return; }
   if (e.target.closest("[data-qd-cfg-padrao]")) { const d = JSON.parse(JSON.stringify(DEM_ESF_PADRAO)); try { localStorage.setItem(DEM_ESF_KEY + "_rasc", JSON.stringify(d)); } catch (er) {} document.querySelectorAll("[data-ecp]").forEach(x => { const c = d.criterios[+x.dataset.ecp]; if (c) x.value = c.peso; }); document.querySelectorAll("[data-ecn]").forEach(x => { const c = d.criterios[+x.dataset.ecn]; if (c) x.value = c.nome; }); document.querySelectorAll("[data-eck]").forEach(x => { const c = d.criterios[+x.dataset.eck]; if (c) x.value = c.chaves; }); $("qdEfA").value = d.faixas.alto; $("qdEfM").value = d.faixas.medio; return; }
