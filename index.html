@@ -1091,7 +1091,43 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .dpr-h h3{margin:0 0 4px;font-size:17px}.dpr-h p{margin:0;font-size:12.5px;color:var(--muted)}.dpr-h p b{color:var(--hi)}
 .dpr-acts{display:flex;gap:8px;flex-wrap:wrap}
 /* Quadrante de priorização (modelo claro, igual nos dois temas) */
-.flx-box.qd-box{background:#fff;border-color:#DDE2EA;color:#0C1B38;padding:18px 24px 16px;max-height:96vh}
+.flx-box.qd-box{background:#fff;border-color:#DDE2EA;color:#0C1B38;padding:18px 24px 16px;max-height:96vh;scrollbar-width:thin;scrollbar-color:#C5CDD8 transparent}
+.flx-box.qd-box::-webkit-scrollbar{width:10px}.flx-box.qd-box::-webkit-scrollbar-thumb{background:#C5CDD8;border-radius:10px;border:2px solid #fff}.flx-box.qd-box::-webkit-scrollbar-track{background:transparent}
+.flx-box.qd-full{width:calc(100vw - 32px);height:calc(100vh - 32px);max-width:none;max-height:none;display:flex;flex-direction:column}
+.flx-box.qd-full>.qd{flex:1 0 auto;display:flex;flex-direction:column}
+.flx-box.qd-full .qd-g{flex:1 0 auto;grid-template-rows:repeat(3,minmax(104px,1fr)) auto auto}
+.qd-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qd-bt{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:9px;border:1px solid #CBD3DE;background:#fff;color:#0C1B38;cursor:pointer}
+.qd-bt:hover{background:#F1F3F6}
+.qd-bt.pri{background:#0C1B38;border-color:#0C1B38;color:#fff}.qd-bt.pri:hover{background:#1B2E55}
+.qd-bt.sm{font-size:12px;padding:4px 9px;margin-left:6px}
+.qd-bt:disabled{opacity:.6;cursor:wait}
+.qd-po{display:none}
+.qd-print .qd-np{display:none!important}
+.qd-print .qd-po{display:inline}.qd-print p.qd-po{display:block}
+.qd-print .qd-hd h3{margin:0 0 3px;font-size:20px;font-weight:800;color:#0C1B38}
+.qd-print .qd-hd h3 .qd-po{font-size:14px;font-weight:600;color:#4A5568}
+.qd-print .qd-hd p{margin:0;font-size:12.5px;color:#4A5568}
+.qd-print .qd-g{grid-template-rows:repeat(3,minmax(120px,auto)) auto auto}
+.qd-print .qd-cel.c5{background:#FCE9EF}
+.qdm-aviso,.qdm .com-rem{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:#F1F5F9;border:1px solid #DCE3EB;font-size:12.5px;color:#3F4A60}
+.qdm .com-rem.aviso{background:#FFF8E6;border-color:#F3DFA8}
+.qdm-g{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.qdm-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.qdm-lh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.qdm-lh b span{font-weight:600;color:#5B6678}
+.qdm input[type=search],.qdm input[type=text],.qdm textarea{font:inherit;font-size:13px;padding:9px 11px;border-radius:8px;border:1px solid #CBD3DE;background:#fff;color:#0C1B38;width:100%;box-sizing:border-box}
+.qdm textarea{resize:vertical;min-height:260px;flex:1}
+.qdm-lista{border:1px solid #DCE3EB;border-radius:8px;max-height:300px;overflow:auto;padding:4px}
+.qdm-p{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:6px;cursor:pointer}
+.qdm-p:hover{background:#F4F6F9}
+.qdm .qdm-p input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:16px;height:16px;margin:2px 0 0;padding:0;border:0;background:none;accent-color:#0C1B38;flex:0 0 auto}
+.qdm-p span{display:grid;gap:1px}.qdm-p b{font-size:13px;color:#0C1B38}.qdm-p small{font-size:11.5px;color:#5B6678}
+.qdm-vazio{margin:8px;font-size:12.5px;color:#5B6678}
+.qdm-l{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#3F4A60}
+.qdm-l.grow{flex:1}
+.qdm-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media (max-width:800px){.qdm-g{grid-template-columns:1fr}}
 .qd-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
 .flx-box.qd-box .qd-hd h3{margin:0 0 3px;padding:0;font-size:18px;font-weight:800;color:#0C1B38;background:none;-webkit-text-fill-color:#0C1B38}
 .flx-box.qd-box .qd-hd h3:before,.flx-box.qd-box .qd-hd h3:after{display:none;content:none}
@@ -1110,7 +1146,7 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .qd-x{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid #DDE2EA;background:#F6F7F9;color:#3F4A60;font-size:22px;line-height:1;cursor:pointer}
 .qd-x:hover{background:#E9ECF1;color:#0C1B38}
 .qd-g{display:grid;grid-template-columns:26px 58px repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(104px,auto)) auto auto;gap:8px;padding:26px 22px 0 0}
-.qd-yt{writing-mode:vertical-rl;transform:rotate(180deg);align-self:center;justify-self:center;font-weight:800;font-size:13px;letter-spacing:.12em}
+.qd-yt{transform:rotate(-90deg);white-space:nowrap;align-self:center;justify-self:center;font-weight:800;font-size:13px;letter-spacing:.12em}
 .qd-yl{align-self:center;justify-self:center;font-weight:700;font-size:14px;color:#3F4A60}
 .qd-ax{position:relative;margin:-26px -14px -14px -10px;border-left:2.5px solid #0C1B38;border-bottom:2.5px solid #0C1B38;pointer-events:none}
 .qd-ax:before,.qd-ax:after{content:"";position:absolute;width:11px;height:11px;border:solid #0C1B38;border-width:2.5px 0 0 2.5px}
@@ -3448,7 +3484,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796216773"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796218060"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6945,13 +6981,13 @@ function demQuadHtml(){
   const abas = [["exec", "A executar"], ["todas", "Todas"], ["real", "Já realizadas"]];
   const npos = pos.filter(x => x.p).length;
   return `<div class="qd">
-    <div class="qd-hd"><div><h3>Quadrante de priorização</h3><p>Esforço × dinheiro gerado ou economizado. Para posicionar uma demanda, abra-a e preencha <b>Priorização › Quadrante</b> (esforço e retorno).</p></div>
-      <button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div>
+    <div class="qd-hd"><div><h3>Quadrante de priorização<span class="qd-po"> · ${abas.find(a => a[0] === demQdAba)[1]} · ${dataBR(hojeISO())}</span></h3><p class="qd-np">Esforço × dinheiro gerado ou economizado. Para posicionar uma demanda, abra-a e preencha <b>Priorização › Quadrante</b> (esforço e retorno).</p><p class="qd-po">Esforço × dinheiro gerado ou economizado · Portal PMO · JCE SA</p></div>
+      <div class="qd-acts qd-np"><button type="button" class="qd-bt" data-qd-pdf>Baixar PDF</button><button type="button" class="qd-bt pri" data-qd-mail>Enviar por e-mail</button><button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div></div>
     <div class="qd-top">
       <div class="qd-seg">${abas.map(([k, t]) => `<button type="button" class="${demQdAba === k ? "on" : ""}" data-qd-aba="${k}">${t}</button>`).join("")}</div>
       <div class="qd-leg">${[1, 2, 3, 4, 5].map(c => `<span>${num(c)}<b>${DEM_QD_CAT[c].nome}</b><em>(${cont[c]})</em></span>`).join("")}</div>
     </div>
-    ${sem.length ? `<div class="qd-sem"><b>${npos ? `${sem.length} demanda(s) fora do quadrante` : `Nenhuma demanda posicionada ainda: ${sem.length} sem esforço ou retorno`}.</b> Clique para abrir e preencher: ${sem.slice(0, 12).map(it => `<a href="#" data-qd-ir="${esc(it.id)}">#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title) || "—")}</a>`).join(" · ")}${sem.length > 12 ? ` e mais ${sem.length - 12}` : ""}</div>` : ""}
+    ${sem.length ? `<div class="qd-sem qd-np"><b>${npos ? `${sem.length} demanda(s) fora do quadrante` : `Nenhuma demanda posicionada ainda: ${sem.length} sem esforço ou retorno`}.</b> Clique para abrir e preencher: ${sem.slice(0, 12).map(it => `<a href="#" data-qd-ir="${esc(it.id)}">#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title) || "—")}</a>`).join(" · ")}${sem.length > 12 ? ` e mais ${sem.length - 12}` : ""}</div>` : ""}
     <div class="qd-g">
       <div class="qd-yt" style="grid-row:1/4;grid-column:1">ESFORÇO</div>
       ${LIN.map((e, i) => `<div class="qd-yl" style="grid-row:${i + 1};grid-column:2">${e}</div>`).join("")}
@@ -6965,8 +7001,172 @@ function demQuadHtml(){
 function demQdAbrir(){
   flxModal(demQuadHtml());
   const bx = document.querySelector("#flxModal .flx-box");
-  if (bx) { bx.classList.add("qd-box"); bx.style.width = "min(1240px,100%)"; }
+  if (bx) { bx.classList.add("qd-box", "qd-full"); demQdTamanho(); }
 }
+/* Tela cheia: o portal usa zoom no <html>, então o tamanho é calculado em px já descontando o zoom */
+function demQdTamanho(){
+  const bx = document.querySelector("#flxModal .flx-box.qd-full"); if (!bx) return;
+  const z = typeof uiZ === "function" ? uiZ() : 1;
+  bx.style.width = Math.floor(innerWidth / z - 32) + "px";
+  bx.style.height = Math.floor(innerHeight / z - 32) + "px";
+}
+window.addEventListener("resize", demQdTamanho);
+/* ---------- Quadrante: PDF e envio por e-mail ---------- */
+let demQdMail = null;
+const demQdNomeArq = () => `Quadrante_Priorizacao_${hojeISO()}`;
+async function demQdCanvas(){
+  await carregarScript(H2C_URL);
+  await esperarFontesReport();
+  const src = document.querySelector("#flxModal .qd");
+  if (!src) throw new Error("abra o quadrante antes");
+  const caixa = document.createElement("div");
+  caixa.setAttribute("aria-hidden", "true");
+  caixa.style.cssText = "position:fixed;left:-20000px;top:0;width:1500px;background:#fff;padding:26px 30px";
+  const cp = src.cloneNode(true);
+  cp.classList.add("qd-print");
+  caixa.appendChild(cp);
+  document.body.appendChild(caixa);
+  /* o zoom do portal no <html> embaralha a medição do texto no html2canvas: tira durante a captura */
+  const zAnt = document.documentElement.style.zoom;
+  document.documentElement.style.zoom = "";
+  try { return await window.html2canvas(caixa, {scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, letterRendering: true, windowWidth: 1500, scrollX: 0, scrollY: 0}); }
+  finally { caixa.remove(); document.documentElement.style.zoom = zAnt; }
+}
+async function demQdPdf(){
+  const cv = await demQdCanvas();
+  await carregarScript(JSPDF_URL);
+  const pdf = new window.jspdf.jsPDF({orientation: "landscape", unit: "mm", format: "a4"});
+  const W = 297, H = 210, mg = 6, k = Math.min((W - 2 * mg) / cv.width, (H - 2 * mg) / cv.height);
+  const w = cv.width * k, h = cv.height * k;
+  pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", (W - w) / 2, (H - h) / 2, w, h);
+  return pdf;
+}
+async function demQdBaixarPdf(){
+  try { toast("Gerando PDF…"); (await demQdPdf()).save(demQdNomeArq() + ".pdf"); toast("PDF do quadrante gerado."); }
+  catch (e) { toast("Não foi possível gerar o PDF: " + (e.message || e)); }
+}
+function demQdPessoas(){
+  const mapa = new Map();
+  const add = (email, nome, grupo) => { const e = String(email || "").trim().toLowerCase(); if (!/@/.test(e)) return; const x = mapa.get(e) || {email: e, nome: nome || nomeCompletoDe(e), grupo: ""}; if (grupo && !x.grupo) x.grupo = grupo; mapa.set(e, x); };
+  cadastros.gerentes.forEach(g => add(g.email, g.nome, "Gerentes e analistas"));
+  cadastros.solicitantes.forEach(c => add(c.email, c.nome, c.departamento || "Solicitantes"));
+  (typeof emailsUsuarios === "function" ? emailsUsuarios() : emailsEquipe()).forEach(e => add(e, "", ""));
+  return [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+function demQdResumoTxt(){
+  const pos = demQdLista(demQdAba).map(it => ({it, p: demQdPos(it)})).filter(x => x.p);
+  return [1, 2, 3, 4, 5].map(c => {
+    const its = pos.filter(x => x.p.cat === c).map(x => x.it);
+    return `• ${c}. ${DEM_QD_CAT[c].nome}: ${its.length}${its.length ? " (" + its.slice(0, 6).map(it => demTxt(it.campos.Title)).join("; ") + (its.length > 6 ? "; …" : "") + ")" : ""}`;
+  }).join("\n");
+}
+async function demQdMailAbrir(){
+  try {
+    toast("Preparando o PDF do quadrante…");
+    const pdf = await demQdPdf();
+    const aba = {exec: "A executar", todas: "Todas", real: "Já realizadas"}[demQdAba];
+    demQdMail = {sel: new Set(), busca: "", b64: pdf.output("datauristring").split(",")[1], pdf,
+      assunto: `[Portal PMO] Quadrante de priorização das demandas · ${dataBR(hojeISO())}`,
+      msg: `Olá,\n\nSegue em anexo o quadrante de priorização das demandas (visão: ${aba}), com esforço × dinheiro gerado ou economizado.\n\nRESUMO\n${demQdResumoTxt()}\n\nAtenciosamente,\n${(sessao && sessao.nome) || autor || "PMO · Tecnologia da Informação"}`};
+    demQdMailRender();
+  } catch (e) { toast("Não foi possível preparar o e-mail: " + (e.message || e)); }
+}
+function demQdMailLista(){
+  const st = demQdMail, q = demNorm(st.busca);
+  const ps = demQdPessoas().filter(p => !q || demNorm(p.nome + " " + p.email + " " + p.grupo).includes(q));
+  return ps.length ? ps.map(p => `<label class="qdm-p"><input type="checkbox" data-qdm-p="${esc(p.email)}" ${st.sel.has(p.email) ? "checked" : ""}><span><b>${esc(p.nome)}</b><small>${esc(p.email)}${p.grupo ? " · " + esc(p.grupo) : ""}</small></span></label>`).join("")
+    : `<p class="qdm-vazio">Ninguém encontrado na base. Use o campo "Outros e-mails".</p>`;
+}
+function demQdMailRender(){
+  const st = demQdMail;
+  flxModal(`<div class="qd qdm">
+    <div class="qd-hd"><div><h3>Enviar quadrante por e-mail</h3><p>O PDF do quadrante vai em anexo (${esc(demQdNomeArq())}.pdf). Escolha as pessoas da base de dados.</p></div>
+      <div class="qd-acts"><button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div></div>
+    ${spLigado() ? comRemetenteHtml() : `<div class="qdm-aviso">Sem conexão com a conta Microsoft: o e-mail abre no Outlook com os destinatários e o PDF é baixado para você anexar.</div>`}
+    <div class="qdm-g">
+      <div class="qdm-col">
+        <div class="qdm-lh"><b>Destinatários da base <span id="qdmN">(${st.sel.size} selecionado(s))</span></b><span><button type="button" class="qd-bt sm" data-qdm-todos>Marcar visíveis</button><button type="button" class="qd-bt sm" data-qdm-limpar>Limpar</button></span></div>
+        <input type="search" id="qdmBusca" placeholder="Buscar por nome, e-mail ou setor…" value="${esc(st.busca)}">
+        <div class="qdm-lista" id="qdmLista">${demQdMailLista()}</div>
+        <label class="qdm-l">Outros e-mails (separados por vírgula)<input id="qdmExtra" type="text" placeholder="nome@jcesa.com.br, …" value="${esc(st.extra || "")}"></label>
+      </div>
+      <div class="qdm-col">
+        <label class="qdm-l">Assunto<input id="qdmAssunto" type="text" value="${esc(st.assunto)}"></label>
+        <label class="qdm-l grow">Mensagem<textarea id="qdmMsg" rows="14">${esc(st.msg)}</textarea></label>
+      </div>
+    </div>
+    <div class="qdm-acts"><button type="button" class="qd-bt" data-qdm-voltar>Voltar ao quadrante</button><button type="button" class="qd-bt" data-qd-pdf-mail>Baixar o PDF</button><button type="button" class="qd-bt pri" data-qdm-enviar>Enviar</button></div>
+  </div>`);
+  const bx = document.querySelector("#flxModal .flx-box");
+  if (bx) { bx.classList.add("qd-box"); bx.style.width = "min(1040px,100%)"; }
+}
+function demQdMailLer(){
+  const st = demQdMail; if (!st) return;
+  const g = id => { const el = $(id); return el ? el.value : ""; };
+  st.assunto = g("qdmAssunto"); st.msg = g("qdmMsg"); st.extra = g("qdmExtra"); st.busca = g("qdmBusca");
+}
+async function demQdEnviar(){
+  demQdMailLer();
+  const st = demQdMail;
+  const extras = (String(st.extra || "").match(/[^\s,;<>]+@[^\s,;<>]+/g) || []).map(e => e.toLowerCase());
+  const para = [...new Set([...st.sel, ...extras])];
+  if (!para.length) { toast("Escolha ao menos um destinatário."); return; }
+  if (!st.assunto.trim()) { toast("Informe o assunto."); return; }
+  if (!spLigado()) {
+    st.pdf.save(demQdNomeArq() + ".pdf");
+    const enc = t => encodeURIComponent(String(t).replace(/\n/g, "\r\n"));
+    const a = document.createElement("a");
+    a.href = `mailto:${para.join(";")}?subject=${enc(st.assunto)}&body=${enc(st.msg.slice(0, 1800))}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("E-mail aberto no Outlook e PDF baixado: anexe o PDF antes de enviar.");
+    return;
+  }
+  if (comContaDiferente()) { toast(`A conta Microsoft conectada é ${spSt.conta}, diferente do seu e-mail. Entre com a sua conta para enviar.`); return; }
+  let tk = null;
+  try { tk = await comTokenEnvio(); }
+  catch (e) {
+    if (e && (e.name === "InteractionRequiredAuthError" || /interaction|consent/i.test(e.message || ""))) {
+      if (confirm("Falta autorizar o envio de e-mail pela sua conta Microsoft. Autorizar agora? (a página vai para o login da Microsoft e volta)"))
+        spMsal().then(app => app.acquireTokenRedirect({scopes: ["Mail.Send"], account: spConta(app)})).catch(er => toast("Não foi possível abrir a autorização: " + (er.message || er)));
+    } else toast("Não foi possível obter permissão para enviar: " + (e && e.message || e));
+    return;
+  }
+  const payload = {message: {subject: st.assunto.trim(), body: {contentType: "HTML", content: corpoHtml(st.msg + ASSINATURA)},
+    toRecipients: para.map(e => ({emailAddress: {address: e, name: nomeCompletoDe(e)}})),
+    attachments: [{"@odata.type": "#microsoft.graph.fileAttachment", name: demQdNomeArq() + ".pdf", contentType: "application/pdf", contentBytes: st.b64}]}, saveToSentItems: true};
+  const bt = document.querySelector("[data-qdm-enviar]"); if (bt) { bt.disabled = true; bt.textContent = "Enviando…"; }
+  try {
+    const resp = await fetch(GRAPH + "/me/sendMail", {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    if (!resp.ok) { const j = await resp.json().catch(() => null); throw new Error(`o Outlook recusou o envio (${resp.status})${j && j.error && j.error.message ? ": " + j.error.message : ""}`); }
+    toast(`Quadrante enviado para ${para.length} pessoa(s) pelo seu Outlook.`);
+    demQdMail = null; demQdAbrir();
+  } catch (e) {
+    toast("Não foi enviado: " + (e.message || e));
+    if (bt) { bt.disabled = false; bt.textContent = "Enviar"; }
+  }
+}
+document.addEventListener("input", e => {
+  if (e.target.id !== "qdmBusca" || !demQdMail) return;
+  demQdMail.busca = e.target.value;
+  const l = $("qdmLista"); if (l) l.innerHTML = demQdMailLista();
+});
+document.addEventListener("change", e => {
+  const c = e.target.closest && e.target.closest("[data-qdm-p]");
+  if (!c || !demQdMail) return;
+  if (c.checked) demQdMail.sel.add(c.dataset.qdmP); else demQdMail.sel.delete(c.dataset.qdmP);
+  const n = $("qdmN"); if (n) n.textContent = `(${demQdMail.sel.size} selecionado(s))`;
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest) return;
+  if (e.target.closest("[data-qd-pdf]")) { demQdBaixarPdf(); return; }
+  if (e.target.closest("[data-qd-mail]")) { demQdMailAbrir(); return; }
+  if (!demQdMail) return;
+  if (e.target.closest("[data-qd-pdf-mail]")) { demQdMail.pdf.save(demQdNomeArq() + ".pdf"); return; }
+  if (e.target.closest("[data-qdm-voltar]")) { demQdMail = null; demQdAbrir(); return; }
+  if (e.target.closest("[data-qdm-enviar]")) { demQdEnviar(); return; }
+  if (e.target.closest("[data-qdm-todos]")) { document.querySelectorAll("#qdmLista [data-qdm-p]").forEach(c => demQdMail.sel.add(c.dataset.qdmP)); demQdMailLer(); demQdMailRender(); return; }
+  if (e.target.closest("[data-qdm-limpar]")) { demQdMail.sel.clear(); demQdMailLer(); demQdMailRender(); return; }
+});
 function demQdFormHtml(it){
   const pos = demQdPos(it), v = demQdValor(it), sit = demTxt(demQdCampo(it, "retSit")), niv = demQdNivel(demQdCampo(it, "retNivel")), esf = demQdNivel(demQdCampo(it, "esforco"));
   const auto = v == null ? "sem valor" : (v >= DEM_QD_REGUA.alto ? "Alto" : v >= DEM_QD_REGUA.medio ? "Médio" : "Baixo");
