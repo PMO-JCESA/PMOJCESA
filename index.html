@@ -1091,10 +1091,15 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .dpr-h h3{margin:0 0 4px;font-size:17px}.dpr-h p{margin:0;font-size:12.5px;color:var(--muted)}.dpr-h p b{color:var(--hi)}
 .dpr-acts{display:flex;gap:8px;flex-wrap:wrap}
 /* Quadrante de priorização (modelo claro, igual nos dois temas) */
-.flx-box.qd-box{background:#fff;border-color:#DDE2EA;color:#0C1B38;padding:22px 26px 18px}
+.flx-box.qd-box{background:#fff;border-color:#DDE2EA;color:#0C1B38;padding:18px 24px 16px;max-height:96vh}
+.qd-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.flx-box.qd-box .qd-hd h3{margin:0 0 3px;padding:0;font-size:18px;font-weight:800;color:#0C1B38;background:none;-webkit-text-fill-color:#0C1B38}
+.flx-box.qd-box .qd-hd h3:before,.flx-box.qd-box .qd-hd h3:after{display:none;content:none}
+.flx-box.qd-box .qd-hd p{margin:0;font-size:12.5px;color:#4A5568}.flx-box.qd-box .qd-hd p b{color:#0C1B38}
+.flx-box.qd-box .qd-x{font-size:22px;padding:0;min-width:0}
 .qd{color:#0C1B38;font-family:inherit}
 .qd button{font:inherit}
-.qd-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.qd-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
 .qd-seg{display:inline-flex;gap:2px;background:#F1F3F6;border-radius:12px;padding:4px}
 .qd-seg button{border:0;background:transparent;color:#3F4A60;font-weight:700;font-size:14px;padding:9px 16px;border-radius:9px;cursor:pointer}
 .qd-seg button.on{background:#fff;color:#0C1B38;box-shadow:0 1px 3px rgba(12,27,56,.14)}
@@ -1102,9 +1107,9 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .qd-leg span{display:inline-flex;align-items:center;gap:8px;font-size:14px}
 .qd-leg b{font-weight:700;color:#0C1B38}.qd-leg em{font-style:normal;color:#5B6678}
 .qd-num{display:inline-grid;place-items:center;flex:0 0 auto;width:24px;height:24px;border-radius:50%;color:#fff;font-style:normal;font-weight:800;font-size:12.5px}
-.qd-x{border:0;background:transparent;color:#5B6678;font-size:24px;line-height:1;cursor:pointer;padding:0 2px}
-.qd-x:hover{color:#0C1B38}
-.qd-g{display:grid;grid-template-columns:30px 76px repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(128px,auto)) auto auto;gap:8px;padding:30px 14px 0 0}
+.qd-x{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid #DDE2EA;background:#F6F7F9;color:#3F4A60;font-size:22px;line-height:1;cursor:pointer}
+.qd-x:hover{background:#E9ECF1;color:#0C1B38}
+.qd-g{display:grid;grid-template-columns:26px 58px repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(104px,auto)) auto auto;gap:8px;padding:26px 22px 0 0}
 .qd-yt{writing-mode:vertical-rl;transform:rotate(180deg);align-self:center;justify-self:center;font-weight:800;font-size:13px;letter-spacing:.12em}
 .qd-yl{align-self:center;justify-self:center;font-weight:700;font-size:14px;color:#3F4A60}
 .qd-ax{position:relative;margin:-26px -14px -14px -10px;border-left:2.5px solid #0C1B38;border-bottom:2.5px solid #0C1B38;pointer-events:none}
@@ -1130,12 +1135,13 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .qd-card b{font-size:14px;font-weight:700}
 .qd-card small{font-size:12px;color:#4A5568}
 .qd-card.tr{border:1px dashed #9AA4B5;border-left:3px solid #8A93A3}
-.qd-xl{justify-self:center;margin-top:14px;font-weight:700;font-size:14px;color:#3F4A60}
-.qd-xt{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-left:76px}
+.qd-xl{justify-self:center;margin-top:10px;font-weight:700;font-size:14px;color:#3F4A60}
+.qd-xt{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-left:58px}
 .qd-xt b{font-size:15px;font-weight:800;margin-left:6px}
 .qd-xt span{font-weight:800;font-size:13px;letter-spacing:.1em}
 .qd-xt i{font-style:normal;font-weight:900;font-size:22px;color:#2E9E57}
-.qd-sem{margin:18px 0 0;padding:10px 12px;border-radius:8px;background:#F6F7F9;font-size:12.5px;color:#3F4A60}
+.qd-sem{margin:0 0 14px;padding:9px 12px;border-radius:8px;background:#FFF8E6;border:1px solid #F3DFA8;font-size:12.5px;color:#3F4A60}
+.qd-sem b{color:#0C1B38}
 .qd-sem a{color:#0B5A6B;font-weight:600}
 .dem-qform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:14px}
 .dem-qform h5,.dem-qform p{grid-column:1/-1;margin:0}
@@ -3442,7 +3448,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796215707"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796216357"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6934,12 +6940,15 @@ function demQuadHtml(){
       ${its.length ? `<div class="qd-cards">${its.map(card).join("")}</div>` : ""}</div>`;
   };
   const abas = [["exec", "A executar"], ["todas", "Todas"], ["real", "Já realizadas"]];
+  const npos = pos.filter(x => x.p).length;
   return `<div class="qd">
+    <div class="qd-hd"><div><h3>Quadrante de priorização</h3><p>Esforço × dinheiro gerado ou economizado. Para posicionar uma demanda, abra-a e preencha <b>Priorização › Quadrante</b> (esforço e retorno).</p></div>
+      <button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div>
     <div class="qd-top">
       <div class="qd-seg">${abas.map(([k, t]) => `<button type="button" class="${demQdAba === k ? "on" : ""}" data-qd-aba="${k}">${t}</button>`).join("")}</div>
       <div class="qd-leg">${[1, 2, 3, 4, 5].map(c => `<span>${num(c)}<b>${DEM_QD_CAT[c].nome}</b><em>(${cont[c]})</em></span>`).join("")}</div>
-      <button type="button" class="qd-x" data-dem-fechar aria-label="Fechar">×</button>
     </div>
+    ${sem.length ? `<div class="qd-sem"><b>${npos ? `${sem.length} demanda(s) fora do quadrante` : `Nenhuma demanda posicionada ainda: ${sem.length} sem esforço ou retorno`}.</b> Clique para abrir e preencher: ${sem.slice(0, 12).map(it => `<a href="#" data-qd-ir="${esc(it.id)}">#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title) || "—")}</a>`).join(" · ")}${sem.length > 12 ? ` e mais ${sem.length - 12}` : ""}</div>` : ""}
     <div class="qd-g">
       <div class="qd-yt" style="grid-row:1/4;grid-column:1">ESFORÇO</div>
       ${LIN.map((e, i) => `<div class="qd-yl" style="grid-row:${i + 1};grid-column:2">${e}</div>`).join("")}
@@ -6948,7 +6957,6 @@ function demQuadHtml(){
       ${DEM_QD_NIV.map((d, i) => `<div class="qd-xl" style="grid-row:4;grid-column:${i + 3}">${d}</div>`).join("")}
       <div class="qd-xt" style="grid-row:5;grid-column:2/6"><b>0</b><span>DINHEIRO GERADO OU ECONOMIZADO →</span><i>$</i></div>
     </div>
-    ${sem.length ? `<p class="qd-sem"><b>${sem.length} demanda(s) fora do quadrante</b> (sem esforço ou retorno informado): ${sem.slice(0, 15).map(it => `<a href="#" data-qd-ir="${esc(it.id)}">#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title) || "—")}</a>`).join(" · ")}${sem.length > 15 ? ` e mais ${sem.length - 15}` : ""}. Preencha no detalhe da demanda, em Priorização › Quadrante.</p>` : ""}
   </div>`;
 }
 function demQdAbrir(){
