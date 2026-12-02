@@ -1332,6 +1332,25 @@ a.qd-bt{text-decoration:none;display:inline-block}
 .dem-rank{width:100%;border-collapse:collapse;font-size:12.5px}.dem-rank th,.dem-rank td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
 .dem-rank{table-layout:fixed}.dem-rank td,.dem-rank th{white-space:normal!important;overflow-wrap:anywhere}.dem-rank th:nth-child(1){width:34px}.dem-rank th:nth-child(2){width:30%}.dem-rank th:nth-child(3){width:64px}
 .dem-rank th{font-size:10.5px;text-transform:uppercase;color:var(--muted)}
+.rc{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--surface2) 60%,transparent)}
+.rc-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.rc-h h5{margin:0}
+.rc-lista{display:grid;gap:6px}
+.rc-l{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:9px;opacity:.75}
+.rc-l.on{opacity:1;border-color:color-mix(in srgb,var(--teal) 55%,var(--line))}
+.rc-n{display:grid;gap:2px;min-width:0}.rc-n b{font-size:13px}.rc-n small{font-size:11.5px;color:var(--muted)}
+.rc-ev{font-size:11px;color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.rc-seg button{font:inherit;font-size:12px;font-weight:700;border:0;border-left:1px solid var(--line);background:transparent;color:var(--hi);padding:6px 11px;cursor:pointer;display:inline-flex;gap:5px;align-items:baseline}
+.rc-seg button:first-child{border-left:0}.rc-seg button em{font-style:normal;font-weight:600;font-size:11px;color:var(--muted)}
+.rc-seg button.on{background:var(--teal);color:#fff}.rc-seg button.on em{color:#E6F4F7}
+.rc-tot{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:8px 12px;border-radius:9px;background:var(--surface3);font-size:13px}
+.rc-tot .dsc{margin:0 4px}
+.rc-f{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:end}
+.rc-f label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.rc-f select,.rc-f textarea{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}
+.rc-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+:root.claro .rc-seg button.on{background:#0B5A6B}
+@media (max-width:900px){.rc-f{grid-template-columns:1fr}.rc-l{grid-template-columns:1fr}}
 .dem-pform{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
 .dem-pform label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
 .dem-pform select{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}
@@ -3585,7 +3604,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796243872"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796244459"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6747,7 +6766,9 @@ function demNota(it){
   const ia = demIas[it.id] && Array.isArray(demIas[it.id].criterios) ? demIas[it.id] : null;
   const itensIa = ia ? ia.criterios.filter(x => x.pontos > 0).map(x => ({nome: x.nome, peso: x.peso, fonte: "ia", pts: x.pontos, ev: [], trechos: x.ev ? [{campo: x.campo || "", palavra: "", trecho: x.ev}] : [], just: x.just})).sort((a, b) => b.pts - a.pts) : null;
   const calc = ia ? ia.nota : pts;
-  const r = {itens: itensIa || itens, itensPalavras: itens, calcPalavras: pts, ia, iaVelha: !!ia && ia.hash !== demIaHashIt(it), calc, pts: manual ? nm : calc, manual, valores: demValores(Object.values(it.campos).filter(v => typeof v === "string").map(demTexto).join(" "))};
+  /* reclassificação por critério (rec.crit = {nome: pontos}): passa a ser a avaliação exibida em todo o portal */
+  const itensPmo = rec && rec.crit && typeof rec.crit === "object" ? Object.entries(rec.crit).filter(([, v]) => +v > 0).map(([nome, v]) => { const c = crit.find(x => x.nome === nome) || {}; const base = (itensIa || itens).find(x => x.nome === nome) || {}; return Object.assign({}, base, {nome, peso: +c.peso || base.peso || 0, fonte: "pmo", pts: +v, motivo: "Ajustado pelo PMO."}); }).sort((a, b) => b.pts - a.pts) : null;
+  const r = {itens: itensPmo || itensIa || itens, itensCalc: itensIa || itens, pmoCrit: !!itensPmo, itensPalavras: itens, calcPalavras: pts, ia, iaVelha: !!ia && ia.hash !== demIaHashIt(it), calc, pts: manual ? nm : calc, manual, valores: demValores(Object.values(it.campos).filter(v => typeof v === "string").map(demTexto).join(" "))};
   demCache2.set(chave, r);
   return r;
 }
@@ -6948,32 +6969,93 @@ function demExportar(silencioso){
   return nomeArq;
 }
 let demCatPend = null, demRecPend = null;
+/* ===== Reclassificação por critério =====
+   O PMO parte da avaliação atual (critério a critério, já preenchida) e só ajusta os pontos: 0, meio peso ou peso inteiro.
+   A nota e a faixa são recalculadas na hora; a justificativa continua obrigatória e vai para o histórico. */
+function demRecFormHtml(it){
+  const n = demNota(it), rec = demRec(it) || {}, crit = demCritTodos();
+  const atual = {}; (n.itens || []).forEach(x => { atual[x.nome] = (atual[x.nome] || 0) + x.pts; });
+  const calc = {}; (n.itensCalc || n.itens || []).forEach(x => { calc[x.nome] = (calc[x.nome] || 0) + x.pts; });
+  const fonteTxt = {campo: "marcado + texto", texto: "texto", ia: "IA", pmo: "PMO"};
+  const fonte = {}; (n.itens || []).forEach(x => { fonte[x.nome] = fonteTxt[x.fonte] || ""; });
+  const prio = rec.prio ? DEM_FAIXA_DE(rec.prio) : "";
+  const linhas = crit.map((c, i) => {
+    const p = +c.peso, v = n.manual && !n.pmoCrit ? (calc[c.nome] || 0) : (atual[c.nome] || 0);
+    const opts = [[0, "0"], [p / 2, "½"], [p, "inteiro"]];
+    const tem = opts.some(([x]) => Math.abs(x - v) < 0.01);
+    const tr = (n.itens || []).find(x => x.nome === c.nome && x.trechos && x.trechos.length);
+    return `<div class="rc-l${v ? " on" : ""}" data-rc-l="${i}">
+      <div class="rc-n"><b>${esc(c.nome)}</b><small>peso ${p}${fonte[c.nome] ? " · hoje: " + fonte[c.nome] : ""}${calc[c.nome] != null && Math.abs((calc[c.nome] || 0) - v) > 0.01 ? " · cálculo: " + demNotaTxt(calc[c.nome] || 0) : ""}</small>${tr ? `<span class="rc-ev" title="${esc(tr.trechos[0].trecho || "")}">“${esc(String(tr.trechos[0].trecho || "").slice(0, 90))}${String(tr.trechos[0].trecho || "").length > 90 ? "…" : ""}”</span>` : ""}</div>
+      <div class="rc-seg" role="group" aria-label="Pontos em ${esc(c.nome)}">${opts.map(([x, t]) => `<button type="button" class="${Math.abs(x - v) < 0.01 ? "on" : ""}" data-rc="${i}" data-v="${x}">${t}${t === "0" ? "" : `<em>${demNotaTxt(x)}</em>`}</button>`).join("")}${tem ? "" : `<button type="button" class="on" data-rc="${i}" data-v="${v}">${demNotaTxt(v)}</button>`}</div>
+    </div>`;
+  }).join("");
+  return `<form id="demRForm" class="rc"><div class="rc-h"><h5>Reclassificar por critério</h5><span class="note" style="margin:0">Já vem com a avaliação atual: ajuste só o que estiver errado.</span></div>
+    <div class="rc-lista" id="rcLista">${linhas}</div>
+    <div class="rc-tot" id="rcTot"></div>
+    <div class="rc-f">
+      <label>Prioridade<select name="pr"><option value="__auto" ${prio ? "" : "selected"}>Pela nota (automática)</option>${["Alta", "Média", "Baixa"].map(o => `<option ${prio && prio === DEM_FAIXA_DE(o) ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+      <label class="w">Justificativa (obrigatória)<textarea name="just" rows="2" placeholder="Ex.: o texto cita custo, mas a demanda não reduz custo; decisão da diretoria…"></textarea></label>
+    </div>
+    <div class="rc-acts">${n.manual || rec.prio ? `<button type="button" class="btn" data-rc-auto>Voltar ao cálculo automático</button>` : ""}<button type="submit" class="btn primary">Salvar reclassificação</button></div></form>`;
+}
+function demRecLer(){
+  const crit = demCritTodos(), v = {};
+  document.querySelectorAll("#rcLista [data-rc-l]").forEach(l => { const b = l.querySelector("[data-rc].on"); v[crit[+l.dataset.rcL].nome] = b ? +b.dataset.v : 0; });
+  return v;
+}
+function demRecTotal(){
+  const box = $("rcTot"), it = demItens.find(x => x.id === demSel);
+  if (!box || !it) return;
+  const v = demRecLer(), tot = Object.values(v).reduce((a, b) => a + b, 0), n = demNota(it), f = demFaixa(tot);
+  const calc = n.calc;
+  box.innerHTML = `<span>Nota nova <b class="dsc ${f}">${demNotaTxt(tot)}</b> · ${DEM_FAIXA_TXT[f]}</span><span class="note" style="margin:0">hoje ${demNotaTxt(n.pts)} · cálculo automático ${demNotaTxt(calc)}${Math.abs(tot - n.pts) > 0.01 ? ` · <b>${tot > n.pts ? "+" : ""}${demNotaTxt(tot - n.pts)}</b>` : ""}</span>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-rc]");
+  if (b) { const l = b.closest("[data-rc-l]"); l.querySelectorAll("[data-rc]").forEach(x => x.classList.toggle("on", x === b)); l.classList.toggle("on", +b.dataset.v > 0); demRecTotal(); return; }
+  if (e.target.closest && e.target.closest("[data-rc-auto]")) { demReclassAuto(); }
+});
+async function demReclassAuto(){
+  const it = demItens.find(x => x.id === demSel), f = $("demRForm");
+  if (!it || !f) return;
+  const just = f.elements.just.value.trim();
+  if (just.length < 5) { toast("Escreva a justificativa para voltar ao cálculo automático."); f.elements.just.focus(); return; }
+  const d = new Date(), p2 = x => String(x).padStart(2, "0"), quem = (sessao && sessao.nome) || "PMO";
+  const linha = `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())} · ${quem} · Voltou ao cálculo automático (${demNotaTxt(demNota(it).calc)}) — Motivo: ${just.replace(/\s*\n+\s*/g, " ")}`;
+  try {
+    const onde = await demCfgSalvar(() => { const r = Object.assign({}, demRecs[it.id] || {}); delete r.nota; delete r.crit; delete r.prio; r.hist = [linha].concat(r.hist || []); demRecs[it.id] = r; });
+    toast(`Demanda #${it.campos.ID || it.id} voltou ao cálculo automático${onde === "sp" ? "" : " (só neste navegador)"}.`); demRender();
+  } catch (er) { toast("Não consegui gravar no SharePoint: " + (er.message || er)); }
+}
 async function demReclassificar(){
   const it = demItens.find(x => x.id === demSel), f = $("demRForm");
   if (!it || !f) return;
-  const n = demNota(it);
-  const pr = f.elements.pr.value, just = f.elements.just.value.trim(), notaTxt = f.elements.nota.value.trim().replace(",", ".");
-  const atual = ((demRec(it) || {}).prio || "").trim(), nova = pr === "__auto" ? "" : pr;
-  const notaNova = notaTxt === "" ? null : parseFloat(notaTxt);
-  if (notaTxt !== "" && !isFinite(notaNova)) { toast("Nota inválida."); return; }
-  const mudaPr = nova !== atual, mudaNota = (notaNova == null ? null : notaNova) !== (n.manual ? n.pts : null);
+  const n = demNota(it), rec = demRec(it) || {};
+  const v = demRecLer(), tot = Math.round(Object.values(v).reduce((a, b) => a + b, 0) * 10) / 10;
+  const atual = {}; (n.itens || []).forEach(x => { atual[x.nome] = (atual[x.nome] || 0) + x.pts; });
+  const pr = f.elements.pr.value, nova = pr === "__auto" ? "" : pr, prAtual = (rec.prio || "").trim();
+  const mudCrit = Object.keys(v).filter(k => Math.abs((v[k] || 0) - (atual[k] || 0)) > 0.01);
+  const mudaPr = nova !== prAtual, mudaNota = Math.abs(tot - n.pts) > 0.01 || mudCrit.length > 0;
   if (!mudaPr && !mudaNota) { toast("Nada foi alterado."); return; }
+  const just = f.elements.just.value.trim();
   if (just.length < 5) { toast("Escreva a justificativa da reclassificação."); f.elements.just.focus(); return; }
-  const d = new Date(), pad2 = x => String(x).padStart(2, "0");
-  const quem = (sessao && sessao.nome) || "PMO";
+  const d = new Date(), p2 = x => String(x).padStart(2, "0"), quem = (sessao && sessao.nome) || "PMO";
   const mud = [];
-  if (mudaNota) mud.push(`Nota ${demNotaTxt(n.pts)} → ${notaNova == null ? "calculada (" + demNotaTxt(n.calc) + ")" : demNotaTxt(notaNova)} (critérios: ${demNotaTxt(n.calc)})`);
-  if (mudaPr) mud.push(`Prioridade ${DEM_FAIXA_TXT[demFaixaIt(it)]} → ${nova || "automática"}`);
-  const linha = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())} · ${quem} · ${mud.join("; ")} — Motivo: ${just.replace(/\s*\n+\s*/g, " ")}`;
+  if (mudaNota) mud.push(`Nota ${demNotaTxt(n.pts)} → ${demNotaTxt(tot)}${mudCrit.length ? " (" + mudCrit.map(k => `${k} ${demNotaTxt(atual[k] || 0)} → ${demNotaTxt(v[k] || 0)}`).join("; ") + ")" : ""}`);
+  if (mudaPr) mud.push(`Prioridade → ${nova || "pela nota"}`);
+  const linha = `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())} · ${quem} · ${mud.join("; ")} — Motivo: ${just.replace(/\s*\n+\s*/g, " ")}`;
   try {
     const onde = await demCfgSalvar(() => {
       const r = Object.assign({}, demRecs[it.id] || {});
-      if (mudaNota) { if (notaNova == null) delete r.nota; else r.nota = notaNova; }
+      if (mudaNota) {
+        const igualCalc = Math.abs(tot - n.calc) < 0.01 && Object.keys(v).every(k => { const c = (n.itensCalc || []).filter(x => x.nome === k).reduce((a, x) => a + x.pts, 0); return Math.abs(c - (v[k] || 0)) < 0.01; });
+        if (igualCalc) { delete r.nota; delete r.crit; } else { r.nota = tot; r.crit = Object.fromEntries(Object.entries(v).filter(([, x]) => x > 0)); }
+      }
       if (mudaPr) { if (nova) r.prio = nova; else delete r.prio; }
       r.hist = [linha].concat(r.hist || []);
       demRecs[it.id] = r;
     });
-    toast(`Demanda #${it.campos.ID || it.id} reclassificada${onde === "sp" ? " e salva no SharePoint" : " (salva só neste navegador: SharePoint desconectado)"}; sem e-mail ao solicitante.`);
+    toast(`Demanda #${it.campos.ID || it.id} reclassificada${onde === "sp" ? " e salva no SharePoint" : " (só neste navegador)"}; sem e-mail ao solicitante.`);
     demRender();
   } catch (e) { toast("Não consegui gravar no SharePoint: " + (e.message || e)); }
 }
@@ -7706,13 +7788,11 @@ function demPrioSecHtml(it){
       <button type="submit" class="btn">Salvar categoria</button>
     </form>
     ${perfil() === "admin" ? demQdFormHtml(it) : ""}
-    ${perfil() === "admin" ? `<form id="demRForm" class="dem-rform"><h5>Reclassificar nota e prioridade</h5>
-      <label>Nota final (pontos)<input name="nota" type="number" step="0.5" min="0" max="30" value="${n.manual ? n.pts : ""}" placeholder="calculada: ${demNotaTxt(n.calc)}"></label>
-      <label>Nova prioridade<select name="pr"><option value="__auto" ${!(demRec(it) || {}).prio ? "selected" : ""}>Automática (${DEM_FAIXA_TXT[calc]})</option>${["Alta", "Média", "Baixa"].map(o => `<option ${(demRec(it) || {}).prio && DEM_FAIXA_DE((demRec(it) || {}).prio) === DEM_FAIXA_DE(o) ? "selected" : ""}>${o}</option>`).join("")}</select></label>
-      <label>Justificativa (obrigatória)<textarea name="just" rows="3" placeholder="Ex.: risco de acidente na operação, decisão da diretoria…"></textarea></label>
-      <button type="submit" class="btn primary">Reclassificar</button></form>` : ""}
+    ${perfil() === "admin" ? demRecFormHtml(it) : ""}
     ${hist.length ? `<div class="dem-rhist"><h5>Histórico de reclassificações</h5>${hist.map(h => `<p>${esc(h)}</p>`).join("")}</div>` : ""}</section>`;
 }
+/* mostra o total da reclassificação assim que o detalhe é desenhado */
+new MutationObserver(() => { const t = $("rcTot"); if (t && !t.dataset.ok) { t.dataset.ok = "1"; demRecTotal(); } }).observe(document.body, {childList: true, subtree: true});
 function demRenderTabela(){
   demPreencherFiltros();
   const nF = demFiltrados().length, cF = $("demFCont");
