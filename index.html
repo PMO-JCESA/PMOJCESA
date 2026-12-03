@@ -3604,7 +3604,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796244459"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796298319"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6481,12 +6481,27 @@ function demLinkItem(web, id){
   return `${base}/DispForm.aspx?ID=${encodeURIComponent(id)}`;
 }
 function demHora(){ const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+/* ===== Proteção da edição =====
+   A atualização automática (a cada 3 min), a recarga do SharePoint (a cada 5 min / ao voltar para a aba) e a análise por IA
+   redesenhavam a tela e apagavam o que estava sendo digitado. Enquanto houver edição em andamento, elas esperam. */
+let demSujo = 0;
+["input", "change"].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest && e.target.closest("#demDetalhe, #flxModal, #qdCamada")) demSujo = Date.now(); }, true));
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#demDetalhe [data-rc]")) demSujo = Date.now(); }, true);
+function demEditando(){
+  const a = document.activeElement;
+  if (a && a.closest && a.matches && a.matches("input, textarea, select") && a.closest("#demDetalhe, #flxModal, #qdCamada")) return true;
+  if (demSel && demSujo) return true;
+  const m = $("flxModal"); if (m && !m.hidden) return true;
+  const c = $("qdCamada"); if (c && c.innerHTML.trim()) return true;
+  return false;
+}
 async function demAtualizar(manual){
+  if (!manual && demEditando()) { const st0 = $("demStatus"); if (st0) st0.textContent = "Atualização automática adiada: edição em andamento."; return; }
   if (perfil() !== "admin" || !spLigado()) { demRender(); return; }
   const st = $("demStatus");
   const f = $("demForm");
   const sujo = f && ([...f.querySelectorAll("select,textarea")].some(x => x.value !== x.dataset.orig) || [...f.querySelectorAll("input[type=checkbox]")].some(x => x.checked !== (x.dataset.orig === "1")));
-  if (sujo && !manual) return;
+  if ((sujo || demEditando()) && !manual) { if (st) st.textContent = "Atualização automática adiada: edição em andamento."; return; }
   if (st) st.textContent = "Atualizando…";
   try {
     await demCarregar();
@@ -7334,9 +7349,16 @@ async function demEsfFlush(){
   } catch (e) { toast("Não consegui gravar no SharePoint: " + (e.message || e)); }
 }
 function demQdAtualizarTudo(id){
-  const m = $("flxModal");
-  if (m && !m.hidden && document.querySelector("#flxModal .qd:not(.qdm)")) { const b = document.querySelector("#flxModal .flx-box"), y = b ? b.scrollTop : 0; demQdAbrir(); const b2 = document.querySelector("#flxModal .flx-box"); if (b2) b2.scrollTop = y; }
+  const m = $("flxModal"), q = document.querySelector("#flxModal .qd:not(.qdm)");
+  if (m && !m.hidden && q) {
+    const bx = q.closest(".flx-box"), y = bx ? bx.scrollTop : 0;
+    q.outerHTML = demQuadHtml();
+    demQdAjustar();
+    if (bx) bx.scrollTop = y;
+  }
+  const pop = document.querySelector("#qdCamada .qd-pop, #qdCamada .qd-md"), py = pop ? pop.scrollTop : 0;
   demQdCamada();
+  const pop2 = document.querySelector("#qdCamada .qd-pop, #qdCamada .qd-md"); if (pop2) pop2.scrollTop = py;
   const box = $("demQBox"), it = demItens.find(x => x.id === id);
   if (box && it && demSel === id) box.outerHTML = demQdFormHtml(it);
 }
@@ -7654,7 +7676,7 @@ async function demIaRodar(todas){
     demIaStatus(`Claude: ${n} analisada(s) às ${h}; ${erros.length} com erro (${e.status === 401 ? "chave inválida" : e.message}).`);
     if (e.status === 401 || e.status === 403) toast("A chave da API do Claude foi recusada. Confira em Claude (IA).");
   } else demIaStatus(`Claude: ${n} demanda(s) analisada(s) às ${h}.`);
-  demRender();
+  if (!demEditando()) demRender();
 }
 function demIaCfgHtml(msg){
   const k = demIaChave();
@@ -7815,6 +7837,11 @@ function demRenderLista(){
     : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`;
 }
 function demRenderDetalhe(){
+  demSujo = 0;
+  const rolando = [$("demDetalhe"), ...$("demDetalhe").querySelectorAll("*")].filter(x => x.scrollTop > 0).map(x => [x === $("demDetalhe") ? null : (x.id || x.className), x.scrollTop]);
+  const mesmo = $("demDetalhe").dataset.sel === String(demSel);
+  requestAnimationFrame(() => { if (!mesmo) return; rolando.forEach(([k, y]) => { const el = k == null ? $("demDetalhe") : ($("demDetalhe").querySelector("#" + CSS.escape(String(k))) || $("demDetalhe").getElementsByClassName(String(k).split(" ")[0])[0]); if (el) el.scrollTop = y; }); });
+  $("demDetalhe").dataset.sel = String(demSel);
   const it = demItens.find(x => x.id === demSel);
   $("demOv").hidden = !it; document.body.classList.toggle("dem-aberto", !!it);
   if (!it) { $("demDetalhe").innerHTML = ""; return; }
@@ -12677,6 +12704,7 @@ async function spConectar(){
 function spPodeRecarregar(){
   if (!spSt.on || spPendente() || spSt.estado === "erro") return false;
   if (drawerCtx || (typeof novoForm !== "undefined" && novoForm) || (typeof repCtx !== "undefined" && repCtx)) return false;
+  if (typeof demEditando === "function" && demEditando()) return false;
   const a = document.activeElement;
   if (a && a.matches && a.matches("input, textarea, select")) return false;
   const v = (location.hash.replace(/^#\/?/, "").split("/")[0]) || "";
