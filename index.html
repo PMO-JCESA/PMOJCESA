@@ -3587,7 +3587,7 @@ function entrarNoApp(nova, inicio){
 /* ===== Registro de acessos ao portal =====
    Cada entrada (GP, Usuário ou Administrador) grava quem e quando no arquivo PMO-Projetos/gerentes_pmo.json,
    assim que a conta Microsoft estiver conectada (uma vez por sessão). Mantém os últimos 90 dias por pessoa. */
-let gerAcessoPendente = false;
+let gerAcessoPendente = false, spEdicoes = {};
 async function gerAcessoRegistrar(){
   if (!gerAcessoPendente || !sessao || sessao.perfil === "viewer") return;
   if (!spLigado() || !spSt.siteId) { setTimeout(gerAcessoRegistrar, 30000); return; }
@@ -3605,12 +3605,22 @@ async function gerAcessoRegistrar(){
   } catch (e) { console.warn("registro de acesso:", e.message || e); }
 }
 function gerAcessosDe(g){
-  const ac = gerCfg.acessos || {}, ks = [String(g.email || "").toLowerCase(), String(g.nome || "").toLowerCase()].filter(Boolean);
+  const ac = gerCfg.acessos || {}, em = String(g.email || "").toLowerCase(), ks = [em, String(g.nome || "").toLowerCase()].filter(Boolean);
   let a = ks.map(k => ac[k]).find(Boolean);
   if (!a) a = Object.values(ac).find(x => x && x.nome && gerMesmoNome(x.nome, g.nome));
-  if (!a) return null;
+  const ed = em ? spEdicoes[em] : null;
+  const tr = em && senhas && senhas.trocas ? senhas.trocas[em] : null;
+  const fontes = [];
+  if (a && a.ultimo) fontes.push({em: a.ultimo, f: "entrada no portal"});
+  if (ed && ed.ultimo) fontes.push({em: ed.ultimo, f: "gravação no SharePoint"});
+  if (tr && tr.em && tr.por !== "admin") fontes.push({em: tr.em, f: "troca de senha"});
+  if (!fontes.length) return null;
+  fontes.sort((x, y) => y.em.localeCompare(x.em));
   const d30 = new Date(Date.now() - 30 * 864e5).toISOString(), d7 = new Date(Date.now() - 7 * 864e5).toISOString();
-  return {ultimo: a.ultimo, n30: (a.lista || []).filter(x => x >= d30).length, n7: (a.lista || []).filter(x => x >= d7).length};
+  const dias = l => new Set((l || []).map(x => x.slice(0, 10)));
+  const todos = [...(a ? a.lista || [] : []), ...(ed ? ed.lista : [])];
+  const em7 = [...dias(todos.filter(x => x >= d7))].length, em30 = [...dias(todos.filter(x => x >= d30))].length;
+  return {ultimo: fontes[0].em, fonte: fontes[0].f, d7: em7, d30: em30, entradas: a ? (a.lista || []).filter(x => x >= d30).length : 0};
 }
 document.addEventListener("click", e => {
   if (e.target.closest("[data-sair]")) { sair(); return; }
@@ -3753,7 +3763,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796309940"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796310948"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -5704,7 +5714,7 @@ function renderGerentes(){
       <td class="c">${x.ativos ? `<span class="gr-tg ${x.emDia === x.ativos ? "ok" : x.emDia ? "medio" : "alto"}">${x.emDia}/${x.ativos} em dia</span>` : "—"}</td>
       <td class="c">${x.atr ? `<span class="gr-tg alto">${x.atr}</span>` : x.ativos ? "0" : "—"}</td>
       <td class="c">${x.pontos ? `${x.pontos}${x.altos ? ` <span class="gr-tg alto">${x.altos} alto</span>` : ""}` : x.ativos ? "0" : "—"}</td>
-      <td>${(() => { const a = gerAcessosDe(x.g); return a ? `<b>${dataBR(a.ultimo.slice(0, 10))} ${a.ultimo.slice(11, 16) ? new Date(a.ultimo).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : ""}</b><small>${a.n7} acesso(s) em 7 dias · ${a.n30} em 30</small>` : `<small>nenhum acesso registrado</small>`; })()}<small>${x.ultAtiv ? `última alteração em projeto ${dataBR(x.ultAtiv.slice(0, 10))}` : "sem alterações registradas"} · ${x.senhaPropria ? "senha própria" : "senha padrão"}</small></td>
+      <td>${(() => { const a = gerAcessosDe(x.g); return a ? `<b>${dataBR(a.ultimo.slice(0, 10))} ${a.ultimo.slice(11, 16) ? new Date(a.ultimo).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : ""}</b><small>via ${esc(a.fonte)} · ativo em ${a.d7} dia(s) na semana, ${a.d30} no mês</small>` : `<small>nenhum acesso registrado</small>`; })()}<small>${x.ultAtiv ? `última alteração em projeto ${dataBR(x.ultAtiv.slice(0, 10))}` : "sem alterações registradas"} · ${x.senhaPropria ? "senha própria" : "senha padrão"}</small></td>
       <td>${x.ferias.k ? `<span class="gr-tg ${x.ferias.k === "agora" ? "alto" : x.ferias.k === "breve" ? "medio" : ""}">${esc(x.ferias.txt)}</span>` : (() => { const p = gerRhPessoa(x.g); return p ? `<span class="gr-tg ${/dobro|vencid/i.test(p.situacao) ? "alto" : ""}">${esc(p.situacao)}</span><small>saldo ${String(p.saldo).replace(".", ",")} dias</small>` : "—"; })()}</td>
       <td class="c">${x.score != null ? `<span class="gr-sc ${gerCor(x.score)}" title="Reportes ${x.partes.reportes}/40 · Prazo ${x.partes.prazo}/30 · Pontos de atenção ${x.partes.pontos}/20 · Atividade ${x.partes.atividade}/10">${x.score}</span>` : "—"}</td>
     </tr>${ab ? `<tr class="gr-det"><td colspan="8">${gerDetalheHtml(x, L)}</td></tr>` : ""}`;
@@ -13105,6 +13115,15 @@ async function spCarregar(){
   await spCarregarUsuarios();
   const ler = id => gxTodos(spLista(id) + "/items?$expand=fields&$top=200");
   const [ip, it, ipe] = await Promise.all([ler(SP.listas.projetos), ler(SP.listas.tarefas), ler(SP.listas.pessoas)]);
+  /* quem gravou o quê e quando (lastModifiedBy do SharePoint): evidência real de uso do portal, inclusive antes do registro de acessos */
+  spEdicoes = {};
+  [...ip, ...it].forEach(item => {
+    const em = String(((item.lastModifiedBy || {}).user || {}).email || "").toLowerCase(), q = item.lastModifiedDateTime;
+    if (!em || !q) return;
+    const e = spEdicoes[em] || (spEdicoes[em] = {ultimo: q, lista: []});
+    if (q > e.ultimo) e.ultimo = q;
+    e.lista.push(q);
+  });
 
   if (!spFonte()) {
     try {
