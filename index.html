@@ -1351,6 +1351,122 @@ a.qd-bt{text-decoration:none;display:inline-block}
 .rc-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 :root.claro .rc-seg button.on{background:#0B5A6B}
 @media (max-width:900px){.rc-f{grid-template-columns:1fr}.rc-l{grid-template-columns:1fr}}
+.tl-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--surface2)}
+.tl-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tl-top h4{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tl-top label{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.tl-top select{font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}
+.tl-pjs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tl-pj{font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;text-decoration:line-through}
+.tl-pj.on{background:color-mix(in srgb,var(--teal) 22%,transparent);color:var(--hi);border-color:color-mix(in srgb,var(--teal) 55%,var(--line));text-decoration:none}
+.tl-pj.lk{border-color:transparent;text-decoration:underline;color:var(--teal-l,#6cc4d6)}
+.tl{margin-top:4px}
+.tl-row{display:grid;grid-template-columns:240px 1fr;gap:10px;align-items:center;min-height:38px;border-top:1px solid var(--line)}
+.tl-cab{border-top:0;min-height:22px}
+.tl-lb{display:grid;gap:1px;min-width:0}.tl-lb a{font-size:12.5px;font-weight:700;color:var(--hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-lb small{font-size:11px;color:var(--muted)}
+.tl-tr{position:relative;height:100%;min-height:28px}
+.tl-meses{position:relative;height:20px}.tl-meses span{position:absolute;top:0;font-size:10.5px;color:var(--muted);border-left:1px solid var(--line);padding-left:4px;height:20px;line-height:20px;overflow:hidden;white-space:nowrap}
+.tl-lanes{position:relative}
+.tl-lanes .tl-bar{transform:none;height:15px;font-size:10px}.tl-lanes .tl-bar span{line-height:15px}
+.tl-bar{position:absolute;top:50%;transform:translateY(-50%);height:20px;border-radius:6px;background:var(--c);color:#fff;font-size:10.5px;font-weight:700;overflow:hidden;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.tl-bar span{padding:0 6px;line-height:20px}
+.tl-bar.sem{background:repeating-linear-gradient(135deg,rgba(125,133,151,.45) 0 6px,rgba(125,133,151,.25) 6px 12px);color:var(--hi)}
+.tl-corpo{position:relative}
+.tl-ov{position:absolute;inset:0;display:grid;grid-template-columns:240px 1fr;gap:10px;pointer-events:none}
+.tl-ov .tl-tr{position:relative}
+.tl-fer{position:absolute;top:0;bottom:0;background:rgba(237,23,79,.18);border-left:2px solid #ED174F;border-right:2px solid #ED174F;pointer-events:auto}
+.tl-fer.pass{background:rgba(125,133,151,.18);border-color:#7D8597}
+.tl-fer em{position:absolute;top:-1px;left:4px;font-style:normal;font-size:10px;font-weight:800;color:#ff9bb1;white-space:nowrap;background:var(--surface2);padding:0 4px;border-radius:4px}
+.tl-fer.pass em{color:var(--muted)}
+.tl-hoje{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #6cc4d6}
+.tl-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.tl-leg i{display:inline-block;width:12px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tl-leg i.fer{background:rgba(237,23,79,.35);border:1px solid #ED174F}.tl-leg i.hj{width:0;height:12px;border-left:2px dashed #6cc4d6;border-radius:0}
+.tl-cfs{display:grid;gap:8px;margin-top:10px}
+.tl-cf{padding:9px 12px;border-radius:9px;border:1px solid var(--line);font-size:12.5px}
+.tl-cf.alto{border-color:color-mix(in srgb,var(--cherry) 55%,var(--line));background:color-mix(in srgb,var(--cherry) 8%,transparent)}
+.tl-cf ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px}.tl-cf p{margin:4px 0 0;color:var(--muted)}
+.tl-ent{color:#ff9bb1;font-weight:700}
+.rh{margin:14px 0;padding:16px}
+.rh-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.rh-top h3{margin:0 0 4px}
+.rh-acts{display:flex;gap:8px}
+.rh-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.rh-k div{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:grid;gap:2px;background:var(--surface2)}
+.rh-k span{font-size:12px;color:var(--muted);font-weight:700}.rh-k b{font-size:22px}
+.rh-k .alto{border-color:color-mix(in srgb,var(--cherry) 55%,var(--line))}.rh-k .alto b{color:#ff6f8f}
+.rh-l{display:grid;gap:8px}
+.rh-it{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:stretch;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2)}
+.rh-dt{display:grid;justify-items:center;align-content:center;gap:0;text-align:center;border-right:1px solid var(--line);padding-right:10px}
+.rh-dt small{font-size:11px;color:var(--muted)}.rh-dt b{font-size:26px;line-height:1.1}
+.rh-c{display:grid;gap:8px;min-width:0}
+.rh-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.rh-h div{display:grid;gap:2px}.rh-h b{font-size:14px}.rh-h small{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.rh-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 16px}
+.rh-g div{display:grid;gap:1px}.rh-g span{font-size:11px;color:var(--muted)}.rh-g b{font-size:12.5px;font-weight:700}
+.rh-a{display:flex;gap:6px}
+@media (max-width:900px){.rh-k{grid-template-columns:repeat(2,minmax(0,1fr))}.rh-it{grid-template-columns:1fr}.rh-dt{border-right:0}}
+.gr-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.gr-k{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface2);display:grid;gap:2px;min-width:0}
+.gr-k span{font-size:12px;color:var(--muted);font-weight:700}.gr-k b{font-size:24px}.gr-k small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-k.alto{border-color:color-mix(in srgb,var(--cherry) 55%,var(--line))}.gr-k.alto b{color:#ff6f8f}
+.gr-k.medio{border-color:color-mix(in srgb,#C98A2B 55%,var(--line))}.gr-k.medio b{color:#f2c57c}
+.gr-tb{padding:6px 10px;overflow:auto}
+.gr-tb table{width:100%;border-collapse:collapse;font-size:13px}
+.gr-tb th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--line)}
+.gr-tb td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.gr-tb td small{display:block;font-size:11.5px;color:var(--muted)}
+.gr-tb .c{text-align:center}
+.gr-l{cursor:pointer}.gr-l:hover td,.gr-l.on td{background:color-mix(in srgb,var(--teal) 10%,transparent)}
+.gr-tg{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface3);color:var(--muted);white-space:nowrap}
+.gr-tg.ok{background:color-mix(in srgb,#3E8E57 25%,var(--surface3));color:#8fd3a6}
+.gr-tg.alto{background:color-mix(in srgb,var(--cherry) 25%,var(--surface3));color:#ff9bb1}
+.gr-tg.medio{background:color-mix(in srgb,#C98A2B 25%,var(--surface3));color:#f2c57c}
+.gr-sc{display:inline-grid;place-items:center;min-width:42px;height:28px;border-radius:8px;font-weight:800;border:1px solid var(--line)}
+.gr-sc.ok,.gr-sc-b.ok{color:#8fd3a6}.gr-sc.medio,.gr-sc-b.medio{color:#f2c57c}.gr-sc.alto,.gr-sc-b.alto{color:#ff9bb1}
+.gr-det td{background:color-mix(in srgb,var(--surface2) 70%,transparent)}
+.gr-dt{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:16px;padding:6px 2px}
+.gr-dt h4{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gr-dt-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.gr-dt-h h4{margin:0}
+.gr-pj{width:100%;border-collapse:collapse;font-size:12.5px}.gr-pj th{font-size:10.5px;padding:6px}.gr-pj td{padding:6px;border-bottom:1px solid var(--line)}
+.gr-comp{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}.gr-comp b{color:var(--hi)}
+.gr-fe{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px}
+.gr-fe span{display:grid;gap:2px}.gr-fe small{font-size:11.5px;color:var(--muted)}.gr-fe.pass{opacity:.55}
+.gr-al{margin:6px 0;padding:7px 10px;border-radius:8px;font-size:12px;background:color-mix(in srgb,#C98A2B 18%,var(--surface3))}
+.gr-ff{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:end}
+.gr-ff label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.gr-ff input{font:inherit;font-size:13px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}
+@media (max-width:1200px){.gr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.gr-dt{grid-template-columns:1fr}}
+.ea{display:grid;gap:14px}
+.ea-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ea-k{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface2);display:grid;gap:2px}
+.ea-k span{font-size:12px;color:var(--muted);font-weight:700}.ea-k b{font-size:24px}.ea-k small{font-size:11.5px;color:var(--muted)}
+.ea-k.alto{border-color:color-mix(in srgb,var(--cherry) 55%,var(--line))}.ea-k.alto b{color:#ff6f8f}
+.ea-cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+.ea-sec{padding:16px}.ea-sec h3{margin:0 0 6px}.ea-sec h4{margin:14px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ea-sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ea-li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-top:1px solid var(--line);padding:8px 2px;cursor:pointer}
+.ea-li:hover{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.ea-tx{display:grid;gap:2px;min-width:0}.ea-tx b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ea-tx small{font-size:11.5px;color:var(--muted)}
+.ea-tg{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface3);color:var(--muted);white-space:nowrap}
+.ea-tg.ok{background:color-mix(in srgb,#3E8E57 25%,var(--surface3));color:#8fd3a6}
+.ea-tg.alto{background:color-mix(in srgb,var(--cherry) 25%,var(--surface3));color:#ff9bb1}
+.ea-tg.medio{background:color-mix(in srgb,#C98A2B 25%,var(--surface3));color:#f2c57c}
+.ea-tg.st{background:transparent;border:1px solid var(--line)}
+.ea-auto{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:9px;margin-bottom:6px}
+.ea-auto div{display:grid;gap:2px;min-width:0}.ea-auto b{font-size:13px}.ea-auto small{font-size:11.5px;color:var(--muted)}
+.ea-auto-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ea-auto.imp-alto,.ea-pt.imp-alto{border-left-color:var(--cherry)}.ea-auto.imp-medio,.ea-pt.imp-medio{border-left-color:#C98A2B}
+.ea-pt{padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surface2)}
+.ea-pt.res{opacity:.6}
+.ea-pt-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}.ea-pt-h b{font-size:13.5px}
+.ea-pt-tags{display:flex;gap:5px;flex-wrap:wrap}
+.ea-pt p{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.ea-pt-m{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:12px}.ea-pt-m b{color:var(--muted);font-weight:700}
+.ea-src{color:var(--muted);font-size:11px}
+.ea-pt-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ea-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ea-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+.ea-form .w{grid-column:1/-1}
+.ea-form input,.ea-form select,.ea-form textarea{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}
+@media (max-width:1100px){.ea-cols{grid-template-columns:1fr}.ea-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dem-pform{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
 .dem-pform label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
 .dem-pform select{font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}
@@ -1938,6 +2054,7 @@ main{max-width:none}
     <button class="tab" data-tab="gestao" data-nome="Gestão" title="Gestão"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Gestão</button>
     <button class="tab" data-tab="demandas" data-nome="Demandas" title="Demandas"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></svg>Demandas<span class="tab-badge" id="demBadge" hidden></span></button>
     <button class="tab" data-tab="base/diretoria" data-nome="Report Diretoria" title="Report Diretoria"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Report Diretoria</button>
+    <button class="tab" data-tab="gerentes" data-nome="Gerentes" title="Gestão dos gerentes de projeto"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.7 3.5 2.8 3.5 6"/></svg>Gerentes</button>
     <button class="tab" data-tab="perfil" data-nome="Perfil" title="Perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Perfil</button>
     <button class="tab" data-tab="alocacao" data-nome="Alocação" title="Alocação do time de Tecnologia"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/></svg>Alocação</button>
     <button class="tab" data-tab="orcamentos" data-nome="Orçamentos TI" title="Orçamentos TI: lançamentos, indicadores e comparações"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Orçamentos TI</button>
@@ -2021,6 +2138,7 @@ main{max-width:none}
   <section id="v-gestao-projeto" class="view"></section>
 
   <!-- DEMANDAS (admin) -->
+  <section id="v-gerentes" class="view"></section>
   <section id="v-demandas" class="view">
     <div class="page-h"><div><span class="eyebrow">Gestão de demandas</span><h1>Demandas</h1><p>Solicitações da lista SolicitacoesPMO do SharePoint. A tela atualiza sozinha a cada 3 minutos.</p></div>
       <div class="acts"><span class="note" id="demStatus" style="margin:0"></span><button class="btn" id="demAtualizar">Atualizar agora</button></div></div>
@@ -2952,6 +3070,7 @@ function normalizar(d){
   r.historico = Array.isArray(d.historico) ? d.historico : [];
   r.mensagens = Array.isArray(d.mensagens) ? d.mensagens.map(normalizarMsg) : [];
   r.report = d.report && typeof d.report === "object" ? d.report : {};
+  r.pontos = Array.isArray(d.pontos) ? d.pontos.filter(x => x && x.titulo) : [];
   if (d.faseAntesConclusao) r.faseAntesConclusao = String(d.faseAntesConclusao);
   if (d.fluxo && typeof d.fluxo === "object") r.fluxo = d.fluxo;
   r.membrosNomes = d.membrosNomes && typeof d.membrosNomes === "object" ? d.membrosNomes : {};
@@ -3364,7 +3483,7 @@ function bloqueado(){ if (podeEditar()) return false; if (spBloqueado()) { toast
 function viewPermitida(v){
   const p = perfil();
   if (p === "admin") return true;
-  if (p === "gp") return v !== "base" && v !== "demandas";
+  if (p === "gp") return v !== "base" && v !== "demandas" && v !== "gerentes";
   if (p === "resp") return ["gestao","gestao-projeto","guia"].includes(v);
   return ["gestao","gestao-projeto","concluidos","guia"].includes(v);
 }
@@ -3376,6 +3495,7 @@ function aplicarPerfil(){
     const k = tb.dataset.tab;
     tb.hidden = (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin") || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
   });
+  document.querySelectorAll('.tab[data-tab="gerentes"]').forEach(tb => { tb.hidden = p !== "admin"; });
   document.body.classList.toggle("resp", p === "resp");
   if (p !== "viewer") autor = sessao.nome;
   atualizarBadgeEmails();
@@ -3462,6 +3582,35 @@ function entrarNoApp(nova, inicio){
   else if (!location.hash) location.hash = viewInicial(); else route();
   if (inicio && nova.perfil === "gp") setTimeout(gpPedirTroca, 350);
   if (nova.perfil === "admin") setTimeout(alocRotina, 5000);
+  gerAcessoPendente = true; setTimeout(gerAcessoRegistrar, 4000);
+}
+/* ===== Registro de acessos ao portal =====
+   Cada entrada (GP, Usuário ou Administrador) grava quem e quando no arquivo PMO-Projetos/gerentes_pmo.json,
+   assim que a conta Microsoft estiver conectada (uma vez por sessão). Mantém os últimos 90 dias por pessoa. */
+let gerAcessoPendente = false;
+async function gerAcessoRegistrar(){
+  if (!gerAcessoPendente || !sessao || sessao.perfil === "viewer") return;
+  if (!spLigado() || !spSt.siteId) { setTimeout(gerAcessoRegistrar, 30000); return; }
+  gerAcessoPendente = false;
+  const k = String(sessao.email || sessao.nome || "").toLowerCase(); if (!k) return;
+  const agora = new Date().toISOString(), lim = new Date(Date.now() - 90 * 864e5).toISOString();
+  try {
+    await gerSalvar(() => {
+      gerCfg.acessos = gerCfg.acessos || {};
+      const a = gerCfg.acessos[k] || {nome: sessao.nome, perfil: sessao.perfil, lista: []};
+      a.nome = sessao.nome; a.perfil = sessao.perfil; a.ultimo = agora;
+      a.lista = (a.lista || []).filter(x => x >= lim).concat([agora]);
+      gerCfg.acessos[k] = a;
+    });
+  } catch (e) { console.warn("registro de acesso:", e.message || e); }
+}
+function gerAcessosDe(g){
+  const ac = gerCfg.acessos || {}, ks = [String(g.email || "").toLowerCase(), String(g.nome || "").toLowerCase()].filter(Boolean);
+  let a = ks.map(k => ac[k]).find(Boolean);
+  if (!a) a = Object.values(ac).find(x => x && x.nome && gerMesmoNome(x.nome, g.nome));
+  if (!a) return null;
+  const d30 = new Date(Date.now() - 30 * 864e5).toISOString(), d7 = new Date(Date.now() - 7 * 864e5).toISOString();
+  return {ultimo: a.ultimo, n30: (a.lista || []).filter(x => x >= d30).length, n7: (a.lista || []).filter(x => x >= d7).length};
 }
 document.addEventListener("click", e => {
   if (e.target.closest("[data-sair]")) { sair(); return; }
@@ -3604,7 +3753,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796298941"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796309940"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -3878,7 +4027,7 @@ function route(){
   if (typeof novoForm !== "undefined") novoForm = null;
   const h = location.hash.replace(/^#\/?/, "") || "home";
   const [v, id, idTarefa, idExtra, idModo] = h.split("/");
-  let view = ["home","lista","gestao","base","projeto","editar","concluidos","perfil","demandas","guia","alocacao","orcamentos"].includes(v) ? v : (perfil() === "viewer" ? "gestao" : "home");
+  let view = ["home","lista","gestao","base","projeto","editar","concluidos","perfil","demandas","guia","alocacao","orcamentos","gerentes"].includes(v) ? v : (perfil() === "viewer" ? "gestao" : "home");
   if (view === "gestao" && id) view = "gestao-projeto";
   { const pidAtual = view === "gestao-projeto" ? id : ""; if (pidAtual !== flxPidGuia) { flxGuiaAberto.clear(); flxPidGuia = pidAtual; } }
   if (view === "guia" && !(id === "form" && idExtra && achar(idExtra))) { location.hash = idExtra && achar(idExtra) ? "#/gestao/" + idExtra : viewInicial(); return; }
@@ -3900,6 +4049,7 @@ function route(){
   else if (view === "editar") renderEditar(id);
   else if (view === "concluidos") renderConcluidos();
   else if (view === "demandas") renderDemandas();
+  else if (view === "gerentes") renderGerentes();
   else if (view === "guia") renderGuia(id, idTarefa, idExtra, idModo);
   else if (view === "perfil") renderPerfil();
   else if (view === "alocacao") renderAlocacao();
@@ -5028,6 +5178,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-open-visao
 
 /* ---------- Gestão do projeto ---------- */
 const GP_ICO = {
+  entregas: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"/><path d="M4 4h12l-2 4 2 4H4"/><path d="M14 17l2 2 4-4"/></svg>`,
   visao: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>`,
   kanban: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"></rect><rect x="10" y="4" width="5" height="10" rx="1.5"></rect><rect x="17" y="4" width="4" height="13" rx="1.5"></rect></svg>`,
   gantt: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M8 12h11M6 18h8"></path></svg>`,
@@ -5111,6 +5262,7 @@ function gpNavHtml(r){
     ${it("docs", "Documentos")}
     ${it("comunicacao", "Comunicação", falhas ? `<span class="bd">${falhas} não enviada${falhas > 1 ? "s" : ""}</span>` : msgs.length ? `<span class="n">${msgs.length}</span>` : "")}
     ${it("report", "Status report")}
+    ${it("entregas", "Entregas e pontos de atenção", (() => { const a = eaPontosAuto(r).length + (r.pontos || []).filter(x => x.status !== "Resolvido").length; return a ? `<span class="bd">${a}</span>` : ""; })())}
     <hr>
     ${it("ficha", "Ficha do projeto")}
     <button type="button" class="sec" data-eq-abrir="${esc(r.ID)}" title="Quem tem acesso à gestão e aos cards">${GP_ICO.acesso}<span class="t">Acesso ao projeto${(r.membros || []).length ? ` (${r.membros.length})` : ""}</span></button>
@@ -5299,6 +5451,477 @@ document.addEventListener("click", e => {
   }
 });
 
+/* ================= Entregas e pontos de atenção (aba do projeto) =================
+   Entregas: cards concluídos recentemente e próximas entregas (pelo fim previsto).
+   Pontos de atenção: identificados automaticamente na gestão (atraso, prioridade em risco/atenção, prazo sem responsável,
+   riscos do status report, fim do projeto vencido) + registrados pelo GP/PMO (r.pontos), que podem ser classificados
+   e virar card no kanban. Os registrados entram primeiro nos "Pontos de atenção" do status report. */
+const EA_TIPOS = ["Risco", "Problema", "Dependência", "Decisão pendente", "Mudança de escopo", "Recurso / equipe"];
+const EA_IMP = ["Alto", "Médio", "Baixo"];
+const EA_ST = ["Aberto", "Em tratamento", "Resolvido"];
+const EA_PRIO = {Alto: "Em risco", "Médio": "Em atenção", Baixo: "Em linha"};
+let eaMostrarResolvidos = false;
+function eaHash(t){ let h = 5381; t = String(t); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function eaPontosAuto(r){
+  const reg = new Set((r.pontos || []).map(x => x.origem).filter(Boolean));
+  const ligados = new Set((r.pontos || []).map(x => x.card).filter(Boolean));
+  const out = [], vivo0 = t => !["concluido", "cancelado"].includes(efetivo(t));
+  const tarefas = r.tarefas.filter(t => !ligados.has(t.id) && !String(t.origem || "").startsWith("ponto:"));
+  const vivo = vivo0;
+  const ref = t => `${t.numero ? t.numero + " " : ""}${t.nome}`;
+  tarefas.filter(t => efetivo(t) === "atraso").forEach(t => out.push({origem: "atraso:" + t.id, tid: t.id, titulo: `Atraso: ${ref(t)}`, desc: `Fim previsto ${dataBR(t.fimPrevisto)} vencido${t.responsavel ? " · " + nomeDe(t.responsavel) : ""}.`, tipo: "Problema", impacto: impactoDe(t.prioridade) === "Baixo" ? "Médio" : impactoDe(t.prioridade), fonte: "Card em atraso"}));
+  tarefas.filter(t => vivo(t) && efetivo(t) !== "atraso" && (t.prioridade === "Em risco" || t.prioridade === "Em atenção")).forEach(t => out.push({origem: "prio:" + t.id, tid: t.id, titulo: `${t.prioridade}: ${ref(t)}`, desc: t.descricao ? String(t.descricao).slice(0, 180) : "Card marcado com prioridade de atenção no kanban.", tipo: "Risco", impacto: impactoDe(t.prioridade), fonte: "Prioridade do card"}));
+  tarefas.filter(t => vivo(t) && !t.responsavel && toDate(t.fimPrevisto) && (toDate(t.fimPrevisto) - HOJE) / 864e5 <= 7).forEach(t => out.push({origem: "semresp:" + t.id, tid: t.id, titulo: `Sem responsável: ${ref(t)}`, desc: `Vence em ${dataBR(t.fimPrevisto)} e ninguém está designado.`, tipo: "Recurso / equipe", impacto: "Médio", fonte: "Card sem responsável"}));
+  const pz = prazo(r);
+  if (pz && pz.tipo === "vencido" && !isConcluido(r)) out.push({origem: "prazo", titulo: "Data de fim do projeto vencida", desc: `O fim previsto era ${dataBR(r.Fim)}. Revisar o cronograma.`, tipo: "Problema", impacto: "Alto", fonte: "Cadastro do projeto"});
+  if (r.report && r.report.riscos) srLinhas(r.report.riscos, 4).forEach(([risco, impacto, acao]) => { if (risco) out.push({origem: "rep:" + eaHash(risco), titulo: risco, desc: acao || "", tipo: "Risco", impacto: EA_IMP.find(x => demNorm(x) === demNorm(impacto)) || "Médio", acao: acao || "", fonte: "Status report"}); });
+  return out.filter(x => !reg.has(x.origem));
+}
+function eaEntregas(r){
+  const lim = new Date(HOJE.getTime() - 45 * 864e5), fut = new Date(HOJE.getTime() + 45 * 864e5);
+  const feitas = r.tarefas.filter(t => efetivo(t) === "concluido" && toDate(t.fimReal) && toDate(t.fimReal) >= lim).sort((a, b) => (b.fimReal || "").localeCompare(a.fimReal || ""));
+  const proximas = r.tarefas.filter(t => ["backlog", "execucao", "atraso"].includes(efetivo(t)) && toDate(t.fimPrevisto) && toDate(t.fimPrevisto) <= fut).sort((a, b) => (a.fimPrevisto || "").localeCompare(b.fimPrevisto || ""));
+  return {feitas, proximas};
+}
+function eaHtml(r){
+  const {feitas, proximas} = eaEntregas(r), auto = eaPontosAuto(r), ed = podeEditar();
+  const reg = (r.pontos || []).slice().sort((a, b) => (EA_ST.indexOf(a.status) - EA_ST.indexOf(b.status)) || (EA_IMP.indexOf(a.impacto) - EA_IMP.indexOf(b.impacto)));
+  const abertos = reg.filter(x => x.status !== "Resolvido"), altos = abertos.filter(x => x.impacto === "Alto").length + auto.filter(x => x.impacto === "Alto").length;
+  const atr = r.tarefas.filter(t => efetivo(t) === "atraso").length;
+  const fase = t => (FASES_MACRO.find(f => f.key === t.fase) || {}).nome || "";
+  const linhaEntrega = (t, feita) => {
+    const d = toDate(feita ? t.fimReal : t.fimPrevisto), dias = d ? Math.round((d - HOJE) / 864e5) : null;
+    const tag = feita ? `<span class="ea-tg ok">entregue</span>` : dias < 0 ? `<span class="ea-tg alto">${-dias}d de atraso</span>` : dias <= 7 ? `<span class="ea-tg medio">em ${dias}d</span>` : `<span class="ea-tg">em ${dias}d</span>`;
+    return `<button type="button" class="ea-li" data-tid="${esc(t.id)}" title="Abrir o card">${dchip(feita ? t.fimReal : t.fimPrevisto)}<span class="ea-tx"><b>${esc((t.numero ? t.numero + " " : "") + t.nome)}</b><small>${esc(fase(t))}${t.responsavel ? " · " + esc(nomeDe(t.responsavel)) : " · sem responsável"}</small></span>${tag}</button>`;
+  };
+  const impTag = i => `<span class="ea-tg ${i === "Alto" ? "alto" : i === "Médio" ? "medio" : ""}">impacto ${esc((i || "—").toLowerCase())}</span>`;
+  const cardDe = x => x.card ? r.tarefas.find(t => t.id === x.card) : null;
+  const linhaPonto = x => {
+    const t = cardDe(x);
+    return `<div class="ea-pt ${x.status === "Resolvido" ? "res" : ""} imp-${demNorm(x.impacto || "")}">
+      <div class="ea-pt-h"><b>${esc(x.titulo)}</b><span class="ea-pt-tags"><span class="ea-tg">${esc(x.tipo || "—")}</span>${impTag(x.impacto)}<span class="ea-tg st">${esc(x.status || "Aberto")}</span></span></div>
+      ${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+      <div class="ea-pt-m">${x.acao ? `<span><b>Ação:</b> ${esc(x.acao)}</span>` : ""}${x.resp ? `<span><b>Responsável:</b> ${esc(/@/.test(x.resp) ? nomeCompletoDe(x.resp) : x.resp)}</span>` : ""}${x.prazo ? `<span><b>Prazo:</b> ${dataBR(x.prazo)}</span>` : ""}${t ? `<span><b>Card:</b> <a href="#" data-tid="${esc(t.id)}">${esc(t.numero || "")} ${esc(t.nome)}</a> · ${esc(bucketNome(efetivo(t)))}</span>` : ""}<span class="ea-src">${esc(x.fonte || "Registrado")} · ${x.em ? dataBR(String(x.em).slice(0, 10)) : ""}${x.por ? " · " + esc(x.por) : ""}</span></div>
+      ${ed ? `<div class="ea-pt-a"><button type="button" class="btn sm" data-ea-ed="${esc(x.id)}">Classificar / editar</button>${t ? "" : `<button type="button" class="btn sm primary" data-ea-card="${esc(x.id)}">Transformar em card</button>`}${x.status === "Resolvido" ? `<button type="button" class="btn sm" data-ea-st="${esc(x.id)}|Aberto">Reabrir</button>` : `<button type="button" class="btn sm" data-ea-st="${esc(x.id)}|Resolvido">Marcar resolvido</button>`}<button type="button" class="btn sm" data-ea-rm="${esc(x.id)}" title="Excluir o ponto">Excluir</button></div>` : ""}
+    </div>`;
+  };
+  const vis = reg.filter(x => eaMostrarResolvidos || x.status !== "Resolvido"), nRes = reg.length - abertos.length;
+  return `<div class="ea">
+    <div class="ea-kpis">
+      <div class="ea-k"><span>Entregues (45 dias)</span><b>${feitas.length}</b></div>
+      <div class="ea-k"><span>Próximas entregas (45 dias)</span><b>${proximas.length}</b></div>
+      <div class="ea-k ${atr ? "alto" : ""}"><span>Cards em atraso</span><b>${atr}</b></div>
+      <div class="ea-k ${altos ? "alto" : ""}"><span>Pontos de atenção abertos</span><b>${abertos.length + auto.length}</b><small>${altos} de impacto alto</small></div>
+    </div>
+    <div class="ea-cols">
+      <section class="card ea-sec"><h3>Principais entregas</h3>
+        <h4>Próximas</h4>${proximas.length ? proximas.slice(0, 8).map(t => linhaEntrega(t, false)).join("") : `<p class="note">Nenhuma entrega prevista para os próximos 45 dias.</p>`}${proximas.length > 8 ? `<p class="note">+ ${proximas.length - 8} outra(s) no kanban.</p>` : ""}
+        <h4>Entregues recentemente</h4>${feitas.length ? feitas.slice(0, 8).map(t => linhaEntrega(t, true)).join("") : `<p class="note">Nenhum card concluído nos últimos 45 dias.</p>`}
+      </section>
+      <section class="card ea-sec"><div class="ea-sh"><h3>Pontos de atenção</h3>${ed ? `<button type="button" class="btn primary sm" data-ea-novo>+ Incluir ponto de atenção</button>` : ""}</div>
+        <h4>Identificados na gestão do projeto <span class="note" style="margin:0">(automático)</span></h4>
+        ${auto.length ? auto.map(x => `<div class="ea-auto imp-${demNorm(x.impacto)}"><div><b>${esc(x.titulo)}</b><small>${esc(x.fonte)} · ${esc(x.desc || "")}</small></div><span class="ea-auto-a">${impTag(x.impacto)}${x.tid ? `<button type="button" class="btn sm" data-tid="${esc(x.tid)}">Abrir card</button>` : ""}${ed ? `<button type="button" class="btn sm" data-ea-reg="${esc(x.origem)}">Registrar e classificar</button>` : ""}</span></div>`).join("") : `<p class="note">Nada identificado: sem atrasos, cards em risco ou riscos no status report.</p>`}
+        <h4>Registrados <span class="note" style="margin:0">(${abertos.length} aberto(s)${nRes ? ` · <a href="#" data-ea-res>${eaMostrarResolvidos ? "ocultar" : "mostrar"} ${nRes} resolvido(s)</a>` : ""})</span></h4>
+        ${vis.length ? vis.map(linhaPonto).join("") : `<p class="note">Nenhum ponto registrado. Use <b>Incluir ponto de atenção</b> ou registre um dos identificados acima.</p>`}
+        <p class="note" style="margin:10px 0 0">Os pontos registrados e não resolvidos aparecem primeiro em "Pontos de atenção" do status report.</p>
+      </section>
+    </div>
+  </div>`;
+}
+function eaFormHtml(r, x){
+  const eq = [...new Set([...projEquipe(r), ...r.tarefas.map(t => t.responsavel).filter(Boolean)])];
+  const sel = (n, lst, v) => `<select name="${n}">${lst.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  return `<h3>${x.id ? "Classificar ponto de atenção" : "Incluir ponto de atenção"}</h3>
+    <form id="eaForm" class="ea-form" data-id="${esc(x.id || "")}" data-origem="${esc(x.origem || "")}" data-card="${esc(x.tid || "")}" data-fonte="${esc(x.fonte || "")}">
+      <label class="w">O que é o ponto de atenção<input name="titulo" value="${esc(x.titulo || "")}" placeholder="Ex.: Fornecedor ainda não entregou o ambiente de testes" required></label>
+      <label class="w">Detalhe<textarea name="desc" rows="2">${esc(x.desc || "")}</textarea></label>
+      <label>Tipo${sel("tipo", EA_TIPOS, x.tipo || "Risco")}</label>
+      <label>Impacto${sel("impacto", EA_IMP, x.impacto || "Médio")}</label>
+      <label>Situação${sel("status", EA_ST, x.status || "Aberto")}</label>
+      <label>Prazo<input type="date" name="prazo" value="${esc(x.prazo || "")}"></label>
+      <label class="w">Responsável<input name="resp" list="eaResp" value="${esc(x.resp || "")}" placeholder="e-mail ou nome"><datalist id="eaResp">${eq.map(e => `<option value="${esc(e)}">${esc(nomeCompletoDe(e))}</option>`).join("")}</datalist></label>
+      <label class="w">Ação / mitigação<textarea name="acao" rows="2" placeholder="O que será feito para tratar">${esc(x.acao || "")}</textarea></label>
+      <div class="flx-acts w"><button type="button" class="btn" data-dem-fechar>Cancelar</button><button type="submit" class="btn primary">Salvar</button></div>
+    </form>`;
+}
+function eaCardFormHtml(r, x){
+  const fd = faseMacro(r.Fase) || "execucao";
+  return `<h3>Transformar em card</h3><p class="note">Cria um card no kanban do projeto com o ponto de atenção: nome, descrição, ação, responsável, prazo e prioridade pelo impacto (${esc(x.impacto || "Médio")} → ${esc(EA_PRIO[x.impacto] || "Em atenção")}).</p>
+    <form id="eaCardForm" class="ea-form" data-id="${esc(x.id)}">
+      <label class="w">Nome do card<input name="nome" value="${esc(x.titulo)}"></label>
+      <label>Fase<select name="fase">${FASES_MACRO.map(f => `<option value="${f.key}" ${f.key === fd ? "selected" : ""}>${esc(f.nome)}</option>`).join("")}</select></label>
+      <label>Fim previsto<input type="date" name="fim" value="${esc(x.prazo || "")}"></label>
+      <div class="flx-acts w"><button type="button" class="btn" data-dem-fechar>Cancelar</button><button type="submit" class="btn primary">Criar card</button></div>
+    </form>`;
+}
+document.addEventListener("click", e => {
+  const pid = typeof currentProjId === "function" ? currentProjId() : null, r = pid && achar(pid);
+  if (!r || !e.target.closest) return;
+  if (e.target.closest("[data-ea-res]")) { e.preventDefault(); eaMostrarResolvidos = !eaMostrarResolvidos; renderGestaoProjeto(r.ID); return; }
+  if (!podeEditar()) return;
+  if (e.target.closest("[data-ea-novo]")) { flxModal(eaFormHtml(r, {})); return; }
+  const rg = e.target.closest("[data-ea-reg]"); if (rg) { const x = eaPontosAuto(r).find(y => y.origem === rg.dataset.eaReg); if (x) flxModal(eaFormHtml(r, x)); return; }
+  const ed = e.target.closest("[data-ea-ed]"); if (ed) { const x = (r.pontos || []).find(y => y.id === ed.dataset.eaEd); if (x) flxModal(eaFormHtml(r, x)); return; }
+  const cd = e.target.closest("[data-ea-card]"); if (cd) { const x = (r.pontos || []).find(y => y.id === cd.dataset.eaCard); if (x) flxModal(eaCardFormHtml(r, x)); return; }
+  const st = e.target.closest("[data-ea-st]"); if (st) { const [id, v] = st.dataset.eaSt.split("|"), x = (r.pontos || []).find(y => y.id === id); if (x) { x.status = v; if (v === "Resolvido") x.resolvidoEm = new Date().toISOString(); registrar(r, `Ponto de atenção "${x.titulo}" ${v === "Resolvido" ? "resolvido" : "reaberto"}`); salvar(); renderGestaoProjeto(r.ID); } return; }
+  const rm = e.target.closest("[data-ea-rm]"); if (rm) { const x = (r.pontos || []).find(y => y.id === rm.dataset.eaRm); if (x && confirm(`Excluir o ponto de atenção "${x.titulo}"?`)) { r.pontos = r.pontos.filter(y => y !== x); registrar(r, `Ponto de atenção "${x.titulo}" excluído`); salvar(); renderGestaoProjeto(r.ID); } return; }
+});
+document.addEventListener("submit", e => {
+  const f = e.target;
+  if (f.id !== "eaForm" && f.id !== "eaCardForm") return;
+  e.preventDefault();
+  const r = achar(currentProjId()); if (!r || !podeEditar()) return;
+  r.pontos = r.pontos || [];
+  if (f.id === "eaForm") {
+    const v = n => f.elements[n].value.trim();
+    if (!v("titulo")) { toast("Descreva o ponto de atenção."); return; }
+    let x = f.dataset.id ? r.pontos.find(y => y.id === f.dataset.id) : null;
+    const novo = !x;
+    if (!x) { x = {id: uid(), em: new Date().toISOString(), por: (sessao && sessao.nome) || autor || "", origem: f.dataset.origem || "", fonte: f.dataset.fonte || "Registrado"}; if (f.dataset.card) x.card = f.dataset.card; r.pontos.push(x); }
+    Object.assign(x, {titulo: v("titulo"), desc: v("desc"), tipo: v("tipo"), impacto: v("impacto"), status: v("status"), prazo: v("prazo"), resp: v("resp"), acao: v("acao")});
+    if (x.status === "Resolvido" && !x.resolvidoEm) x.resolvidoEm = new Date().toISOString();
+    registrar(r, `Ponto de atenção ${novo ? "incluído" : "atualizado"}: ${x.titulo} (${x.tipo}, impacto ${x.impacto.toLowerCase()}, ${x.status.toLowerCase()})`);
+    salvar(); flxFechar(); renderGestaoProjeto(r.ID); toast(novo ? "Ponto de atenção incluído." : "Ponto de atenção atualizado.");
+  } else {
+    const x = r.pontos.find(y => y.id === f.dataset.id); if (!x) return;
+    const nome = f.elements.nome.value.trim() || x.titulo, fase = f.elements.fase.value, fim = f.elements.fim.value;
+    const desc = [x.desc, x.acao ? "Ação: " + x.acao : "", `Origem: ponto de atenção (${x.tipo}, impacto ${String(x.impacto).toLowerCase()}).`].filter(Boolean).join("\n");
+    const t = flxNovoCard(r, fase, nome, Object.assign({descricao: desc, prioridade: EA_PRIO[x.impacto] || "Em atenção", origem: "ponto:" + x.id}, fim ? {fimPrevisto: fim} : {}, /@/.test(x.resp || "") ? {responsavel: x.resp.toLowerCase()} : {}));
+    x.card = t.id; if (x.status === "Aberto") x.status = "Em tratamento";
+    registrar(r, `Ponto de atenção "${x.titulo}" virou o card ${t.numero} ${t.nome}`);
+    salvar(); flxFechar(); renderGestaoProjeto(r.ID); toast(`Card ${t.numero} criado no kanban.`);
+  }
+});
+/* ================= GERENTES DE PROJETO (somente Administrador) =================
+   Por gerente (Responsável TI dos projetos): reportes semanais em dia, tarefas em atraso, pontos de atenção,
+   acesso ao portal (senha própria e última atividade registrada no histórico), férias (cadastro manual, salvo no
+   SharePoint em PMO-Projetos/gerentes_pmo.json) e um índice de desempenho explicado. */
+const GER_ARQ = "PMO-Projetos/gerentes_pmo.json", GER_KEY = "portal_pmo_gerentes", GER_REPORTE_DIAS = 7;
+let gerCfg = (() => { try { const j = JSON.parse(localStorage.getItem(GER_KEY) || "null"); return j && typeof j === "object" ? j : {ferias: {}}; } catch (e) { return {ferias: {}}; } })();
+if (!gerCfg.ferias) gerCfg.ferias = {};
+/* Gestão de férias (dados do RH). Carga inicial: painel "Gestão de férias" do RH em 03/12/2026.
+   pessoas = saldo e situação do período aquisitivo; periodos = férias marcadas/realizadas. Editável no portal. */
+const GER_RH_SEED = {atualizadoEm: "2026-12-03", fonte: "RH · Gestão de férias", pessoas: [
+  {id: "rh1", nome: "Alisson Da Silva Santos", cargo: "Scrum Master", situacao: "Risco de dobro", saldo: 30, concIni: "2026-02-10", concFim: "2027-02-09", refIni: "2025-02-10", refFim: "2026-02-09", etapa: "Não solicitado"},
+  {id: "rh2", nome: "Geovanna Rech Arruda", cargo: "Analista de TI PL", situacao: "A vencer", saldo: 25, concIni: "2027-02-02", concFim: "2028-02-01", refIni: "2026-02-02", refFim: "2027-02-01", etapa: "Não solicitado"},
+  {id: "rh3", nome: "Jean Rodrigo Moreira Faria", cargo: "Analista de TI SR", situacao: "A vencer", saldo: 22.5, concIni: "2027-03-02", concFim: "2028-03-01", refIni: "2026-03-02", refFim: "2027-03-01", etapa: "Não solicitado"},
+  {id: "rh4", nome: "Cinthya Algazul Pereira Reis", cargo: "Analista de TI PL", situacao: "A vencer", saldo: 2.5, concIni: "2027-11-03", concFim: "2028-11-02", refIni: "2026-11-03", refFim: "2027-11-02", etapa: "Não solicitado"}
+], periodos: [
+  {id: "rp1", nome: "Aldo Pereira Brun Ribeiro", cargo: "Analista de TI SR", situacao: "Férias realizadas", dias: 5, ini: "2026-11-23", fim: "2026-11-27", limite: "2027-01-10", refIni: "2025-02-04", refFim: "2026-02-03", etapa: "Fechado", just: "Férias"},
+  {id: "rp2", nome: "Aldo Pereira Brun Ribeiro", cargo: "Analista de TI SR", situacao: "Aprovado", dias: 20, ini: "2027-01-14", fim: "2027-02-02", limite: "2027-01-25", refIni: "2025-02-04", refFim: "2026-02-03", etapa: "Aprovado"}
+]};
+if (!gerCfg.rh) gerCfg.rh = JSON.parse(JSON.stringify(GER_RH_SEED));
+const GER_RH_SIT = ["A vencer", "Risco de dobro", "Vencidas", "Em dobro", "Em férias"];
+const GER_RH_PSIT = ["Solicitado", "Aprovado", "Férias realizadas"];
+/* mesmo nome no RH e no cadastro: primeiro e último nome iguais ("Alisson Santos" = "Alisson Da Silva Santos") */
+function gerMesmoNome(a, b){ const x = semAcento(a).split(/\s+/).filter(Boolean), y = semAcento(b).split(/\s+/).filter(Boolean); return x.length && y.length && x[0] === y[0] && x[x.length - 1] === y[y.length - 1]; }
+let gerCarregado = false, gerAberto = null;
+async function gerCarregar(){
+  if (!spLigado() || !spSt.siteId) return;
+  try { const j = await gx("GET", `/sites/${spSt.siteId}/drive/root:/${GER_ARQ}:/content`); if (j && typeof j === "object") { gerCfg = Object.assign({ferias: {}}, j); if (!gerCfg.rh) gerCfg.rh = JSON.parse(JSON.stringify(GER_RH_SEED)); localStorage.setItem(GER_KEY, JSON.stringify(gerCfg)); } }
+  catch (e) { if (e.status !== 404) console.warn("gerentes:", e.message); }
+}
+async function gerSalvar(alterar){
+  if (spLigado() && spSt.siteId) await gerCarregar();
+  alterar();
+  gerCfg.atualizado_em = new Date().toISOString();
+  try { localStorage.setItem(GER_KEY, JSON.stringify(gerCfg)); } catch (e) {}
+  if (!spLigado() || !spSt.siteId) return "local";
+  await gx("PUT", `/sites/${spSt.siteId}/drive/root:/${GER_ARQ}:/content?@microsoft.graph.conflictBehavior=replace`, new Blob([JSON.stringify(gerCfg, null, 1)], {type: "application/json"}), {bruto: true, headers: {"Content-Type": "application/json"}});
+  return "sp";
+}
+const gerChave = g => (g.email || g.nome || "").toLowerCase();
+const gerDias = iso => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? Math.floor((Date.now() - d.getTime()) / 864e5) : null; };
+function gerUltimoReporte(r){
+  const h = (r.historico || []).filter(x => /status report/i.test(x.texto || "")).map(x => x.ts).sort();
+  return h.length ? h[h.length - 1] : null;
+}
+function gerFeriasDe(g){
+  const rh = ((gerCfg.rh || {}).periodos || []).filter(p => gerMesmoNome(p.nome, g.nome) && p.situacao !== "Férias realizadas").map(p => ({id: p.id, ini: p.ini, fim: p.fim, sub: p.sub || "", rh: true, situacao: p.situacao}));
+  return (gerCfg.ferias[gerChave(g)] || []).concat(rh).sort((a, b) => (a.ini || "").localeCompare(b.ini || ""));
+}
+function gerRhPessoa(g){ return ((gerCfg.rh || {}).pessoas || []).find(p => gerMesmoNome(p.nome, g.nome)) || null; }
+function gerFeriasStatus(g){
+  const hoje = hojeISO(), lst = gerFeriasDe(g);
+  const agora = lst.find(f => f.ini <= hoje && f.fim >= hoje);
+  if (agora) return {k: "agora", f: agora, txt: `De férias até ${dataBR(agora.fim)}`};
+  const prox = lst.find(f => f.ini > hoje);
+  if (prox) { const d = Math.round((toDate(prox.ini) - HOJE) / 864e5); return {k: d <= 30 ? "breve" : "futuro", f: prox, txt: `Férias em ${dataBR(prox.ini)} (${d} dia(s))`}; }
+  return {k: "", txt: "—"};
+}
+/* GP na plataforma = quem está em Gerentes de projetos com e-mail (é o que permite entrar com o perfil GP) */
+const gerGps = () => cadastros.gerentes.filter(g => g.nome && g.email);
+const gerEhGp = nome => gerGps().some(g => gerMesmoNome(g.nome, nome));
+function gerDados(){
+  const gs = gerGps();
+  return gs.map(g => {
+    const n = semAcento(g.nome);
+    const projs = rows.filter(r => separaNomes(r["Responsável TI"]).some(x => semAcento(x) === n));
+    const ativos = projs.filter(r => !isConcluido(r));
+    const det = ativos.map(r => {
+      const ult = gerUltimoReporte(r), dias = gerDias(ult);
+      const vivas = r.tarefas.filter(t => !["concluido", "cancelado"].includes(efetivo(t)));
+      const atr = r.tarefas.filter(t => efetivo(t) === "atraso");
+      const auto = typeof eaPontosAuto === "function" ? eaPontosAuto(r) : [];
+      const reg = (r.pontos || []).filter(x => x.status !== "Resolvido");
+      const altos = auto.filter(x => x.impacto === "Alto").length + reg.filter(x => x.impacto === "Alto").length;
+      const altosSemTrat = auto.filter(x => x.impacto === "Alto").length + reg.filter(x => x.impacto === "Alto" && !x.card && x.status === "Aberto").length;
+      return {r, ult, dias, emDia: dias != null && dias <= GER_REPORTE_DIAS, vivas: vivas.length, atr: atr.length, pontos: auto.length + reg.length, altos, altosSemTrat, prog: progProjeto(r)};
+    });
+    const ativ = rows.flatMap(r => (r.historico || []).filter(h => semAcento(h.autor || "") === n).map(h => h.ts)).sort();
+    const ultAtiv = ativ.length ? ativ[ativ.length - 1] : null, dAtiv = gerDias(ultAtiv);
+    const emDia = det.filter(x => x.emDia).length, vivas = det.reduce((a, x) => a + x.vivas, 0), atr = det.reduce((a, x) => a + x.atr, 0);
+    const altos = det.reduce((a, x) => a + x.altos, 0), altosSem = det.reduce((a, x) => a + x.altosSemTrat, 0);
+    const senhaPropria = !!(g.email && senhas && senhas.gp && senhas.gp[g.email.toLowerCase()]);
+    let score = null, partes = null;
+    if (det.length) {
+      partes = {
+        reportes: Math.round(40 * emDia / det.length),
+        prazo: Math.round(30 * (vivas ? 1 - atr / vivas : 1)),
+        pontos: Math.round(20 * (altos ? 1 - altosSem / altos : 1)),
+        atividade: (() => { const a = gerAcessosDe(g), da = a ? gerDias(a.ultimo) : null, m = [dAtiv, da].filter(v => v != null); const d = m.length ? Math.min(...m) : null; return d == null ? 0 : d <= 7 ? 10 : d <= 14 ? 5 : 0; })()
+      };
+      score = partes.reportes + partes.prazo + partes.pontos + partes.atividade;
+    }
+    return {g, det, ativos: det.length, total: projs.length, emDia, atr, vivas, pontos: det.reduce((a, x) => a + x.pontos, 0), altos, altosSem, ultAtiv, dAtiv, senhaPropria, ferias: gerFeriasStatus(g), score, partes};
+  }).sort((a, b) => (b.ativos ? 1 : 0) - (a.ativos ? 1 : 0) || (a.score ?? 999) - (b.score ?? 999) || a.g.nome.localeCompare(b.g.nome, "pt-BR"));
+}
+const gerCor = sc => sc == null ? "" : sc >= 80 ? "ok" : sc >= 60 ? "medio" : "alto";
+function renderGerentes(){
+  const box = $("v-gerentes");
+  if (perfil() !== "admin") { box.innerHTML = `<div class="card empty">Área exclusiva do Administrador.</div>`; return; }
+  if (!gerCarregado) { gerCarregado = true; gerCarregar().then(() => { if (location.hash.startsWith("#/gerentes")) renderGerentes(); }); }
+  const L = gerDados(), at = L.filter(x => x.ativos);
+  const repAtr = at.reduce((a, x) => a + (x.ativos - x.emDia), 0), totAtv = at.reduce((a, x) => a + x.ativos, 0);
+  const atr = at.reduce((a, x) => a + x.atr, 0), altos = at.reduce((a, x) => a + x.altos, 0);
+  const fer = L.filter(x => x.ferias.k === "agora" || x.ferias.k === "breve");
+  const med = at.filter(x => x.score != null); const media = med.length ? Math.round(med.reduce((a, x) => a + x.score, 0) / med.length) : null;
+  const linha = x => {
+    const ab = gerAberto === gerChave(x.g);
+    return `<tr class="gr-l${ab ? " on" : ""}" data-gr="${esc(gerChave(x.g))}">
+      <td><b>${esc(x.g.nome)}</b><small>${esc(x.g.email || "sem e-mail no cadastro")}</small></td>
+      <td class="c">${x.ativos}<small>${x.total - x.ativos ? `+${x.total - x.ativos} concl.` : ""}</small></td>
+      <td class="c">${x.ativos ? `<span class="gr-tg ${x.emDia === x.ativos ? "ok" : x.emDia ? "medio" : "alto"}">${x.emDia}/${x.ativos} em dia</span>` : "—"}</td>
+      <td class="c">${x.atr ? `<span class="gr-tg alto">${x.atr}</span>` : x.ativos ? "0" : "—"}</td>
+      <td class="c">${x.pontos ? `${x.pontos}${x.altos ? ` <span class="gr-tg alto">${x.altos} alto</span>` : ""}` : x.ativos ? "0" : "—"}</td>
+      <td>${(() => { const a = gerAcessosDe(x.g); return a ? `<b>${dataBR(a.ultimo.slice(0, 10))} ${a.ultimo.slice(11, 16) ? new Date(a.ultimo).toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : ""}</b><small>${a.n7} acesso(s) em 7 dias · ${a.n30} em 30</small>` : `<small>nenhum acesso registrado</small>`; })()}<small>${x.ultAtiv ? `última alteração em projeto ${dataBR(x.ultAtiv.slice(0, 10))}` : "sem alterações registradas"} · ${x.senhaPropria ? "senha própria" : "senha padrão"}</small></td>
+      <td>${x.ferias.k ? `<span class="gr-tg ${x.ferias.k === "agora" ? "alto" : x.ferias.k === "breve" ? "medio" : ""}">${esc(x.ferias.txt)}</span>` : (() => { const p = gerRhPessoa(x.g); return p ? `<span class="gr-tg ${/dobro|vencid/i.test(p.situacao) ? "alto" : ""}">${esc(p.situacao)}</span><small>saldo ${String(p.saldo).replace(".", ",")} dias</small>` : "—"; })()}</td>
+      <td class="c">${x.score != null ? `<span class="gr-sc ${gerCor(x.score)}" title="Reportes ${x.partes.reportes}/40 · Prazo ${x.partes.prazo}/30 · Pontos de atenção ${x.partes.pontos}/20 · Atividade ${x.partes.atividade}/10">${x.score}</span>` : "—"}</td>
+    </tr>${ab ? `<tr class="gr-det"><td colspan="8">${gerDetalheHtml(x, L)}</td></tr>` : ""}`;
+  };
+  box.innerHTML = `
+    <div class="page-h"><div><span class="eyebrow">Gestão</span><h1>Gerentes de projeto</h1><p>Somente os gerentes de projeto com acesso à plataforma (cadastrados em Gerentes de projetos com e-mail). Reportes semanais, atrasos, pontos de atenção, acessos, férias e desempenho. Clique num gerente para ver os projetos e cadastrar férias.</p></div></div>
+    <div class="gr-kpis">
+      <div class="gr-k"><span>Gerentes com projetos ativos</span><b>${at.length}</b><small>${totAtv} projeto(s) ativo(s)</small></div>
+      <div class="gr-k ${repAtr ? "alto" : ""}"><span>Status reports atrasados</span><b>${repAtr}</b><small>sem envio há mais de ${GER_REPORTE_DIAS} dias</small></div>
+      <div class="gr-k ${atr ? "alto" : ""}"><span>Tarefas em atraso</span><b>${atr}</b><small>nos projetos ativos</small></div>
+      <div class="gr-k ${altos ? "alto" : ""}"><span>Pontos de atenção de impacto alto</span><b>${altos}</b><small>abertos</small></div>
+      <div class="gr-k ${fer.length ? "medio" : ""}"><span>Férias (agora ou em 30 dias)</span><b>${fer.length}</b><small>${fer.map(x => esc(x.g.nome.split(" ")[0])).join(", ") || "ninguém"}</small></div>
+      <div class="gr-k"><span>Desempenho médio</span><b class="gr-sc-b ${gerCor(media)}">${media ?? "—"}</b><small>de 100</small></div>
+    </div>
+    <div class="card gr-tb"><table><thead><tr><th>Gerente</th><th class="c">Projetos ativos</th><th class="c">Status report (semanal)</th><th class="c">Tarefas em atraso</th><th class="c">Pontos de atenção</th><th>Acessos ao portal</th><th>Férias</th><th class="c">Desempenho</th></tr></thead>
+      <tbody>${L.length ? L.map(linha).join("") : `<tr><td colspan="8"><p class="note">Nenhum gerente de projeto com acesso à plataforma. Cadastre o e-mail do gerente em Base › Cadastro de pessoas (Gerentes de projetos).</p></td></tr>`}</tbody></table></div>
+    ${gerRhHtml()}
+    <p class="note">Desempenho (0 a 100): 40 pontos para status reports em dia (enviado pelo Outlook ou gerado em PDF/PNG nos últimos ${GER_REPORTE_DIAS} dias), 30 para tarefas no prazo, 20 para pontos de atenção de impacto alto tratados (com card ou em tratamento) e 10 para atividade recente no portal (acesso ou alteração nos últimos 7 dias). Passe o mouse na nota para ver a composição.</p>`;
+}
+const GER_MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const GER_SEM = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."];
+function gerRhItens(){
+  const rh = gerCfg.rh || {pessoas: [], periodos: []}, hoje = hojeISO();
+  const per = (rh.periodos || []).filter(p => gerEhGp(p.nome)).map(p => ({tipo: "per", p, data: p.ini, sit: p.ini <= hoje && p.fim >= hoje ? "Em férias" : p.situacao}));
+  const pes = (rh.pessoas || []).filter(p => gerEhGp(p.nome)).map(p => ({tipo: "pes", p, data: p.concFim, sit: p.situacao}));
+  return per.concat(pes).sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+}
+function gerRhHtml(){
+  const rh = gerCfg.rh || {}, its = gerRhItens(), hoje = hojeISO();
+  const cont = k => its.filter(i => i.sit === k).length;
+  const k = [["Em férias", cont("Em férias")], ["Vencidas", cont("Vencidas")], ["A vencer", cont("A vencer")], ["Em dobro", cont("Em dobro")], ["Risco de dobro", cont("Risco de dobro")]];
+  const cls = s => /dobro|vencid/i.test(s) ? "alto" : /em férias/i.test(s) ? "medio" : /aprovado|realizad/i.test(s) ? "ok" : "";
+  const dia = iso => { const d = toDate(iso); return d ? `<span class="rh-dt"><small>${GER_MES[d.getMonth()]}, ${d.getFullYear()}</small><b>${pad(d.getDate())}</b><small>${GER_SEM[d.getDay()]}</small></span>` : ""; };
+  const dd = (r, v) => v ? `<div><span>${r}</span><b>${v}</b></div>` : "";
+  const item = i => {
+    const p = i.p, lim = p.tipo === "pes" ? p.concFim : p.limite;
+    return `<div class="rh-it">${dia(i.data)}<div class="rh-c">
+      <div class="rh-h"><div><b>${esc(p.nome)}</b><small>${esc((p.cargo || "").toUpperCase())}</small></div><span class="gr-tg ${cls(i.sit)}">${esc(i.sit)}</span></div>
+      <div class="rh-g">${i.tipo === "per"
+        ? dd("Total de dias", p.dias ? `${String(p.dias).replace(".", ",")} dias` : "") + dd("Dias de férias", `${dataBR(p.ini)} até ${dataBR(p.fim)}`) + dd("Tirar férias até", dataBR(p.limite)) + dd("Período referente a", p.refIni ? `${dataBR(p.refIni)} até ${dataBR(p.refFim)}` : "") + dd("Etapa", esc(p.etapa || "")) + dd("Justificativa", esc(p.just || ""))
+        : dd("Saldo de férias", `${String(p.saldo).replace(".", ",")} dias`) + dd("Conceder férias entre", `${dataBR(p.concIni)} até ${dataBR(p.concFim)}`) + dd("Período referente a", `${dataBR(p.refIni)} até ${dataBR(p.refFim)}`) + dd("Situação das férias", esc(p.situacao)) + dd("Etapa", esc(p.etapa || ""))}</div>
+      <div class="rh-a"><button type="button" class="btn sm" data-rh-ed="${i.tipo}|${esc(p.id)}">Editar</button><button type="button" class="btn sm" data-rh-rm="${i.tipo}|${esc(p.id)}">Remover</button></div>
+    </div></div>`;
+  };
+  return `<section class="card rh"><div class="rh-top"><div><h3>Gestão de férias</h3><p class="note" style="margin:0">Dados do ${esc(rh.fonte || "RH")} · atualizado em ${rh.atualizadoEm ? dataBR(rh.atualizadoEm) : "—"}. Mostra só os gerentes de projeto da plataforma. As férias marcadas também aparecem na coluna Férias dos gerentes e no aviso de entregas durante as férias.</p></div>
+      <div class="rh-acts"><button type="button" class="btn sm" data-rh-novo="pes">+ Saldo / situação</button><button type="button" class="btn sm primary" data-rh-novo="per">+ Período de férias</button></div></div>
+    <div class="rh-k">${k.map(([n, v]) => `<div class="${v && /dobro|vencid/i.test(n) ? "alto" : ""}"><span>${n}</span><b>${v}</b></div>`).join("")}</div>
+    ${gerTimelineHtml()}
+    <div class="rh-l">${its.length ? its.map(item).join("") : `<p class="note">Nenhum registro de férias dos gerentes de projeto.</p>`}</div></section>`;
+}
+function gerRhFormHtml(tipo, p){
+  p = p || {};
+  const txt = (n, r, v, t) => `<label>${r}<input type="${t || "text"}" name="${n}" value="${esc(v == null ? "" : v)}"${t === "number" ? ' step="0.5" min="0"' : ""}></label>`;
+  const sel = (n, r, lst, v) => `<label>${r}<select name="${n}">${lst.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+  const nomes = gerGps().map(g => g.nome).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const atual = p.nome ? (nomes.find(n => gerMesmoNome(n, p.nome)) || p.nome) : "";
+  return `<h3>${p.id ? "Editar" : "Incluir"} ${tipo === "per" ? "período de férias" : "saldo e situação de férias"}</h3>
+    <form id="rhForm" class="ea-form" data-tipo="${tipo}" data-id="${esc(p.id || "")}">
+      <label class="w">Gerente de projeto<select name="nome" required>${nomes.map(n => `<option ${n === atual ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      ${txt("cargo", "Cargo", p.cargo)}
+      ${tipo === "per"
+        ? sel("situacao", "Situação", GER_RH_PSIT, p.situacao || "Aprovado") + txt("ini", "Início", p.ini, "date") + txt("fim", "Fim", p.fim, "date") + txt("dias", "Total de dias", p.dias, "number") + txt("limite", "Tirar férias até", p.limite, "date") + txt("refIni", "Período referente: início", p.refIni, "date") + txt("refFim", "Período referente: fim", p.refFim, "date") + txt("etapa", "Etapa", p.etapa) + txt("just", "Justificativa", p.just)
+        : sel("situacao", "Situação das férias", GER_RH_SIT.filter(x => x !== "Em férias"), p.situacao || "A vencer") + txt("saldo", "Saldo (dias)", p.saldo, "number") + txt("concIni", "Conceder férias entre", p.concIni, "date") + txt("concFim", "até", p.concFim, "date") + txt("refIni", "Período referente: início", p.refIni, "date") + txt("refFim", "Período referente: fim", p.refFim, "date") + txt("etapa", "Etapa", p.etapa || "Não solicitado")}
+      <div class="flx-acts w"><button type="button" class="btn" data-dem-fechar>Cancelar</button><button type="submit" class="btn primary">Salvar</button></div>
+    </form>`;
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest || !location.hash.startsWith("#/gerentes")) return;
+  const nv = e.target.closest("[data-rh-novo]"); if (nv) { flxModal(gerRhFormHtml(nv.dataset.rhNovo)); return; }
+  const ed = e.target.closest("[data-rh-ed]"); if (ed) { const [t, id] = ed.dataset.rhEd.split("|"); const p = ((gerCfg.rh || {})[t === "per" ? "periodos" : "pessoas"] || []).find(x => x.id === id); if (p) flxModal(gerRhFormHtml(t, p)); return; }
+  const rm = e.target.closest("[data-rh-rm]"); if (rm) { const [t, id] = rm.dataset.rhRm.split("|"); if (!confirm("Remover este registro de férias?")) return;
+    gerSalvar(() => { const k = t === "per" ? "periodos" : "pessoas"; gerCfg.rh[k] = (gerCfg.rh[k] || []).filter(x => x.id !== id); })
+      .then(o => { renderGerentes(); toast("Registro removido" + (o === "sp" ? "." : " (só neste navegador).")); }).catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er))); return; }
+});
+document.addEventListener("submit", e => {
+  const f = e.target; if (f.id !== "rhForm") return; e.preventDefault();
+  const t = f.dataset.tipo, k = t === "per" ? "periodos" : "pessoas", v = n => f.elements[n] ? f.elements[n].value.trim() : "";
+  if (!v("nome")) { toast("Informe o colaborador."); return; }
+  const o = {nome: v("nome"), cargo: v("cargo"), situacao: v("situacao"), etapa: v("etapa")};
+  if (t === "per") { Object.assign(o, {ini: v("ini"), fim: v("fim"), dias: v("dias") ? +v("dias") : null, limite: v("limite"), refIni: v("refIni"), refFim: v("refFim"), just: v("just")}); if (!o.ini || !o.fim || o.fim < o.ini) { toast("Informe início e fim do período."); return; } if (!o.dias) o.dias = Math.round((toDate(o.fim) - toDate(o.ini)) / 864e5) + 1; }
+  else Object.assign(o, {saldo: v("saldo") ? +v("saldo") : 0, concIni: v("concIni"), concFim: v("concFim"), refIni: v("refIni"), refFim: v("refFim")});
+  gerSalvar(() => { gerCfg.rh = gerCfg.rh || {pessoas: [], periodos: []}; gerCfg.rh[k] = gerCfg.rh[k] || []; const i = gerCfg.rh[k].findIndex(x => x.id === f.dataset.id); if (i >= 0) gerCfg.rh[k][i] = Object.assign({}, gerCfg.rh[k][i], o); else gerCfg.rh[k].push(Object.assign({id: uid()}, o)); gerCfg.rh.atualizadoEm = hojeISO(); })
+    .then(r => { flxFechar(); renderGerentes(); toast("Férias salvas" + (r === "sp" ? " no SharePoint." : " (só neste navegador).")); }).catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
+});
+/* ===== Linha do tempo: férias × projetos do GP =====
+   Escolhe o gerente e um, dois ou todos os projetos ativos dele. Cada projeto mostra o planejamento por fase
+   (do início ao fim previsto dos cards de cada fase; sem cards, o período do projeto) e as férias aparecem como
+   faixas sobre todas as linhas. Abaixo, o que coincide com cada período de férias. */
+let gerTlGp = null, gerTlSel = null;
+const GER_TL_COR = {iniciacao: "#7D8597", planejamento: "#4697A8", execucao: "#2C6B78", homologacao: "#C98A2B", encerramento: "#3E8E57"};
+function gerTlFases(r){
+  const out = [];
+  FASES_MACRO.forEach(f => {
+    const ts = r.tarefas.filter(t => t.fase === f.key && efetivo(t) !== "cancelado");
+    const ini = ts.map(t => t.inicio || t.fimPrevisto).filter(Boolean).sort()[0];
+    const fim = ts.map(t => t.fimPrevisto || t.fimReal).filter(Boolean).sort().pop();
+    if (ini && fim) out.push({k: f.key, nome: f.nome, ini: ini <= fim ? ini : fim, fim, n: ts.length, ts});
+  });
+  return out;
+}
+function gerTimelineHtml(){
+  const gps = gerDados().filter(x => x.ativos);
+  if (!gps.length) return `<div class="tl-box"><p class="note">Nenhum gerente de projeto com projetos ativos.</p></div>`;
+  let x = gps.find(y => gerChave(y.g) === gerTlGp);
+  if (!x) { x = gps[0]; gerTlGp = gerChave(x.g); gerTlSel = null; }
+  const projs = x.det.map(d => d.r);
+  if (!gerTlSel) gerTlSel = new Set(projs.map(r => r.ID));
+  const sel = projs.filter(r => gerTlSel.has(r.ID));
+  const fer = gerFeriasDe(x.g);
+  const linhas = sel.map(r => ({r, fases: gerTlFases(r)}));
+  /* janela: do mais cedo ao mais tarde entre fases, projetos, férias e hoje (mínimo de 6 meses) */
+  const datas = [hojeISO()];
+  linhas.forEach(l => { l.fases.forEach(f => datas.push(f.ini, f.fim)); if (!l.fases.length) [l.r.Inicio, l.r.Fim].filter(Boolean).forEach(d => datas.push(d)); });
+  fer.forEach(f => datas.push(f.ini, f.fim));
+  const ds = datas.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || "")).sort();
+  let a = toDate(ds[0]), b = toDate(ds[ds.length - 1]);
+  a = new Date(a.getFullYear(), a.getMonth(), 1); b = new Date(b.getFullYear(), b.getMonth() + 1, 0);
+  if ((b - a) / 864e5 < 180) b = new Date(a.getFullYear(), a.getMonth() + 6, 0);
+  const tot = (b - a) / 864e5 + 1, pos = iso => Math.max(0, Math.min(100, ((toDate(iso) - a) / 864e5) / tot * 100));
+  const larg = (i, f) => Math.max(0.6, pos(f) + 100 / tot - pos(i));
+  const meses = []; for (let d = new Date(a); d <= b; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) meses.push(new Date(d));
+  const mesCab = meses.map(m => { const fimM = new Date(m.getFullYear(), m.getMonth() + 1, 0); const l = (m - a) / 864e5 / tot * 100, w = ((fimM - m) / 864e5 + 1) / tot * 100; return `<span style="left:${l}%;width:${w}%">${MES_ABR[m.getMonth()]}${m.getMonth() === 0 || m === meses[0] ? "/" + String(m.getFullYear()).slice(2) : ""}</span>`; }).join("");
+  const faixas = fer.filter(f => f.fim >= isoDe(a.getFullYear(), a.getMonth(), a.getDate()) && f.ini <= isoDe(b.getFullYear(), b.getMonth(), b.getDate()))
+    .map(f => `<div class="tl-fer${f.fim < hojeISO() ? " pass" : ""}" style="left:${pos(f.ini)}%;width:${larg(f.ini, f.fim)}%" title="Férias ${dataBR(f.ini)} a ${dataBR(f.fim)}${f.rh ? " · RH " + (f.situacao || "") : ""}${f.sub ? " · substituto: " + f.sub : ""}"><em>Férias ${dataBR(f.ini).slice(0, 5)}–${dataBR(f.fim).slice(0, 5)}</em></div>`).join("");
+  const hojeL = pos(hojeISO());
+  const linhaHtml = l => {
+    const r = l.r;
+    /* fases que se sobrepõem no tempo vão para faixas (lanes) diferentes, sem esconder uma à outra */
+    const fimLane = [];
+    const lanes = l.fases.slice().sort((x, y) => x.ini.localeCompare(y.ini)).map(f => { let i = fimLane.findIndex(e => e < f.ini); if (i < 0) { i = fimLane.length; fimLane.push(f.fim); } else fimLane[i] = f.fim; return {f, i}; });
+    const nL = Math.max(1, fimLane.length);
+    const barras = l.fases.length
+      ? `<div class="tl-lanes" style="height:${nL * 18 + 6}px">` + lanes.map(({f, i}) => `<div class="tl-bar" style="left:${pos(f.ini)}%;width:${larg(f.ini, f.fim)}%;top:${3 + i * 18}px;--c:${GER_TL_COR[f.k]}" title="${esc(f.nome)}: ${dataBR(f.ini)} a ${dataBR(f.fim)} · ${f.n} card(s)"><span>${esc(f.nome)}</span></div>`).join("") + `</div>`
+      : (r.Inicio && r.Fim ? `<div class="tl-bar sem" style="left:${pos(r.Inicio)}%;width:${larg(r.Inicio, r.Fim)}%" title="Projeto sem cards com datas: ${dataBR(r.Inicio)} a ${dataBR(r.Fim)}"><span>Período do projeto (sem cards com datas)</span></div>` : "");
+    return `<div class="tl-row"><div class="tl-lb"><a href="#/gestao/${esc(r.ID)}">#${esc(r.ID)} ${esc(r["Título"])}</a><small>${esc(faseNome(faseMacro(r.Fase)) || "")}${r.Fim ? " · fim " + dataBR(r.Fim) : ""}</small></div><div class="tl-tr">${barras}</div></div>`;
+  };
+  /* o que coincide com as férias */
+  const conflitos = fer.filter(f => f.fim >= hojeISO()).map(f => {
+    const itens = [];
+    linhas.forEach(l => {
+      const fs = l.fases.filter(fa => fa.ini <= f.fim && fa.fim >= f.ini).map(fa => fa.nome);
+      const ent = l.r.tarefas.filter(t => !["concluido", "cancelado"].includes(efetivo(t)) && t.fimPrevisto && t.fimPrevisto >= f.ini && t.fimPrevisto <= f.fim);
+      const fimProj = l.r.Fim && l.r.Fim >= f.ini && l.r.Fim <= f.fim;
+      if (fs.length || ent.length || fimProj) itens.push(`<li><b>#${esc(l.r.ID)} ${esc(l.r["Título"])}</b>${fs.length ? ` · fase(s): ${esc(fs.join(", "))}` : ""}${ent.length ? ` · <span class="tl-ent">${ent.length} entrega(s) vencem no período</span>: ${ent.slice(0, 4).map(t => esc((t.numero ? t.numero + " " : "") + t.nome) + " (" + dataBR(t.fimPrevisto).slice(0, 5) + ")").join("; ")}${ent.length > 4 ? "…" : ""}` : ""}${fimProj ? ` · <span class="tl-ent">fim do projeto no período</span>` : ""}</li>`);
+    });
+    return `<div class="tl-cf ${itens.length ? "alto" : "ok"}"><b>Férias de ${dataBR(f.ini)} a ${dataBR(f.fim)}${f.rh ? ` <span class="gr-tg">RH · ${esc(f.situacao || "")}</span>` : ""}${f.sub ? ` · substituto: ${esc(f.sub)}` : ` · <span class="tl-ent">sem substituto</span>`}</b>${itens.length ? `<ul>${itens.join("")}</ul>` : `<p>Nenhuma fase, entrega ou fim de projeto dos projetos selecionados neste período.</p>`}</div>`;
+  });
+  return `<div class="tl-box">
+    <div class="tl-top"><h4>Linha do tempo · férias × projetos</h4>
+      <label>Gerente <select data-tl-gp>${gps.map(y => `<option value="${esc(gerChave(y.g))}" ${y === x ? "selected" : ""}>${esc(y.g.nome)} (${y.ativos})</option>`).join("")}</select></label></div>
+    <div class="tl-pjs"><span class="qd-sts-l" style="color:var(--muted)">Projetos</span>${projs.map(r => `<button type="button" class="tl-pj${gerTlSel.has(r.ID) ? " on" : ""}" data-tl-pj="${esc(r.ID)}">#${esc(r.ID)} ${esc(r["Título"])}</button>`).join("")}<button type="button" class="tl-pj lk" data-tl-todos>${sel.length === projs.length ? "Nenhum" : "Todos"}</button></div>
+    ${sel.length ? `<div class="tl">
+      <div class="tl-row tl-cab"><div class="tl-lb"></div><div class="tl-tr"><div class="tl-meses">${mesCab}</div></div></div>
+      <div class="tl-corpo">${linhas.map(linhaHtml).join("")}
+        <div class="tl-ov"><div class="tl-lb"></div><div class="tl-tr">${faixas}<i class="tl-hoje" style="left:${hojeL}%" title="Hoje"></i></div></div></div>
+      <div class="tl-leg">${FASES_MACRO.map(f => `<span><i style="background:${GER_TL_COR[f.key]}"></i>${esc(f.nome)}</span>`).join("")}<span><i class="fer"></i>Férias</span><span><i class="hj"></i>Hoje</span></div>
+    </div>
+    <div class="tl-cfs">${fer.filter(f => f.fim >= hojeISO()).length ? conflitos.join("") : `<p class="note">${esc(x.g.nome)} não tem férias futuras cadastradas.</p>`}</div>` : `<p class="note">Selecione ao menos um projeto.</p>`}
+  </div>`;
+}
+document.addEventListener("change", e => {
+  const s2 = e.target.closest && e.target.closest("[data-tl-gp]");
+  if (!s2) return;
+  gerTlGp = s2.value; gerTlSel = null; gerTlRedesenhar();
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest || !location.hash.startsWith("#/gerentes")) return;
+  const pj = e.target.closest("[data-tl-pj]");
+  if (pj) { const id = pj.dataset.tlPj; if (gerTlSel.has(id)) gerTlSel.delete(id); else gerTlSel.add(id); gerTlRedesenhar(); return; }
+  if (e.target.closest("[data-tl-todos]")) { const x = gerDados().find(y => gerChave(y.g) === gerTlGp); const ids = x ? x.det.map(d => d.r.ID) : []; gerTlSel = gerTlSel.size === ids.length ? new Set() : new Set(ids); gerTlRedesenhar(); }
+});
+function gerTlRedesenhar(){ const bx = document.querySelector("#v-gerentes .tl-box"); if (bx) bx.outerHTML = gerTimelineHtml(); else renderGerentes(); }
+function gerDetalheHtml(x, L){
+  const outros = L.filter(y => y !== x).map(y => y.g.nome);
+  const fer = gerFeriasDe(x.g), k = gerChave(x.g);
+  const pend = x.det.filter(d => !d.emDia);
+  const durante = fer.filter(f => f.fim >= hojeISO()).map(f => {
+    const ent = x.det.flatMap(d => d.r.tarefas.filter(t => !["concluido", "cancelado"].includes(efetivo(t)) && t.fimPrevisto && t.fimPrevisto >= f.ini && t.fimPrevisto <= f.fim).map(t => `#${d.r.ID} ${t.nome}`));
+    return {f, ent};
+  });
+  return `<div class="gr-dt">
+    <div class="gr-dt-p"><div class="gr-dt-h"><h4>Projetos ativos</h4>${pend.length && x.g.email ? `<a class="btn sm primary" href="mailto:${esc(x.g.email)}?subject=${encodeURIComponent("Status report pendente")}&body=${encodeURIComponent(`Olá, ${x.g.nome.split(" ")[0]},\n\nOs status reports destes projetos estão sem envio há mais de ${GER_REPORTE_DIAS} dias:\n${pend.map(d => `• #${d.r.ID} ${d.r["Título"]}${d.ult ? " (último: " + dataBR(d.ult.slice(0, 10)) + ")" : " (nenhum registrado)"}`).join("\n")}\n\nPode atualizar e enviar esta semana?\n\nObrigado,\nPMO`)}">Cobrar status reports (${pend.length})</a>` : ""}</div>
+      ${x.det.length ? `<table class="gr-pj"><thead><tr><th>Projeto</th><th>Último status report</th><th class="c">Atrasos</th><th class="c">Pontos</th><th class="c">Avanço</th></tr></thead><tbody>${x.det.map(d => `<tr><td><a href="#/gestao/${esc(d.r.ID)}">#${esc(d.r.ID)} ${esc(d.r["Título"])}</a></td><td>${d.ult ? `${dataBR(d.ult.slice(0, 10))} <span class="gr-tg ${d.emDia ? "ok" : "alto"}">${d.emDia ? "em dia" : `há ${d.dias} dias`}</span>` : `<span class="gr-tg alto">nenhum registrado</span>`}</td><td class="c">${d.atr ? `<span class="gr-tg alto">${d.atr}</span>` : "0"}</td><td class="c">${d.pontos}${d.altos ? ` <span class="gr-tg alto">${d.altos} alto</span>` : ""}</td><td class="c">${d.prog == null ? "—" : d.prog + "%"}</td></tr>`).join("")}</tbody></table>` : `<p class="note">Sem projetos ativos.</p>`}
+      ${x.partes ? `<div class="gr-comp"><span>Reportes <b>${x.partes.reportes}/40</b></span><span>Prazo <b>${x.partes.prazo}/30</b></span><span>Pontos de atenção <b>${x.partes.pontos}/20</b></span><span>Atividade <b>${x.partes.atividade}/10</b></span></div>` : ""}
+    </div>
+    <div class="gr-dt-f"><h4>Férias</h4>
+      ${fer.length ? fer.map(f => `<div class="gr-fe${f.fim < hojeISO() ? " pass" : ""}"><span><b>${dataBR(f.ini)} a ${dataBR(f.fim)}</b>${f.sub ? `<small>Substituto: ${esc(f.sub)}</small>` : `<small>sem substituto definido</small>`}</span>${f.rh ? `<span class="gr-tg ${f.situacao === "Aprovado" ? "ok" : ""}">RH · ${esc(f.situacao || "")}</span>` : `<button type="button" class="btn sm" data-gr-ferx="${esc(k)}|${esc(f.id)}">Remover</button>`}</div>`).join("") : `<p class="note">Nenhum período cadastrado.</p>`}
+      ${durante.filter(d => d.ent.length).map(d => `<p class="gr-al"><b>${d.ent.length} entrega(s) vencem durante as férias de ${dataBR(d.f.ini)} a ${dataBR(d.f.fim)}</b>${d.f.sub ? "" : " e não há substituto"}: ${d.ent.slice(0, 5).map(esc).join("; ")}${d.ent.length > 5 ? "…" : ""}</p>`).join("")}
+      <form class="gr-ff" data-gr-fer="${esc(k)}"><label>Início<input type="date" name="ini" required></label><label>Fim<input type="date" name="fim" required></label>
+        <label>Substituto<input name="sub" list="grSubs" placeholder="opcional"><datalist id="grSubs">${outros.map(o => `<option value="${esc(o)}">`).join("")}</datalist></label><button type="submit" class="btn sm primary">Adicionar férias</button></form>
+    </div>
+  </div>`;
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest || !location.hash.startsWith("#/gerentes")) return;
+  const fx = e.target.closest("[data-gr-ferx]");
+  if (fx) {
+    const [k, id] = fx.dataset.grFerx.split("|");
+    gerSalvar(() => { gerCfg.ferias[k] = (gerCfg.ferias[k] || []).filter(f => f.id !== id); })
+      .then(onde => { renderGerentes(); toast("Período de férias removido" + (onde === "sp" ? "." : " (só neste navegador).")); })
+      .catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
+    return;
+  }
+  if (e.target.closest(".gr-dt, a, button, input, form")) return;
+  const l = e.target.closest("[data-gr]");
+  if (l) { gerAberto = gerAberto === l.dataset.gr ? null : l.dataset.gr; renderGerentes(); }
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest && e.target.closest("[data-gr-fer]");
+  if (!f) return;
+  e.preventDefault();
+  const k = f.dataset.grFer, ini = f.elements.ini.value, fim = f.elements.fim.value, sub = f.elements.sub.value.trim();
+  if (!ini || !fim || fim < ini) { toast("Informe início e fim (o fim não pode ser antes do início)."); return; }
+  gerSalvar(() => { gerCfg.ferias[k] = (gerCfg.ferias[k] || []).concat([{id: uid(), ini, fim, sub, por: (sessao && sessao.nome) || "", em: new Date().toISOString()}]); })
+    .then(onde => { renderGerentes(); toast("Férias cadastradas" + (onde === "sp" ? " no SharePoint." : " (só neste navegador).")); })
+    .catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
+});
 function renderGestaoProjeto(id){
   const r = achar(id);
   if (r && fluxoAtivo(r) && podeEditar() && flxConcl(r, "FORM07") && !r.fluxo.reqCards && !flxReqPerguntado.has(r.ID) && flxReqLista(r).length)
@@ -5306,7 +5929,7 @@ function renderGestaoProjeto(id){
   const p = progProjeto(r);
   const n = r.tarefas.filter(t => efetivo(t) !== "cancelado").length;
   let corpo;
-  if (!["visao","kanban","gantt","equipe","docs","comunicacao","report","ficha"].includes(pVisao)) pVisao = "visao";
+  if (!["visao","kanban","gantt","equipe","docs","comunicacao","report","ficha","entregas"].includes(pVisao)) pVisao = "visao";
   if (pVisao === "visao") {
     corpo = visaoGeralHtml(r);
   } else if (pVisao === "ficha") {
@@ -5321,6 +5944,8 @@ function renderGestaoProjeto(id){
     corpo = flxDocsHtml(r);
   } else if (pVisao === "report") {
     corpo = reportViewHtml(r);
+  } else if (pVisao === "entregas") {
+    corpo = eaHtml(r);
   } else if (pVisao === "gantt") {
     const linhas = [{tipo: "grupo", label: "Projeto", sub: `${dataBR(r.Inicio)} a ${dataBR(r.Fim)}`, ini: r.Inicio, fim: r.Fim, prog: p ?? 0, cor: "var(--teal-l)"}];
     FASES_MACRO.forEach(f => {
@@ -5725,6 +6350,9 @@ function autoReport(r){
     ...ts.filter(t => !["concluido","cancelado","atraso"].includes(efetivo(t)) && (t.prioridade === "Em risco" || t.prioridade === "Em atenção"))
       .map(t => ({risco: t.nome, impacto: impactoDe(t.prioridade), acao: t.descricao || "Acompanhar de perto com o responsável.", status: t.prioridade}))
   ];
+  const IMP_ORD = {Alto: 0, "Médio": 1, Baixo: 2};
+  (r.pontos || []).filter(x => x.status !== "Resolvido").sort((a, b) => (IMP_ORD[a.impacto] ?? 3) - (IMP_ORD[b.impacto] ?? 3)).reverse()
+    .forEach(x => riscos.unshift({risco: x.titulo, impacto: x.impacto || "Médio", acao: x.acao || "Definir ação e responsável.", status: x.status || "Aberto"}));
   if (pz && pz.tipo === "vencido") riscos.unshift({risco: "Data de fim do projeto vencida", impacto: "Alto", acao: `Fim previsto era ${dataBR(r.Fim)}. Revisar o cronograma e atualizar a data.`, status: pz.texto});
   const nomes = [...new Set(ts.flatMap(t => [t.responsavel, ...t.apoio]).filter(Boolean).map(nomeDe))];
   return {
@@ -6035,6 +6663,7 @@ async function exportarReport(r, tipo){
     } else {
       (await pdfDoReport()).save(nomeReport(r) + ".pdf");
     }
+    registrar(r, `Status report gerado em ${tipo === "png" ? "PNG" : "PDF"}`); salvar();
     toast("Arquivo gerado.");
   } catch (err) {
     toast("Não foi possível gerar o arquivo: " + err.message);
