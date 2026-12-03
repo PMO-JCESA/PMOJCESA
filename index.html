@@ -3604,7 +3604,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796298319"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796298941"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7215,7 +7215,7 @@ function demQdPos(it){
 }
 const demQdDiverge = it => { const p = demQdPos(it); return p.v === "Alto" && p.e === "Alto"; };
 let demQdPend = null, demQdStOff = new Set(["Reprovado", "Cancelada"]), demQdSel = null, demQdCfgAberto = false;
-let demQdFonte = (() => { try { const v = parseFloat(localStorage.getItem("portal_pmo_qd_fonte")); return v >= 0.9 && v <= 1.5 ? v : 1; } catch (e) { return 1; } })();
+let demQdFonte = (() => { try { const v = parseFloat(localStorage.getItem("portal_pmo_qd_fonte")); return v >= 0.6 && v <= 1.5 ? v : 1; } catch (e) { return 1; } })();
 let demQdCmp = (() => { try { return localStorage.getItem("portal_pmo_qd_dens") !== "det"; } catch (e) { return true; } })();
 /* O quadrante filtra só por status (padrão: tudo menos Reprovado e Cancelada) */
 function demQdLista(){ return demItens.slice(); }
@@ -7545,7 +7545,7 @@ document.addEventListener("click", e => {
   const qv = e.target.closest("[data-qd-ver]"); if (qv) { demQdSel = qv.dataset.qdVer; demQdCfgAberto = false; demQdAtualizarTudo(); return; }
   if (e.target.closest("[data-qd-pn-x]")) { demQdSel = null; demQdAtualizarTudo(); return; }
   const qc = e.target.closest("[data-qd-conf]"); if (qc) { const id = qc.dataset.qdConf, it = demItens.find(x => x.id === id); if (it) { demEsfGuardar(id, {marc: [...demEsf(it).marc], conf: true}); demQdAtualizarTudo(id); } return; }
-  const fs = e.target.closest("[data-qd-fs]"); if (fs) { demQdFonte = Math.round(Math.max(0.9, Math.min(1.5, demQdFonte + (+fs.dataset.qdFs) * 0.1)) * 10) / 10; try { localStorage.setItem("portal_pmo_qd_fonte", String(demQdFonte)); } catch (er) {} demQdAtualizarTudo(); return; }
+  const fs = e.target.closest("[data-qd-fs]"); if (fs) { demQdFonte = Math.round(Math.max(0.6, Math.min(1.5, demQdFonte + (+fs.dataset.qdFs) * 0.1)) * 10) / 10; try { localStorage.setItem("portal_pmo_qd_fonte", String(demQdFonte)); } catch (er) {} demQdAtualizarTudo(); return; }
   if (e.target.closest("[data-qd-dens]")) { demQdCmp = !demQdCmp; try { localStorage.setItem("portal_pmo_qd_dens", demQdCmp ? "cmp" : "det"); } catch (er) {} demQdAtualizarTudo(); return; }
   if (e.target.closest("[data-qd-cfg]")) { demQdCfgAberto = true; demQdCamada(); return; }
   if (e.target.closest("[data-qd-cfg-x]")) { demQdCfgAberto = false; demQdCamada(); return; }
