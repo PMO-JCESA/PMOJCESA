@@ -1003,6 +1003,7 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
         pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(100, 116, 139);
         if (fe) pdf.text(fe.replace(/\s{2,}/g, '  '), mg.h, PH - 6);
         pdf.text('Página ' + (i + 1) + ' de ' + cortes.length, PW - mg.h, PH - 6, {align: 'right'});
+        try { if (window.gdMarcaDagua) window.gdMarcaDagua(pdf, PW, PH); } catch (e) {}
       }
       return pdf.output('arraybuffer');
     } finally { st.remove(); }
@@ -1013,12 +1014,15 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
     $$('.invalid').forEach(e => e.classList.remove('invalid'));
     const {E} = validate();
     if (E.length) { finish(); return; }
-    showModal('<h3>Concluir e arquivar no portal</h3><p>O documento está completo. ' + 'Escolha a pasta do projeto no SharePoint e clique em Salvar: o portal gera o PDF e grava lá.' + '</p>'
-      + '<div class="acts"><button class="btn" type="button" id="gdCancel">Voltar e revisar</button><button class="btn primary" type="button" id="gdSalvar">' + 'Escolher a pasta e salvar o PDF' + '</button></div>');
+    const sigs = (window.gdSignatarios ? window.gdSignatarios() : []), temSig = sigs.length > 0;
+    showModal('<h3>Concluir e arquivar no portal</h3><p>O documento está completo. Como deseja arquivar?</p>'
+      + '<div style="display:flex;flex-direction:column;gap:8px;margin:10px 0">'
+      + (temSig ? '<button class="btn primary" type="button" id="gdSalvarAss">Enviar para assinatura e salvar na pasta</button><small style="color:#64748B">Assinam: ' + sigs.map(x => esc(x.nome)).join(', ') + '. Cada um recebe um e-mail e assina no portal com um código de verificação. O PDF assinado é salvo na pasta quando todos assinarem.</small>' : '<small style="color:#64748B">Para enviar para assinatura, informe o nome dos aprovadores/signatários no documento.</small>')
+      + '<button class="btn' + (temSig ? '' : ' primary') + '" type="button" id="gdSalvar">Salvar sem assinatura (com marca d’água)</button><small style="color:#64748B">O PDF é salvo com a marca “aguardando assinatura”. Depois, o botão “Enviar para assinatura” fica na página do documento.</small></div>'
+      + '<div class="acts"><button class="btn" type="button" id="gdCancel">Voltar e revisar</button></div>');
     $('#gdCancel').onclick = closeModal;
-    $('#gdSalvar').onclick = () => {
-      post({t: 'pdfpasta', estado: JSON.parse(JSON.stringify(S)), nome: nomeArq()});
-    };
+    $('#gdSalvar').onclick = () => { post({t: 'pdfpasta', estado: JSON.parse(JSON.stringify(S)), nome: nomeArq(), assinar: false, sig: sigs}); };
+    if ($('#gdSalvarAss')) $('#gdSalvarAss').onclick = () => { post({t: 'pdfpasta', estado: JSON.parse(JSON.stringify(S)), nome: nomeArq(), assinar: true, sig: sigs}); };
   }
   async function executarPdf(m){
     const prog = (i, n) => showModal('<h3>Gerando o PDF…</h3><p>Página ' + i + ' de ' + n + '. Aguarde, não feche esta janela.</p>');
@@ -1194,6 +1198,55 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
     } else if (m.t === 'fechar') { closeModal(); }
   });
   post({t: 'ready'});
+})();
+</script>
+<script>
+/* Assinatura eletrônica: lista de signatários, carimbos no PDF assinado e marca d'água "aguardando assinatura" */
+(function(){
+  const bp0 = window.buildPrint;
+  if (typeof bp0 !== 'function') return;
+  window.GD_ASSIN = null;
+  const p2 = n => String(n).padStart(2, '0');
+  const fmtDH = iso => { const d = new Date(iso); return isNaN(d) ? '' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  const caixas = () => [...document.querySelectorAll('#print .apb')].filter(b => { const x = b.querySelector('b'); return x && x.textContent.replace(/ /g, ' ').trim(); });
+  const papelDe = b => { const sm = b.querySelector('small'); if (sm) return sm.textContent.trim(); const ck = [...b.querySelectorAll('.ck')].find(x => !/Data:/.test(x.textContent)); return ck ? ck.textContent.trim() : ''; };
+  window.gdSignatarios = function(){
+    try { if (typeof draftMode !== 'undefined') draftMode = false; } catch (e) {}
+    bp0.call(window);
+    return caixas().map(b => ({nome: b.querySelector('b').textContent.trim(), papel: papelDe(b)}));
+  };
+  function aplicar(){
+    const A = window.GD_ASSIN; if (!A || !A.partes || !A.partes.length) return;
+    caixas().forEach((b, i) => {
+      const p = A.partes[i]; if (!p || !p.em) return;
+      const dt = [...b.querySelectorAll('.ck')].find(x => /Data:/.test(x.textContent)); if (dt) dt.textContent = 'Data: ' + fmtDH(p.em).slice(0, 10);
+      const ln = b.querySelector('.ln'); if (!ln) return;
+      ln.style.borderTop = '.3mm solid #15803D';
+      ln.innerHTML = '<span style="display:block;color:#15803D;font-weight:700;font-size:7pt">Assinado eletronicamente</span>'
+        + '<span style="display:block;color:#334155;font-size:6.4pt">' + esc(p.nome) + ' · ' + esc(p.email || '') + '</span>'
+        + '<span style="display:block;color:#64748B;font-size:6pt">' + fmtDH(p.em) + ' · verificado por código enviado ao e-mail · protocolo ' + esc(p.protocolo || '') + '</span>';
+    });
+    if (A.estado === 'completa') {
+      const alvo = document.querySelector('#print .apr'); const pai = alvo ? alvo.parentNode : null;
+      if (pai) { const n = document.createElement('div'); n.style.cssText = 'margin-top:3mm;font-size:6.6pt;color:#15803D;border:.2mm solid #86EFAC;background:#F0FDF4;border-radius:1.2mm;padding:1.6mm 2.4mm'; n.textContent = 'Documento assinado eletronicamente por todos os responsáveis pelo Portal PMO – JCE SA. Versão do conteúdo: ' + (A.ver || '') + '.'; pai.appendChild(n); }
+    }
+  }
+  window.buildPrint = function(){ const r = bp0.apply(this, arguments); try { aplicar(); } catch (e) {} return r; };
+  window.gdMarcaDagua = function(pdf, PW, PH){
+    const A = window.GD_ASSIN; if (!A || (A.estado !== 'pendente' && A.estado !== 'sem')) return;
+    const land = PW > PH, txt = 'AGUARDANDO ASSINATURA', ang = land ? 28 : 52, rad = ang * Math.PI / 180;
+    pdf.saveGraphicsState();
+    try { pdf.setGState(new pdf.GState({opacity: 0.16})); } catch (e) {}
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(land ? 58 : 48); pdf.setTextColor(200, 30, 60);
+    const w = pdf.getTextWidth(txt);
+    pdf.text(txt, PW / 2 - (w / 2) * Math.cos(rad), PH / 2 + (w / 2) * Math.sin(rad), {angle: ang});
+    pdf.restoreGraphicsState();
+  };
+  window.addEventListener('message', e => {
+    const m = e.data; if (!m || !m.gd || e.source !== parent) return;
+    if (m.t === 'assin') window.GD_ASSIN = m.assin || null;
+    else if (m.t === 'sigpedir') { try { parent.postMessage({gd: 1, t: 'sig', sig: window.gdSignatarios()}, '*'); } catch (x) {} }
+  });
 })();
 </script>
 </body>

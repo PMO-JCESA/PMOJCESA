@@ -2032,6 +2032,24 @@ main{max-width:none}
 .fcp-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .fcp-form input{flex:1;min-width:0;background:var(--surface3);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;color:var(--text)}
 @media print{#fcp{display:none!important}}
+
+/* ===== assinatura eletrônica ===== */
+.gd-fba{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.gd-fbar{flex-wrap:wrap}
+.flx-sgs{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.flx-sg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.flx-sg>span{display:flex;flex-direction:column;min-width:140px}
+.flx-sg>span small{color:var(--muted);font-size:11.5px}
+.flx-sg input{flex:1 1 220px;min-width:0}
+.flx-ckl{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13.5px}
+.as-pj{margin-bottom:14px;padding:0;overflow:hidden}
+.as-ph{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.as-ph small,.as-tx small{color:var(--muted);font-size:12px}
+.as-li{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line)}
+.as-ph+.as-li{border-top:0}
+.as-tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.as-pj-t{font-weight:700;padding:6px 0 0}
+.as-tbw{overflow:auto}.as-tb{width:100%;border-collapse:collapse;font-size:13px}.as-tb th,.as-tb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.as-tb th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}.as-tb td.r{text-align:right}
 </style>
 </head>
 <body>
@@ -2051,11 +2069,13 @@ main{max-width:none}
         <label class="lg-p"><input type="radio" name="perfil" value="admin" checked><span class="av av-ic" style="width:44px;height:44px;background:#ED174F"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Administrador</b><small>Acesso total, incluindo a Base</small></label>
         <label class="lg-p"><input type="radio" name="perfil" value="gp" ><span class="av av-ic" style="width:44px;height:44px;background:#4697A8"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span><b>Gerente de Projeto</b><small>Projetos e tarefas</small></label>
         <label class="lg-p"><input type="radio" name="perfil" value="resp"><span class="av av-ic" style="width:44px;height:44px;background:#3E8E57"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><b>Usuário</b><small>Projetos em que está incluído</small></label>
+        <label class="lg-p"><input type="radio" name="perfil" value="assin"><span class="av av-ic" style="width:44px;height:44px;background:#7A5AC8"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M5 16c2-5 4-9 6-9 2 0 0 7 2 7s2-3 4-3"/></svg></span><b>Assinatura de termos</b><small>Só para assinar documentos</small></label>
         <label class="lg-p"><input type="radio" name="perfil" value="viewer" ><span class="av av-ic" style="width:44px;height:44px;background:#8A8A89"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>Visualizador</b><small>Só a Gestão, sem alterar</small></label>
         </div>
       </div>
       <div class="fld" data-lg="email"><label>E-mail</label><input type="email" name="email" placeholder="Digite seu nome ou e-mail" list="lgEmails" data-sugere="login" autocomplete="off"><datalist id="lgEmails"></datalist></div>
       <div class="fld" data-lg="senha"><label>Senha</label><input type="password" name="senha" placeholder="Digite a senha"></div>
+      <p class="note lg-info" data-lg="assin">Acesso só para assinar termos. Informe o e-mail que recebeu o pedido de assinatura e entre antes com a mesma conta Microsoft.</p>
       <p class="note lg-info" data-lg="viewer">Somente para visualizar a Gestão. Nada pode ser alterado.</p>
       <p class="note lg-info" id="lgSoAdmin" hidden>Gerente de Projeto, Usuário e Visualizador ficam liberados depois de entrar com Microsoft.</p>
       <p class="lg-erro" id="lgErro"></p>
@@ -2077,6 +2097,7 @@ main{max-width:none}
     <button class="tab" data-tab="home" data-nome="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
     <button class="tab" data-tab="lista" data-nome="Lista" title="Lista"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Lista</button>
     <button class="tab" data-tab="gestao" data-nome="Gestão" title="Gestão"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Gestão</button>
+    <button class="tab" data-tab="assinaturas" data-nome="Assinaturas" title="Termos para assinar" hidden><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M5 16c2-5 4-9 6-9 2 0 0 7 2 7s2-3 4-3"/></svg>Assinaturas</button>
     <button class="tab" data-tab="demandas" data-nome="Demandas" title="Demandas"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></svg>Demandas<span class="tab-badge" id="demBadge" hidden></span></button>
     <button class="tab" data-tab="base/diretoria" data-nome="Report Diretoria" title="Report Diretoria"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Report Diretoria</button>
     <button class="tab" data-tab="gerentes" data-nome="Gerentes" title="Gestão dos gerentes de projeto"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.7 3.5 2.8 3.5 6"/></svg>Gerentes</button>
@@ -2188,6 +2209,7 @@ main{max-width:none}
 
   <!-- BASE -->
   <section id="v-guia" class="view"></section>
+  <section id="v-assinaturas" class="view"></section>
   <section id="v-base" class="view">
     <div class="page-h"><div><span class="eyebrow">Configuração</span><h1>Base de dados</h1><p>Cadastros usados nas listas do sistema, projetos, importação e exportação.</p></div></div>
     <nav class="subnav" id="baseNav">
@@ -3410,16 +3432,17 @@ const PERFIL_ICONE = {
   admin: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
   gp: '<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
   viewer: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  assin: '<svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M5 16c2-5 4-9 6-9 2 0 0 7 2 7s2-3 4-3"/></svg>',
   resp: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>'
 };
-const PERFIL_COR = {admin: "#ED174F", gp: "#4697A8", resp: "#3E8E57", viewer: "#8A8A89"};
+const PERFIL_COR = {admin: "#ED174F", gp: "#4697A8", resp: "#3E8E57", viewer: "#8A8A89", assin: "#7A5AC8"};
 const perfilAvatar = (p, size = 40) => `<span class="av av-ic" style="width:${size}px;height:${size}px;background:${PERFIL_COR[p]}">${PERFIL_ICONE[p]}</span>`;
 const sessaoAvatar = size => (perfil() === "gp" || perfil() === "resp") ? avatarHtml(sessao.nome, size) : perfilAvatar(perfil(), size);
 
 /* ================= ACESSO E PERFIS ================= */
 const SENHAS_KEY = "projetos_ti_senhas", SESSAO_KEY = "projetos_ti_sessao";
 const SENHA_PADRAO = {admin: "123456", gp: "gpJCE2026", resp: "tarefaJCE2026"};
-const PERFIS = {admin: "Administrador", gp: "Gerente de Projeto", resp: "Usuário", viewer: "Visualizador"};
+const PERFIS = {admin: "Administrador", gp: "Gerente de Projeto", resp: "Usuário", viewer: "Visualizador", assin: "Assinatura de termos"};
 let senhas = (() => { const s = lerJSON(SENHAS_KEY); return s && typeof s === "object" ? {admin: s.admin || "", gp: s.gp || {}, gpPadrao: s.gpPadrao || "", respPadrao: s.respPadrao || ""} : {admin: "", gp: {}, gpPadrao: "", respPadrao: ""}; })();
 let sessao = (() => { try { return JSON.parse(sessionStorage.getItem(SESSAO_KEY) || "null"); } catch (e) { return null; } })();
 const fnv = s => { let h = 0x811c9dc5; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); };
@@ -3508,26 +3531,27 @@ function bloqueado(){ if (podeEditar()) return false; if (spBloqueado()) { toast
 function viewPermitida(v){
   const p = perfil();
   if (p === "admin") return true;
+  if (p === "assin") return ["assinaturas","guia"].includes(v);
   if (p === "gp") return v !== "base" && v !== "demandas" && v !== "gerentes";
   if (p === "resp") return ["gestao","gestao-projeto","guia"].includes(v);
   return ["gestao","gestao-projeto","concluidos","guia"].includes(v);
 }
-const viewInicial = () => (perfil() === "viewer" || perfil() === "resp") ? "#/gestao" : "#/home";
+const viewInicial = () => perfil() === "assin" ? "#/assinaturas" : (perfil() === "viewer" || perfil() === "resp") ? "#/gestao" : "#/home";
 function aplicarPerfil(){
   const p = perfil();
   document.body.classList.toggle("ro", !podeEditar());
   document.querySelectorAll(".tab").forEach(tb => {
     const k = tb.dataset.tab;
-    tb.hidden = (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin") || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
+    tb.hidden = p === "assin" ? k !== "assinaturas" : k === "assinaturas" ? !(p === "admin" || p === "gp") : (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin") || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
   });
   document.querySelectorAll('.tab[data-tab="gerentes"]').forEach(tb => { tb.hidden = p !== "admin"; });
   document.body.classList.toggle("resp", p === "resp");
   if (p !== "viewer") autor = sessao.nome;
   atualizarBadgeEmails();
-  $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? "Acesso total" : p === "resp" ? "Usuário" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
+  $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? "Acesso total" : p === "resp" ? "Usuário" : p === "assin" ? "Assinatura de termos" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
   $("topUser").innerHTML = `
     <button class="tu-btn" data-tu aria-haspopup="true">
-      <span class="tu-txt"><b>${esc(sessao.nome)}</b><span>${(p === "gp" || p === "resp") ? PERFIS[p] + " · " + esc(sessao.email) : p === "admin" ? "Acesso total" : "Somente visualização"}</span></span>
+      <span class="tu-txt"><b>${esc(sessao.nome)}</b><span>${(p === "gp" || p === "resp" || p === "assin") ? PERFIS[p] + " · " + esc(sessao.email) : p === "admin" ? "Acesso total" : "Somente visualização"}</span></span>
       ${sessaoAvatar(40)}
     </button>
     <div class="tu-menu" hidden>
@@ -3554,10 +3578,11 @@ function ajustarLogin(){
   if (!loginLiberado(f.perfil.value)) f.querySelector('input[name=perfil][value=admin]').checked = true;
   $("lgSoAdmin").hidden = spLigado();
   const p = $("loginForm").perfil.value;
-  $("loginForm").querySelector('[data-lg="email"]').hidden = !(p === "gp" || p === "resp");
-  DL_FONTES.login = () => (p === "resp" ? emailsUsuarios().map(e => ({v: e, l: nomeCompletoDe(e)})) : cadastros.gerentes.filter(g => g.email).map(g => ({v: g.email, l: g.nome})));
+  $("loginForm").querySelector('[data-lg="email"]').hidden = !(p === "gp" || p === "resp" || p === "assin");
+  DL_FONTES.login = () => (p === "assin" ? flxEmailsAssinantes().map(e => ({v: e, l: e})) : p === "resp" ? emailsUsuarios().map(e => ({v: e, l: nomeCompletoDe(e)})) : cadastros.gerentes.filter(g => g.email).map(g => ({v: g.email, l: g.nome})));
   $("lgEmails").innerHTML = "";
-  $("loginForm").querySelector('[data-lg="senha"]').hidden = p === "viewer" || p === "resp";
+  $("loginForm").querySelector('[data-lg="senha"]').hidden = p === "viewer" || p === "resp" || p === "assin";
+  $("loginForm").querySelector('[data-lg="assin"]').hidden = p !== "assin";
   $("loginForm").querySelector('[data-lg="viewer"]').hidden = p !== "viewer";
   $("lgErro").textContent = "";
 }
@@ -3590,6 +3615,12 @@ $("loginForm").addEventListener("submit", async e => {
     if (!email) return erro("Informe o seu e-mail.");
     if (!emailsUsuarios().includes(email)) return erro("E-mail não encontrado nos projetos. Peça ao gerente para incluir você na equipe do projeto (Acesso ao projeto) ou num card.");
     nova = {perfil: "resp", nome: nomeCompletoDe(email), email};
+  } else if (p === "assin") {
+    if (!email) return erro("Informe o e-mail que recebeu o pedido de assinatura.");
+    if (!flxEmailsAssinantes().includes(email)) return erro("Não há termos para assinar neste e-mail. Confira o e-mail do pedido ou peça ao gerente do projeto para enviar o documento para assinatura.");
+    if (comContaMs() !== email) return erro("A conta Microsoft conectada (" + (spSt.conta || "nenhuma") + ") não é a do e-mail informado. Entre com a conta de " + email + ".");
+    const it = flxAssinItens(email)[0];
+    nova = {perfil: "assin", nome: (it && it.p.nome) || nomeCompletoDe(email), email};
   } else {
     nova = {perfil: "viewer", nome: "Visualizador", email: ""};
   }
@@ -3603,7 +3634,7 @@ function entrarNoApp(nova, inicio){
   aplicarPerfil();
   verificarRotinas();
   atualizarBadgeEmails();
-  if (inicio) { if (location.hash === viewInicial()) route(); else location.hash = viewInicial(); }
+  if (inicio) { if (location.hash === viewInicial() || /^#\/guia\/form\/[^/]+\/[^/]+\/assinar$/.test(location.hash)) route(); else location.hash = viewInicial(); }
   else if (!location.hash) location.hash = viewInicial(); else route();
   if (inicio && nova.perfil === "gp") setTimeout(gpPedirTroca, 350);
   if (nova.perfil === "admin") setTimeout(alocRotina, 5000);
@@ -3788,7 +3819,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796387442"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796389312"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4062,7 +4093,7 @@ function route(){
   if (typeof novoForm !== "undefined") novoForm = null;
   const h = location.hash.replace(/^#\/?/, "") || "home";
   const [v, id, idTarefa, idExtra, idModo] = h.split("/");
-  let view = ["home","lista","gestao","base","projeto","editar","concluidos","perfil","demandas","guia","alocacao","orcamentos","gerentes"].includes(v) ? v : (perfil() === "viewer" ? "gestao" : "home");
+  let view = ["home","lista","gestao","base","projeto","editar","concluidos","perfil","demandas","guia","alocacao","orcamentos","gerentes","assinaturas"].includes(v) ? v : (perfil() === "viewer" ? "gestao" : perfil() === "assin" ? "assinaturas" : "home");
   if (view === "gestao" && id) view = "gestao-projeto";
   { const pidAtual = view === "gestao-projeto" ? id : ""; if (pidAtual !== flxPidGuia) { flxGuiaAberto.clear(); flxPidGuia = pidAtual; } }
   if (view === "guia" && !(id === "form" && idExtra && achar(idExtra))) { location.hash = idExtra && achar(idExtra) ? "#/gestao/" + idExtra : viewInicial(); return; }
@@ -4071,7 +4102,7 @@ function route(){
     if (pidEq && achar(pidEq) && !projAcesso(achar(pidEq))) { toast("Você não faz parte da equipe deste projeto. Peça ao gerente ou ao administrador para incluir você."); location.hash = "#/gestao"; return; } }
   if (!viewPermitida(view)) { toast("Seu perfil não tem acesso a esta área."); location.hash = viewInicial(); return; }
   document.querySelectorAll(".view").forEach(s => s.classList.remove("active"));
-  const aba = (view === "base" && id === "diretoria") ? "base/diretoria" : (view === "gestao-projeto" || view === "concluidos" || view === "guia") ? "gestao" : (view === "projeto" || view === "editar") ? "lista" : view;
+  const aba = (view === "base" && id === "diretoria") ? "base/diretoria" : (view === "assinaturas" || (view === "guia" && perfil() === "assin")) ? "assinaturas" : (view === "gestao-projeto" || view === "concluidos" || view === "guia") ? "gestao" : (view === "projeto" || view === "editar") ? "lista" : view;
   if (view !== "editar" && view !== "gestao-projeto") editarVolta = "";
   if (editarVolta && !editarVolta.endsWith("/" + id) && view === "editar") editarVolta = "";
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === (view === "editar" && editarVolta ? "gestao" : aba)));
@@ -4086,6 +4117,7 @@ function route(){
   else if (view === "demandas") renderDemandas();
   else if (view === "gerentes") renderGerentes();
   else if (view === "guia") renderGuia(id, idTarefa, idExtra, idModo);
+  else if (view === "assinaturas") renderAssinaturas();
   else if (view === "perfil") renderPerfil();
   else if (view === "alocacao") renderAlocacao();
   else if (view === "orcamentos") renderOrcamentos();
@@ -8734,7 +8766,7 @@ setInterval(() => demAtualizar(false), DEM_INTERVALO);
 setTimeout(() => demAtualizar(false), 10000);
 
 /* ================= GUIA DO PROJETO (PMO e GP): ciclo de vida, fluxos e formulários ================= */
-const GUIA_V = "92";
+const GUIA_V = "93";
 const GUIA_DIR = "guia/";
 const GUIA_SOLICITACAO = "https://pmo-jcesa.github.io/SOLICIT_PROJ_MELHORIAS/";
 const GUIA_D = [{"k":"ini","n":"Iniciação","sub":"Solicitação e formalização do projeto","entra":"Solicitação do setor (FORM01)","sai":"Projeto autorizado","desc":"A demanda entra pelo setor, é justificada e o projeto é formalizado com stakeholders, governança e papéis definidos.","acts":[{"t":"Receber a Solicitação","d":"A demanda chega do setor pelo formulário de solicitação (FORM01) e entra na lista de Demandas do PMO.","r":"Área solicitante, PMO","f":"FORM01"},{"t":"Criar a Pasta do Projeto","d":"Criar a pasta do projeto na biblioteca PMO-Projetos do SharePoint. Os PDFs e documentos do projeto ficam nela.","r":"PMO, GP","f":"","lk":"https://nordtechmaquinas.sharepoint.com/sites/PortalTecnologia/Documentos%20Compartilhados/Forms/AllItems.aspx?id=%2Fsites%2FPortalTecnologia%2FDocumentos%20Compartilhados%2FPMO%2DProjetos%2F01%2EProjetos&viewid=039abd9b%2D3b27%2D489f%2Db785%2Dea30496c7b96&viewpath=%2Fsites%2FProjetosJCE%2FDocumentos%20Compartilhados%2FForms%2FAllItems%2Easpx&share=cgo3PmX7TnPwSrcDOmaE7tQFEgUDm3YnaEXOseXRa0qaYkkFRg","lkt":"Abrir a pasta no SharePoint"},{"t":"Elaborar Business Case","d":"Justificativa formal do investimento, custos, benefícios e retorno esperado.","r":"GP, PMO, Sponsor","f":"FORM02"},{"t":"Registrar Stakeholders","d":"Identificação e análise das partes interessadas no projeto.","r":"GP, PMO","f":"FORM03"},{"t":"Definir Governança","d":"Organização interna do projeto e fluxo de decisão por nível.","r":"GP, PMO","f":"FORM04"},{"t":"Definir Papéis","d":"Criação da Matriz RACI com as responsabilidades de cada ator.","r":"GP, PMO","f":"FORM05"},{"t":"Obter Autorização","d":"Assinatura formal do Sponsor autorizando o início do projeto.","r":"Sponsor","f":""}],"forms":[{"c":"FORM01","n":"Solicitação de Projeto","d":"Entrada das demandas dos setores (equivalente ao TAP). Chega pelo formulário de solicitação e é analisada pelo PMO em Demandas; não é responsabilidade do GP.","w":"Recebido pelo PMO antes do início do projeto.","tipo":"Controle","at":"Específica","f":"","ext":1},{"c":"FORM02","n":"Business Case","d":"Justificativa financeira e estratégica do projeto.","w":"Após a solicitação ser aceita pelo PMO.","tipo":"Controle","at":"Específica","f":"form02-business-case.html"},{"c":"FORM03","n":"Registro de Stakeholders","d":"Partes interessadas, influência e interesse.","w":"Ao formalizar o projeto.","tipo":"Controle","at":"Contínua","f":"form03-registro-de-stakeholders.html"},{"c":"FORM04","n":"Governança do Projeto","d":"Organização interna e fluxo de decisão.","w":"Ao formalizar o projeto.","tipo":"Controle","at":"Específica","f":"form04-governanca-do-projeto.html"},{"c":"FORM05","n":"Matriz RACI","d":"Responsável, Aprovador, Consultado e Informado por atividade.","w":"Ao definir os papéis da equipe.","tipo":"Controle","at":"Específica","f":"form05-matriz-raci.html"}]},{"k":"pla","n":"Planejamento","sub":"Estruturação e baseline","entra":"Projeto autorizado","sai":"Plano do projeto aprovado (baseline)","desc":"Define o que será entregue, os requisitos, o custo, os riscos e como a comunicação vai funcionar.","acts":[{"t":"Levantar Escopo","d":"Delimitação do que está dentro e fora do projeto.","r":"GP, Equipe","f":"FORM06"},{"t":"Levantar Requisitos","d":"Requisitos funcionais, não funcionais e regras de negócio.","r":"GP, Área de negócio","f":"FORM07"},{"t":"Definir Cronograma","d":"Cronograma detalhado do projeto no Portal PMO, na aba Gestão.","r":"GP, Equipe","f":"","lk":"#/gestao","lkt":"Abrir a Gestão"},{"t":"Elaborar Orçamento","d":"Detalhamento do orçamento por categoria.","r":"GP, PMO","f":"FORM08"},{"t":"Identificar Riscos","d":"Probabilidade, impacto e plano de resposta.","r":"GP, Equipe","f":"FORM09"},{"t":"Planejar Comunicação","d":"Quem recebe o quê, quando e por qual canal.","r":"GP","f":"FORM10"},{"t":"Aprovar Baseline","d":"Aprovação do escopo, prazo e custo de referência.","r":"Sponsor, Comitê","f":""}],"forms":[{"c":"FORM06","n":"Levantamento de Escopo","d":"O que está dentro e fora do escopo.","w":"Início do planejamento.","tipo":"Controle","at":"Específica","f":"form06-levantamento-de-escopo.html"},{"c":"FORM07","n":"Levantamento de Requisitos","d":"Requisitos funcionais, não funcionais e regras de negócio.","w":"Depois do escopo.","tipo":"Controle","at":"Específica","f":"form07-levantamento-de-requisitos.html"},{"c":"FORM08","n":"Detalhamento do Orçamento","d":"Orçamento por categoria com gráficos.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Contínua","f":"form08-detalhamento-do-orcamento.html"},{"c":"FORM09","n":"Matriz de Riscos","d":"Riscos, probabilidade, impacto e resposta.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Contínua","f":"form09-matriz-de-riscos.html"},{"c":"FORM10","n":"Plano de Comunicação","d":"Público, frequência e canal de cada comunicação.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Específica","f":"form10-plano-de-comunicacao.html"}]},{"k":"exe","n":"Execução","sub":"Construção das entregas","entra":"Plano do projeto aprovado","sai":"Entregas concluídas","desc":"Construção das entregas. Toda mudança de escopo, prazo ou custo passa pela Gestão de Mudanças, o único registro que guarda histórico.","acts":[{"t":"Kick off","d":"Formalizar o Kick off do projeto: benefícios, entregas, premissas, restrições, riscos e o roadmap de implantação, aprovado pelo Sponsor.","r":"GP, PMO, Sponsor","f":"FORM11A"},{"t":"Executar Entregas","d":"Desenvolvimento dos pacotes de trabalho conforme o escopo.","r":"GP, Equipe","f":""},{"t":"Gerenciar Equipe","d":"Coordenação, motivação e resolução de conflitos.","r":"GP","f":""},{"t":"Gerenciar Mudanças","d":"Abertura e decisão das Change Requests no portal.","r":"GP, Sponsor","f":"FORM11"},{"t":"Garantir Qualidade","d":"Inspeção contínua e validação técnica das entregas.","r":"GP, Qualidade","f":""},{"t":"Gerenciar Fornecedores","d":"Acompanhamento de contratos e entregas de terceiros.","r":"GP","f":""},{"t":"Comunicar Progresso","d":"Atualização dos stakeholders sobre o andamento.","r":"GP","f":""}],"forms":[{"c":"FORM11A","n":"Kick off","d":"Benefícios, entregas, premissas, restrições, riscos, equipe e roadmap de implantação com mini cronograma.","w":"No início da execução, antes da primeira entrega.","tipo":"Controle","at":"Específica","f":"form11a-kick-off.html"},{"c":"FORM11","n":"Gestão de Mudanças","d":"Portal por projeto: Change Requests, painel de gestão e PDFs. Único com histórico salvo.","w":"Durante todo o projeto, a cada mudança.","tipo":"Controle","at":"Contínua","f":"form11-gestao-de-mudancas.html"}]},{"k":"hom","n":"Homologação e Testes","sub":"Testes, aceite e Go-Live","entra":"Entregas concluídas","sai":"Aceite do Go-Live","desc":"Testes, aceite do negócio, preparação da virada e implantação em produção.","acts":[{"t":"Realizar Testes","d":"Testes funcionais e de integração das entregas.","r":"Qualidade","f":"FORM12"},{"t":"Corrigir Não Conformidades","d":"Ajustes dos defeitos encontrados nos testes.","r":"Equipe, GP","f":""},{"t":"Obter Aceite dos Testes","d":"Aprovação formal das entregas pelo negócio.","r":"Cliente, Sponsor","f":"FORM13"},{"t":"Planejar Cutover e Rollback","d":"Roteiro da virada e plano de reversão.","r":"GP, TI","f":"FORM14 · FORM15"},{"t":"Autorizar Go-Live","d":"Autorização formal para implantar em produção.","r":"Sponsor, Comitê","f":"FORM16"},{"t":"Implantar e Estabilizar","d":"Deploy em produção e acompanhamento (Hypercare).","r":"TI, GP","f":""},{"t":"Obter Aceite de Implantação","d":"Validação pós-implantação e início da operação.","r":"Sponsor, Cliente","f":"FORM17"}],"forms":[{"c":"FORM12","n":"Relatório de Testes","d":"Resultados, casos aprovados/reprovados e defeitos.","w":"Ao fim da rodada de testes.","tipo":"Report","at":"Específica","f":"form12-relatorio-de-testes.html"},{"c":"FORM13","n":"Termo de Aceite dos Testes","d":"Aceite formal das entregas pelo negócio.","w":"Após os testes aprovados.","tipo":"Controle","at":"Específica","f":"form13-termo-de-aceite-dos-testes.html"},{"c":"FORM14","n":"Plano de Cutover","d":"Sequência e responsáveis pela virada.","w":"Antes da implantação.","tipo":"Controle","at":"Específica","f":"form14-plano-de-cutover.html"},{"c":"FORM15","n":"Plano de Rollback","d":"Passos para reverter em caso de falha.","w":"Antes da implantação.","tipo":"Controle","at":"Específica","f":"form15-plano-de-rollback.html"},{"c":"FORM16","n":"Termo de Aceite do Go Live","d":"Autorização para implantar em produção.","w":"Antes da virada.","tipo":"Controle","at":"Específica","f":"form16-termo-de-aceite-do-go-live.html"},{"c":"FORM17","n":"Termo de Aceite de Implantação","d":"Validação pós-implantação.","w":"Depois da virada.","tipo":"Controle","at":"Específica","f":"form17-termo-de-aceite-de-implantacao.html"}]},{"k":"enc","n":"Encerramento","sub":"Formalização e lições aprendidas","entra":"Aceite do Go-Live","sai":"Projeto encerrado e arquivado","desc":"Registro das lições, verificação do escopo entregue e arquivamento dos PDFs nas pastas do projeto no SharePoint.","acts":[{"t":"Ajustes Pós Go-Live","d":"Suporte imediato e estabilização da solução.","r":"Equipe, GP","f":""},{"t":"Encerrar Pagamentos e Contratos","d":"Finalização das pendências financeiras e com fornecedores.","r":"GP, PMO","f":""},{"t":"Passagem para Sustentação","d":"Treinamentos, documentos técnicos e acessos entregues à sustentação, com evidências.","r":"GP, Sustentação","f":"FORM18"},{"t":"Lições Aprendidas","d":"Registro dos aprendizados para os próximos projetos.","r":"GP","f":"FORM19"},{"t":"Termo de Encerramento","d":"Verificação da entrega do escopo e assinaturas.","r":"GP, Sponsor","f":"FORM20"},{"t":"Arquivar o Projeto","d":"Salvar os PDFs nas pastas do projeto no SharePoint e concluir o projeto no Portal PMO.","r":"GP","f":"","lk":"#/gestao","lkt":"Abrir a Gestão"}],"forms":[{"c":"FORM18","n":"Termo de Passagem para Sustentação","d":"Checklist da transição para a operação (treinamentos, documentação, acessos) com evidências e aceite da sustentação.","w":"Ao fim da operação assistida.","tipo":"Controle","at":"Específica","f":"form18-termo-de-passagem-para-sustentacao.html"},{"c":"FORM19","n":"Lições Aprendidas","d":"O que manter, o que ajustar e plano de ação.","w":"Após o Go-Live.","tipo":"Controle","at":"Específica","f":"form19-licoes-aprendidas.html"},{"c":"FORM20","n":"Termo de Encerramento do Projeto","d":"Confirma se todos os pontos do escopo foram entregues.","w":"Último documento do projeto.","tipo":"Controle","at":"Específica","f":"form20-termo-de-encerramento-do-projeto.html"}]}];
@@ -8889,14 +8921,15 @@ function guiaRapido(){
     <div class="toolbar"><input type="search" id="guiaBusca" placeholder="Buscar por código ou nome (ex.: FORM09, riscos)" aria-label="Buscar documentos" value="${esc(guiaBusca)}"></div>
     <div id="guiaQa">${guiaRapidoLista()}</div>`;
 }
-function guiaFormView(f, pr){
+function guiaFormView(f, pr, modo){
   const url = guiaUrl(f);
   if (pr) pVisao = "docs";
   return `
     <div class="gd-fbar">
-      <a class="btn" href="#/gestao/${esc(pr.ID)}">← Documentos do projeto</a>
+      <a class="btn" href="${perfil() === "assin" ? "#/assinaturas" : "#/gestao/" + esc(pr.ID)}">${perfil() === "assin" ? "← Termos para assinar" : "← Documentos do projeto"}</a>
       <div class="gd-ft"><span class="gd-code">${esc(f.c)}</span><div><b>${esc(f.n)}</b><small>${esc(f.etapa.n)} · ${esc(f.tipo)} · ${esc(f.at)}</small></div></div>
-      <a class="btn" href="${esc(url)}" target="_blank" rel="noopener" title="Abre o formulário sozinho, numa nova aba">Abrir em nova aba ${GUIA_EXT}</a>
+      <div class="gd-fba" id="gdFbarAcoes">${flxFbarAcoesHtml(f, pr, modo)}</div>
+      ${perfil() === "assin" ? "" : `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" title="Abre o formulário sozinho, numa nova aba">Abrir em nova aba ${GUIA_EXT}</a>`}
     </div>
     <iframe id="gdFrame" class="gd-frame" src="${esc(url)}" title="${esc(f.c)} · ${esc(f.n)}"></iframe>`;
 }
@@ -8907,14 +8940,16 @@ function renderGuia(sub, cod, projId, modo){
     if (!f || f.ext) { location.hash = "#/guia"; return; }
     const pr = projId ? achar(projId) : null;
     if (!pr) { location.hash = viewInicial(); return; }
+    if (perfil() === "assin") { const a = flxAssinDe(pr, f.c); if (!flxAssinavel(f.c) || !a || !a.partes || !a.partes.some(p => String(p.email || "").toLowerCase() === flxEmailEu())) { toast("Este documento não está na sua lista de termos para assinar."); location.hash = "#/assinaturas"; return; } }
+    if (modo === "editar" && !(podeEditar() && fluxoAtivo(pr))) { location.hash = "#/guia/form/" + f.c + "/" + pr.ID; return; }
     if (fluxoAtivo(pr) && modo !== "modelo") {
       const st = flxEstadoDoc(pr, f);
       if (st.k === "bloq") { toast(st.motivo); pVisao = "docs"; location.hash = "#/gestao/" + pr.ID; return; }
     }
-    const chave = f.c + "|" + pr.ID + (modo === "modelo" ? "|m" : "");
+    const chave = f.c + "|" + pr.ID + (modo === "modelo" ? "|m" : modo === "editar" ? "|e" : "");
     const fr = $("gdFrame");
     if (fr && fr.dataset.cod === chave) return;
-    v.innerHTML = guiaFormView(f, pr);
+    v.innerHTML = guiaFormView(f, pr, modo);
     $("gdFrame").dataset.cod = chave;
     return;
   }
@@ -9444,7 +9479,7 @@ function flxDocHtml(r, f){
   else if (f.ext) acoes = flxSolicBtn(r, true);
   else if (st.k === "bloq") acoes = `<a class="btn sm" href="#/guia/form/${f.c}/${esc(r.ID)}/modelo" title="Ver o modelo em branco, sem poder preencher">Ver modelo</a> <span class="note" style="margin:0">${esc(st.motivo)}</span>`;
   else if (flxBridged(f.c)) {
-    acoes = `<a class="btn sm primary" href="${url}">${st.k === "ok" ? "Ver / editar" : st.k === "and" ? "Continuar" : "Preencher"}</a>`;
+    acoes = `<a class="btn sm primary" href="${url}">${st.k === "ok" ? "Ver documento" : st.k === "and" ? "Continuar" : "Preencher"}</a>`;
   } else {
     acoes = `<a class="btn sm" href="${url}">${st.k === "pmo" || !edit ? "Consultar" : "Abrir formulário"}</a>`;
     if (edit && st.k !== "pmo" && st.k !== "ok" && st.k !== "na") acoes += spLigado() ? ` <button type="button" class="btn sm primary" data-pa-abrir="evid:${f.c}" title="Escolha o PDF no SharePoint">Anexar PDF final</button>` : ` <label class="btn sm primary flx-file">Anexar PDF final<input type="file" accept="application/pdf,.pdf" data-flx-evid="${f.c}" hidden></label>`;
@@ -9456,6 +9491,7 @@ function flxDocHtml(r, f){
   const evid = card ? card.anexos.filter(a => a.flx === f.c) : [];
   const info = [];
   if (d && d.ok && d.em) info.push(`Concluído em ${dataBR(d.em.slice(0, 10))}${d.por ? " por " + esc(d.por) : ""}`);
+  if (d && d.ok && flxAssinavel(f.c) && fluxoAtivo(r)) info.push(esc(flxAssinInfo(d.assin)));
   if (d && d.na) info.push("Justificativa: " + esc(d.just || "—"));
   if (evid.length) info.push(evid.map(a => anexoNomeHtml(a)).join(" · "));
   if (card) info.push(`Card <a href="#/gestao/${esc(r.ID)}/${esc(card.id)}" data-flx="abrir-card" data-tid="${esc(card.id)}">${esc(card.numero)}</a>`);
@@ -9884,6 +9920,7 @@ document.addEventListener("click", async e => {
   }
   flxSemSp = null; if (!c) return;
   flxPdfDest = {pid: x.pid, cod: x.cod, estado: x.estado, nome: x.nome, local: true};
+  flxAssinPrep(c.fr);
   flxEnviar(c.fr, {t: "gerarpdf", local: true, nome: x.nome, libs: {h2c: $("flxLibH2c").textContent, jspdf: $("flxLibJspdf").textContent}});
 });
 document.addEventListener("click", async e => {
@@ -9904,6 +9941,7 @@ document.addEventListener("click", async e => {
 async function flxPdfRecebido(c, r, cod, m){
   const d = flxPdfDest; flxPdfDest = null;
   if (!d || d.pid !== r.ID || d.cod !== cod) { flxEnviar(c.fr, {t: "pdferro", msg: "A solicitação de salvamento expirou. Tente novamente."}); return; }
+  if (d.final) { await flxAssinFinalReceber(c, r, cod, d, m); return; }
   const estado = m.estado || d.estado, nome = spNomeArquivo(m.nome || d.nome);
   const blob = new Blob([m.buf], {type: "application/pdf"});
   let arq;
@@ -9931,6 +9969,7 @@ async function flxPdfRecebido(c, r, cod, m){
   const res = flxConcluir(r, cod, estado, arq);
   flxUltima = {pid: r.ID, cod, an: res.an, novos: res.novos};
   flxRef = null; pVisao = "docs";
+  flxAssinPosConcluir(r, cod, d.local ? "" : d.dest).catch(e => toast("Documento salvo, mas o pedido de assinatura falhou: " + (e.message || e)));
   flxEnviar(c.fr, {t: "pdfok", msg: d.local ? "PDF gerado e guardado no projeto." : "PDF salvo na pasta do projeto no SharePoint."});
   setTimeout(() => { if (location.hash === "#/gestao/" + r.ID) route(); else location.hash = "#/gestao/" + r.ID; }, 700);
 }
@@ -10079,6 +10118,7 @@ document.addEventListener("click", async e => {
     const r = achar(flxPa.pid), c = flxFrame(); if (!r || !c) return;
     flxPa.dest = flxPaRel(); flxPa.cod = flxPa.ctx.split(":")[1];
     flxPdfDest = flxPa; flxPa = null; flxFechar();
+    flxAssinPrep(c.fr);
     flxEnviar(c.fr, {t: "gerarpdf", nome: flxPdfDest.nome, libs: {h2c: $("flxLibH2c").textContent, jspdf: $("flxLibJspdf").textContent}});
     return;
   }
@@ -10226,7 +10266,7 @@ function flxPid(){
   const h = location.hash.replace(/^#\/?/, "").split("/");
   return h[0] === "gestao" ? (h[1] || "") : (h[0] === "guia" && h[1] === "form") ? (h[3] || "") : "";
 }
-function flxFrame(){ const fr = $("gdFrame"); if (!fr || !fr.dataset.cod) return null; const [cod, pid, m] = fr.dataset.cod.split("|"); return pid ? {fr, cod, pid, modelo: m === "m"} : null; }
+function flxFrame(){ const fr = $("gdFrame"); if (!fr || !fr.dataset.cod) return null; const [cod, pid, m] = fr.dataset.cod.split("|"); return pid ? {fr, cod, pid, modelo: m === "m", editar: m === "e"} : null; }
 function flxCadBase(){
   const nomes = new Set();
   cadastros.gerentes.forEach(g => nomes.add(g.nome)); cadastros.solicitantes.forEach(x => nomes.add(x.nome));
@@ -10238,15 +10278,17 @@ function flxCadBase(){
     departamentos: cadastros.departamentos.map(d => d.nome), pessoas: [...nomes].filter(Boolean).sort((a, b) => a.localeCompare(b, "pt-BR")), emails};
 }
 /* Por que o formulário abre só para leitura (e se mudou depois, ex.: o SharePoint conectou) */
-function flxRoEstado(cod){
+function flxRoEstado(cod, c, r){
   if (!podeEditar()) return {ro: true, motivo: (perfil() === "admin" || perfil() === "gp") ? "Sem conexão com o SharePoint: entre com a conta Microsoft (indicador no topo) para editar." : "O seu perfil só consulta os documentos; quem edita é o gerente de projeto ou o PMO."};
   if (FLX_SO_PMO.includes(cod) && perfil() !== "admin") return {ro: true, motivo: "Documento preenchido somente pelo PMO."};
+  const dd = r && flxDoc(r, cod);
+  if (dd && dd.ok && !(c && c.editar)) return {ro: true, motivo: "Documento concluído, aberto só para leitura. Para alterar, use o botão Editar documento."};
   return {ro: false, motivo: ""};
 }
 setInterval(() => {
   const c = flxFrame(); if (!c || c.modelo || !c.fr.contentWindow) return;
   const r = achar(c.pid); if (!r || !fluxoAtivo(r)) return;
-  const e = flxRoEstado(c.cod), antes = c.fr.dataset.ro;
+  const e = flxRoEstado(c.cod, c, r), antes = c.fr.dataset.ro;
   if (antes === undefined || antes === (e.ro ? "1" : "0")) return;
   c.fr.dataset.ro = e.ro ? "1" : "0";
   flxEnviar(c.fr, {t: "ro", ro: e.ro, motivo: e.motivo});
@@ -10265,9 +10307,12 @@ window.addEventListener("message", e => {
   if (m.t === "ready") {
     const d = flxDoc(r, cod);
     const chave = r.ID + "|" + cod, pend = flxPend[chave];
-    const roE = flxRoEstado(cod); c.fr.dataset.ro = roE.ro ? "1" : "0";
+    const roE = flxRoEstado(cod, c, r); c.fr.dataset.ro = roE.ro ? "1" : "0";
     delete flxPend[chave];
     const estado = d && (d.rascunho || d.dados) ? (d.rascunho && !d.ok ? d.rascunho : d.dados) : null;
+    flxEnviar(c.fr, {t: "assin", assin: d && d.assin ? d.assin : null});
+    setTimeout(flxFbarRefresh, 0);
+    if (/\/assinar$/.test(location.hash)) setTimeout(() => { if (flxAssinMinha(flxAssinDe(r, cod))) flxAssinIniciar(r, cod); }, 700);
     flxEnviar(c.fr, {t: "init", sp: spLigado(), cad: flxCadBase(), proj: {id: r.ID, nome: r["Título"]}, estado, patch: pend || (estado ? (cod === "FORM06" && r.fluxo.solic ? flxDeSolic(r.fluxo.solic.campos) : null) : flxPrefillInicial(cod, r)), ro: roE.ro, roMotivo: roE.motivo});
   } else if (m.t === "buscar") {
     flxBuscarIr(r, cod, m.estado);
@@ -10275,16 +10320,36 @@ window.addEventListener("message", e => {
     if (!podeEditar()) return;
     const d = flxDoc(r, cod) || {};
     r.fluxo.docs[cod] = Object.assign(d, {ok: false, dados: m.estado, em: new Date().toISOString(), por: autor});
+    if (d.assin && eaHash(JSON.stringify(m.estado)) !== d.assin.ver) delete d.assin;
     salvar();
     toast("Rascunho salvo no portal.");
   } else if (m.t === "pdfpasta") {
     if (!podeEditar()) return;
-    (async () => {
+    const sigs = (m.sig || []).filter(x => x && x.nome);
+    const seguir = async () => {
       if (!spLigado() && spFonte()) { flxModal(`<p class="note">Reconectando ao SharePoint…</p>`); try { await spConectar(); } catch (e) {} flxFechar(); }
       if (spLigado()) { flxPaAbrir("salvar:" + cod, r.ID, m.estado, m.nome); return; }
       flxSemSp = {pid: r.ID, cod, estado: m.estado, nome: m.nome};
       flxModal(`<h3>SharePoint desconectado</h3><p class="note">O portal não está conectado ao SharePoint agora${spSt.msg ? " (" + esc(spSt.msg) + ")" : ""}, por isso não dá para escolher a pasta de lá. Reconecte para salvar na pasta do projeto, ou salve o PDF no seu computador.</p><div class="flx-acts"><button type="button" class="btn" data-sem-sp="cancelar">Cancelar</button><button type="button" class="btn" data-sem-sp="local">Salvar no computador</button><button type="button" class="btn primary" data-sem-sp="entrar">Entrar com Microsoft</button></div>`);
-    })();
+    };
+    if (flxAssinavel(cod) && m.assinar) {
+      if (!sigs.length) { toast("Preencha os responsáveis que aprovam antes de enviar para assinatura."); return; }
+      flxAssinPend = {pid: r.ID, cod, modo: "enviar", sig: sigs};
+      flxAssinModal(r, cod, sigs, "pdfpasta", seguir);
+    } else {
+      flxAssinPend = flxAssinavel(cod) ? {pid: r.ID, cod, modo: "sem", sig: sigs} : null;
+      seguir();
+    }
+  } else if (m.t === "sig") {
+    if (!flxAssinAcaoSig || flxAssinAcaoSig.pid !== r.ID || flxAssinAcaoSig.cod !== cod) return;
+    flxAssinAcaoSig = null;
+    const sig = (m.sig || []).filter(x => x && x.nome);
+    if (!sig.length) { toast("Este documento não tem responsáveis na área de assinaturas. Edite o documento e preencha quem aprova."); return; }
+    const dd = flxDoc(r, cod);
+    flxAssinModal(r, cod, sig, "viewer", async () => {
+      const a = flxAssinCriar(r, cod, sig, "enviar", (dd && dd.assin && dd.assin.pasta) || r.pastaSp || "");
+      if (a) { const res = await flxAssinNotificar(r, cod, a.partes); flxAssinResultadoToast(res, a.partes.length); route(); }
+    });
   } else if (m.t === "pdfgerar") {
     if (!podeEditar()) return;
     flxPdfDest = {pid: r.ID, cod, estado: m.estado, nome: m.nome, local: true};
@@ -12493,13 +12558,14 @@ function projEquipe(r){
 function projAcesso(r){
   if (!r) return false;
   const p = perfil();
-  if (p === "resp") return usuarioIncluso(r);
+  if (p === "assin") return flxEhAssinanteDe(r, String((sessao && sessao.email) || "").toLowerCase());
+  if (p === "resp") return usuarioIncluso(r) || flxEhAssinanteDe(r, String((sessao && sessao.email) || "").toLowerCase());
   if (p === "admin" || p === "viewer" || !(r.membros || []).length) return true; /* visualizador: vê todos os projetos, só leitura */
   const eu = String((sessao && sessao.email) || "").toLowerCase();
   if (!eu) return false;
   if (projEquipe(r).has(eu)) return true;
   if (p === "gp" && [...separaNomes(r["Responsável TI"]), ...separaNomes(r["Analista Funcional"])].some(n => semAcento(n) === semAcento(sessao.nome))) return true;
-  return r.tarefas.some(t => String(t.responsavel || "").toLowerCase() === eu || (t.apoio || []).map(x => x.toLowerCase()).includes(eu));
+  return r.tarefas.some(t => String(t.responsavel || "").toLowerCase() === eu || (t.apoio || []).map(x => x.toLowerCase()).includes(eu)) || flxEhAssinanteDe(r, eu);
 }
 const projPodeEquipe = r => perfil() === "admin" || (perfil() === "gp" && projAcesso(r));
 const pessoaPorEmail = em => cadastros.solicitantes.find(x => (x.email || "").toLowerCase() === em) || cadastros.gerentes.find(x => (x.email || "").toLowerCase() === em);
@@ -13827,6 +13893,287 @@ async function fcpEnviarGp(pergunta, btn){
     if (!resp.ok) throw new Error("o Outlook recusou o envio (" + resp.status + ")");
     concluir(`Pronto: enviei sua pergunta para ${gps.map(x => x.nome).join(", ")} pelo seu Outlook.`);
   } catch (e) { if (btn) { btn.disabled = false; btn.textContent = "Enviar ao gerente do projeto"; } concluir("Não foi enviado: " + (e.message || e)); }
+}
+
+/* ================= ASSINATURA ELETRÔNICA DE TERMOS =================
+   Documentos assináveis: Escopo, Requisitos e os Termos. Quem assina recebe e-mail, entra no portal pelo acesso
+   "Assinatura de termos" (conta Microsoft = e-mail do signatário), lê o documento, pede um código que chega ao próprio e-mail
+   e o digita no portal. O PDF final (com carimbos) é salvo na pasta do projeto quando o último assina. */
+const FLX_ASSINAVEIS = ["FORM06", "FORM07", "FORM13", "FORM16", "FORM18", "FORM20"];
+const flxAssinavel = c => FLX_ASSINAVEIS.includes(c);
+let flxAssinPend = null, flxAssinSig = null, flxAssinCb = null, flxAssinAcaoSig = null, flxCodigoAtual = null;
+const flxAssinDe = (r, cod) => { const d = flxDoc(r, cod); return d && d.assin ? d.assin : null; };
+const flxAssinConta = a => { const t = a && a.partes ? a.partes.length : 0; return {t, f: t ? a.partes.filter(p => p.em).length : 0}; };
+const flxEmailEu = () => String((sessao && sessao.email) || "").trim().toLowerCase();
+const flxAssinMinha = a => (a && a.estado === "pendente") ? a.partes.find(p => String(p.email || "").toLowerCase() === flxEmailEu() && !p.em) : null;
+function flxAssinItens(email){
+  const out = [];
+  rows.forEach(r => {
+    if (!fluxoAtivo(r)) return;
+    FLX_ASSINAVEIS.forEach(cod => {
+      const a = flxAssinDe(r, cod); if (!a || a.estado === "sem" || !a.partes) return;
+      const p = a.partes.find(x => String(x.email || "").toLowerCase() === email); if (p) out.push({r, cod, a, p});
+    });
+  });
+  return out;
+}
+const flxEmailsAssinantes = () => [...new Set(rows.flatMap(r => !fluxoAtivo(r) ? [] : FLX_ASSINAVEIS.flatMap(c => { const a = flxAssinDe(r, c); return a && a.partes ? a.partes.map(p => String(p.email || "").toLowerCase()) : []; })).filter(Boolean))];
+const flxEhAssinanteDe = (r, email) => !!email && fluxoAtivo(r) && FLX_ASSINAVEIS.some(c => { const a = flxAssinDe(r, c); return a && a.partes && a.partes.some(p => String(p.email || "").toLowerCase() === email); });
+function flxAssinInfo(a){
+  if (!a || a.estado === "sem") return "Sem assinatura eletrônica";
+  const {t, f} = flxAssinConta(a);
+  return a.estado === "completa" ? `Assinado por todos (${t})` : `Aguardando assinatura (${f}/${t})`;
+}
+async function flxSha(txt){
+  try { if (window.crypto && crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } } catch (e) {}
+  return eaHash(txt) + eaHash(txt.split("").reverse().join(""));
+}
+const flxLinkAssinar = (r, cod) => location.href.split("#")[0] + "#/guia/form/" + cod + "/" + r.ID + "/assinar";
+/* e-mail pelo Outlook de quem está usando o portal */
+async function flxMailGraph(para, assunto, texto){
+  let tk;
+  try { tk = await comTokenEnvio(); }
+  catch (e) {
+    if (e && (e.name === "InteractionRequiredAuthError" || /interaction|consent/i.test(e.message || ""))) {
+      if (confirm("Falta autorizar o envio de e-mail pela sua conta Microsoft. Autorizar agora? (a página vai para o login da Microsoft e volta)"))
+        spMsal().then(app => app.acquireTokenRedirect({scopes: ["Mail.Send"], account: spConta(app)})).catch(er => toast("Não foi possível abrir a autorização: " + (er.message || er)));
+      throw new Error("falta autorizar o envio de e-mail");
+    }
+    throw new Error("não consegui permissão para enviar e-mail: " + (e && e.message || e));
+  }
+  const resp = await fetch(GRAPH + "/me/sendMail", {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": "application/json"},
+    body: JSON.stringify({message: {subject: assunto, body: {contentType: "HTML", content: corpoHtml(texto + ASSINATURA)}, toRecipients: para.map(p => ({emailAddress: {address: p.email, name: p.nome || p.email}}))}, saveToSentItems: true})});
+  if (!resp.ok) { const j = await resp.json().catch(() => null); throw new Error(`o Outlook recusou o envio (${resp.status})${j && j.error && j.error.message ? ": " + j.error.message : ""}`); }
+}
+async function flxAssinNotificar(r, cod, partes){
+  const f = guiaForm(cod), link = flxLinkAssinar(r, cod);
+  const texto = p => `Olá, ${p.nome}.\n\n${autor || "O gerente do projeto"} pediu a sua assinatura eletrônica no documento "${f ? f.n : cod}" (${cod}) do projeto "${r["Título"]}" (#${r.ID}), como ${p.papel || "responsável"}.\n\nPara assinar:\n1. Abra o link abaixo e entre no Portal PMO pelo acesso "Assinatura de termos", com a conta Microsoft do e-mail ${p.email}.\n2. Leia o documento e clique em "Assinar documento".\n3. O portal envia um código de verificação para este e-mail. Digite o código no portal para concluir a assinatura.\n\n${link}`;
+  const assunto = `Assinatura solicitada: ${f ? f.n : cod} · ${r["Título"]}`;
+  if (!spLigado() || !sessao || comContaDiferente()) {
+    const enc = t => encodeURIComponent(String(t).replace(/\n/g, "\r\n"));
+    const a = document.createElement("a"); a.href = `mailto:${partes.map(p => p.email).join(";")}?subject=${enc(assunto)}&body=${enc(texto({nome: "responsável", papel: "responsável", email: partes.map(p => p.email).join(", ")}))}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    return {enviados: 0, falhas: [], mailto: true};
+  }
+  const falhas = []; let enviados = 0;
+  for (const p of partes) { try { await flxMailGraph([{email: p.email, nome: p.nome}], assunto, texto(p)); enviados++; } catch (e) { falhas.push(p.nome + ": " + (e.message || e)); } }
+  return {enviados, falhas, mailto: false};
+}
+function flxAssinResultadoToast(res, n){
+  if (res.mailto) toast("Abri o e-mail com os destinatários. Confira e envie pelo seu programa de e-mail.");
+  else if (res.falhas.length) toast(`${res.enviados} e-mail(s) enviado(s); ${res.falhas.length} com erro: ${res.falhas[0]}`);
+  else toast(`Solicitação enviada por e-mail para ${res.enviados} pessoa(s).`);
+}
+function flxAssinCriar(r, cod, sig, modo, pasta){
+  const d = flxDoc(r, cod); if (!d) return null;
+  d.assin = {estado: modo === "enviar" ? "pendente" : "sem", ver: eaHash(JSON.stringify(d.dados || {})), pasta: pasta || (d.assin && d.assin.pasta) || r.pastaSp || "",
+    criadoEm: new Date().toISOString(), criadoPor: autor, sig: sig.map(s => ({nome: s.nome, papel: s.papel, email: String(s.email || "").toLowerCase()})),
+    partes: modo === "enviar" ? sig.map(s => ({nome: s.nome, papel: s.papel, email: String(s.email || "").toLowerCase(), em: null})) : []};
+  if (modo === "enviar") registrar(r, `Documento ${cod} enviado para assinatura eletrônica de ${sig.map(s => s.nome).join(", ")}`);
+  salvar();
+  return d.assin;
+}
+/* janela: e-mail de cada signatário */
+function flxAssinModal(r, cod, sig, origem, cb){
+  const f = guiaForm(cod), em = flxCadBase().emails, ch = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const ant = flxAssinDe(r, cod);
+  sig.forEach(s => { if (!s.email) s.email = (ant && ant.sig && (ant.sig.find(x => ch(x.nome) === ch(s.nome)) || {}).email) || em[ch(s.nome)] || ""; });
+  flxAssinSig = sig; flxAssinCb = cb;
+  flxModal(`<h3>Enviar para assinatura</h3>
+    <p class="note" style="margin:0 0 10px">${esc(f ? f.n : cod)} · confirme o e-mail de quem vai assinar. Cada pessoa recebe um link, entra no portal pelo acesso <b>Assinatura de termos</b> e valida a assinatura com um código enviado ao próprio e-mail.</p>
+    <div class="flx-sgs">${sig.map((s, i) => `<label class="flx-sg"><span><b>${esc(s.nome)}</b><small>${esc(s.papel || "")}</small></span><input type="email" data-as-email="${i}" value="${esc(s.email)}" placeholder="e-mail de ${esc(s.nome)}"></label>`).join("")}</div>
+    <div class="flx-acts"><button class="btn" data-as="cancelar">Cancelar</button><button class="btn primary" data-as="confirmar">Enviar para assinatura</button></div>`);
+}
+/* barra do documento (visualização): editar, enviar para assinatura, assinar */
+function flxFbarAcoesHtml(f, pr, modo){
+  const cod = f.c;
+  if (!fluxoAtivo(pr) || modo === "modelo" || f.ext) return "";
+  const d = flxDoc(pr, cod); if (!d || !d.ok) return "";
+  const edit = podeEditar() && !(FLX_SO_PMO.includes(cod) && perfil() !== "admin");
+  const a = d.assin, sg = flxAssinavel(cod);
+  let h = "";
+  if (sg) {
+    const cls = !a || a.estado === "sem" ? "disp" : a.estado === "pendente" ? "and" : "ok";
+    h += `<span class="flx-badge ${cls}">${esc(flxAssinInfo(a))}</span>`;
+  }
+  if (modo === "editar") h += `<span class="note" style="margin:0">Modo de edição: ao concluir, o documento é salvo de novo.</span>`;
+  else {
+    if (edit) h += `<button type="button" class="btn primary" data-as="editar">Editar documento</button>`;
+    if (sg && edit && (!a || a.estado === "sem")) h += `<button type="button" class="btn" data-as="enviar">Enviar para assinatura</button>`;
+    if (sg && flxAssinMinha(a)) h += `<button type="button" class="btn primary" data-as="assinar">Assinar documento</button>`;
+    if (sg && edit && a && a.estado === "pendente") h += `<button type="button" class="btn" data-as="lembrar" title="Envia o pedido de novo para quem ainda não assinou">Reenviar pedido</button>`;
+    if (sg && a && a.estado === "completa") {
+      if (a.pdfFinal && a.pdfFinal.url) h += `<a class="btn" href="${esc(a.pdfFinal.url)}" target="_blank" rel="noopener">Abrir PDF assinado</a>`;
+      else if (edit) h += `<button type="button" class="btn primary" data-as="pdf">${a.pdfFinal ? "Gerar o PDF assinado de novo" : "Gerar PDF assinado e salvar na pasta"}</button>`;
+    }
+  }
+  return h;
+}
+function flxFbarRefresh(){
+  const el = $("gdFbarAcoes"), c = flxFrame(); if (!el || !c) return;
+  const pr = achar(c.pid), f = guiaForm(c.cod); if (pr && f) el.innerHTML = flxFbarAcoesHtml(f, pr, c.modelo ? "modelo" : c.editar ? "editar" : "");
+}
+function flxAssinPrep(fr){
+  const d = flxPdfDest; let assin = null;
+  if (d && d.final) assin = {estado: "completa", partes: d.partes, ver: d.ver};
+  else if (d && flxAssinavel(d.cod)) assin = {estado: "sem", partes: [], ver: ""};
+  flxEnviar(fr, {t: "assin", assin});
+}
+/* depois de concluir e salvar o PDF: registra o pedido (ou o "sem assinatura") e avisa os signatários */
+async function flxAssinPosConcluir(r, cod, dest){
+  const p = flxAssinPend; flxAssinPend = null;
+  if (!p || p.pid !== r.ID || p.cod !== cod) return;
+  const a = flxAssinCriar(r, cod, p.sig, p.modo, dest);
+  if (a && p.modo === "enviar") { const res = await flxAssinNotificar(r, cod, a.partes); flxAssinResultadoToast(res, a.partes.length); }
+}
+/* assinar: confirmação + código por e-mail */
+function flxAssinIniciar(r, cod){
+  const f = guiaForm(cod), d = flxDoc(r, cod), a = d && d.assin, p = flxAssinMinha(a);
+  if (!p) { toast("Você não tem assinatura pendente neste documento."); return; }
+  if (eaHash(JSON.stringify(d.dados || {})) !== a.ver) { toast("O documento foi alterado depois do pedido de assinatura. Peça um novo envio ao gerente do projeto."); return; }
+  if (!spLigado()) { toast("Entre com a sua conta Microsoft (indicador no topo) para receber o código por e-mail."); return; }
+  if (comContaDiferente()) { toast(`A conta Microsoft conectada é ${spSt.conta}, diferente do seu e-mail. Entre com a sua conta.`); return; }
+  flxModal(`<h3>Assinar documento</h3>
+    <p class="note" style="margin:0 0 8px"><b>${esc(f ? f.n : cod)}</b><br>${esc(r["Título"])} (#${esc(r.ID)}) · você assina como <b>${esc(p.papel || "responsável")}</b></p>
+    <p class="note" style="margin:0 0 10px">Para confirmar que é você, o portal envia um código de 6 dígitos para <b>${esc(p.email)}</b>. Digite o código na próxima tela para concluir.</p>
+    <label class="flx-ckl"><input type="checkbox" data-as-li> Li o documento e concordo com o seu conteúdo</label>
+    <div class="flx-acts"><button class="btn" data-as="cancelar-ass">Cancelar</button><button class="btn primary" data-as="codigo" disabled>Enviar código por e-mail</button></div>`);
+}
+async function flxAssinCodigo(){
+  const c = flxFrame(); const pid = c ? c.pid : flxPid(), cod = c ? c.cod : "", r = achar(pid); if (!r) return;
+  const d = flxDoc(r, cod), a = d && d.assin, p = flxAssinMinha(a); if (!p) return;
+  const n = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+  const bt = document.querySelector('[data-as="codigo"],[data-as="reenviar"]'); if (bt) { bt.disabled = true; bt.textContent = "Enviando…"; }
+  try {
+    await flxMailGraph([{email: p.email, nome: p.nome}], `Código para assinar: ${(guiaForm(cod) || {}).n || cod}`,
+      `Olá, ${p.nome}.\n\nSeu código de verificação para assinar o documento "${(guiaForm(cod) || {}).n || cod}" do projeto "${r["Título"]}" é:\n\n${n}\n\nO código vale por 10 minutos. Se não foi você que pediu, ignore este e-mail e não repasse o código.`);
+  } catch (e) { flxModal(`<h3>Não consegui enviar o código</h3><p class="note">${esc(e.message || e)}</p><div class="flx-acts"><button class="btn primary" data-as="cancelar-ass">Fechar</button></div>`); return; }
+  flxCodigoAtual = {pid, cod, email: p.email, hash: await flxSha(n + "|" + p.email + "|" + a.ver), exp: Date.now() + 10 * 60e3, tent: 0, envio: Date.now()};
+  flxModal(`<h3>Digite o código</h3>
+    <p class="note" style="margin:0 0 10px">Enviei um código de 6 dígitos para <b>${esc(p.email)}</b>. Ele vale por 10 minutos.</p>
+    <input type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-as-codigo placeholder="000000" style="font-size:22px;letter-spacing:8px;text-align:center;width:100%;padding:10px">
+    <p class="lg-erro" data-as-erro style="min-height:18px;margin:8px 0 0"></p>
+    <div class="flx-acts"><button class="btn" data-as="cancelar-ass">Cancelar</button><button class="btn" data-as="reenviar">Reenviar código</button><button class="btn primary" data-as="validar">Validar e assinar</button></div>`);
+  setTimeout(() => { const i = document.querySelector("[data-as-codigo]"); if (i) i.focus(); }, 60);
+}
+async function flxAssinValidar(){
+  const cc = flxCodigoAtual, erro = t => { const e = document.querySelector("[data-as-erro]"); if (e) e.textContent = t; };
+  if (!cc) return erro("Peça um novo código.");
+  const r = achar(cc.pid); if (!r) return;
+  const inp = document.querySelector("[data-as-codigo]"), v = String(inp ? inp.value : "").replace(/\D/g, "");
+  if (v.length !== 6) return erro("Digite os 6 dígitos do código.");
+  if (Date.now() > cc.exp) { flxCodigoAtual = null; return erro("O código expirou. Clique em Reenviar código."); }
+  if (cc.tent >= 5) { flxCodigoAtual = null; return erro("Muitas tentativas. Clique em Reenviar código."); }
+  const d = flxDoc(r, cc.cod), a = d && d.assin, p = flxAssinMinha(a);
+  if (!p) { flxFechar(); return; }
+  cc.tent++;
+  if (await flxSha(v + "|" + cc.email + "|" + a.ver) !== cc.hash) return erro(`Código incorreto. Restam ${5 - cc.tent} tentativa(s).`);
+  flxCodigoAtual = null;
+  const agora = new Date().toISOString();
+  p.em = agora; p.por = sessao.nome || cc.email; p.ver = a.ver; p.metodo = "codigo-email";
+  p.protocolo = "ASS-" + (await flxSha(cc.email + "|" + agora + "|" + a.ver)).slice(0, 10).toUpperCase();
+  registrar(r, `Documento ${cc.cod} assinado eletronicamente por ${p.nome} (${p.protocolo})`);
+  const todos = a.partes.every(x => x.em);
+  if (todos) { a.estado = "completa"; a.completaEm = agora; }
+  salvar();
+  flxFechar();
+  toast(todos ? "Assinatura registrada. Todos assinaram: gerando o PDF assinado…" : `Assinatura registrada (${p.protocolo}).`);
+  flxFbarRefresh();
+  if (todos) flxAssinGerarFinal(r, cc.cod);
+  if ($("v-assinaturas") && $("v-assinaturas").classList.contains("active")) renderAssinaturas();
+}
+/* PDF final: carimbos de assinatura, sem marca d'água, salvo na pasta do projeto */
+function flxAssinGerarFinal(r, cod){
+  const c = flxFrame(), a = flxAssinDe(r, cod), d = flxDoc(r, cod);
+  if (!c || c.cod !== cod || c.pid !== r.ID || !a || !d) { if (a) { a.pdfFinalPend = true; salvar(); } toast("Todos assinaram. Abra o documento e use \"Gerar PDF assinado\"."); return; }
+  const base = String((d.pdf && d.pdf.nome) || (cod + ".pdf")).replace(/\.pdf$/i, "");
+  const local = !(spLigado() && a.pasta);
+  flxPdfDest = {pid: r.ID, cod, estado: d.dados, nome: base + "_assinado.pdf", dest: a.pasta, final: true, local, partes: a.partes, ver: a.ver};
+  flxAssinPrep(c.fr);
+  flxEnviar(c.fr, {t: "gerarpdf", local, nome: flxPdfDest.nome, libs: {h2c: $("flxLibH2c").textContent, jspdf: $("flxLibJspdf").textContent}});
+}
+async function flxAssinFinalReceber(c, r, cod, d, m){
+  const a = flxAssinDe(r, cod); if (!a) return;
+  const nome = spNomeArquivo(d.nome), blob = new Blob([m.buf], {type: "application/pdf"});
+  try {
+    let arq;
+    if (!d.local) {
+      if (!spSt.siteId) spSt.siteId = (await gx("GET", `/sites/${SP.host}:${SP.sitePath}?$select=id`)).id;
+      const pasta = d.dest.split("/").map(encodeURIComponent).join("/");
+      const j = await gx("PUT", `/sites/${spSt.siteId}/drive/root:/${pasta}/${encodeURIComponent(nome)}:/content?@microsoft.graph.conflictBehavior=rename`, blob, {bruto: true, headers: {"Content-Type": "application/pdf"}});
+      arq = {id: uid(), nome: j.name || nome, tam: j.size || blob.size, tipo: "application/pdf", url: j.webUrl || "", itemId: j.id, doPrj: true};
+      flxAnexarNoCard(r, cod, arq, "Assinado – ");
+    } else {
+      const u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      arq = {nome, tam: blob.size, url: "", local: true};
+    }
+    a.pdfFinal = {nome: arq.nome, url: arq.url || "", itemId: arq.itemId || "", em: new Date().toISOString(), local: !!arq.local}; delete a.pdfFinalPend;
+    registrar(r, `PDF assinado do documento ${cod} ${arq.local ? "gerado (baixado no computador)" : "salvo na pasta do projeto"}: ${arq.nome}`);
+    salvar();
+    flxEnviar(c.fr, {t: "pdfok", msg: arq.local ? "PDF assinado gerado e baixado no seu computador." : "PDF assinado salvo na pasta do projeto no SharePoint."});
+  } catch (e) {
+    a.pdfFinalPend = true; salvar();
+    flxEnviar(c.fr, {t: "fechar"});
+    toast("Todos assinaram, mas não consegui salvar o PDF na pasta: " + (e.message || e) + ". O gerente pode gerar o PDF pelo botão do documento.");
+  }
+  flxFbarRefresh();
+}
+/* eventos */
+document.addEventListener("change", e => {
+  const li = e.target.closest("[data-as-li]"); if (!li) return;
+  const b = document.querySelector('[data-as="codigo"]'); if (b) b.disabled = !li.checked;
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest && e.target.closest("[data-as-codigo]")) { e.preventDefault(); flxAssinValidar(); } });
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-as]"); if (!b) return;
+  const ac = b.dataset.as, c = flxFrame(), pid = c ? c.pid : flxPid(), cod = c ? c.cod : "", r = achar(pid);
+  if (ac === "cancelar") { flxAssinPend = null; flxAssinSig = null; flxAssinCb = null; flxFechar(); return; }
+  if (ac === "cancelar-ass") { flxCodigoAtual = null; flxFechar(); return; }
+  if (ac === "confirmar") {
+    const ins = [...document.querySelectorAll("[data-as-email]")], mal = ins.find(i => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim()));
+    if (mal) { toast("Informe um e-mail válido para " + flxAssinSig[+mal.dataset.asEmail].nome + "."); mal.focus(); return; }
+    ins.forEach(i => { flxAssinSig[+i.dataset.asEmail].email = i.value.trim().toLowerCase(); });
+    const cb = flxAssinCb; flxAssinCb = null; flxFechar(); if (cb) await cb(); return;
+  }
+  if (!r) return;
+  if (ac === "editar") {
+    const a = flxAssinDe(r, cod), tem = a && (a.estado === "pendente" || a.estado === "completa");
+    const ir = () => { location.hash = "#/guia/form/" + cod + "/" + r.ID + "/editar"; };
+    if (!tem) { ir(); return; }
+    dlgConfirm("Este documento tem assinaturas (pendentes ou já feitas).\n\nAo editar e salvar de novo, as assinaturas atuais deixam de valer e será preciso enviar o documento para assinatura outra vez. Editar mesmo assim?").then(sim => { if (sim) ir(); });
+    return;
+  }
+  if (ac === "enviar") { if (!c) return; flxAssinAcaoSig = {pid: r.ID, cod}; flxEnviar(c.fr, {t: "sigpedir"}); return; }
+  if (ac === "assinar") { flxAssinIniciar(r, cod); return; }
+  if (ac === "reenviar" && flxCodigoAtual && Date.now() - flxCodigoAtual.envio < 30000) { toast("Aguarde alguns segundos para pedir outro código."); return; }
+  if (ac === "codigo" || ac === "reenviar") { await flxAssinCodigo(); return; }
+  if (ac === "validar") { await flxAssinValidar(); return; }
+  if (ac === "lembrar") {
+    const a = flxAssinDe(r, cod); if (!a) return;
+    const pend = a.partes.filter(p => !p.em); if (!pend.length) { toast("Todos já assinaram."); return; }
+    const res = await flxAssinNotificar(r, cod, pend); flxAssinResultadoToast(res, pend.length); return;
+  }
+  if (ac === "pdf") { flxAssinGerarFinal(r, cod); return; }
+});
+/* página "Assinatura de termos": projetos e termos pendentes de cada pessoa (e, para o PMO, o acompanhamento geral) */
+function renderAssinaturas(){
+  const v = $("v-assinaturas"), eu = flxEmailEu(), meus = eu ? flxAssinItens(eu) : [];
+  const pend = meus.filter(x => x.a.estado === "pendente" && !x.p.em), feitos = meus.filter(x => x.p.em);
+  const porProj = {};
+  pend.forEach(x => { (porProj[x.r.ID] = porProj[x.r.ID] || {r: x.r, itens: []}).itens.push(x); });
+  const linha = (x, acao) => { const f = guiaForm(x.cod); return `<div class="as-li"><span class="gd-code">${esc(x.cod)}</span><div class="as-tx"><b>${esc(f ? f.n : x.cod)}</b><small>Pedido de ${esc(x.a.criadoPor || "—")} em ${esc(dataBR((x.a.criadoEm || "").slice(0, 10)))} · você assina como ${esc(x.p.papel || "responsável")}${x.p.em ? " · assinado em " + esc(comDH(x.p.em)) + (x.p.protocolo ? " (" + esc(x.p.protocolo) + ")" : "") : ""}</small></div>${acao}</div>`; };
+  const grupos = Object.values(porProj).map(g => `<div class="card as-pj"><div class="as-ph"><b>${esc(g.r["Título"])}</b><small>#${esc(g.r.ID)} · ${esc(g.r["Responsável TI"] || "")}${g.r.Fase ? " · " + esc(g.r.Fase) : ""}</small></div>${g.itens.map(x => linha(x, `<a class="btn primary sm" href="#/guia/form/${x.cod}/${esc(x.r.ID)}/assinar">Abrir e assinar</a>`)).join("")}</div>`).join("");
+  const feitosHtml = feitos.length ? `<div class="card"><h3 style="margin:0 0 6px">Já assinados por você</h3>${feitos.map(x => `<div class="as-pj-t">${esc(x.r["Título"])}</div>` + linha(x, `<a class="btn sm" href="#/guia/form/${x.cod}/${esc(x.r.ID)}/assinar">Ver documento</a>`)).join("")}</div>` : "";
+  let geral = "";
+  if (perfil() === "admin" || perfil() === "gp") {
+    const todos = [];
+    rows.forEach(r => { if (!fluxoAtivo(r) || (perfil() === "gp" && !projAcesso(r))) return; FLX_ASSINAVEIS.forEach(cod => { const a = flxAssinDe(r, cod); if (a && a.estado === "pendente") todos.push({r, cod, a}); }); });
+    geral = `<div class="card"><h3 style="margin:0 0 4px">Acompanhamento: termos aguardando assinatura</h3><p class="note" style="margin:0 0 8px">${perfil() === "admin" ? "Todos os projetos." : "Seus projetos."}</p>${todos.length ? `<div class="as-tbw"><table class="as-tb"><thead><tr><th>Projeto</th><th>Documento</th><th>Faltam assinar</th><th>Pedido</th><th></th></tr></thead><tbody>${todos.map(x => { const f = guiaForm(x.cod), ds = Math.max(0, Math.round((HOJE - toDate((x.a.criadoEm || "").slice(0, 10))) / 864e5)) || 0; return `<tr><td><b>${esc(x.r["Título"])}</b><br><small>#${esc(x.r.ID)}</small></td><td>${esc(x.cod)} ${esc(f ? f.n : "")}</td><td>${esc(x.a.partes.filter(p => !p.em).map(p => p.nome).join(", "))}</td><td>${esc(dataBR((x.a.criadoEm || "").slice(0, 10)))} (${ds} dia(s))</td><td class="r"><a class="btn sm" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Abrir</a></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Nenhum termo aguardando assinatura.</p>`}</div>`;
+  }
+  v.innerHTML = `<div class="page-h"><div><span class="eyebrow">Assinatura de termos</span><h1>Termos para assinar</h1><p>${eu ? `Conectado como ${esc(eu)}.` : "Entre com um e-mail para ver as suas pendências."} Abra o documento, leia e assine com o código enviado ao seu e-mail.</p></div></div>
+    <div class="vg-kpis"><div class="vg-kpi ${pend.length ? "ra" : ""}"><span>Pendentes</span><b>${pend.length}</b><small>termo(s) aguardando a sua assinatura</small></div><div class="vg-kpi"><span>Assinados</span><b>${feitos.length}</b><small>por você</small></div></div>
+    ${grupos || `<div class="card empty">Você não tem termos pendentes de assinatura.</div>`}
+    ${feitosHtml}${geral}`;
 }
 
 /* ================= INICIALIZAÇÃO ================= */
