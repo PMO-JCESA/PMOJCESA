@@ -845,7 +845,7 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
       const h = document.querySelector('header.topbar');
       if (h) h.insertAdjacentElement('afterend', b); else document.body.prepend(b);
     }
-    b.innerHTML = '<div class="gdn">Projeto: <b>' + esc(projNome) + '</b> · ligado ao portal' + (ro ? ' · <span class="gdro">somente leitura' + (roMotivo ? ': ' + esc(roMotivo) : '') + '</span>' : '') + '</div>'
+    b.innerHTML = '<div class="gdn">Projeto: <b>' + esc(projNome) + '</b> · ligado ao portal' + (ro ? ' · <span class="gdro">somente leitura' + (roMotivo ? ': ' + esc(roMotivo) : '') + '</span>' + (/^Documento concluído/.test(roMotivo) ? ' <button type="button" class="btn sm" data-gd-editar style="margin-left:8px;cursor:pointer">Editar documento</button>' : '') : '') + '</div>'
       + (ro ? '' : (COD === 'FORM06' ? '' : '<button type="button" id="gdBuscar" title="Preencher com informações de um documento de referência">Buscar informações</button>') + '<button type="button" id="gdRasc" title="Guarda o que já foi preenchido, sem concluir">Salvar rascunho no portal</button>');
     const bb = document.getElementById('gdBuscar'); if (bb) bb.onclick = () => { post({t: 'buscar', estado: JSON.parse(JSON.stringify(S))}); limpo(); };
     const br = document.getElementById('gdRasc'); if (br) br.onclick = () => { post({t: 'draft', estado: JSON.parse(JSON.stringify(S))}); limpo(); };
@@ -1144,6 +1144,9 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
   });
   post({t: 'ready'});
 })();
+</script>
+<script>
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-gd-editar]'); if (b) { try { parent.postMessage({gd: 1, t: 'editar'}, '*'); } catch (x) {} } });
 </script>
 </body>
 </html>

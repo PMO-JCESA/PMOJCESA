@@ -3833,7 +3833,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796407520"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796407980"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -10340,16 +10340,17 @@ function flxRoEstado(cod, c, r){
   if (!podeEditar()) return {ro: true, motivo: (perfil() === "admin" || perfil() === "gp") ? "Sem conexão com o SharePoint: entre com a conta Microsoft (indicador no topo) para editar." : "O seu perfil só consulta os documentos; quem edita é o gerente de projeto ou o PMO."};
   if (FLX_SO_PMO.includes(cod) && perfil() !== "admin") return {ro: true, motivo: "Documento preenchido somente pelo PMO."};
   const dd = r && flxDoc(r, cod);
-  if (dd && dd.ok && !(c && c.editar)) return {ro: true, motivo: "Documento concluído, aberto só para leitura. Para alterar, use o botão Editar documento."};
+  if (dd && dd.ok && !(c && c.editar)) return {ro: true, motivo: "Documento concluído, aberto só para leitura. Clique em Editar documento para alterar."};
   return {ro: false, motivo: ""};
 }
 setInterval(() => {
   const c = flxFrame(); if (!c || c.modelo || !c.fr.contentWindow) return;
   const r = achar(c.pid); if (!r || !fluxoAtivo(r)) return;
-  const e = flxRoEstado(c.cod, c, r), antes = c.fr.dataset.ro;
-  if (antes === undefined || antes === (e.ro ? "1" : "0")) return;
-  c.fr.dataset.ro = e.ro ? "1" : "0";
+  const e = flxRoEstado(c.cod, c, r), antes = c.fr.dataset.ro, chave = (e.ro ? "1" : "0") + "|" + e.motivo;
+  if (antes === undefined || c.fr.dataset.roK === chave) return;
+  c.fr.dataset.ro = e.ro ? "1" : "0"; c.fr.dataset.roK = chave;
   flxEnviar(c.fr, {t: "ro", ro: e.ro, motivo: e.motivo});
+  flxFbarRefresh();
 }, 1000);
 function flxEnviar(fr, m){ try { fr.contentWindow.postMessage(Object.assign({gd: 1}, m), "*"); } catch (e) {} }
 window.addEventListener("message", e => {
@@ -10365,7 +10366,7 @@ window.addEventListener("message", e => {
   if (m.t === "ready") {
     const d = flxDoc(r, cod);
     const chave = r.ID + "|" + cod, pend = flxPend[chave];
-    const roE = flxRoEstado(cod, c, r); c.fr.dataset.ro = roE.ro ? "1" : "0";
+    const roE = flxRoEstado(cod, c, r); c.fr.dataset.ro = roE.ro ? "1" : "0"; c.fr.dataset.roK = (roE.ro ? "1" : "0") + "|" + roE.motivo;
     delete flxPend[chave];
     const estado = d && (d.rascunho || d.dados) ? (d.rascunho && !d.ok ? d.rascunho : d.dados) : null;
     flxEnviar(c.fr, {t: "assin", assin: d && d.assin ? d.assin : null});
@@ -10406,6 +10407,8 @@ window.addEventListener("message", e => {
       flxAssinPend = flxAssinavel(cod) ? {pid: r.ID, cod, modo: "sem", sig: sigs} : null;
       seguir();
     }
+  } else if (m.t === "editar") {
+    if (podeEditar()) flxEditarDoc(r, cod);
   } else if (m.t === "sig") {
     if (!flxAssinAcaoSig || flxAssinAcaoSig.pid !== r.ID || flxAssinAcaoSig.cod !== cod) return;
     flxAssinAcaoSig = null;
@@ -14266,6 +14269,12 @@ async function flxAssinFinalReceber(c, r, cod, d, m){
   flxFbarRefresh();
   if ($("v-assinaturas") && $("v-assinaturas").classList.contains("active")) renderAssinaturas();
 }
+function flxEditarDoc(r, cod){
+  const a = flxAssinDe(r, cod), tem = a && (a.estado === "pendente" || a.estado === "completa");
+  const ir = () => { location.hash = "#/guia/form/" + cod + "/" + r.ID + "/editar"; };
+  if (!tem) { ir(); return; }
+  dlgConfirm("Este documento tem assinaturas (pendentes ou já feitas).\n\nAo editar e salvar de novo, as assinaturas atuais deixam de valer e será preciso enviar o documento para assinatura outra vez. Editar mesmo assim?").then(sim => { if (sim) ir(); });
+}
 /* eventos */
 document.addEventListener("change", e => {
   const li = e.target.closest("[data-as-li]"); if (!li) return;
@@ -14287,13 +14296,7 @@ document.addEventListener("click", async e => {
     const cb = flxAssinCb; flxAssinCb = null; flxFechar(); if (cb) await cb(); return;
   }
   if (!r) return;
-  if (ac === "editar") {
-    const a = flxAssinDe(r, cod), tem = a && (a.estado === "pendente" || a.estado === "completa");
-    const ir = () => { location.hash = "#/guia/form/" + cod + "/" + r.ID + "/editar"; };
-    if (!tem) { ir(); return; }
-    dlgConfirm("Este documento tem assinaturas (pendentes ou já feitas).\n\nAo editar e salvar de novo, as assinaturas atuais deixam de valer e será preciso enviar o documento para assinatura outra vez. Editar mesmo assim?").then(sim => { if (sim) ir(); });
-    return;
-  }
+  if (ac === "editar") { flxEditarDoc(r, cod); return; }
   if (ac === "enviar") { if (!c) return; flxAssinAcaoSig = {pid: r.ID, cod}; flxEnviar(c.fr, {t: "sigpedir"}); return; }
   if (ac === "assinar") { flxAssinIniciar(r, cod); return; }
   if (ac === "reenviar" && flxCodigoAtual && Date.now() - flxCodigoAtual.envio < 30000) { toast("Aguarde alguns segundos para pedir outro código."); return; }
