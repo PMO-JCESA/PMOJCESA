@@ -3579,8 +3579,9 @@ function ajustarLogin(){
   $("lgSoAdmin").hidden = spLigado();
   const p = $("loginForm").perfil.value;
   $("loginForm").querySelector('[data-lg="email"]').hidden = !(p === "gp" || p === "resp" || p === "assin");
-  DL_FONTES.login = () => (p === "assin" ? flxEmailsAssinantes().map(e => ({v: e, l: e})) : p === "resp" ? emailsUsuarios().map(e => ({v: e, l: nomeCompletoDe(e)})) : cadastros.gerentes.filter(g => g.email).map(g => ({v: g.email, l: g.nome})));
+  DL_FONTES.login = () => (p === "assin" ? [...new Set([comContaMs(), ...flxEmailsAssinantes()].filter(Boolean))].map(e => ({v: e, l: e})) : p === "resp" ? emailsUsuarios().map(e => ({v: e, l: nomeCompletoDe(e)})) : cadastros.gerentes.filter(g => g.email).map(g => ({v: g.email, l: g.nome})));
   $("lgEmails").innerHTML = "";
+  { const ei = $("loginForm").email; if (ei) { if (p === "assin" && !ei.value && comContaMs()) ei.value = comContaMs(); else if (p !== "assin" && ei.value && ei.value === comContaMs() && ei.dataset.auto) ei.value = ""; if (p === "assin") ei.dataset.auto = "1"; else delete ei.dataset.auto; } }
   $("loginForm").querySelector('[data-lg="senha"]').hidden = p === "viewer" || p === "resp" || p === "assin";
   $("loginForm").querySelector('[data-lg="assin"]').hidden = p !== "assin";
   $("loginForm").querySelector('[data-lg="viewer"]').hidden = p !== "viewer";
@@ -3819,7 +3820,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796389312"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796389902"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
