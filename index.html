@@ -2007,6 +2007,31 @@ body.frame-fit #v-alocacao>:not(iframe),body.frame-fit #v-orcamentos>:not(iframe
 body.frame-fit #v-alocacao .aloc-fr,body.frame-fit #v-orcamentos .aloc-fr{border-radius:16px 0 0 0}
 /* usar toda a largura da tela (sem faixa vazia à direita) */
 main{max-width:none}
+
+/* ===== Fale com o Projeto ===== */
+#fcp{position:fixed;right:18px;bottom:18px;z-index:70}
+#fcp[hidden]{display:none}
+.fcp-tab{display:flex;align-items:center;gap:8px;height:40px;max-width:40px;padding:0 11px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);color:var(--hi);cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);overflow:hidden;white-space:nowrap;font:700 12.5px inherit;opacity:.5;transition:max-width .28s ease,opacity .2s ease,background .2s}
+.fcp-tab svg{flex:none}
+.fcp-tab:hover,.fcp-tab:focus-visible,#fcp.open .fcp-tab{max-width:230px;opacity:1;background:var(--cherry);border-color:var(--cherry)}
+.fcp-box{position:absolute;right:0;bottom:50px;width:380px;max-width:calc(100vw - 28px);height:540px;max-height:calc(100vh - 120px);display:none;flex-direction:column;background:var(--surface);border:1px solid var(--line2);border-radius:16px;box-shadow:0 20px 56px rgba(0,0,0,.5);overflow:hidden}
+#fcp.open .fcp-box{display:flex}
+.fcp-box header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--surface2);border-bottom:1px solid var(--line)}
+.fcp-box header b{display:block;font-size:14px;color:var(--hi)}
+.fcp-box header small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;max-width:290px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcp-x{background:none;border:0;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.fcp-x:hover{color:var(--hi)}
+.fcp-msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.fcp-m{max-width:92%;padding:9px 11px;border-radius:12px;font-size:13px;line-height:1.5;word-break:break-word}
+.fcp-m.bot{align-self:flex-start;background:var(--surface3);border:1px solid var(--line);color:var(--text)}
+.fcp-m.eu{align-self:flex-end;background:var(--cherry);color:#fff}
+.fcp-ac{display:block;margin-top:9px}
+.fcp-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.fcp-chip{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
+.fcp-chip:hover{border-color:var(--cherry);color:var(--hi)}
+.fcp-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.fcp-form input{flex:1;min-width:0;background:var(--surface3);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;color:var(--text)}
+@media print{#fcp{display:none!important}}
 </style>
 </head>
 <body>
@@ -3763,7 +3788,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796385991"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796387442"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4030,7 +4055,7 @@ $("v-emails").addEventListener("change", e => {
 const fasesFechadas = new Set(), fasesVaziasAbertas = new Set();
 let rotaMantemY = false;
 function route(){
-  if (!sessao) { mostrarLogin(); return; }
+  if (!sessao) { try { fcpOcultar(); } catch (e) {} mostrarLogin(); return; }
   const yAnt = window.scrollY, manter = rotaMantemY; rotaMantemY = false;
   if (autoMover() | flxReparar()) salvar();
   closeDrawer();
@@ -4068,6 +4093,7 @@ function route(){
   $("v-" + view).classList.add("active");
   window.scrollTo(0, manter ? yAnt : 0);
   homeAjustar();
+  try { fcpSync(view, id); } catch (e) { console.error(e); }
   if (view === "gestao-projeto" && idTarefa && acharTarefa(achar(id), idTarefa)) openDrawer(id, idTarefa);
 }
 
@@ -13572,6 +13598,236 @@ document.addEventListener("click", e => {
   pintarTemaBtns();
 });
 pintarTemaBtns();
+
+/* ================= FALE COM O PROJETO =================
+   Caixinha no canto da tela do projeto, liberada para todos os perfis. Responde perguntas com os dados reais do projeto
+   (nada é inventado). Quando não acha a resposta, oferece enviar a pergunta ao gerente do projeto. */
+const FCP = {pid: "", aberto: false, hist: {}, desde: {}};
+const fcpN = s => semAcento(s).replace(/[^a-z0-9%$ ]+/g, " ").replace(/\s+/g, " ").trim();
+const fcpTar = t => `${t.numero ? t.numero + " " : ""}${t.nome}`;
+const fcpLista = (arr, max, f) => arr.slice(0, max).map(x => "• " + f(x)).join("\n") + (arr.length > max ? `\n… e mais ${arr.length - max}.` : "");
+const fcpQuem = e => e ? (/@/.test(e) ? nomeDe(e) : e) : "sem responsável";
+const fcpDias = iso => { const d = toDate(iso); return d ? Math.round((d - HOJE) / 864e5) : null; };
+const fcpDiaTxt = iso => { const n = fcpDias(iso); return n == null ? "" : n < 0 ? `${-n} dia(s) de atraso` : n === 0 ? "vence hoje" : `em ${n} dia(s)`; };
+function fcpEnsure(){
+  let el = document.getElementById("fcp");
+  if (el) return el;
+  el = document.createElement("div"); el.id = "fcp"; el.hidden = true;
+  el.innerHTML = `<div class="fcp-box" role="dialog" aria-label="Fale com o Projeto">
+      <header><div><b>Fale com o Projeto</b><small id="fcpTit"></small></div><button type="button" class="fcp-x" data-fcp="fechar" aria-label="Fechar">×</button></header>
+      <div class="fcp-msgs" id="fcpMsgs"></div>
+      <div class="fcp-chips" id="fcpChips"></div>
+      <form class="fcp-form" id="fcpForm" autocomplete="off"><input id="fcpIn" type="text" maxlength="400" placeholder="Pergunte algo sobre este projeto…" aria-label="Sua pergunta"><button type="submit" class="btn primary sm">Enviar</button></form>
+    </div>
+    <button type="button" class="fcp-tab" data-fcp="abrir" aria-label="Fale com o Projeto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Fale com o Projeto</span></button>`;
+  document.body.appendChild(el);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-fcp]"); if (!b) return;
+    const a = b.dataset.fcp;
+    if (a === "abrir") fcpAbrir(!FCP.aberto);
+    else if (a === "fechar") fcpAbrir(false);
+    else if (a === "chip") fcpPerguntar(b.dataset.q);
+    else if (a === "gp") fcpEnviarGp(b.dataset.q || "", b);
+  });
+  el.querySelector("#fcpForm").addEventListener("submit", e => { e.preventDefault(); const i = el.querySelector("#fcpIn"), q = i.value.trim(); if (!q) return; i.value = ""; fcpPerguntar(q); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && FCP.aberto && !e.defaultPrevented && el.contains(document.activeElement)) fcpAbrir(false); });
+  return el;
+}
+function fcpOcultar(){ const el = document.getElementById("fcp"); if (el) { el.hidden = true; el.classList.remove("open"); FCP.aberto = false; } }
+function fcpSync(view, id){
+  const ok = (view === "gestao-projeto" || view === "projeto") && id && achar(id);
+  if (!ok) { fcpOcultar(); return; }
+  const el = fcpEnsure(); el.hidden = false;
+  if (FCP.pid !== id) { FCP.pid = id; FCP.aberto = false; el.classList.remove("open"); }
+  fcpRender();
+}
+function fcpAbrir(v){
+  const el = fcpEnsure(); FCP.aberto = !!v; el.classList.toggle("open", FCP.aberto);
+  if (FCP.aberto) {
+    const r = achar(FCP.pid);
+    if (r && !(FCP.hist[FCP.pid] || []).length) fcpMsg("bot", `Olá! Eu leio os dados deste projeto e respondo na hora.\n\n` + fcpResumo(r));
+    fcpRender();
+    setTimeout(() => { const i = document.getElementById("fcpIn"); if (i) i.focus(); }, 60);
+  }
+}
+function fcpMsg(de, txt, acao){ (FCP.hist[FCP.pid] = FCP.hist[FCP.pid] || []).push({de, txt, acao: acao || null}); }
+function fcpFmt(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>"); }
+function fcpRender(){
+  const el = document.getElementById("fcp"); if (!el) return;
+  const r = achar(FCP.pid); if (!r) return;
+  el.querySelector("#fcpTit").textContent = `#${r.ID} · ${r["Título"]}`;
+  const box = el.querySelector("#fcpMsgs");
+  const hist = FCP.hist[FCP.pid] || [], ult = hist.length - 1;
+  box.innerHTML = hist.map((m, i) => `<div class="fcp-m ${m.de}">${fcpFmt(m.txt)}${m.acao && i === ult ? `<button type="button" class="btn sm fcp-ac" data-fcp="gp" data-q="${esc(m.acao.q)}">${esc(m.acao.rot)}</button>` : ""}</div>`).join("");
+  box.scrollTop = box.scrollHeight;
+  const chips = ["Como está o projeto?", "O que está atrasado?", "Próximas entregas", "Quem é o gerente?", "Documentos da fase", "Pontos de atenção", "Orçamento"];
+  el.querySelector("#fcpChips").innerHTML = (FCP.hist[FCP.pid] || []).filter(m => m.de === "eu").length ? "" : chips.map(c => `<button type="button" class="fcp-chip" data-fcp="chip" data-q="${esc(c)}">${esc(c)}</button>`).join("");
+}
+function fcpPerguntar(q){
+  const r = achar(FCP.pid); if (!r) return;
+  fcpMsg("eu", q);
+  let resp;
+  try { resp = fcpResponder(r, q); } catch (e) { resp = {txt: "Tive um problema para ler os dados deste projeto.", acao: {rot: "Enviar esta pergunta ao gerente do projeto", q}}; }
+  fcpMsg("bot", resp.txt, resp.acao);
+  fcpRender();
+}
+/* ---- respostas ---- */
+function fcpResumo(r){
+  const ts = r.tarefas.filter(t => efetivo(t) !== "cancelado"), c = k => ts.filter(t => efetivo(t) === k).length;
+  const p = progProjeto(r), pz = prazo(r);
+  const l = [`**${r["Título"]}** (#${r.ID})`, `Situação: ${r.Status}${r.Fase ? " · Fase " + r.Fase : ""}`, `Gerente: ${r["Responsável TI"] || "não informado"}`];
+  l.push(ts.length ? `Progresso: ${p == null ? 0 : p}% · ${ts.length} tarefa(s): ${c("concluido")} concluída(s), ${c("execucao")} em andamento, ${c("backlog")} no backlog, ${c("atraso")} em atraso` : "Ainda não há tarefas cadastradas.");
+  if (r.Inicio || r.Fim) l.push(`Período: ${dataBR(r.Inicio)} a ${dataBR(r.Fim)}${pz ? " (" + pz.texto.toLowerCase() + ")" : ""}`);
+  return l.join("\n");
+}
+function fcpAtrasos(r){
+  const l = r.tarefas.filter(t => efetivo(t) === "atraso").sort((a, b) => String(a.fimPrevisto).localeCompare(String(b.fimPrevisto)));
+  if (!l.length) return "Nenhuma tarefa em atraso neste projeto.";
+  return `**${l.length} tarefa(s) em atraso:**\n` + fcpLista(l, 8, t => `${fcpTar(t)} · ${fcpQuem(t.responsavel)} · fim previsto ${dataBR(t.fimPrevisto)} (${-fcpDias(t.fimPrevisto)} dia(s))`);
+}
+function fcpPrazo(r){
+  const l = [];
+  const d = fcpDias(r.Fim);
+  l.push(`Início: ${r.Inicio ? dataBR(r.Inicio) : "não informado"}`, `Fim previsto: ${r.Fim ? dataBR(r.Fim) : "não informado"}${d == null ? "" : d < 0 ? ` (vencido há ${-d} dia(s))` : d === 0 ? " (é hoje)" : ` (faltam ${d} dia(s))`}`);
+  const prox = r.tarefas.filter(t => ["backlog", "execucao"].includes(efetivo(t)) && toDate(t.fimPrevisto)).sort((a, b) => a.fimPrevisto.localeCompare(b.fimPrevisto))[0];
+  if (prox) l.push(`Próximo vencimento: ${fcpTar(prox)} em ${dataBR(prox.fimPrevisto)} (${fcpDiaTxt(prox.fimPrevisto)})`);
+  const at = r.tarefas.filter(t => efetivo(t) === "atraso").length; if (at) l.push(`Há ${at} tarefa(s) em atraso.`);
+  return l.join("\n");
+}
+function fcpGerente(r){
+  const l = [];
+  l.push(`Gerente do projeto: ${r["Responsável TI"] || "não informado"}`);
+  if (r["Analista Funcional"]) l.push(`Analista funcional: ${r["Analista Funcional"]}`);
+  if (r.Solicitante) l.push(`Solicitante: ${r.Solicitante}`);
+  if (r.Departamento) l.push(`Departamento: ${r.Departamento}`);
+  if (r["Nome do Programa"]) l.push(`Programa: ${r["Nome do Programa"]}`);
+  return l.join("\n");
+}
+function fcpEquipe(r){
+  const ps = pessoasProjeto(r);
+  if (!ps.length) return "Ainda não há pessoas cadastradas na equipe deste projeto.";
+  return `**Equipe (${ps.length}):**\n` + fcpLista(ps, 12, p => { const l = tarefasDaPessoa(r, p), at = l.filter(t => efetivo(t) === "atraso").length; return `${p.nome}${p.papel ? " (" + p.papel + ")" : ""} · ${l.length} tarefa(s)${at ? ", " + at + " em atraso" : ""}`; });
+}
+function fcpEntregas(r){
+  const {feitas, proximas} = eaEntregas(r), l = [];
+  l.push(proximas.length ? `**Próximas entregas:**\n` + fcpLista(proximas, 6, t => `${fcpTar(t)} · ${dataBR(t.fimPrevisto)} (${fcpDiaTxt(t.fimPrevisto)}) · ${fcpQuem(t.responsavel)}`) : "Não há entregas previstas nos próximos 45 dias.");
+  if (feitas.length) l.push(`**Entregues recentemente:**\n` + fcpLista(feitas, 4, t => `${fcpTar(t)} · ${dataBR(t.fimReal)}`));
+  return l.join("\n\n");
+}
+function fcpTarefas(r, pessoa){
+  const ts = r.tarefas.filter(t => efetivo(t) !== "cancelado");
+  if (pessoa) {
+    const l = tarefasDaPessoa(r, pessoa).filter(t => efetivo(t) !== "concluido");
+    if (!l.length) return `${pessoa.nome} não tem tarefas abertas neste projeto.`;
+    return `**Tarefas abertas de ${pessoa.nome} (${l.length}):**\n` + fcpLista(l, 8, t => `${fcpTar(t)} · ${bucketNome(efetivo(t))}${t.fimPrevisto ? " · fim " + dataBR(t.fimPrevisto) : ""}`);
+  }
+  const c = k => ts.filter(t => efetivo(t) === k).length;
+  return `**${ts.length} tarefa(s):** ${c("concluido")} concluída(s), ${c("execucao")} em andamento, ${c("backlog")} no backlog, ${c("atraso")} em atraso.\n` + FASES_MACRO.map(f => { const x = ts.filter(t => t.fase === f.key); return x.length ? `• ${f.nome}: ${x.length} tarefa(s), ${progFase(r, f.key) ?? 0}%` : ""; }).filter(Boolean).join("\n");
+}
+function fcpPontos(r){
+  const reg = (r.pontos || []).filter(x => x.status !== "Resolvido"), auto = eaPontosAuto(r);
+  if (!reg.length && !auto.length) return "Não há pontos de atenção abertos neste projeto.";
+  const l = [];
+  if (reg.length) l.push(`**Registrados pelo gerente (${reg.length}):**\n` + fcpLista(reg, 5, x => `${x.titulo} · ${x.tipo || "—"} · impacto ${(x.impacto || "—").toLowerCase()} · ${x.status || "Aberto"}`));
+  if (auto.length) l.push(`**Identificados automaticamente (${auto.length}):**\n` + fcpLista(auto, 5, x => x.titulo));
+  return l.join("\n\n");
+}
+function fcpOrcamento(r){
+  const o = parseMoeda(r["Valor Orçado R$"]), re = parseMoeda(r["Realizado R$"]);
+  if (!o && !re) return "O valor orçado e o realizado ainda não foram informados na ficha do projeto.";
+  const l = [`Valor orçado: ${fmtMoeda(o)}`, `Realizado: ${fmtMoeda(re)}`];
+  if (o) l.push(`Saldo: ${fmtMoeda(o - re)} · ${Math.round(re / o * 100)}% do orçado utilizado`);
+  return l.join("\n");
+}
+function fcpDocs(r, q){
+  if (!fluxoAtivo(r)) return "Este projeto não usa o fluxo de documentos do portal.";
+  const fases = flxListaDocs(r), todos = fases.flatMap(x => x.docs);
+  const norm = fcpN(q);
+  const cod = (norm.match(/form ?(\d+a?)/) || [])[1];
+  let alvo = cod ? todos.find(f => f.c === "FORM" + cod.toUpperCase()) : null;
+  if (!alvo) alvo = todos.find(f => { const n = fcpN(f.n).replace(/\b(de|do|da|dos|das|para)\b/g, "").replace(/\s+/g, " "); const ws = n.split(" ").filter(w => w.length > 4); return ws.length && ws.every(w => norm.includes(w.slice(0, 5))); });
+  const est = f => { const e = flxEstadoDoc(r, f); return `${f.c} ${f.n}: ${e.txt}${e.motivo ? " (" + e.motivo + ")" : ""}`; };
+  if (alvo) return est(alvo);
+  const fk = faseMacro(r.Fase), da = (fases.find(x => x.fase === fk) || {docs: []}).docs;
+  const feitos = todos.filter(f => flxEstadoDoc(r, f).k === "ok").length;
+  return `**Documentos da fase atual:**\n` + (da.length ? fcpLista(da, 10, est) : "Nenhum documento nesta fase.") + `\n\nNo total, ${feitos} de ${todos.length} documentos do projeto estão concluídos.`;
+}
+function fcpFase(r){
+  const l = [`Fase atual: ${r.Fase || "não informada"}`];
+  FASES_MACRO.forEach(f => { const x = r.tarefas.filter(t => t.fase === f.key && efetivo(t) !== "cancelado"); l.push(`• ${f.nome}: ${x.length ? (progFase(r, f.key) ?? 0) + "% · " + x.length + " tarefa(s)" : "sem tarefas"}`); });
+  return l.join("\n");
+}
+function fcpFicha(r){
+  const l = [];
+  [["Benefício estratégico", "Benefício"], ["Categoria", "Categoria"], ["Frente", "Frente"], ["Nome do Programa", "Programa"], ["Departamento", "Departamento"], ["Solicitante", "Solicitante"]].forEach(([c, rot]) => { if (r[c]) l.push(`${rot}: ${r[c]}`); });
+  return l.length ? l.join("\n") : "A ficha do projeto ainda não tem esses dados preenchidos.";
+}
+function fcpReport(r){
+  const h = (r.historico || []).filter(x => /status report/i.test(x.texto || "")).slice(-1)[0];
+  return h ? `O último status report foi gerado em ${comDH(h.ts)}${h.autor ? " por " + h.autor : ""}.` : "Ainda não há status report gerado para este projeto no portal. Ele pode ser gerado pelo gerente na aba Status report.";
+}
+function fcpMensagens(r){
+  const m = (r.mensagens || []).slice(-3).reverse();
+  return m.length ? `**Últimas mensagens da comunicação do projeto:**\n` + m.map(x => `• ${x.autor} (${comDH(x.ts)}): ${x.texto.length > 140 ? x.texto.slice(0, 137) + "…" : x.texto}`).join("\n") : "Ainda não há mensagens na comunicação deste projeto.";
+}
+const FCP_AJUDA = "Posso responder, com os dados deste projeto, sobre: situação geral e progresso, prazo, tarefas em atraso, próximas entregas, equipe e gerente, tarefas de uma pessoa, fase, documentos (ex.: “situação do FORM06”), pontos de atenção, orçamento, status report e mensagens.";
+const FCP_INT = [
+  ["ajuda", [/\bajuda\b|o que (voce|vc) (sabe|faz|responde)|como funciona|opcoes/, /^(oi|ola|bom dia|boa tarde|boa noite)\b/]],
+  ["atraso", [/atras|vencid|fora do prazo|pendenc|o que falta|em risco de/]],
+  ["report", [/status report|reporte|relatorio de status/]],
+  ["docs", [/document|escopo|requisito|formulario|\bform ?\d|termo|business case|raci|stakeholder|governanc|kick ?off|aceite|licoes|cutover|rollback/]],
+  ["pontos", [/risco|ponto de atencao|pontos de atencao|problema|impediment|bloqueio|alerta|critico/]],
+  ["orcamento", [/orcament|custo|gasto|gastou|realizad|investiment|saldo|budget|financ|\bvalor\b|\br\$/]],
+  ["entregas", [/entrega|proxim[ao]s? (vencimento|marco)|vence|vencem|marco/, /proxim/]],
+  ["equipe", [/equipe|time\b|pessoas|participantes|membros|quem (trabalha|participa|esta no)/]],
+  ["gerente", [/gerente|\bgp\b|responsavel pelo projeto|quem (e|cuida|toca|lidera|gerencia)|analista|solicitante|patrocinador|sponsor|\bpo\b/]],
+  ["prazo", [/prazo|quando|termin|\bfim\b|inicio|comec|previs|data|go ?live|quantos dias|faltam/]],
+  ["fase", [/\bfase\b|etapa|iniciacao|planejamento|homologacao|encerramento/]],
+  ["tarefas", [/tarefa|\bcard|kanban|backlog|quantas|em andamento|em execucao|concluida/]],
+  ["ficha", [/beneficio|objetivo|justificativ|por que|para que|programa|categoria|frente|departamento|\barea\b|sobre o projeto|do que se trata/]],
+  ["msgs", [/mensage|comunicac|recado|conversa/]],
+  ["resumo", [/resum|situacao|\bstatus\b|como (esta|anda|vai)|andamento|panorama|visao geral|progresso|percentual|%/]]
+];
+function fcpResponder(r, q){
+  const n = fcpN(q), nao = {txt: "Não encontrei essa informação nos dados do projeto.\n\n" + FCP_AJUDA, acao: {rot: "Enviar esta pergunta ao gerente do projeto", q}};
+  if (!n) return nao;
+  const pes = pessoasProjeto(r).find(p => { const nm = fcpN(p.nome); return nm && (n.includes(nm) || nm.split(" ").some(w => w.length > 3 && new RegExp("\\b" + w + "\\b").test(n))); });
+  const aval = FCP_INT.map(([k, res], i) => [k, res.reduce((s, re) => s + (re.test(n) ? 1 : 0), 0), i]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[2] - b[2]);
+  let k = aval.length ? aval[0][0] : "";
+  if (pes && !["atraso", "docs", "orcamento", "report"].includes(k)) k = "pessoa";
+  if (!k) return nao;
+  const mapa = {ajuda: () => FCP_AJUDA, atraso: () => fcpAtrasos(r), report: () => fcpReport(r), docs: () => fcpDocs(r, q), pontos: () => fcpPontos(r), orcamento: () => fcpOrcamento(r), entregas: () => fcpEntregas(r), equipe: () => fcpEquipe(r), gerente: () => fcpGerente(r), prazo: () => fcpPrazo(r), fase: () => fcpFase(r), tarefas: () => fcpTarefas(r), ficha: () => fcpFicha(r), msgs: () => fcpMensagens(r), resumo: () => fcpResumo(r), pessoa: () => fcpTarefas(r, pes)};
+  const txt = mapa[k]();
+  return {txt, acao: k === "ajuda" ? null : {rot: "Não era isso? Enviar ao gerente do projeto", q}};
+}
+/* ---- enviar a pergunta ao gerente do projeto (Outlook da própria pessoa; sem conexão, abre o e-mail) ---- */
+async function fcpEnviarGp(pergunta, btn){
+  const r = achar(FCP.pid); if (!r) return;
+  const todos = [...cadastros.gerentes, ...cadastros.solicitantes];
+  const gps = separaNomes(r["Responsável TI"]).map(nm => todos.find(x => x.email && semAcento(x.nome) === semAcento(nm))).filter(Boolean);
+  const para = [...new Set(gps.map(x => x.email.trim().toLowerCase()))];
+  if (!para.length) { fcpMsg("bot", "Não encontrei o e-mail do gerente deste projeto no Cadastro de pessoas, então não consigo enviar. Peça ao PMO para cadastrar o e-mail dele."); fcpRender(); return; }
+  const quem = sessao && sessao.perfil !== "viewer" ? `${sessao.nome}${sessao.email ? " (" + sessao.email + ")" : ""}` : "Um visitante do portal";
+  const assunto = `Pergunta sobre o projeto #${r.ID} - ${r["Título"]}`;
+  const texto = `Olá.\n\n${quem} fez uma pergunta pelo Portal PMO sobre o projeto "${r["Título"]}" (#${r.ID}):\n\n${pergunta}\n\nSituação atual do projeto: ${r.Status}${r.Fase ? " · Fase " + r.Fase : ""}.`;
+  const concluir = msg => { fcpMsg("bot", msg); fcpRender(); };
+  if (!spLigado() || !sessao || sessao.perfil === "viewer" || comContaDiferente()) {
+    const enc = t => encodeURIComponent(String(t).replace(/\n/g, "\r\n"));
+    const a = document.createElement("a"); a.href = `mailto:${para.join(";")}?subject=${enc(assunto)}&body=${enc(texto)}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    concluir(`Abri o e-mail para ${gps.map(x => x.nome).join(", ")} no seu programa de e-mail. É só conferir e enviar.`); return;
+  }
+  let tk = null;
+  try { tk = await comTokenEnvio(); }
+  catch (e) { concluir("Não consegui autorização para enviar pelo seu Outlook. Clique no indicador do SharePoint no topo, entre com sua conta Microsoft e tente de novo."); return; }
+  if (btn) { btn.disabled = true; btn.textContent = "Enviando…"; }
+  try {
+    const resp = await fetch(GRAPH + "/me/sendMail", {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": "application/json"},
+      body: JSON.stringify({message: {subject: assunto, body: {contentType: "HTML", content: corpoHtml(texto + ASSINATURA)}, toRecipients: para.map(e => ({emailAddress: {address: e, name: nomeCompletoDe(e)}}))}, saveToSentItems: true})});
+    if (!resp.ok) throw new Error("o Outlook recusou o envio (" + resp.status + ")");
+    concluir(`Pronto: enviei sua pergunta para ${gps.map(x => x.nome).join(", ")} pelo seu Outlook.`);
+  } catch (e) { if (btn) { btn.disabled = false; btn.textContent = "Enviar ao gerente do projeto"; } concluir("Não foi enviado: " + (e.message || e)); }
+}
 
 /* ================= INICIALIZAÇÃO ================= */
 if (!SEED.length) $("btnRestaurar").hidden = true;
