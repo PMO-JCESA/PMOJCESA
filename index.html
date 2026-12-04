@@ -3833,7 +3833,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796404616"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796406544"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -14276,6 +14276,9 @@ document.addEventListener("click", async e => {
   if (ac === "confirmar") {
     const ins = [...document.querySelectorAll("[data-as-email]")], mal = ins.find(i => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.value.trim()));
     if (mal) { toast("Informe um e-mail válido para " + flxAssinSig[+mal.dataset.asEmail].nome + "."); mal.focus(); return; }
+    const vistos = {}; let rep = null;
+    ins.forEach(i => { const e = i.value.trim().toLowerCase(); if (!rep && vistos[e] !== undefined) rep = [vistos[e], i]; else vistos[e] = flxAssinSig[+i.dataset.asEmail].nome; });
+    if (rep) { toast(`O e-mail ${rep[1].value.trim()} está repetido (${rep[0]} e ${flxAssinSig[+rep[1].dataset.asEmail].nome}). Cada responsável precisa ter um e-mail diferente, porque cada um assina com o próprio código.`); rep[1].focus(); return; }
     ins.forEach(i => { flxAssinSig[+i.dataset.asEmail].email = i.value.trim().toLowerCase(); });
     const cb = flxAssinCb; flxAssinCb = null; flxFechar(); if (cb) await cb(); return;
   }
