@@ -3823,7 +3823,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796390873"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796393499"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -12007,7 +12007,7 @@ function cadUnificar(){
   cadastros.gerentes.forEach(g => { const s = cadPessoaDe(g); if (!s) { sol.push({id: uid(), nome: g.nome, email: String(g.email || "").toLowerCase(), departamento: ""}); n++; } else if (!s.email && g.email) { s.email = g.email.toLowerCase(); n++; } });
   pessoas.forEach(e => { const em = String(e).toLowerCase(); if (!sol.some(s => s.email && s.email.toLowerCase() === em)) { sol.push({id: uid(), nome: nomeCompletoDe(em), email: em, departamento: ""}); n++; } });
   if (!cadastros.programas) cadastros.programas = [];
-  rows.forEach(r => { const pn = String(r["Nome do Programa"] || "").trim(); if (pn && !cadastros.programas.some(x => semAcento(x.nome) === semAcento(pn))) { cadastros.programas.push({id: uid(), nome: pn, descricao: ""}); n++; } });
+  rows.forEach(r => { const pn = String(r["Nome do Programa"] || "").trim(); if (pn && !cadastros.programas.some(x => String(x.nome || "").trim() === pn)) { cadastros.programas.push({id: uid(), nome: pn, descricao: ""}); n++; } });
   sol.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   cadastros.programas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   return n;
@@ -12157,7 +12157,7 @@ async function progSpSalvar(){
       new Blob([JSON.stringify({atualizado_em: new Date().toISOString(), programas: cadastros.programas, excluidos: progExcluidos}, null, 1)], {type: "application/json"}), {bruto: true, headers: {"Content-Type": "application/json"}});
   } catch (e) { toast("Programa salvo neste navegador, mas não no SharePoint: " + (e.message || e)); }
 }
-const progProjetos = nome => rows.filter(r => semAcento(String(r["Nome do Programa"] || "").trim()) === semAcento(nome));
+const progProjetos = nome => rows.filter(r => String(r["Nome do Programa"] || "").trim() === String(nome || "").trim());
 function renderProgramas(){
   cadUnificar();
   const lista = cadastros.programas || [];
