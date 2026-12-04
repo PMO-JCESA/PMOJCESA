@@ -1285,8 +1285,9 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
       + '<p style="margin:0 0 12px;font-size:13px;opacity:.8">Os aprovadores acima assinam dentro do portal: cada um lê o documento e confirma com um código enviado ao <b>próprio e-mail</b>. Informe o e-mail de cada um (use e-mails diferentes). Se não quiser assinatura eletrônica agora, ignore esta área e escolha “Salvar sem assinatura” ao concluir.</p>'
       + (sigs.length ? sigs.map((x, i) => { const k = norm(x.nome), v = m[k] || (CADX && CADX.emails && CADX.emails[k]) || '';
           if (v && !m[k]) m[k] = v;
-          return '<label class="f" style="margin:0 0 10px"><span>' + esc(x.nome) + ' <small class="hint">(' + esc(x.papel || '') + ')</small></span><input type="email" data-as-em="' + i + '" data-as-nome="' + esc(k) + '" value="' + esc(v) + '" placeholder="e-mail de ' + esc(x.nome) + '"' + (ro ? ' disabled' : '') + '></label>'; }).join('')
+          return '<label class="f" style="margin:0 0 10px"><span>' + esc(x.nome) + ' <small class="hint">(' + esc(x.papel || '') + ')</small></span><input type="email" data-as-em="' + i + '" data-as-nome="' + esc(k) + '" value="' + esc(v) + '" list="asEmails" autocomplete="off" placeholder="Digite o nome ou e-mail para buscar na base"' + (ro ? ' disabled' : '') + '></label>'; }).join('')
         : '<p style="margin:0;font-size:13px;opacity:.7">Preencha os nomes dos aprovadores acima para informar os e-mails.</p>')
+      + '<datalist id="asEmails">' + ((CADX && CADX.contatos) || []).map(c => '<option value="' + esc(c.email) + '" label="' + esc(c.nome) + '"></option>').join('') + '</datalist>'
       + '<p id="asDup" style="margin:6px 0 0;font-size:12.5px;color:#DC2626;min-height:16px"></p>';
     dup();
   }

@@ -3833,7 +3833,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796407099"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796407520"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -10328,7 +10328,11 @@ function flxCadBase(){
   const chaveNome = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   const emails = {};
   [...cadastros.gerentes, ...cadastros.solicitantes].forEach(x => { if (x.nome && x.email) emails[chaveNome(x.nome)] = String(x.email).trim().toLowerCase(); });
-  return {gerentes: cadastros.gerentes.map(g => g.nome), solicitantes: cadastros.solicitantes.map(x => ({nome: x.nome, dep: x.departamento || ""})),
+  const contatos = new Map();
+  [...cadastros.gerentes, ...cadastros.solicitantes].forEach(x => { const e = String(x.email || "").trim().toLowerCase(); if (/@/.test(e)) contatos.set(e, x.nome || nomeCompletoDe(e)); });
+  try { pessoas.forEach(e0 => { const e = String(e0 || "").trim().toLowerCase(); if (/@/.test(e) && !contatos.has(e)) contatos.set(e, nomeCompletoDe(e)); }); } catch (x) {}
+  const contatosL = [...contatos].map(([email, nome]) => ({nome, email})).sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+  return {contatos: contatosL, gerentes: cadastros.gerentes.map(g => g.nome), solicitantes: cadastros.solicitantes.map(x => ({nome: x.nome, dep: x.departamento || ""})),
     departamentos: cadastros.departamentos.map(d => d.nome), pessoas: [...nomes].filter(Boolean).sort((a, b) => a.localeCompare(b, "pt-BR")), emails};
 }
 /* Por que o formulário abre só para leitura (e se mudou depois, ex.: o SharePoint conectou) */
