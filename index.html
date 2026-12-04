@@ -3833,7 +3833,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796406544"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796407099"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -14069,7 +14069,7 @@ function flxFbarAcoesHtml(f, pr, modo){
     const cls = !a || a.estado === "sem" ? "disp" : a.estado === "pendente" ? "and" : "ok";
     h += `<span class="flx-badge ${cls}">${esc(flxAssinInfo(a))}</span>`;
   }
-  if (modo === "editar") h += `<span class="note" style="margin:0">Modo de edição: ao concluir, o documento é salvo de novo.</span>`;
+  if (modo === "editar") h += `<span class="note" style="margin:0">${a && (a.estado === "pendente" || a.estado === "completa") ? "Editando: ao concluir de novo, as assinaturas atuais deixam de valer e o documento volta para assinatura." : "Modo de edição: ao concluir, o documento é salvo de novo."}</span>`;
   else {
     if (edit) h += `<button type="button" class="btn primary" data-as="editar">Editar documento</button>`;
     if (sg && edit && (!a || a.estado === "sem")) h += `<button type="button" class="btn" data-as="enviar">Enviar para assinatura</button>`;

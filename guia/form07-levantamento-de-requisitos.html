@@ -1249,5 +1249,59 @@ buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fil
   });
 })();
 </script>
+<script>
+/* Assinatura eletrônica: e-mail de cada aprovador, preenchido direto no formulário */
+(function(){
+  if (typeof window.gdSignatarios !== 'function') return;
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const mailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  let CADX = null, ultimo = '', tm = null;
+  const mapa = () => { if (!S.asEmail || typeof S.asEmail !== 'object' || Array.isArray(S.asEmail)) S.asEmail = {}; return S.asEmail; };
+  const nomes0 = window.gdSignatarios;
+  window.gdSignatarios = function(){
+    const m = (S && S.asEmail) || {};
+    return nomes0().map(x => Object.assign({}, x, {email: m[norm(x.nome)] || (CADX && CADX.emails && CADX.emails[norm(x.nome)]) || ''}));
+  };
+  function bloco(){
+    let b = document.getElementById('asBlock'); if (b) return b;
+    const fin = document.querySelector('.finish'); if (!fin) return null;
+    b = document.createElement('div'); b.id = 'asBlock'; b.className = 'card'; b.style.cssText = 'margin-top:22px;padding:18px 20px';
+    fin.parentNode.insertBefore(b, fin);
+    return b;
+  }
+  function dup(){
+    const ins = [...document.querySelectorAll('#asBlock [data-as-em]')], vistos = {}; let n = 0;
+    ins.forEach(i => { const e = i.value.trim().toLowerCase(); i.style.borderColor = ''; if (e && vistos[e]) { i.style.borderColor = '#DC2626'; vistos[e].style.borderColor = '#DC2626'; n++; } else if (e) vistos[e] = i; });
+    const av = document.getElementById('asDup'); if (av) av.textContent = n ? 'Há e-mails repetidos. Cada aprovador precisa ter um e-mail diferente, porque cada um assina com o próprio código.' : '';
+  }
+  function render(force){
+    const b = bloco(); if (!b) return;
+    let sigs; try { sigs = nomes0(); } catch (e) { return; }
+    const chave = JSON.stringify(sigs.map(x => [x.nome, x.papel]));
+    if (!force && chave === ultimo) return;
+    ultimo = chave;
+    const m = mapa(), ro = document.body.classList.contains('gd-ro');
+    b.innerHTML = '<h3 style="margin:0 0 4px;font-size:15px">Assinatura eletrônica: quem vai assinar</h3>'
+      + '<p style="margin:0 0 12px;font-size:13px;opacity:.8">Os aprovadores acima assinam dentro do portal: cada um lê o documento e confirma com um código enviado ao <b>próprio e-mail</b>. Informe o e-mail de cada um (use e-mails diferentes). Se não quiser assinatura eletrônica agora, ignore esta área e escolha “Salvar sem assinatura” ao concluir.</p>'
+      + (sigs.length ? sigs.map((x, i) => { const k = norm(x.nome), v = m[k] || (CADX && CADX.emails && CADX.emails[k]) || '';
+          if (v && !m[k]) m[k] = v;
+          return '<label class="f" style="margin:0 0 10px"><span>' + esc(x.nome) + ' <small class="hint">(' + esc(x.papel || '') + ')</small></span><input type="email" data-as-em="' + i + '" data-as-nome="' + esc(k) + '" value="' + esc(v) + '" placeholder="e-mail de ' + esc(x.nome) + '"' + (ro ? ' disabled' : '') + '></label>'; }).join('')
+        : '<p style="margin:0;font-size:13px;opacity:.7">Preencha os nomes dos aprovadores acima para informar os e-mails.</p>')
+      + '<p id="asDup" style="margin:6px 0 0;font-size:12.5px;color:#DC2626;min-height:16px"></p>';
+    dup();
+  }
+  document.addEventListener('input', e => {
+    const i = e.target.closest && e.target.closest('[data-as-em]');
+    if (i) { mapa()[i.dataset.asNome] = i.value.trim().toLowerCase(); window.__gdSujo = true; dup(); return; }
+    clearTimeout(tm); tm = setTimeout(() => render(false), 500);
+  });
+  document.addEventListener('change', () => { clearTimeout(tm); tm = setTimeout(() => render(false), 300); });
+  window.addEventListener('message', e => {
+    const m = e.data; if (!m || !m.gd || e.source !== parent) return;
+    if (m.t === 'init') { if (m.cad) CADX = m.cad; setTimeout(() => render(true), 300); }
+  });
+  setTimeout(() => render(true), 800);
+})();
+</script>
 </body>
 </html>
