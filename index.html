@@ -2154,7 +2154,10 @@ main{max-width:none}
         <option value="paralisados">Só paralisados</option>
       </select>
       <label class="lbl" id="gAgrLbl">Agrupar por
-        <select id="gAgrupar"><option value="fase">Fase</option><option value="status">Status</option><option value="area">Área</option><option value="resp">Responsável</option><option value="">Sem agrupamento</option></select>
+        <select id="gAgrupar"><option value="fase">Fase</option><option value="status">Status</option><option value="prog">Programa</option><option value="area">Frente de negócio</option><option value="depto">Departamento</option><option value="resp">Responsável</option><option value="">Sem agrupamento</option></select>
+      </label>
+      <label class="lbl" id="gRaiaLbl">Visualizar por
+        <select id="gRaia"><option value="">Todos juntos</option><option value="prog">Programa</option><option value="area">Frente de negócio</option><option value="depto">Departamento</option><option value="resp">Responsável</option><option value="fase">Fase</option><option value="status">Status</option></select>
       </label>
       <label class="lbl">Ordenar
         <select id="gOrdenar"><option value="fim">Prazo (fim)</option><option value="avanco">Avanço</option><option value="nome">Nome</option><option value="id">ID</option></select>
@@ -3820,7 +3823,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796389902"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796390873"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4576,13 +4579,15 @@ function ordenarGestao(list){
     return (parseInt(a.ID, 10) || 0) - (parseInt(b.ID, 10) || 0);
   });
 }
-function agruparGestao(list){
-  const g = $("gAgrupar").value;
+function agruparGestao(list, gOver){
+  const g = gOver !== undefined ? gOver : $("gAgrupar").value;
   if (!g) return [{key: "todos", label: "Todos os projetos", itens: list}];
   if (g === "fase") return FASES_MACRO.map(f => ({key: f.key, label: f.nome, itens: list.filter(r => faseMacro(r.Fase) === f.key)}));
   if (g === "status") return STATUS_OPTS.map(s => ({key: s, label: statusLabel(s), cor: STATUS_COR[s], itens: list.filter(r => r.Status === s)}));
-  const chave = g === "area" ? (r => r.Frente || "Sem área") : (r => r["Responsável TI"] || "Sem responsável");
-  return agrupar(list, chave).map(x => ({key: g + ":" + x.label, label: x.label, itens: x.arr}));
+  const vazio = {prog: "Sem programa", area: "Sem frente de negócio", depto: "Sem departamento", resp: "Sem responsável"}[g];
+  const chave = g === "prog" ? (r => String(r["Nome do Programa"] || "").trim() || vazio) : g === "area" ? (r => r.Frente || vazio) : g === "depto" ? (r => String(r.Departamento || "").trim() || vazio) : (r => r["Responsável TI"] || vazio);
+  return agrupar(list, chave).map(x => ({key: g + ":" + x.label, label: x.label, itens: x.arr, vazio: x.label === vazio}))
+    .sort((a, b) => (a.vazio - b.vazio) || a.label.localeCompare(b.label, "pt-BR"));
 }
 function pcardHtml(r, agrup){
   const p = progProjeto(r);
@@ -4604,6 +4609,7 @@ function renderGestaoLista(){
   catOpcoes();
   $("gSaude").innerHTML = gVisao === "cards" ? catSaudeHtml(filtrarGestaoBase()) : "";
   $("gAgrLbl").hidden = gVisao === "cards";
+  $("gRaiaLbl").hidden = gVisao !== "cards";
   const lista = ordenarGestao(filtrarGestao());
   const agrup = $("gAgrupar").value;
   const grupos = agruparGestao(lista);
@@ -4619,7 +4625,12 @@ function renderGestaoLista(){
     });
     html = legenda(STATUS_OPTS.map(s => [STATUS_COR[s], statusLabel(s)])) + ganttHtml(linhas, {titulo: "Projeto", labW: 300});
   } else {
-    html = `<div class="cat-grid">${lista.map(catCardHtml).join("")}</div>`;
+    const raia = $("gRaia").value;
+    if (!raia) html = `<div class="cat-grid">${lista.map(catCardHtml).join("")}</div>`;
+    else html = agruparGestao(lista, raia).filter(g => g.itens.length).map(g => {
+      const fechado = gruposFechados.has(g.key), prog = media(g.itens.map(progProjeto));
+      return `<section class="grp"><button type="button" class="grp-h" data-grp="${esc(g.key)}"><i class="chev ${fechado ? "" : "open"}"></i><b>${esc(g.label)}</b><span class="cnt">${g.itens.length} projeto(s)</span>${prog != null ? `<span class="cnt">avanço ${Math.round(prog)}%</span>` : ""}</button>${fechado ? "" : `<div class="cat-grid">${g.itens.map(catCardHtml).join("")}</div>`}</section>`;
+    }).join("");
   }
   $("gDica").hidden = true;
   if (lista.length) html = guiaLoteCard() + html;
@@ -13451,6 +13462,7 @@ function spRedesenhar(){
   if (!$("login").hidden) { mostrarLogin(); return; }
   if (!sessao) return;
   aplicarPerfil();
+  rotaMantemY = true; /* atualização automática não pode levar a página ao topo */
   route();
 }
 async function spConectar(){
@@ -14188,7 +14200,7 @@ $("busca").addEventListener("input", renderLista);
 $("filtroStatus").addEventListener("change", renderLista);
 $("filtroPrazo").addEventListener("change", renderLista);
 $("gBusca").addEventListener("input", renderGestaoLista);
-["gMostrar","gAgrupar","gOrdenar","gFase","gGer","gProg"].forEach(id => $(id).addEventListener("change", renderGestaoLista));
+["gMostrar","gAgrupar","gRaia","gOrdenar","gFase","gGer","gProg"].forEach(id => $(id).addEventListener("change", renderGestaoLista));
 $("gSaude").addEventListener("click", e => { const b = e.target.closest("[data-gsit]"); if (!b) return; gSit = gSit === b.dataset.gsit ? "" : b.dataset.gsit; renderGestaoLista(); });
 if (sessao && sessao.perfil !== "admin") {
   sessaoEspera = sessao;
