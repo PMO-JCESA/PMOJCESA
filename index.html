@@ -2036,13 +2036,14 @@ main{max-width:none}
 /* ===== assinatura eletrônica ===== */
 .as-hid{position:fixed;left:-12000px;top:0;width:1200px;height:900px;overflow:hidden;pointer-events:none}
 .as-hid iframe{width:1200px;height:900px;border:0}
-.flx-box:has(.as-rd){width:min(1180px,97vw);max-width:97vw;height:94vh;max-height:94vh;display:flex;flex-direction:column;padding:14px 18px}
+.flx-box:has(.as-rd){width:min(1180px,calc(97vw / var(--z,1)));max-width:calc(97vw / var(--z,1));height:calc(92vh / var(--z,1));max-height:calc(92vh / var(--z,1));display:flex;flex-direction:column;padding:14px 18px;overflow:hidden;box-sizing:border-box}
 .as-rd{flex:1 1 auto;min-height:0;height:auto !important}
+.flx-box:has(.as-rd)>*{flex:0 0 auto}.flx-box:has(.as-rd)>.as-rd{flex:1 1 auto}.flx-box:has(.as-rd)>.flx-acts{margin:8px 0 0 !important;padding:0 !important;border:0 !important;background:none !important;position:static !important}
 .as-rdh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 8px}
 .as-rdh h3{margin:0;font-size:16px}
 .as-rdt{display:flex;gap:6px;align-items:center}
-.as-rdt span{min-width:48px;text-align:center;font-size:12.5px;color:var(--muted)}
-.as-rd{overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable;background:#3b4252;border:1px solid var(--line);border-radius:10px;padding:12px}
+.as-rdt span{min-width:48px;white-space:nowrap;text-align:center;font-size:12.5px;color:var(--muted)}
+.as-rd{overflow-y:auto;overflow-x:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:#3b4252;border:1px solid var(--line);border-radius:10px;padding:12px}
 .gd-fba{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
 .gd-fbar{flex-wrap:wrap}
 .flx-sgs{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
@@ -3840,7 +3841,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796409217"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796413045"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
