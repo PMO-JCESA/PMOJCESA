@@ -480,6 +480,10 @@ function abrirEdicao(id){
   S.edit=id;S.draft=JSON.parse(JSON.stringify(sem[S.w][id]||{}));
   drawEdit();$("ov").classList.add("on");$("drawer").classList.add("on");
 }
+function liveEdit(p,d){
+  const t=Object.values(d).reduce((a,b)=>a+(+b||0),0),v=Math.round(t/p.cap*100),s=stOf(v);
+  return `<div class="live"><div class="pct">${v}% <small style="display:inline">${t}h de ${p.cap}h</small></div><div style="margin:8px 0"><div class="bar" style="min-width:0">${Object.entries(d).filter(([,h])=>h>0).map(([k,h])=>`<i style="width:${h/Math.max(t,p.cap,1)*100}%;background:${PROJ[k].c}"></i>`).join("")}</div></div><span class="pill ${s}">${ST[s]}</span>${t>p.cap?` <span class="sub">excede ${t-p.cap}h</span>`:t<p.cap?` <span class="sub">${p.cap-t}h livres</span>`:""}</div>`;
+}
 function drawEdit(){
   const p=PESSOAS.find(x=>x.id===S.edit),d=S.draft;
   const t=Object.values(d).reduce((a,b)=>a+(+b||0),0),v=Math.round(t/p.cap*100),s=stOf(v);
@@ -492,7 +496,7 @@ function drawEdit(){
     ${S.w>0&&Object.keys(sem[S.w-1][p.id]||{}).length?`<button class="btn sm" id="eCopAnt" style="margin:0 0 8px">Igual à semana anterior (${SEMANAS[S.w-1].n})</button>`:""}
     <div class="quick">${ATIV_TIME.filter(x=>!(x in d)).map(x=>`<button class="btn sm" data-quick="${x}">+ ${esc(PROJ[x].n)}</button>`).join("")}</div>
     ${livres.some(x=>!ATIV_TIME.includes(x))?`<button class="btn sm" id="eAdd">+ Adicionar projeto</button>`:""}
-    <div class="live"><div class="pct">${v}% <small style="display:inline">${t}h de ${p.cap}h</small></div><div style="margin:8px 0"><div class="bar" style="min-width:0">${Object.entries(d).filter(([,h])=>h>0).map(([k,h])=>`<i style="width:${h/Math.max(t,p.cap,1)*100}%;background:${PROJ[k].c}"></i>`).join("")}</div></div><span class="pill ${s}">${ST[s]}</span>${t>p.cap?` <span class="sub">excede ${t-p.cap}h</span>`:t<p.cap?` <span class="sub">${p.cap-t}h livres</span>`:""}</div>
+    <div id="eLive">${liveEdit(p,d)}</div>
   </div>
   <footer><button class="btn" data-fechar>Cancelar</button><button class="btn primary" id="eSalvar">Salvar alocação</button></footer>`;
 }
@@ -676,14 +680,15 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.dataset&&t.dataset.h!==undefined&&S.draft){S.draft[t.dataset.h]=Math.max(0,+t.value||0);const sel=document.activeElement;const pos=t.selectionStart;drawEdit();const n=document.querySelector(`[data-h="${t.dataset.h}"]`);if(n){n.focus();}}
-  if(t.id==="eCap"&&S.edit){const p=PESSOAS.find(x=>x.id===S.edit);const v=+t.value;if(v>0){p.cap=v;const keep=t.value;drawEdit();const c=$("eCap");c.focus();c.setSelectionRange(keep.length,keep.length);}}
+  if(t.dataset&&t.dataset.h!==undefined&&S.draft){S.draft[t.dataset.h]=Math.max(0,+t.value||0);const pe=PESSOAS.find(x=>x.id===S.edit),lv=$("eLive");if(lv&&pe)lv.innerHTML=liveEdit(pe,S.draft);}
+  if(t.id==="eCap"&&S.edit){const p=PESSOAS.find(x=>x.id===S.edit);const v=+t.value;if(v>0){p.cap=v;const lv=$("eLive");if(lv)lv.innerHTML=liveEdit(p,S.draft);}}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.pj&&S.draft){const novo=t.value,velho=t.dataset.pj;if(novo!==velho){const h=S.draft[velho];const ord=Object.entries(S.draft).map(([k,v])=>k===velho?[novo,h]:[k,v]);S.draft=Object.fromEntries(ord);drawEdit();}}
   if(t.id==="mQuem"){modalMail(t.value);}
 });
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&t.type==="number"&&t.closest("#drawer"))setTimeout(()=>{try{t.select()}catch(_){}},0);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){fecharModal();fecharEdicao();}});
 if(!QS.has("auto"))render();
 

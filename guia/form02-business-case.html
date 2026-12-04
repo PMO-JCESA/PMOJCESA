@@ -850,7 +850,7 @@ buildStatic();fillAll();showTab('s-proj');
       const s = src[k], d = dst[k];
       if (vazio(s)) return;
       if (d === undefined) return;
-      if (Array.isArray(d) && Array.isArray(s) && (k === 'prem' || k === 'rest' || k === 'sh')) { s.forEach((x, i) => { if (d[i] && x && typeof x === 'object') fillEmpty(d[i], x); }); return; }
+      if (Array.isArray(d) && Array.isArray(s) && (k === 'prem' || k === 'rest' || k === 'sh' || k === 'br' || k === 'lista')) { if (k === 'sh' && typeof blankSh === 'function') while (d.length < s.length) d.push(blankSh()); s.forEach((x, i) => { if (d[i] && x && typeof x === 'object') fillEmpty(d[i], x); }); return; }
       if (Array.isArray(d)) { const vz = k === 'req' && typeof emptyReq === 'function' ? d.every(emptyReq) : vazio(d); if (vz) dst[k] = JSON.parse(JSON.stringify(s)); return; }
       if (d && typeof d === 'object' && s && typeof s === 'object') { fillEmpty(d, s); return; }
       if (vazio(d)) dst[k] = s;
@@ -1058,7 +1058,7 @@ buildStatic();fillAll();showTab('s-proj');
     if (!l || l.indexOf('gdl-') !== 0 || !CAD) return;
     const d = document.getElementById(l); if (!d) return;
     const q = norm(el.value), toks = q.split(' ').filter(Boolean);
-    d.innerHTML = toks.length ? opcoes(l.slice(4)).filter(x => { const h = norm(x); return toks.every(t => h.indexOf(t) >= 0); }).slice(0, 8).map(x => '<option value="' + esc(x) + '">').join('') : '';
+    d.innerHTML = toks.length ? opcoes(l.slice(4)).filter(x => { const h = norm(x); return toks.every(t => h.indexOf(t) >= 0); }).slice(0, 12).map(x => '<option value="' + esc(x) + '">').join('') : '';
   }, true);
   /* e-mail do cadastro: ao escolher/digitar o nome de uma pessoa, preenche o contato da mesma linha (se estiver vazio) */
   function autoContato(el){
@@ -1068,7 +1068,7 @@ buildStatic();fillAll();showTab('s-proj');
     const em = CAD.emails[norm(el.value)]; if (!em) return;
     ct.value = em; ct.dispatchEvent(new Event('input', {bubbles: true}));
   }
-  function autoContatos(){ document.querySelectorAll('[data-path$=".nome"]').forEach(autoContato); }
+  function autoContatos(){ document.querySelectorAll('[data-path$=".nome"]').forEach(autoContato); try { setorTodos(); } catch (x) {} }
   document.addEventListener('input', e => autoContato(e.target), true);
   document.addEventListener('change', e => autoContato(e.target), true);
   let autoN = 0;
@@ -1081,7 +1081,7 @@ buildStatic();fillAll();showTab('s-proj');
   document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('gd-auto')) { e.target.classList.remove('gd-auto'); e.target.removeAttribute('title'); autoN = document.querySelectorAll('.gd-auto').length; const n = document.getElementById('gdAutoN'); if (n) n.textContent = autoN; } }, true);
   function revisar(){
     if (!CAD) return;
-    Object.keys(MAPA).forEach(p => { const el = document.querySelector('[data-path="' + p + '"]'); if (!el) return; const v = String(el.value || '').trim(); aviso(el, v && canon(MAPA[p], v) === null ? msgFora(v, MAPA[p]) : ''); });
+    Object.keys(MAPA).forEach(p => { const el = document.querySelector('[data-path="' + p + '"]'); if (!el) return; const v = String(el.value || '').trim(); aviso(el, v && MAPA[p] === 'ger' && canon(MAPA[p], v) === null ? msgFora(v, MAPA[p]) : ''); });
   }
   function preencher(path, val){
     const el = document.querySelector('[data-path="' + path + '"]');
@@ -1093,25 +1093,52 @@ buildStatic();fillAll();showTab('s-proj');
     const v = t.value.trim(); aviso(t, '');
     if (!v) return;
     const c = canon(tipo, v);
-    if (c === null) { t.value = ''; aviso(t, msgFora(v, tipo)); t.classList.add('invalid'); return; }
+    if (c === null) { if (tipo !== 'ger') return; t.value = ''; aviso(t, msgFora(v, tipo)); t.classList.add('invalid'); return; }
     t.value = c;
     if (tipo === 'sol' || tipo === 'solarea') {
       const nome = tipo === 'solarea' ? c.split(' / ')[0] : c, s = CAD.solicitantes.find(x => x.nome === nome);
       if (s) { if (s.dep) preencher('id.area', CAD.departamentos.find(d => norm(d) === norm(s.dep)) || ''); if (tipo !== 'solarea') preencher('id.solic', solTxt(s)); if (tipo !== 'sol') preencher('id.po', s.nome); }
     }
   }, true);
+  /* Campos de pessoa: oferecem as pessoas do cadastro, mas aceitam qualquer nome (ex.: fornecedor) */
+  const PESSOA_RE = /^(apr(\.lista)?\.\d+\.nome|org\.(gp|sponsor)\.nome|org\.br\.\d+\.(nome|eq\.\d+)|sh\.\d+\.nome|(?!gov\.)[a-z]+\.\d+\.resp|id\.(sponsor|analista|po)|proj\.(sponsor|gp)|pf\.(sponsor|gerente)|f\.(aprovador|solicitante))$/;
+  const depDe = n => { if (!CAD || !n) return ''; const k = norm(n), s = (CAD.solicitantes || []).find(x => norm(x.nome) === k); return s ? (s.dep || '') : ''; };
+  function listaTodos(d){ if (d && !d.children.length && CAD) d.innerHTML = opcoes('pes').slice(0, 80).map(x => '<option value="' + esc(x) + '">').join(''); }
   document.addEventListener('focusin', e => {
     const t = e.target, p = t.dataset && t.dataset.path;
-    if (!CAD || !p || MAPA[p] || t.getAttribute('list') || !/\.(nome|resp)$/.test(p) || /^(proj|id|pf|f|org\.sponsor)\./.test(p) || /sponsor/.test(p)) return;
-    t.setAttribute('list', 'gdl-pes');
+    if (!CAD || !t || t.tagName !== 'INPUT') return;
+    t.dataset.gdPrev = t.value;
+    if (t.id === 'tNome') { t.setAttribute('list', 'gdl-pes'); t.setAttribute('autocomplete', 'off'); if (!t.value) listaTodos(document.getElementById('gdl-pes')); return; }
+    if (!p || MAPA[p] || t.getAttribute('list') || !PESSOA_RE.test(p)) return;
+    t.setAttribute('list', 'gdl-pes'); t.setAttribute('autocomplete', 'off');
+    if (!t.value) listaTodos(document.getElementById('gdl-pes'));
   });
+  /* o setor da pessoa (do cadastro) entra sozinho no campo de setor da mesma linha */
+  document.addEventListener('input', e => { if (e.isTrusted && e.target && e.target.dataset) e.target.dataset.gdManual = '1'; }, true);
+  function setorAuto(el, bulk){
+    if (!CAD || ro || !el) return;
+    const p = (el.dataset && el.dataset.path) || '', v = String(el.value || '').trim(); if (!v) return;
+    const d = depDe(v); if (!d) return;
+    let alvo = null;
+    if (el.id === 'tNome') alvo = document.getElementById('tFunc');
+    else { const m = /^sh\.(\d+)\.nome$/.exec(p); if (m) alvo = document.querySelector('[data-path="sh.' + m[1] + '.cargo"]') || document.querySelector('[data-path="sh.' + m[1] + '.area"]'); }
+    if (!alvo) return;
+    const cur = String(alvo.value || '').trim(), prev = String((el.dataset && el.dataset.gdPrev) || '').trim();
+    const ok = !cur || (!bulk && (norm(cur) === norm(depDe(prev)) || (!prev && !alvo.dataset.gdManual)));
+    if (!ok || norm(cur) === norm(d)) return;
+    alvo.value = d; alvo.dataset.gdManual = '';
+    if (alvo.dataset.path) { try { setP(alvo.dataset.path, d); } catch (x) {} }
+    alvo.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  function setorTodos(){ document.querySelectorAll('[data-path$=".nome"]').forEach(el => setorAuto(el, true)); }
+  document.addEventListener('change', e => { setorAuto(e.target, false); if (e.target) e.target.dataset.gdPrev = e.target.value; }, true);
   const v0 = validate;
   validate = function(){
     const r = v0.apply(this, arguments);
     if (CAD && !ro) Object.keys(MAPA).forEach(p => {
       const el = document.querySelector('[data-path="' + p + '"]'); if (!el) return;
       const v = String(el.value || '').trim();
-      if (v && canon(MAPA[p], v) === null) r.E.push({msg: msgFora(v, MAPA[p]), sel: '[data-path="' + p + '"]', tab: (el.closest('[id^="s-"]') || {}).id});
+      if (v && MAPA[p] === 'ger' && canon(MAPA[p], v) === null) r.E.push({msg: msgFora(v, MAPA[p]), sel: '[data-path="' + p + '"]', tab: (el.closest('[id^="s-"]') || {}).id});
     });
     return r;
   };
