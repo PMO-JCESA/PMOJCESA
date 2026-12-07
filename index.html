@@ -3858,7 +3858,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796659980"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796660429"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9131,7 +9131,7 @@ const FLX_OBRIG_DOC = ["FORM18", "FORM20"];
 const FLX_EXCLUIDOS = ["FORM17"];
 const flxDocTrava = c => c === "FORM01" || FLX_BASE.includes(c) || FLX_OBRIG_DOC.includes(c);
 /* PLACEHOLDER: documentos que só o PMO edita (o GP apenas consulta). A matriz real ainda será definida. */
-const FLX_SO_PMO = ["FORM04", "FORM20"];
+const FLX_SO_PMO = []; /* nenhum documento é exclusivo do PMO: o GP do projeto edita todos (FORM04 e FORM20 inclusive) */
 const FLX_ETAPA_FASE = {ini: "iniciacao", pla: "planejamento", exe: "execucao", hom: "homologacao", enc: "encerramento"};
 const FLX_PREF = {rf: "RF", rnf: "RNF", rn: "RN"};
 const FLX_PRIO = {MUST: "Prioritário", SHOULD: "Em atenção", COULD: "Em linha", WONT: "Em linha"};
@@ -10452,7 +10452,7 @@ function flxCadBase(){
 /* Por que o formulário abre só para leitura (e se mudou depois, ex.: o SharePoint conectou) */
 function flxRoEstado(cod, c, r){
   if (!podeEditarDoc(r, cod)) return {ro: true, motivo: (perfil() === "admin" || perfil() === "gp") ? "Sem conexão com o SharePoint: entre com a conta Microsoft (indicador no topo) para editar." : "O seu perfil só consulta os documentos; quem edita é o gerente de projeto ou o PMO."};
-  if (FLX_SO_PMO.includes(cod) && perfil() !== "admin" && !flxSouEditor(r, cod)) return {ro: true, motivo: "Documento preenchido somente pelo PMO."};
+  if (FLX_SO_PMO.includes(cod) && perfil() !== "admin" && !flxSouEditor(r, cod)) return {ro: true, motivo: "Documento preenchido somente pelo PMO. Para editar, peça ao PMO para incluir o seu e-mail (" + (String((sessao && sessao.email) || "") || "sem e-mail") + ") em Quem pode editar."};
   const dd = r && flxDoc(r, cod);
   if (dd && dd.ok && !(c && c.editar)) return {ro: true, motivo: "Documento concluído, aberto só para leitura. Clique em Editar documento para alterar."};
   return {ro: false, motivo: ""};
