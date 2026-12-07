@@ -3559,7 +3559,7 @@ const podeEditar = () => (perfil() === "admin" || perfil() === "gp") && !spBloqu
 /* editores do documento: pessoas autorizadas pelo PMO/gerente a editar um documento específico (entram como Usuário) */
 const flxEditores = (r, cod) => { const d = r && r.fluxo && r.fluxo.docs && r.fluxo.docs[cod]; return d && Array.isArray(d.editores) ? d.editores : []; };
 const flxSouEditor = (r, cod) => { const eu = String((sessao && sessao.email) || "").toLowerCase(); return !!eu && flxEditores(r, cod).includes(eu); };
-const podeEditarDoc = (r, cod) => podeEditar() || (perfil() === "resp" && !!r && !!cod && flxSouEditor(r, cod) && !spBloqueado());
+const podeEditarDoc = (r, cod) => podeEditar() || ((perfil() === "resp" || perfil() === "assin" || perfil() === "gp") && !!r && !!cod && flxSouEditor(r, cod) && !spBloqueado());
 const senhaRespOk = s => senhas.respPadrao ? senhas.respPadrao === hashSenha(s) : s === SENHA_PADRAO.resp;
 const minhaTarefa = t => perfil() === "resp" && !!sessao.email && (String(t.responsavel || "").toLowerCase() === sessao.email || t.apoio.map(x => x.toLowerCase()).includes(sessao.email));
 const podeEditarTarefa = t => podeEditar() || (minhaTarefa(t) && !spBloqueado());
@@ -3858,7 +3858,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796659724"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796659980"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9064,7 +9064,7 @@ function renderGuia(sub, cod, projId, modo){
     if (!f || f.ext) { location.hash = "#/guia"; return; }
     const pr = projId ? achar(projId) : null;
     if (!pr) { location.hash = viewInicial(); return; }
-    if (perfil() === "assin") { const a = flxAssinDe(pr, f.c); if (flxAssinavel(f.c) && a && a.partes && a.partes.some(p => String(p.email || "").toLowerCase() === flxEmailEu())) flxAssinAuto = {pid: pr.ID, cod: f.c}; else toast("Este documento não está na sua lista de termos para assinar."); location.hash = "#/assinaturas"; return; }
+    if (perfil() === "assin" && !(modo === "editar" && flxSouEditor(pr, f.c))) { const a = flxAssinDe(pr, f.c); if (flxAssinavel(f.c) && a && a.partes && a.partes.some(p => String(p.email || "").toLowerCase() === flxEmailEu())) flxAssinAuto = {pid: pr.ID, cod: f.c}; else toast("Este documento não está na sua lista de termos para assinar."); location.hash = "#/assinaturas"; return; }
     if (modo === "editar" && !(podeEditarDoc(pr, f.c) && fluxoAtivo(pr))) { location.hash = "#/guia/form/" + f.c + "/" + pr.ID; return; }
     if (fluxoAtivo(pr) && modo !== "modelo") {
       const st = flxEstadoDoc(pr, f);
@@ -9250,7 +9250,7 @@ function flxEstadoDoc(r, f){
   else if (etapaIni) bloq = flxConcl(r, "FORM06") ? "" : "Libera quando o Levantamento de Escopo (FORM06) for concluído.";
   else bloq = flxReqOk(r) ? "" : "Libera quando Escopo e Requisitos forem concluídos.";
   if (bloq) return {k: "bloq", txt: "Bloqueado", motivo: bloq};
-  if (FLX_SO_PMO.includes(c) && perfil() !== "admin") return {k: "pmo", txt: "Somente PMO", motivo: "Documento preenchido pelo PMO. O gerente do projeto apenas consulta."};
+  if (FLX_SO_PMO.includes(c) && perfil() !== "admin" && !flxSouEditor(r, c)) return {k: "pmo", txt: "Somente PMO", motivo: "Documento preenchido pelo PMO. O gerente do projeto apenas consulta."};
   if (d && d.dados) return {k: "and", txt: "Em andamento"};
   return {k: "disp", txt: "Disponível"};
 }
@@ -10452,7 +10452,7 @@ function flxCadBase(){
 /* Por que o formulário abre só para leitura (e se mudou depois, ex.: o SharePoint conectou) */
 function flxRoEstado(cod, c, r){
   if (!podeEditarDoc(r, cod)) return {ro: true, motivo: (perfil() === "admin" || perfil() === "gp") ? "Sem conexão com o SharePoint: entre com a conta Microsoft (indicador no topo) para editar." : "O seu perfil só consulta os documentos; quem edita é o gerente de projeto ou o PMO."};
-  if (FLX_SO_PMO.includes(cod) && perfil() !== "admin") return {ro: true, motivo: "Documento preenchido somente pelo PMO."};
+  if (FLX_SO_PMO.includes(cod) && perfil() !== "admin" && !flxSouEditor(r, cod)) return {ro: true, motivo: "Documento preenchido somente pelo PMO."};
   const dd = r && flxDoc(r, cod);
   if (dd && dd.ok && !(c && c.editar)) return {ro: true, motivo: "Documento concluído, aberto só para leitura. Clique em Editar documento para alterar."};
   return {ro: false, motivo: ""};
@@ -14202,7 +14202,7 @@ function flxFbarAcoesHtml(f, pr, modo){
   const cod = f.c;
   if (!fluxoAtivo(pr) || modo === "modelo" || f.ext) return "";
   const d = flxDoc(pr, cod); if (!d || !d.ok) return "";
-  const edit = podeEditarDoc(pr, cod) && !(FLX_SO_PMO.includes(cod) && perfil() !== "admin");
+  const edit = podeEditarDoc(pr, cod) && !(FLX_SO_PMO.includes(cod) && perfil() !== "admin" && !flxSouEditor(pr, cod));
   const a = d.assin, sg = flxAssinavel(cod);
   let h = "";
   if (sg) {
@@ -14528,6 +14528,8 @@ function renderAssinaturas(){
   }
   v.innerHTML = `<div class="page-h"><div><span class="eyebrow">Assinatura de termos</span><h1>Termos para assinar</h1><p>${eu ? `Conectado como ${esc(eu)}.` : "Entre com um e-mail para ver as suas pendências."} Você precisa ler o documento até o fim antes de assinar; a assinatura é confirmada com um código enviado ao seu e-mail.</p></div></div>
     <div class="vg-kpis"><div class="vg-kpi ${pend.length ? "ra" : "ok"}"><span>Pendentes</span><b>${pend.length}</b><small>termo(s) aguardando a sua assinatura</small></div><div class="vg-kpi"><span>Assinados</span><b>${feitos.length}</b><small>por você</small></div></div>
+    ${(() => { const ed = []; if (eu && perfil() !== "admin") rows.forEach(r => { if (!fluxoAtivo(r)) return; Object.keys((r.fluxo && r.fluxo.docs) || {}).forEach(cod => { if (flxSouEditor(r, cod)) ed.push({r, cod}); }); });
+      return ed.length ? `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">Documentos que você pode editar</h3><div class="as-tbw"><table class="as-tb"><thead><tr><th>Projeto</th><th>Documento</th><th></th></tr></thead><tbody>${ed.map(x => { const f = guiaForm(x.cod); return `<tr><td><b>${esc(x.r["Título"])}</b><br><small>#${esc(x.r.ID)}</small></td><td>${esc(x.cod)} · ${esc(f ? f.n : "")}</td><td class="r"><a class="btn sm primary" href="#/guia/form/${x.cod}/${esc(x.r.ID)}/editar">Editar</a></td></tr>`; }).join("")}</tbody></table></div><p class="note" style="margin:8px 0 0">Se o documento estiver em assinatura, ao concluir a edição o pedido atual deixa de valer e ele volta para assinatura.</p></div>` : ""; })()}
     <div class="card"><h3 style="margin:0 0 8px">Pendentes de assinatura</h3>${pend.length ? tabela(pend, false) : `<p class="note">Você não tem termos pendentes de assinatura.</p>`}</div>
     ${feitos.length ? `<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">Já assinados por você</h3>${tabela(feitos, true)}</div>` : ""}
     ${geral ? `<div style="margin-top:14px">${geral}</div>` : ""}`;
