@@ -2033,6 +2033,17 @@ main{max-width:none}
 .fcp-form input{flex:1;min-width:0;background:var(--surface3);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;color:var(--text)}
 @media print{#fcp{display:none!important}}
 
+
+.gd-bd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px;align-items:start}
+.gd-l{background:var(--surface2,rgba(255,255,255,.03));border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}
+.gd-l.sem{border-style:dashed}.gd-l.alvo{border-color:var(--cherry);background:rgba(237,23,79,.08)}
+.gd-lh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.gd-lh b{font-size:13.5px}
+.gd-lb{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.gd-c{background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:5px;cursor:grab}
+.gd-c.arr{opacity:.45}.gd-c small{color:var(--muted);font-size:11.5px}
+.gd-t{color:var(--text);text-decoration:none;font-size:13px}.gd-t:hover{color:var(--hi);text-decoration:underline}
+.gd-c select{font-size:12px;padding:4px 6px;background:var(--surface3);color:var(--text);border:1px solid var(--line2);border-radius:8px}
+#gdBusca{background:var(--surface3);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;color:var(--text);min-width:230px}
 /* ===== assinatura eletrônica ===== */
 .as-hid{position:fixed;left:-12000px;top:0;width:1200px;height:900px;overflow:hidden;pointer-events:none}
 .as-hid iframe{width:1200px;height:900px;border:0}
@@ -3841,7 +3852,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796413045"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796641848"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -5820,6 +5831,7 @@ function renderGerentes(){
     </div>
     <div class="card gr-tb"><table><thead><tr><th>Gerente</th><th class="c">Projetos ativos</th><th class="c">Status report (semanal)</th><th class="c">Tarefas em atraso</th><th class="c">Pontos de atenção</th><th>Acessos ao portal</th><th>Férias</th><th class="c">Desempenho</th></tr></thead>
       <tbody>${L.length ? L.map(linha).join("") : `<tr><td colspan="8"><p class="note">Nenhum gerente de projeto com acesso à plataforma. Cadastre o e-mail do gerente em Base › Cadastro de pessoas (Gerentes de projetos).</p></td></tr>`}</tbody></table></div>
+    ${gerDistHtml()}
     ${gerRhHtml()}
     <p class="note">Desempenho (0 a 100): 40 pontos para status reports em dia (enviado pelo Outlook ou gerado em PDF/PNG nos últimos ${GER_REPORTE_DIAS} dias), 30 para tarefas no prazo, 20 para pontos de atenção de impacto alto tratados (com card ou em tratamento) e 10 para atividade recente no portal (acesso ou alteração nos últimos 7 dias). Passe o mouse na nota para ver a composição.</p>`;
 }
@@ -5976,6 +5988,75 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-tl-todos]")) { const x = gerDados().find(y => gerChave(y.g) === gerTlGp); const ids = x ? x.det.map(d => d.r.ID) : []; gerTlSel = gerTlSel.size === ids.length ? new Set() : new Set(ids); gerTlRedesenhar(); }
 });
 function gerTlRedesenhar(){ const bx = document.querySelector("#v-gerentes .tl-box"); if (bx) bx.outerHTML = gerTimelineHtml(); else renderGerentes(); }
+
+/* ===== Distribuição da equipe: projetos por gerente, com remanejamento ===== */
+let gerDistBusca = "";
+function gerDistNomeNo(r, gs){ const g = separaNomes(r["Responsável TI"]).map(n => gs.find(x => gerMesmoNome(x.nome, n))).find(Boolean); return g || null; }
+function gerDistHtml(){
+  const gs = cadastros.gerentes.filter(g => g.nome && g.email), ativos = rows.filter(r => !isConcluido(r));
+  const q = semAcento(gerDistBusca || "");
+  const filtra = r => !q || semAcento(`${r.ID} ${r["Título"]} ${r["Nome do Programa"] || ""}`).includes(q);
+  const lanes = gs.map(g => ({g, itens: ativos.filter(r => gerDistNomeNo(r, gs) === g)}));
+  const sem = ativos.filter(r => !gerDistNomeNo(r, gs));
+  const media = ativos.length && gs.length ? ativos.length / gs.length : 0;
+  const opts = gs.map(g => `<option value="${esc(g.nome)}">${esc(g.nome)}</option>`).join("");
+  const card = (r, atual) => {
+    const resp = separaNomes(r["Responsável TI"]);
+    return `<div class="gd-c" draggable="true" data-gd-pj="${esc(r.ID)}">
+      <a href="#/gestao/${esc(r.ID)}" class="gd-t"><b>#${esc(r.ID)}</b> ${esc(r["Título"])}</a>
+      <small>${esc(r.Status)}${r["Nome do Programa"] ? " · " + esc(r["Nome do Programa"]) : ""}${resp.length > 1 ? " · equipe: " + esc(resp.join(" / ")) : ""}</small>
+      <select data-gd-mv="${esc(r.ID)}" aria-label="Mover projeto ${esc(r.ID)} para"><option value="">Mover para…</option>${gs.filter(g => g !== atual).map(g => `<option value="${esc(g.nome)}">${esc(g.nome)}</option>`).join("")}</select></div>`;
+  };
+  const lane = (titulo, itens, g, extra) => {
+    const vis = itens.filter(filtra), carga = media ? itens.length / media : 0;
+    return `<div class="gd-l${!g ? " sem" : ""}" data-gd-lane="${g ? esc(g.nome) : ""}">
+      <div class="gd-lh"><b>${esc(titulo)}</b><span class="gr-tg ${carga > 1.4 ? "alto" : carga > 1.15 ? "medio" : ""}">${itens.length} projeto(s)</span></div>
+      ${extra || ""}<div class="gd-lb">${vis.length ? vis.map(r => card(r, g)).join("") : `<p class="note">${itens.length ? "Nenhum projeto no filtro." : "Sem projetos ativos. Arraste um projeto para cá."}</p>`}</div></div>`;
+  };
+  return `<section class="card gd"><div class="rh-top"><div><h3>Distribuição da equipe</h3><p class="note" style="margin:0">Projetos ativos de cada gerente. Arraste o cartão para outra coluna (ou use “Mover para…”) para trocar o gerente: o projeto, o Gantt, os relatórios e as listas já passam a mostrar o novo gerente.${media ? ` Média: ${media.toFixed(1).replace(".", ",")} projeto(s) por gerente.` : ""}</p></div>
+    <div class="rh-acts"><input type="search" id="gdBusca" placeholder="Buscar projeto ou programa…" value="${esc(gerDistBusca)}"></div></div>
+    <div class="gd-bd">${sem.length ? lane("Sem gerente cadastrado", sem, null, `<p class="note" style="margin:0 0 6px">Responsável fora do cadastro de gerentes com e-mail.</p>`) : ""}${lanes.map(l => lane(l.g.nome, l.itens, l.g)).join("")}</div></section>`;
+}
+function gerDistMover(id, novo){
+  const r = achar(id), gs = cadastros.gerentes.filter(g => g.nome && g.email), g = gs.find(x => x.nome === novo);
+  if (!r || !g) return;
+  const atual = gerDistNomeNo(r, gs);
+  if (atual === g) return;
+  const nomes = separaNomes(r["Responsável TI"]);
+  const velho = atual ? nomes.findIndex(n => gerMesmoNome(atual.nome, n)) : -1;
+  let lista = nomes.slice();
+  if (velho >= 0) lista[velho] = g.nome; else lista.unshift(g.nome);
+  lista = lista.filter((n, i) => lista.findIndex(m => semAcento(m) === semAcento(n)) === i);
+  const antes = r["Responsável TI"] || "(vazio)";
+  r["Responsável TI"] = lista.join(" / ");
+  registrar(r, `Gerente do projeto alterado: ${antes} → ${r["Responsável TI"]} (tela Gerentes de projeto)`);
+  salvar();
+  renderGerentes();
+  toast(`#${r.ID} agora é de ${g.nome}.`);
+}
+document.addEventListener("change", e => {
+  const sel = e.target.closest && e.target.closest("[data-gd-mv]"); if (!sel || !sel.value) return;
+  if (perfil() !== "admin") return;
+  gerDistMover(sel.dataset.gdMv, sel.value);
+});
+document.addEventListener("input", e => {
+  if (!e.target || e.target.id !== "gdBusca") return;
+  gerDistBusca = e.target.value; const pos = e.target.selectionStart;
+  renderGerentes(); const n = $("gdBusca"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} }
+});
+document.addEventListener("dragstart", e => {
+  const c = e.target.closest && e.target.closest("[data-gd-pj]"); if (!c || perfil() !== "admin") return;
+  e.dataTransfer.setData("text/plain", c.dataset.gdPj); e.dataTransfer.effectAllowed = "move"; c.classList.add("arr");
+});
+document.addEventListener("dragend", e => { document.querySelectorAll(".gd-c.arr,.gd-l.alvo").forEach(x => x.classList.remove("arr", "alvo")); });
+document.addEventListener("dragover", e => {
+  const l = e.target.closest && e.target.closest("[data-gd-lane]"); if (!l || !l.dataset.gdLane) return;
+  e.preventDefault(); document.querySelectorAll(".gd-l.alvo").forEach(x => x !== l && x.classList.remove("alvo")); l.classList.add("alvo");
+});
+document.addEventListener("drop", e => {
+  const l = e.target.closest && e.target.closest("[data-gd-lane]"); if (!l || !l.dataset.gdLane || perfil() !== "admin") return;
+  e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (id) gerDistMover(id, l.dataset.gdLane);
+});
 function gerDetalheHtml(x, L){
   const outros = L.filter(y => y !== x).map(y => y.g.nome);
   const fer = gerFeriasDe(x.g), k = gerChave(x.g);
