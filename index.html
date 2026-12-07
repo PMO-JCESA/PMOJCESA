@@ -3858,7 +3858,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796660429"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796664713"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4123,13 +4123,16 @@ $("v-emails").addEventListener("change", e => {
 
 /* ================= ROTEADOR ================= */
 const fasesFechadas = new Set(), fasesVaziasAbertas = new Set();
-let rotaMantemY = false;
+let rotaMantemY = false, rotaHashAtual = "";
 function route(){
   if (!sessao) { try { fcpOcultar(); } catch (e) {} mostrarLogin(); return; }
   const yAnt = window.scrollY, manter = rotaMantemY; rotaMantemY = false;
+  const hashAnt = rotaHashAtual; rotaHashAtual = location.hash;
   { const hh = location.hash.replace(/^#\/?/, "").split("/"), vAtivo = document.querySelector(".view.active");
     if (hh[0] === "guia" && hh[1] === "form") {
-      if (vAtivo && vAtivo.id === "v-gestao-projeto") flxOrigem = {pid: hh[3] || "", pVisao, y: yAnt, tid: drawerCtx ? drawerCtx.tid : ""};
+      /* veio de qualquer tela que não seja outro documento: guarda a tela, a rolagem, o card aberto e o que foi digitado nele */
+      if (vAtivo && vAtivo.id !== "v-guia" && hashAnt && !/^#\/?guia\//.test(hashAnt))
+        flxOrigem = {pid: hh[3] || "", hash: hashAnt, pVisao: vAtivo.id === "v-gestao-projeto" ? pVisao : "", y: yAnt, tid: drawerCtx ? drawerCtx.tid : "", tpid: drawerCtx ? drawerCtx.pid : "", rasc: drawerCtx ? drwRascunho() : null};
       else if (!flxOrigem || String(flxOrigem.pid) !== String(hh[3])) flxOrigem = null;
     } else flxOrigem = null;
   }
@@ -9085,17 +9088,32 @@ function guiaFormSujo(){
   try { const fr = $("gdFrame"); return !!(fr && fr.contentWindow && fr.contentWindow.__gdSujo); } catch (e) { return false; }
 }
 let flxOrigem = null; /* de onde a pessoa abriu o documento: volta para lá, não para Documentos */
+/* o que foi digitado no card e ainda não foi gravado (comentário, nova atividade etc.) */
+function drwRascunho(){ const b = $("drBody"); if (!b) return null; const o = {}; b.querySelectorAll("input[data-f], textarea[data-f]").forEach(el => { if (el.type !== "file" && el.type !== "checkbox" && el.value) o[el.dataset.f] = el.value; }); return o; }
+function drwRestaurar(rasc){ const b = $("drBody"); if (!b || !rasc) return; Object.keys(rasc).forEach(k => { const el = b.querySelector(`input[data-f="${k}"], textarea[data-f="${k}"]`); if (el && !el.disabled && el.value !== rasc[k]) el.value = rasc[k]; }); }
 const FLX_ROT_VISAO = {kanban: "Kanban", gantt: "Gantt", equipe: "Equipe", visao: "Visão geral", comunicacao: "Comunicação", report: "Status report", entregas: "Entregas e pontos de atenção", ficha: "Ficha do projeto"};
-function flxOrigemRotulo(pid){ const o = flxOrigem && String(flxOrigem.pid) === String(pid) ? flxOrigem : null; return o && FLX_ROT_VISAO[o.pVisao] ? FLX_ROT_VISAO[o.pVisao] : "Documentos do projeto"; }
+function flxOrigemRotulo(pid){
+  const o = flxOrigem && String(flxOrigem.pid) === String(pid) ? flxOrigem : null;
+  if (!o) return "Documentos do projeto";
+  if (o.tid) return "Voltar ao card";
+  if (o.pVisao && FLX_ROT_VISAO[o.pVisao]) return FLX_ROT_VISAO[o.pVisao];
+  const v = String(o.hash || "").replace(/^#\/?/, "").split("/")[0];
+  return {home: "Home", gestao: "Gestão", lista: "Lista", assinaturas: "Assinaturas", demandas: "Demandas", alocacao: "Alocação", orcamentos: "Orçamentos", base: "Base", gerentes: "Gerentes", perfil: "Perfil"}[v] || "Voltar";
+}
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("[data-gd-volta]"); if (!a || perfil() === "assin") return;
   e.preventDefault(); const h = flxVoltaPara(a.dataset.gdVolta); if (location.hash === h) route(); else location.hash = h;
 });
 function flxVoltaPara(pid){
   const o = flxOrigem && String(flxOrigem.pid) === String(pid) ? flxOrigem : null;
-  pVisao = o && o.pVisao ? o.pVisao : "docs";
-  if (o) { rotaMantemY = true; setTimeout(() => { window.scrollTo(0, o.y || 0); if (o.tid) { try { const r = achar(pid); if (r && acharTarefa(r, o.tid)) openDrawer(pid, o.tid); } catch (e) {} } }, 120); }
-  return "#/gestao/" + pid;
+  if (!o) { pVisao = "docs"; return "#/gestao/" + pid; }
+  if (o.pVisao) pVisao = o.pVisao;
+  rotaMantemY = true;
+  setTimeout(() => {
+    window.scrollTo(0, o.y || 0);
+    if (o.tid) { try { const tp = o.tpid || pid, r = achar(tp); if (r && acharTarefa(r, o.tid)) { openDrawer(tp, o.tid); setTimeout(() => drwRestaurar(o.rasc), 30); } } catch (e) {} }
+  }, 150);
+  return o.hash && !/^#\/?guia\//.test(o.hash) ? o.hash : "#/gestao/" + pid;
 }
 let guiaHashAnterior = location.hash, guiaOkSair = false;
 /* Registrado antes do roteador: se sair de um formulário com dados não salvos, pede confirmação e pode desfazer a navegação */
