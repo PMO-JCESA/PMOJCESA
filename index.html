@@ -3556,6 +3556,10 @@ document.addEventListener("submit", async e => {
 document.addEventListener("click", e => { if (e.target.closest("[data-gp-depois]")) { flxFechar(); toast("Você pode trocar a senha quando quiser em Perfil."); } });
 const perfil = () => sessao ? sessao.perfil : null;
 const podeEditar = () => (perfil() === "admin" || perfil() === "gp") && !spBloqueado();
+/* editores do documento: pessoas autorizadas pelo PMO/gerente a editar um documento específico (entram como Usuário) */
+const flxEditores = (r, cod) => { const d = r && r.fluxo && r.fluxo.docs && r.fluxo.docs[cod]; return d && Array.isArray(d.editores) ? d.editores : []; };
+const flxSouEditor = (r, cod) => { const eu = String((sessao && sessao.email) || "").toLowerCase(); return !!eu && flxEditores(r, cod).includes(eu); };
+const podeEditarDoc = (r, cod) => podeEditar() || (perfil() === "resp" && !!r && !!cod && flxSouEditor(r, cod) && !spBloqueado());
 const senhaRespOk = s => senhas.respPadrao ? senhas.respPadrao === hashSenha(s) : s === SENHA_PADRAO.resp;
 const minhaTarefa = t => perfil() === "resp" && !!sessao.email && (String(t.responsavel || "").toLowerCase() === sessao.email || t.apoio.map(x => x.toLowerCase()).includes(sessao.email));
 const podeEditarTarefa = t => podeEditar() || (minhaTarefa(t) && !spBloqueado());
@@ -3854,7 +3858,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796658596"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796659724"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9061,7 +9065,7 @@ function renderGuia(sub, cod, projId, modo){
     const pr = projId ? achar(projId) : null;
     if (!pr) { location.hash = viewInicial(); return; }
     if (perfil() === "assin") { const a = flxAssinDe(pr, f.c); if (flxAssinavel(f.c) && a && a.partes && a.partes.some(p => String(p.email || "").toLowerCase() === flxEmailEu())) flxAssinAuto = {pid: pr.ID, cod: f.c}; else toast("Este documento não está na sua lista de termos para assinar."); location.hash = "#/assinaturas"; return; }
-    if (modo === "editar" && !(podeEditar() && fluxoAtivo(pr))) { location.hash = "#/guia/form/" + f.c + "/" + pr.ID; return; }
+    if (modo === "editar" && !(podeEditarDoc(pr, f.c) && fluxoAtivo(pr))) { location.hash = "#/guia/form/" + f.c + "/" + pr.ID; return; }
     if (fluxoAtivo(pr) && modo !== "modelo") {
       const st = flxEstadoDoc(pr, f);
       if (st.k === "bloq") { toast(st.motivo); pVisao = "docs"; location.hash = "#/gestao/" + pr.ID; return; }
@@ -9517,7 +9521,7 @@ function flxEncerrarDoc(r, t, cod){
 function flxConcluir(r, cod, estado, pdf){
   const prev = flxDoc(r, cod) || {};
   const an = flxAnalisar(cod, estado, r, pdf);
-  r.fluxo.docs[cod] = {ok: true, em: new Date().toISOString(), por: autor, dados: estado, analise: an, pdf: {nome: pdf.nome, tam: pdf.tam, guardado: !!pdf.dataUrl}, ref: prev.ref || null};
+  r.fluxo.docs[cod] = {ok: true, em: new Date().toISOString(), por: autor, dados: estado, analise: an, pdf: {nome: pdf.nome, tam: pdf.tam, guardado: !!pdf.dataUrl}, ref: prev.ref || null, editores: prev.editores || undefined};
   flxAnexarNoCard(r, cod, pdf, "");
   flxFecharCard(r, cod);
   let novos = 0;
@@ -9531,7 +9535,7 @@ function flxConcluirParaAssinatura(r, cod, estado, nome){
   const prev = flxDoc(r, cod) || {};
   const pdf = {nome: nome || (cod + ".pdf"), tam: 0, semPdf: true};
   const an = flxAnalisar(cod, estado, r, pdf);
-  r.fluxo.docs[cod] = {ok: true, em: new Date().toISOString(), por: autor, dados: estado, analise: an, pdf: {nome: pdf.nome, tam: 0, guardado: false, pendente: true}, ref: prev.ref || null};
+  r.fluxo.docs[cod] = {ok: true, em: new Date().toISOString(), por: autor, dados: estado, analise: an, pdf: {nome: pdf.nome, tam: 0, guardado: false, pendente: true}, ref: prev.ref || null, editores: prev.editores || undefined};
   flxAnexarNoCard(r, cod, null, "");
   flxFecharCard(r, cod);
   let novos = 0;
@@ -10447,7 +10451,7 @@ function flxCadBase(){
 }
 /* Por que o formulário abre só para leitura (e se mudou depois, ex.: o SharePoint conectou) */
 function flxRoEstado(cod, c, r){
-  if (!podeEditar()) return {ro: true, motivo: (perfil() === "admin" || perfil() === "gp") ? "Sem conexão com o SharePoint: entre com a conta Microsoft (indicador no topo) para editar." : "O seu perfil só consulta os documentos; quem edita é o gerente de projeto ou o PMO."};
+  if (!podeEditarDoc(r, cod)) return {ro: true, motivo: (perfil() === "admin" || perfil() === "gp") ? "Sem conexão com o SharePoint: entre com a conta Microsoft (indicador no topo) para editar." : "O seu perfil só consulta os documentos; quem edita é o gerente de projeto ou o PMO."};
   if (FLX_SO_PMO.includes(cod) && perfil() !== "admin") return {ro: true, motivo: "Documento preenchido somente pelo PMO."};
   const dd = r && flxDoc(r, cod);
   if (dd && dd.ok && !(c && c.editar)) return {ro: true, motivo: "Documento concluído, aberto só para leitura. Clique em Editar documento para alterar."};
@@ -10487,14 +10491,14 @@ window.addEventListener("message", e => {
   } else if (m.t === "buscar") {
     flxBuscarIr(r, cod, m.estado);
   } else if (m.t === "draft") {
-    if (!podeEditar()) return;
+    if (!podeEditarDoc(r, cod)) return;
     const d = flxDoc(r, cod) || {};
     r.fluxo.docs[cod] = Object.assign(d, {ok: false, dados: m.estado, em: new Date().toISOString(), por: autor});
     if (d.assin && eaHash(JSON.stringify(m.estado)) !== d.assin.ver) delete d.assin;
     salvar();
     toast("Rascunho salvo no portal.");
   } else if (m.t === "pdfpasta") {
-    if (!podeEditar()) return;
+    if (!podeEditarDoc(r, cod)) return;
     const sigs = (m.sig || []).filter(x => x && x.nome);
     const seguir = async () => {
       if (!spLigado() && spFonte()) { flxModal(`<p class="note">Reconectando ao SharePoint…</p>`); try { await spConectar(); } catch (e) {} flxFechar(); }
@@ -10519,7 +10523,7 @@ window.addEventListener("message", e => {
       seguir();
     }
   } else if (m.t === "editar") {
-    if (podeEditar()) flxEditarDoc(r, cod);
+    if (podeEditarDoc(r, cod)) flxEditarDoc(r, cod);
   } else if (m.t === "sig") {
     if (!flxAssinAcaoSig || flxAssinAcaoSig.pid !== r.ID || flxAssinAcaoSig.cod !== cod) return;
     flxAssinAcaoSig = null;
@@ -10531,13 +10535,13 @@ window.addEventListener("message", e => {
       if (a) { const res = await flxAssinNotificar(r, cod, a.partes); flxAssinResultadoToast(res, a.partes.length); route(); }
     });
   } else if (m.t === "pdfgerar") {
-    if (!podeEditar()) return;
+    if (!podeEditarDoc(r, cod)) return;
     flxPdfDest = {pid: r.ID, cod, estado: m.estado, nome: m.nome, local: true};
     flxEnviar(c.fr, {t: "gerarpdf", local: true, nome: m.nome, libs: {h2c: $("flxLibH2c").textContent, jspdf: $("flxLibJspdf").textContent}});
   } else if (m.t === "pdfpronto") {
     flxPdfRecebido(c, r, cod, m);
   } else if (m.t === "done") {
-    if (!podeEditar() || !m.pdf || !m.pdf.nome) return;
+    if (!podeEditarDoc(r, cod) || !m.pdf || !m.pdf.nome) return;
     const res = flxConcluir(r, cod, m.estado, m.pdf);
     flxUltima = {pid: r.ID, cod, an: res.an, novos: res.novos};
     flxRef = null;
@@ -10572,7 +10576,7 @@ function flxUltimaHtml(r){
     <div class="flx-acts">${u.cod === "FORM07" ? `<button class="btn primary" data-flx="req-modal">Criar os cards dos requisitos</button>` : ""}<button class="btn" data-flx="res-ok">Fechar análise</button></div></div>`;
 }
 function flxBuscarIr(r, cod, estado){
-  if (estado && podeEditar()) { const d = flxDoc(r, cod) || {}; r.fluxo.docs[cod] = Object.assign(d, {ok: d.ok || false, dados: d.ok ? d.dados : estado, rascunho: estado, em: d.em || new Date().toISOString(), por: d.por || autor}); salvar(); }
+  if (estado && podeEditarDoc(r, cod)) { const d = flxDoc(r, cod) || {}; r.fluxo.docs[cod] = Object.assign(d, {ok: d.ok || false, dados: d.ok ? d.dados : estado, rascunho: estado, em: d.em || new Date().toISOString(), por: d.por || autor}); salvar(); }
   flxRef = {pid: r.ID, cod};
   location.hash = flxVoltaPara(r.ID);
 }
@@ -12728,6 +12732,7 @@ $("corpoBase").addEventListener("click", e => {
    Responsável TI, Analista Funcional e quem tem tarefa no projeto. */
 function projEquipe(r){
   const em = new Set((r.membros || []).map(x => x.toLowerCase()));
+  Object.values((r.fluxo && r.fluxo.docs) || {}).forEach(d => (d && Array.isArray(d.editores) ? d.editores : []).forEach(e => em.add(String(e).toLowerCase())));
   [...separaNomes(r["Responsável TI"]), ...separaNomes(r["Analista Funcional"])].forEach(n => {
     const g = cadastros.gerentes.find(x => semAcento(x.nome) === semAcento(n)) || cadastros.solicitantes.find(x => semAcento(x.nome) === semAcento(n));
     if (g && g.email) em.add(g.email.toLowerCase());
@@ -14197,7 +14202,7 @@ function flxFbarAcoesHtml(f, pr, modo){
   const cod = f.c;
   if (!fluxoAtivo(pr) || modo === "modelo" || f.ext) return "";
   const d = flxDoc(pr, cod); if (!d || !d.ok) return "";
-  const edit = podeEditar() && !(FLX_SO_PMO.includes(cod) && perfil() !== "admin");
+  const edit = podeEditarDoc(pr, cod) && !(FLX_SO_PMO.includes(cod) && perfil() !== "admin");
   const a = d.assin, sg = flxAssinavel(cod);
   let h = "";
   if (sg) {
@@ -14207,6 +14212,7 @@ function flxFbarAcoesHtml(f, pr, modo){
   if (modo === "editar") h += `<span class="note" style="margin:0">${a && (a.estado === "pendente" || a.estado === "completa") ? "Editando: ao concluir de novo, as assinaturas atuais deixam de valer e o documento volta para assinatura." : "Modo de edição: ao concluir, o documento é salvo de novo."}</span>`;
   else {
     if (edit) h += `<button type="button" class="btn primary" data-as="editar">Editar documento</button>`;
+    if (podeEditar() && !(FLX_SO_PMO.includes(cod) && perfil() !== "admin")) { const ne = (d.editores || []).length; h += `<button type="button" class="btn" data-as="editores" title="Pessoas que podem editar este documento">Quem pode editar${ne ? " (" + ne + ")" : ""}</button>`; }
     if (sg && edit && (!a || a.estado === "sem")) h += `<button type="button" class="btn" data-as="enviar">Enviar para assinatura</button>`;
     if (sg && flxAssinMinha(a)) h += `<button type="button" class="btn primary" data-as="assinar">Assinar documento</button>`;
     if (sg && edit && a && a.estado === "pendente") h += `<button type="button" class="btn" data-as="lembrar" title="Envia o pedido de novo para quem ainda não assinou">Reenviar pedido</button>`;
@@ -14430,6 +14436,34 @@ document.addEventListener("click", async e => {
   if (ac === "reenviar" && flxCodigoAtual && Date.now() - flxCodigoAtual.envio < 30000) { toast("Aguarde alguns segundos para pedir outro código."); return; }
   if (ac === "codigo" || ac === "reenviar") { await flxAssinCodigo(); return; }
   if (ac === "validar") { await flxAssinValidar(); return; }
+  if (ac === "editores") {
+    const d = flxDoc(r, cod); if (!d || !podeEditar()) return;
+    const f = guiaForm(cod), lista = (d.editores || []);
+    flxModal(`<h3>Quem pode editar este documento</h3>
+      <p class="note" style="margin:0 0 10px">${esc(f ? f.n : cod)} · além do PMO e do gerente do projeto. A pessoa entra no portal pelo acesso <b>Usuário</b> com o próprio e-mail e a conta Microsoft dela, abre o projeto em Gestão › Documentos e clica em <b>Editar documento</b>. Ela edita só este documento.</p>
+      <div id="asEdL">${lista.map(e => `<div class="flx-sg" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span><b>${esc(nomeCompletoDe(e))}</b><small>${esc(e)}</small></span><button type="button" class="btn sm" data-as="editores-rm" data-em="${esc(e)}">Remover</button></div>`).join("") || `<p class="note">Ninguém além do PMO e do gerente.</p>`}</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input type="email" id="asEdNovo" list="gdl-pes-em" placeholder="e-mail da pessoa (ex.: nome@jcesa.com.br)" style="flex:1"><button type="button" class="btn primary" data-as="editores-add">Adicionar</button></div>
+      <datalist id="gdl-pes-em">${emailsUsuarios().concat(cadastros.gerentes.map(g => g.email || ""), (cadastros.solicitantes || []).map(x => x.email || "")).filter(Boolean).filter((e, i, a) => a.indexOf(e) === i).map(e => `<option value="${esc(e)}">${esc(nomeCompletoDe(e))}</option>`).join("")}</datalist>
+      <div class="flx-acts"><button class="btn" data-as="cancelar-ass">Fechar</button></div>`);
+    setTimeout(() => { const i = $("asEdNovo"); if (i) i.focus(); }, 50);
+    return;
+  }
+  if (ac === "editores-add" || ac === "editores-rm") {
+    const d = flxDoc(r, cod); if (!d || !podeEditar()) return;
+    const lista = d.editores = Array.isArray(d.editores) ? d.editores : [];
+    if (ac === "editores-add") {
+      const e = String(($("asEdNovo") || {}).value || "").trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { toast("Informe um e-mail válido."); return; }
+      if (lista.includes(e)) { toast("Essa pessoa já pode editar."); return; }
+      lista.push(e); registrar(r, `${nomeCompletoDe(e)} (${e}) pode editar o ${cod}`); toast("Pronto: " + e + " pode editar este documento.");
+    } else {
+      const e = b.dataset.em; d.editores = lista.filter(x => x !== e); registrar(r, `${nomeCompletoDe(e)} (${e}) não edita mais o ${cod}`); toast("Removido.");
+    }
+    salvar();
+    flxFbarRefresh();
+    const x = document.createElement("button"); x.dataset.as = "editores"; x.hidden = true; document.body.appendChild(x); x.click(); x.remove();
+    return;
+  }
   if (ac === "lembrar") {
     const a = flxAssinDe(r, cod); if (!a) return;
     const pend = a.partes.filter(p => !p.em); if (!pend.length) { toast("Todos já assinaram."); return; }
