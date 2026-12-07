@@ -418,6 +418,8 @@ html.gd-escuro .tc input:focus,html.gd-escuro .tc textarea:focus{border-color:#7
 html.gd-escuro .stackbar{background:#0E1F42}
 html.gd-escuro .legl{color:#A3AEC4}
 html.gd-escuro .big2 button{border:2px solid #547092;background:#0E1F42;color:#A3AEC4}
+html.gd-escuro .big2 button:hover{border-color:var(--dc);color:#fff}
+html.gd-escuro .big2 button.on{background:var(--dc);border-color:var(--dc);color:#fff}
 html.gd-escuro .vlab{color:#A3AEC4}
 html.gd-escuro .chartbox{border:1px solid rgba(224,224,224,.13)}
 html.gd-escuro .chartbox h4{color:#C9D1E0}
@@ -1114,6 +1116,15 @@ buildTabs();buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclic
     Object.keys(MAPA).forEach(p => { const el = document.querySelector('[data-path="' + p + '"]'); if (el) { el.setAttribute('list', 'gdl-' + MAPA[p]); el.setAttribute('autocomplete', 'off'); } });
     const tn = document.getElementById('tNome'); if (tn) tn.setAttribute('list', 'gdl-pes');
   }
+
+  /* nomes de aprovadores e responsáveis em listas: sugerem pessoas da Base conforme a digitação */
+  document.addEventListener('focusin', e => {
+    const el = e.target, p = el && el.dataset && el.dataset.path;
+    if (!p || el.getAttribute('list') || !CAD) return;
+    if (!(/^sg\.\d+$/.test(p) || /^l\.[a-z0-9]+\.\d+\.(nome|resp)$/i.test(p))) return;
+    if (!document.getElementById('gdl-pes')) { const d = document.createElement('datalist'); d.id = 'gdl-pes'; document.body.appendChild(d); }
+    el.setAttribute('list', 'gdl-pes'); el.setAttribute('autocomplete', 'off');
+  }, true);
   document.addEventListener('input', e => {
     const el = e.target, l = el && el.getAttribute && el.getAttribute('list');
     if (!l || l.indexOf('gdl-') !== 0 || !CAD) return;
