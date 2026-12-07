@@ -296,7 +296,7 @@ input.ro,textarea.ro,select.ro{color:var(--muted) !important;background:transpar
 .tcard.pb-venc{border-left-color:var(--cherry)}
 .tc-top{font-weight:700;color:var(--hi);white-space:normal;line-height:1.3;padding-right:24px}
 .tcard{position:relative}
-.tcm-btn{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-weight:900;font-size:20px;line-height:1;padding-bottom:5px;display:grid;place-items:center;opacity:.6;transition:opacity .12s,background .12s}
+.tcm-btn{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-weight:900;font-size:20px;line-height:1;padding:0;display:grid;place-items:center;opacity:.6;transition:opacity .12s,background .12s}
 .tcard:hover .tcm-btn,.tcm-btn:focus-visible,.tcm-btn.on{opacity:1}
 .tcm-btn:hover,.tcm-btn.on{background:var(--surface);border-color:var(--line2);color:var(--hi)}
 body.ro .tcm-btn.so-leitura{display:none}
@@ -2044,6 +2044,7 @@ main{max-width:none}
 .gd-t{color:var(--text);text-decoration:none;font-size:13px}.gd-t:hover{color:var(--hi);text-decoration:underline}
 .gd-c select{font-size:12px;padding:4px 6px;background:var(--surface3);color:var(--text);border:1px solid var(--line2);border-radius:8px}
 #gdBusca{background:var(--surface3);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;color:var(--text);min-width:230px}
+.tcard .tc-top{padding-right:28px}
 /* ===== assinatura eletrônica ===== */
 .as-hid{position:fixed;left:-12000px;top:0;width:1200px;height:900px;overflow:hidden;pointer-events:none}
 .as-hid iframe{width:1200px;height:900px;border:0}
@@ -3852,7 +3853,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796652727"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796656161"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4121,6 +4122,12 @@ let rotaMantemY = false;
 function route(){
   if (!sessao) { try { fcpOcultar(); } catch (e) {} mostrarLogin(); return; }
   const yAnt = window.scrollY, manter = rotaMantemY; rotaMantemY = false;
+  { const hh = location.hash.replace(/^#\/?/, "").split("/"), vAtivo = document.querySelector(".view.active");
+    if (hh[0] === "guia" && hh[1] === "form") {
+      if (vAtivo && vAtivo.id === "v-gestao-projeto") flxOrigem = {pid: hh[3] || "", pVisao, y: yAnt, tid: drawerCtx ? drawerCtx.tid : ""};
+      else if (!flxOrigem || String(flxOrigem.pid) !== String(hh[3])) flxOrigem = null;
+    } else flxOrigem = null;
+  }
   if (autoMover() | flxReparar()) salvar();
   closeDrawer();
   if (typeof novoForm !== "undefined") novoForm = null;
@@ -4748,7 +4755,7 @@ function cardHtml(t){
   const pb = prioVisivel ? (PRIO_KEY[t.prioridade] || "linha") : "venc";
   return `
     <div class="tcard pb-${pb}${perfil() === "resp" ? (minhaTarefa(t) ? " minha" : " alheia") : ""}" draggable="${podeEditarTarefa(t)}" data-tid="${esc(t.id)}">
-      <button type="button" class="tcm-btn${perfil() === "viewer" ? "" : ""}" data-tcm="${esc(t.id)}" aria-label="Ações da tarefa" title="Mais ações">⋯</button>
+      <button type="button" class="tcm-btn${perfil() === "viewer" ? "" : ""}" data-tcm="${esc(t.id)}" aria-label="Ações da tarefa" title="Mais ações"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.6" fill="currentColor"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="13" cy="8" r="1.6" fill="currentColor"/></svg></button>
       <div class="tc-top">${t.numero ? `<span class="tc-num">${esc(t.numero)}</span> ` : ""}${esc(t.nome)}</div>
       <div class="tc-meta">${t.responsavel ? avatarHtml(nomeCompletoDe(t.responsavel), 20) + " " + esc(nomeDe(t.responsavel)) : "sem responsável"}${t.fimPrevisto ? " · prazo " + esc(dataBR(t.fimPrevisto)) : ""}</div>
       <div class="tc-tags">
@@ -9038,7 +9045,7 @@ function guiaFormView(f, pr, modo){
   if (pr) pVisao = "docs";
   return `
     <div class="gd-fbar">
-      <a class="btn" href="${perfil() === "assin" ? "#/assinaturas" : "#/gestao/" + esc(pr.ID)}">${perfil() === "assin" ? "← Termos para assinar" : "← Documentos do projeto"}</a>
+      <a class="btn" data-gd-volta="${esc(pr.ID)}" href="${perfil() === "assin" ? "#/assinaturas" : "#/gestao/" + esc(pr.ID)}">${perfil() === "assin" ? "← Termos para assinar" : "← " + flxOrigemRotulo(pr.ID)}</a>
       <div class="gd-ft"><span class="gd-code">${esc(f.c)}</span><div><b>${esc(f.n)}</b><small>${esc(f.etapa.n)} · ${esc(f.tipo)} · ${esc(f.at)}</small></div></div>
       <div class="gd-fba" id="gdFbarAcoes">${flxFbarAcoesHtml(f, pr, modo)}</div>
       ${perfil() === "assin" ? "" : `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" title="Abre o formulário sozinho, numa nova aba">Abrir em nova aba ${GUIA_EXT}</a>`}
@@ -9071,6 +9078,19 @@ function renderGuia(sub, cod, projId, modo){
 const guiaNoForm = h => /^#\/guia\/form\//.test(h || "");
 function guiaFormSujo(){
   try { const fr = $("gdFrame"); return !!(fr && fr.contentWindow && fr.contentWindow.__gdSujo); } catch (e) { return false; }
+}
+let flxOrigem = null; /* de onde a pessoa abriu o documento: volta para lá, não para Documentos */
+const FLX_ROT_VISAO = {kanban: "Kanban", gantt: "Gantt", equipe: "Equipe", visao: "Visão geral", comunicacao: "Comunicação", report: "Status report", entregas: "Entregas e pontos de atenção", ficha: "Ficha do projeto"};
+function flxOrigemRotulo(pid){ const o = flxOrigem && String(flxOrigem.pid) === String(pid) ? flxOrigem : null; return o && FLX_ROT_VISAO[o.pVisao] ? FLX_ROT_VISAO[o.pVisao] : "Documentos do projeto"; }
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("[data-gd-volta]"); if (!a || perfil() === "assin") return;
+  e.preventDefault(); const h = flxVoltaPara(a.dataset.gdVolta); if (location.hash === h) route(); else location.hash = h;
+});
+function flxVoltaPara(pid){
+  const o = flxOrigem && String(flxOrigem.pid) === String(pid) ? flxOrigem : null;
+  pVisao = o && o.pVisao ? o.pVisao : "docs";
+  if (o) { rotaMantemY = true; setTimeout(() => { window.scrollTo(0, o.y || 0); if (o.tid) { try { const r = achar(pid); if (r && acharTarefa(r, o.tid)) openDrawer(pid, o.tid); } catch (e) {} } }, 120); }
+  return "#/gestao/" + pid;
 }
 let guiaHashAnterior = location.hash, guiaOkSair = false;
 /* Registrado antes do roteador: se sair de um formulário com dados não salvos, pede confirmação e pode desfazer a navegação */
@@ -10102,10 +10122,10 @@ async function flxPdfRecebido(c, r, cod, m){
   }
   const res = flxConcluir(r, cod, estado, arq);
   flxUltima = {pid: r.ID, cod, an: res.an, novos: res.novos};
-  flxRef = null; pVisao = "docs";
+  flxRef = null; const volta = flxVoltaPara(r.ID);
   flxAssinPosConcluir(r, cod, d.local ? "" : d.dest).catch(e => toast("Documento salvo, mas o pedido de assinatura falhou: " + (e.message || e)));
   flxEnviar(c.fr, {t: "pdfok", msg: d.local ? "PDF gerado e guardado no projeto." : "PDF salvo na pasta do projeto no SharePoint."});
-  setTimeout(() => { if (location.hash === "#/gestao/" + r.ID) route(); else location.hash = "#/gestao/" + r.ID; }, 700);
+  setTimeout(() => { if (location.hash === volta) route(); else location.hash = volta; }, 700);
 }
 const flxPaRel = () => [FLX_RAIZ_SOLIC].concat(flxPa.base, flxPa.caminho).join("/");
 async function flxPaListar(){
@@ -10490,7 +10510,8 @@ window.addEventListener("message", e => {
         const a = flxAssinCriar(r, cod, sigs, "enviar", await flxAssinPastaProjeto(r));
         flxEnviar(c.fr, {t: "pdfok", msg: "Documento enviado para assinatura. O PDF será salvo na pasta depois que todos assinarem."});
         if (a) { const rs = await flxAssinNotificar(r, cod, a.partes); flxAssinResultadoToast(rs, a.partes.length); }
-        setTimeout(() => { if (location.hash === "#/gestao/" + r.ID) route(); else location.hash = "#/gestao/" + r.ID; }, 700);
+        const volta = flxVoltaPara(r.ID);
+        setTimeout(() => { if (location.hash === volta) route(); else location.hash = volta; }, 700);
       });
     } else {
       flxAssinPend = flxAssinavel(cod) ? {pid: r.ID, cod, modo: "sem", sig: sigs} : null;
@@ -10518,8 +10539,8 @@ window.addEventListener("message", e => {
     if (!podeEditar() || !m.pdf || !m.pdf.nome) return;
     const res = flxConcluir(r, cod, m.estado, m.pdf);
     flxUltima = {pid: r.ID, cod, an: res.an, novos: res.novos};
-    flxRef = null; pVisao = "docs";
-    location.hash = "#/gestao/" + r.ID;
+    flxRef = null;
+    location.hash = flxVoltaPara(r.ID);
   }
 });
 /* "Buscar informações" leva ao repositório de documentos, em modo de escolha da referência */
@@ -10552,8 +10573,7 @@ function flxUltimaHtml(r){
 function flxBuscarIr(r, cod, estado){
   if (estado && podeEditar()) { const d = flxDoc(r, cod) || {}; r.fluxo.docs[cod] = Object.assign(d, {ok: d.ok || false, dados: d.ok ? d.dados : estado, rascunho: estado, em: d.em || new Date().toISOString(), por: d.por || autor}); salvar(); }
   flxRef = {pid: r.ID, cod};
-  pVisao = "docs";
-  location.hash = "#/gestao/" + r.ID;
+  location.hash = flxVoltaPara(r.ID);
 }
 
 /* ---------- Eventos ---------- */
