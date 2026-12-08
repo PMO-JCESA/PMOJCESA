@@ -3859,7 +3859,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796740032"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796754592"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -14151,6 +14151,7 @@ function flxAssinItens(email){
 function flxAssinDiagLogin(email){
   if (spSt.estado === "conectando") return "Ainda estou lendo os dados do SharePoint. Aguarde alguns segundos e clique em Entrar de novo.";
   if (!spLigado()) return "Entre com Microsoft primeiro (botão acima) para o portal ler os pedidos de assinatura.";
+  if (!rows.length) return "A sua conta (" + email + ") entrou na Microsoft, mas não tem permissão para ler os projetos no site PortalTecnologia do SharePoint. Peça ao PMO (" + PMO_ADM_EMAIL + ") para incluir você como Membro do site e tente de novo.";
   const nomes = [nomeCompletoDe(email), (cadastros.gerentes.concat(cadastros.solicitantes || []).find(x => String(x.email || "").toLowerCase() === email) || {}).nome, email.split("@")[0].replace(/[._-]+/g, " ")].filter(x => x && !String(x).includes("@"));
   const achados = [];
   rows.forEach(r => FLX_ASSINAVEIS.forEach(cod => {
