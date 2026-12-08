@@ -3859,7 +3859,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796733033"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796740032"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9161,10 +9161,7 @@ const flxConcl = (r, c) => { if (c === "FORM01") return !fluxoAtivo(r) || !!(r.f
 const flxEscopoOk = r => !fluxoAtivo(r) || flxConcl(r, "FORM06");
 const flxReqOk = r => !fluxoAtivo(r) || (flxConcl(r, "FORM06") && flxConcl(r, "FORM07"));
 /* Segurança: fase que já tem tarefas criadas à mão nunca é bloqueada (projetos em andamento não perdem acesso) */
-function flxFaseLib(r, fk){
-  if (!fluxoAtivo(r) || fk === "iniciacao" || flxReqOk(r)) return true;
-  return r.tarefas.some(t => t.fase === fk && !t.origem);
-}
+function flxFaseLib(r, fk){ return true; } /* as fases não ficam mais bloqueadas: a obrigatoriedade está nos cards de documento */
 const flxFaseKey = k => Object.keys(FLX_ETAPA_FASE).find(e => FLX_ETAPA_FASE[e] === k) || "ini";
 const flxSemAcento = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const flxItens = s => String(s || "").split("\n").map(x => x.replace(/^\s*(?:[-•*]\s*)/, "").trim()).filter(Boolean);
@@ -9202,21 +9199,21 @@ function fluxoCriarCards(r, qual){
       const ext = a.f === "FORM01";
       const desc = ext ? FLX_DESC_SOLIC : a.d + (a.lk ? "\nPasta do projeto: " + a.lk : "");
       const dc = /^FORM\d+A?$/.test(a.f || "") ? a.f : (a.f || "").split(" · ")[0] || "";
-      const t = flxNovoCard(r, fase, a.t, {descricao: desc, origem: key, obrig: flxDocTrava(dc), doc: dc});
+      const t = flxNovoCard(r, fase, a.t, {descricao: desc, origem: key, obrig: !!dc, doc: dc});
       n++;
     });
   });
   return n;
 }
 function fluxoIniciar(r){
-  r.fluxo = {ativo: true, docs: {}, reqCards: false};
-  fluxoCriarCards(r, "iniciacao");
-  registrar(r, "Fluxo guiado ativado: somente a Iniciação está liberada");
+  r.fluxo = Object.assign({docs: {}, reqCards: false}, r.fluxo || {}, {ativo: true, todasFases: true}); /* mantém documentos já existentes */
+  fluxoCriarCards(r, "todas");
+  registrar(r, "Fluxo guiado ativado: cards pré-definidos criados em todas as fases");
 }
 function flxCardAvulso(r, cod){
   const f = guiaForm(cod);
   const fase = FLX_BASE.includes(cod) ? "iniciacao" : (f ? FLX_ETAPA_FASE[f.etapa.k] : "iniciacao");
-  return flxNovoCard(r, fase, "Documento: " + (f ? f.n : cod), {doc: cod, origem: "doc:" + cod, obrig: flxDocTrava(cod)});
+  return flxNovoCard(r, fase, "Documento: " + (f ? f.n : cod), {doc: cod, origem: "doc:" + cod, obrig: true});
 }
 /* Trava de encerramento: o Termo de Encerramento (FORM20) precisa estar salvo e o card dele encerrado */
 function flxTrancaEncerrar(r){
@@ -9231,19 +9228,33 @@ const flxPendVinc = r => r.tarefas.filter(t => t.origem && t.origem.startsWith("
 function flxCardDoc(r, cod){ return r.tarefas.find(x => x.doc === cod) || null; }
 function flxProjetoDe(t){ return rows.find(x => x.tarefas.includes(t)); }
 /* Um card ligado a documento só conclui com o documento concluído (ou "não se aplica") */
+/* Card de documento (do guia) só conclui com o documento concluído, o PDF/evidência anexado e, nos termos assináveis, as assinaturas feitas (ou evidência de aprovação) */
+const flxCardDeDoc = t => !!(t && t.doc && t.origem && /^(guia|doc):/.test(t.origem));
+function flxPendenciaDoc(r, t){
+  const c = t.doc, f = guiaForm(c), n = f ? f.n : c;
+  if (c === "FORM01") return flxConcl(r, c) ? "" : "carregue a solicitação (FORM01)";
+  const d = flxDoc(r, c);
+  if (d && d.na && !flxDocTrava(c)) return "";
+  if (!d || !d.ok) return `conclua o documento "${n}"`;
+  const temPdf = (t.anexos || []).some(a => a.flx === c) || !!(d.pdf && d.pdf.nome && !d.pdf.pendente) || !!d.evid;
+  if (flxAssinavel(c)) {
+    const a = d.assin;
+    if (a && a.estado === "pendente") { const falta = (a.partes || []).filter(p => !p.em).map(p => p.nome); return `faltam as assinaturas de ${falta.join(", ") || "responsáveis"}`; }
+    if (a && a.estado === "completa") return a.pdfFinal ? "" : "salve o PDF assinado na pasta do projeto";
+    if (!d.evid) return `envie "${n}" para assinatura ou anexe a evidência de aprovação`;
+    return "";
+  }
+  return temPdf ? "" : `salve o PDF de "${n}" ou anexe a evidência`;
+}
 function flxPodeConcluir(t){
-  if (!t || !t.doc) return true;
+  if (!flxCardDeDoc(t)) return true;
   const r = flxProjetoDe(t);
   if (!fluxoAtivo(r)) return true;
-  if (FLX_OBRIG_DOC.includes(t.doc)) { const d = flxDoc(r, t.doc); return !!(d && d.ok && t.anexos.some(a => a.flx === t.doc)); }
-  if (t.doc === "FORM01" || FLX_BASE.includes(t.doc)) return flxConcl(r, t.doc);
-  return true;
+  return !flxPendenciaDoc(r, t);
 }
 function flxMsgTrava(t){
-  const f = guiaForm(t.doc);
-  return FLX_OBRIG_DOC.includes(t.doc)
-    ? `Documento obrigatório: este card só encerra com "${f ? f.n : t.doc}" concluído e o PDF salvo na pasta. Conclua na aba Documentos do projeto.`
-    : `Este card depende do documento ${t.doc}. Conclua o documento na aba Documentos do projeto.`;
+  const r = flxProjetoDe(t), p = r ? flxPendenciaDoc(r, t) : "";
+  return `Card obrigatório: para concluir, ${p || "conclua o documento"}. Veja na aba Documentos do projeto.`;
 }
 
 /* ---------- Estado dos documentos ---------- */
@@ -9266,8 +9277,7 @@ function flxEstadoDoc(r, f){
   const etapaIni = f.etapa.k === "ini" || FLX_BASE.includes(c);
   if (c === "FORM06") bloq = r.fluxo.solic ? "" : "Carregue a solicitação em Receber a Solicitação para liberar o Escopo.";
   else if (c === "FORM07") bloq = !r.fluxo.solic ? "Carregue a solicitação primeiro." : flxConcl(r, "FORM06") ? "" : "Conclua e salve o Levantamento de Escopo (FORM06) primeiro.";
-  else if (etapaIni) bloq = flxConcl(r, "FORM06") ? "" : "Libera quando o Levantamento de Escopo (FORM06) for concluído.";
-  else bloq = flxReqOk(r) ? "" : "Libera quando Escopo e Requisitos forem concluídos.";
+  void etapaIni; /* demais documentos ficam liberados desde o início */
   if (bloq) return {k: "bloq", txt: "Bloqueado", motivo: bloq};
   if (FLX_SO_PMO.includes(c) && perfil() !== "admin" && !flxSouEditor(r, c)) return {k: "pmo", txt: "Somente PMO", motivo: "Documento preenchido pelo PMO. O gerente do projeto apenas consulta."};
   if (d && d.dados) return {k: "and", txt: "Em andamento"};
@@ -9511,7 +9521,10 @@ function flxAnexarNoCard(r, cod, arq, prefixo){
 }
 function flxFecharCard(r, cod){
   const t = flxCardDoc(r, cod);
-  if (t) { t.vinc = true; flxEncerrarDoc(r, t, cod); }
+  if (!t) return;
+  t.vinc = true;
+  if (flxCardDeDoc(t) && flxPendenciaDoc(r, t)) { if (t.bucket === "backlog") setBucket(t, "execucao"); return; } /* aguarda assinaturas/evidência */
+  flxEncerrarDoc(r, t, cod);
 }
 /* Responsável do card encerrado pelo documento: quem salvou (e-mail do cadastro; se não houver, o nome) */
 function flxRespAtual(){
@@ -9584,8 +9597,8 @@ function flxIrDocs(pid){ pVisao = "docs"; flxFechar(); if (location.hash === "#/
 function flxResultadoHtml(r, cod, res){
   const f = guiaForm(cod);
   const prox = cod === "FORM06"
-    ? `<p>Os documentos de Iniciação foram liberados e o <b>Levantamento de Requisitos</b> pode ser aberto, já preenchido com o que veio do Escopo.</p>`
-    : `<p>Todas as fases do projeto foram liberadas e <b>${res.novos}</b> card(s) pré-definidos foram criados. Agora escolha quais histórias e requisitos viram cards no Kanban.</p>`;
+    ? `<p>O <b>Levantamento de Requisitos</b> pode ser aberto, já preenchido com o que veio do Escopo.</p>`
+    : `<p>Agora escolha como os requisitos viram cards no Kanban: por história de usuário, por requisito ou sem criar cards.</p>`;
   return `
     <h3>Documento concluído: ${esc(f ? f.n : cod)}</h3>
     <ul class="flx-ck"><li>Dados salvos no portal</li><li>PDF anexado ao card do documento (vai ao SharePoint ao salvar o card)</li><li>Card do documento marcado como concluído</li></ul>
@@ -9594,7 +9607,7 @@ function flxResultadoHtml(r, cod, res){
     ${res.an.alertas.length ? `<div class="flx-warn"><b>Atenção</b><ul>${res.an.alertas.map(x => `<li>${esc(x)}</li>`).join("")}</ul><small>Não impedem a conclusão; revise no repositório se quiser.</small></div>` : `<p class="note">Nenhuma inconsistência encontrada.</p>`}
     ${prox}
     <div class="flx-acts">
-      ${cod === "FORM07" ? `<button class="btn primary" data-flx="req-modal">Criar os cards dos requisitos</button>` : ""}
+      ${cod === "FORM07" ? `<button class="btn primary" data-flx="req-modal">Escolher como criar os cards</button>` : ""}
       <button class="btn ${cod === "FORM07" ? "" : "primary"}" data-flx="ir-docs">Ir ao repositório de documentos</button>
     </div>`;
 }
@@ -9611,6 +9624,7 @@ function flxReqModoModal(r){
     <div>
       <button type="button" class="flx-opc" data-flx="req-modo" data-modo="hist"><span><b>Um card por história de usuário</b><small>Requisitos da mesma história viram um card, com os requisitos e critérios de aceite como atividades. Requisitos sem história viram um card cada.</small></span></button>
       <button type="button" class="flx-opc" data-flx="req-modo" data-modo="req"><span><b>Um card por requisito</b><small>Cada requisito vira um card na Execução.</small></span></button>
+      <button type="button" class="flx-opc" data-flx="req-modo" data-modo="nenhum"><span><b>Não criar cards</b><small>Os requisitos ficam só no documento. Você cria os cards da Execução à mão, quando quiser.</small></span></button>
     </div>
     <div class="flx-acts"><button class="btn" data-flx="ir-docs">Decidir depois</button></div>`);
   return true;
@@ -9639,7 +9653,7 @@ function flxReqModal(r){
 function flxStepperHtml(r){
   const so = !!r.fluxo.solic, e = flxConcl(r, "FORM06"), q = flxConcl(r, "FORM07");
   const p = (n, t, ok, atual) => `<li class="${ok ? "ok" : atual ? "at" : ""}"><i>${ok ? "✓" : n}</i><span>${t}</span></li>`;
-  return `<ol class="flx-steps">${p(1, "Solicitação carregada", so, !so)}${p(2, "Levantamento de Escopo", e, so && !e)}${p(3, "Levantamento de Requisitos", q, e && !q)}${p(4, "Fases e cards liberados", e && q, false)}</ol>`;
+  return `<ol class="flx-steps">${p(1, "Solicitação carregada", so, !so)}${p(2, "Levantamento de Escopo", e, so && !e)}${p(3, "Levantamento de Requisitos", q, e && !q)}${p(4, "Cards dos requisitos definidos", e && q && !!r.fluxo.reqCards, false)}</ol>`;
 }
 function flxDocHtml(r, f){
   const st = flxEstadoDoc(r, f), d = flxDoc(r, f.c);
@@ -9701,7 +9715,7 @@ function flxGuiaFaseHtml(r, fase, semDocs){
     <h5 style="margin:10px 0 4px">Etapas do processo</h5><ol>${lin}</ol></div>`;
 }
 function flxDocsHtml(r){
-  const aviso = fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si e as fases abrem em sequência.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`;
+  const aviso = fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si e os cards de documento passam a ser obrigatórios.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`;
   const secoes = flxListaDocs(r).map(({s, fase, docs}) => {
     const lib = flxFaseLib(r, fase);
     return `<section class="card flx-sec ${lib ? "" : "lock"}"><div class="flx-sh"><h4>${esc(s.n)}</h4>${lib ? "" : `<span class="flx-badge bloq">🔒 Fase bloqueada</span>`}${flxGuiaLink({key: fase})}</div>
@@ -10414,12 +10428,20 @@ async function flxSolicModal(r){
 /* Solicitação sem arquivo salvo não vale: volta a "não carregada" e o card reabre */
 function flxReparar(){
   let n = 0;
+  /* Fluxo guiado em todos os projetos em andamento (não concluídos): ativado uma vez, pelo administrador conectado ao SharePoint */
+  if (typeof perfil === "function" && perfil() === "admin" && typeof spLigado === "function" && spLigado())
+    rows.forEach(r => {
+      if (fluxoAtivo(r) || r.fluxoAuto || String(r.Status || "").startsWith("5.") || /conclu/i.test(String(r.Fase || ""))) return;
+      r.fluxoAuto = true; fluxoIniciar(r); n++;
+    });
   rows.forEach(r => {
     if (!fluxoAtivo(r)) return;
     const sl = r.fluxo.solic, t = flxCardDoc(r, "FORM01");
     if (sl && !sl.arquivo) { r.fluxo.rascunhoSolic = sl.campos || {}; delete r.fluxo.solic; n++; }
     if (!r.fluxo.solic && t && t.bucket === "concluido") { setBucket(t, "backlog"); t.vinc = false; n++; }
-    r.tarefas.forEach(x => { if (x.origem && /^(guia|doc):/.test(x.origem)) { const ob = flxDocTrava(x.doc || ""); if (!!x.obrig !== ob) { x.obrig = ob; n++; } } });
+    r.tarefas.forEach(x => { if (x.origem && /^(guia|doc):/.test(x.origem)) { const ob = !!x.doc; if (!!x.obrig !== ob) { x.obrig = ob; n++; } } });
+    /* projetos que já tinham o fluxo guiado: cria os cards pré-definidos das demais fases (as fases não bloqueiam mais) */
+    if (!r.fluxo.todasFases && podeEditar()) { r.fluxo.todasFases = true; const c = fluxoCriarCards(r, "todas"); if (c) registrar(r, `Fluxo guiado: ${c} card(s) pré-definidos criados nas demais fases`); n++; }
     const antes = r.tarefas.length;
     r.tarefas = r.tarefas.filter(x => !((FLX_SEM_CARD.has(x.origem) || FLX_EXCLUIDOS.includes(x.doc)) && x.bucket !== "concluido" && !(x.anexos || []).length && !(x.atividades || []).some(a => a.feito) && !(x.comentarios || []).length));
     n += antes - r.tarefas.length;
@@ -10585,14 +10607,14 @@ function flxUltimaHtml(r){
   const prox = u.cod === "FORM01"
     ? `<p>O formulário de solicitação foi arquivado no card <b>Receber a Solicitação</b>. Abra o <b>Levantamento de Escopo</b>: ele já vem preenchido com estas informações, e você pode editar o que quiser.</p>`
     : u.cod === "FORM06"
-    ? `<p>Os documentos de Iniciação foram liberados e o <b>Levantamento de Requisitos</b> pode ser aberto, já preenchido com o que veio do Escopo. As fases do projeto continuam bloqueadas.</p>`
-    : u.cod === "FORM07" ? `<p>Todas as fases foram liberadas e <b>${u.novos}</b> card(s) pré-definidos foram criados em todas as etapas. Crie os cards dos requisitos (por história ou por requisito) e depois ajuste o que for preciso em cada card.</p>` : "";
+    ? `<p>O <b>Levantamento de Requisitos</b> pode ser aberto, já preenchido com o que veio do Escopo.</p>`
+    : u.cod === "FORM07" ? `<p>Escolha como os requisitos viram cards: por história de usuário, por requisito ou sem criar cards.</p>` : "";
   return `<div class="card flx-result"><h3 style="margin:0 0 6px">${u.cod === "FORM01" ? "Solicitação carregada" : "Documento concluído: " + esc(f ? f.n : u.cod)}</h3>
     <ul class="flx-ck"><li>${u.cod === "FORM01" ? "Formulário arquivado e card concluído" : "PDF salvo no repositório (anexado ao card do documento)"}</li><li>Dados salvos no portal</li></ul>
     <h4>Análise do documento</h4><ul>${u.an.resumo.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     ${u.an.alertas.length ? `<div class="flx-warn"><b>Atenção</b><ul>${u.an.alertas.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<p class="note">Nenhuma inconsistência encontrada.</p>`}
     ${prox}
-    <div class="flx-acts">${u.cod === "FORM07" ? `<button class="btn primary" data-flx="req-modal">Criar os cards dos requisitos</button>` : ""}<button class="btn" data-flx="res-ok">Fechar análise</button></div></div>`;
+    <div class="flx-acts">${u.cod === "FORM07" ? `<button class="btn primary" data-flx="req-modal">Escolher como criar os cards</button>` : ""}<button class="btn" data-flx="res-ok">Fechar análise</button></div></div>`;
 }
 function flxBuscarIr(r, cod, estado){
   if (estado && podeEditarDoc(r, cod)) { const d = flxDoc(r, cod) || {}; r.fluxo.docs[cod] = Object.assign(d, {ok: d.ok || false, dados: d.ok ? d.dados : estado, rascunho: estado, em: d.em || new Date().toISOString(), por: d.por || autor}); salvar(); }
@@ -10613,7 +10635,7 @@ document.addEventListener("click", async e => {
   if (ac === "ir-docs") { e.preventDefault(); flxIrDocs(r ? r.ID : pid); return; }
   if (!r) return;
   if (ac === "ativar") {
-    if (!confirm("Ativar o fluxo guiado neste projeto?\n\nOs cards já criados são mantidos. As fases sem cards manuais ficam bloqueadas até concluir Escopo e Requisitos.")) return;
+    if (!confirm("Ativar o fluxo guiado neste projeto?\n\nOs cards já criados são mantidos e os cards pré-definidos do guia são criados em todas as fases. Os cards de documento só concluem com o documento, o PDF e as assinaturas.")) return;
     fluxoIniciar(r); salvar(); route(); return;
   }
   if (ac === "ref-usar" || ac === "ref-nao") {
@@ -10679,6 +10701,7 @@ document.addEventListener("click", async e => {
   if (ac === "req-modal") { if (!r.fluxo.reqCards) flxReqModoModal(r); else flxReqModal(r); return; }
   if (ac === "req-modo") {
     if (!podeEditar()) return;
+    if (b.dataset.modo === "nenhum") { r.fluxo.reqCards = true; r.fluxo.reqModo = "nenhum"; registrar(r, "Requisitos: optou por não criar cards a partir do Levantamento de Requisitos"); salvar(); flxFechar(); toast("Nenhum card criado. Os requisitos ficam no documento."); route(); return; }
     const res = flxGerarCardsReq(r, "todos", b.dataset.modo);
     salvar(); flxFechar(); pVisao = "kanban";
     toast(`${res.nc} card(s) criados na Execução${b.dataset.modo === "hist" ? " (" + res.nh + " história(s))" : ""}; ${res.na} atividade(s) de validação ligadas aos testes.`);
@@ -14409,6 +14432,7 @@ async function flxAssinFinalReceber(c, r, cod, d, m){
       arq = {nome, tam: blob.size, url: "", local: true};
     }
     a.pdfFinal = {nome: arq.nome, url: arq.url || "", itemId: arq.itemId || "", em: new Date().toISOString(), local: !!arq.local}; delete a.pdfFinalPend;
+    flxFecharCard(r, cod); /* assinaturas completas e PDF salvo: o card do documento pode ser concluído */
     registrar(r, `PDF assinado do documento ${cod} ${arq.local ? "gerado (baixado no computador)" : "salvo na pasta do projeto"}: ${arq.nome}`);
     salvar();
     flxEnviar(c.fr, {t: "pdfok", msg: arq.local ? "PDF assinado gerado e baixado no seu computador." : "PDF assinado salvo na pasta do projeto no SharePoint."});
