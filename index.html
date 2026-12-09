@@ -3870,7 +3870,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796835175"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796838812"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6585,6 +6585,9 @@ function autoReport(r){
     equipe: nomes.join(", ")
   };
 }
+const SR_LIM = {marcos: 8, riscos: 4, passos: 4, entregas: 4}; /* quantos itens cabem na página do status report */
+const srLimMsg = (txt, n) => { const q = String(txt || "").split("\n").filter(l => l.trim()).length; return q > n ? `${q} linhas: só as ${n} primeiras aparecem no report.` : ""; };
+document.addEventListener("input", e => { const t = e.target.closest && e.target.closest("[data-sr-lim]"); if (!t) return; const w = document.querySelector(`[data-sr-limw="${t.name}"]`); if (w) w.textContent = srLimMsg(t.value, +t.dataset.srLim); });
 function srLinhas(txt, n){
   return String(txt || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => {
     const p = l.split("|").map(x => x.trim());
@@ -6605,7 +6608,8 @@ function dadosReport(r){
     d.avancoMedia = true;
     if (!m.situacao) d.situacao = d.situacao.replace(/Avanço calculado pelas atividades: \d+%\./, `Avanço global (média das fases): ${d.avanco}%.`);
   }
-  if (m.marcos) d.marcos = srLinhas(m.marcos, 3).map(([nome, data, status]) => ({nome, data: parseData(data), status: status || "—"}));
+  /* "Marco | Concluído" (sem data): a segunda parte é status, não data */
+  if (m.marcos) d.marcos = srLinhas(m.marcos, 3).map(([nome, data, status]) => (!status && /^(conclu|pendent|agendad|em andamento|andamento|atrasad|cancelad|em execu|planejad|a iniciar|aguardand|em linha|em aten|realizad|ok$)/i.test(data)) ? {nome, data: "", status: data} : {nome, data: parseData(data), status: status || "—"});
   if (m.riscos) d.riscos = srLinhas(m.riscos, 4).map(([risco, impacto, acao, status]) => ({risco, impacto: impacto || "—", acao, status: status || "—"}));
   if (m.passos) d.passos = srLinhas(m.passos, 1).map(x => x[0]);
   if (m.entregas) d.entregas = srLinhas(m.entregas, 1).map(x => x[0]);
@@ -6645,10 +6649,10 @@ function srSheetHtml(r, d){
   const porFase = FASES_MACRO.map(f => ({k: f.key, n: f.nome, p: progFaseRel(r, d, f.key)}));
   const marcos = d.marcos.length
     ? `<table class="sr-tb"><thead><tr><th>Marco</th><th style="width:20%">Data</th><th style="width:32%">Status</th></tr></thead><tbody>${
-        d.marcos.slice(0, 8).map(m => `<tr><td>${esc(srCorta(m.nome, 60))}</td><td>${esc(m.data ? dataBR(m.data) : "—")}</td><td>${srTag(m.status)}</td></tr>`).join("")}</tbody></table>`
+        d.marcos.slice(0, SR_LIM.marcos).map(m => `<tr><td>${esc(srCorta(m.nome, 60))}</td><td>${esc(m.data ? dataBR(m.data) : "—")}</td><td>${srTag(m.status)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="sr-vazio">Nenhum marco. Cadastre tarefas no kanban ou preencha manualmente.</p>`;
   const riscos = d.riscos.length
-    ? d.riscos.slice(0, 3).map(x => `
+    ? d.riscos.slice(0, SR_LIM.riscos).map(x => `
         <div class="sr-risk" style="border-left-color:${srCor(x.impacto)}">
           <div class="sr-rh"><b>${esc(srCorta(x.risco, 70))}</b><span class="sr-imp" style="color:${srCor(x.impacto)};border-color:${srCor(x.impacto)}">${esc(x.impacto)}</span></div>
           ${x.acao ? `<p>${esc(srCorta(x.acao, 120))}</p>` : ""}
@@ -11340,7 +11344,7 @@ function fecharEdicaoReport(){ repCtx = null; $("rdrawer").hidden = true; }
 function renderEdicaoReport(r, m){
   const a = autoReport(r);
   const sel = (k, auto) => `<select name="${k}"><option value="">Automático: ${esc(auto)}</option>${SR_STATUS_OPTS.map(o => `<option ${o === m[k] ? "selected" : ""}>${o}</option>`).join("")}</select>`;
-  const ta = (k, ph, rows = 4) => `<textarea name="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(m[k] || "")}</textarea>`;
+  const ta = (k, ph, rows = 4) => `<textarea name="${k}" rows="${rows}" placeholder="${esc(ph)}"${SR_LIM[k] ? ` data-sr-lim="${SR_LIM[k]}"` : ""}>${esc(m[k] || "")}</textarea>${SR_LIM[k] ? `<small class="note sr-limw" data-sr-limw="${k}" style="color:#EDAE49">${srLimMsg(m[k], SR_LIM[k])}</small>` : ""}`;
   $("rdTitulo").textContent = r["Título"];
   $("rdBody").innerHTML = `
     <p class="note" style="margin:0">Campos vazios usam os dados dos cards automaticamente. Preencha só o que quiser sobrescrever, ou use o botão abaixo para trazer tudo dos cards e editar a partir dali.</p>
@@ -11370,21 +11374,21 @@ function renderEdicaoReport(r, m){
       <div class="fld" style="margin-top:10px"><label>Desvio</label>${ta("desvio", a.desvio, 3)}</div>
     </div>
     <div class="dr-sec">
-      <h4>Marcos (até 8)</h4>
+      <h4>Marcos (até ${SR_LIM.marcos})</h4>
       <p class="note">Um por linha: Marco | Data | Status</p>
       ${ta("marcos", "Go-live da unidade X | 20/12/2026 | Em andamento", 6)}
     </div>
     <div class="dr-sec">
-      <h4>Pontos de atenção (até 3)</h4>
+      <h4>Pontos de atenção (até ${SR_LIM.riscos})</h4>
       <p class="note">Um por linha: Risco | Impacto (Alto, Médio ou Baixo) | Ação | Status</p>
       ${ta("riscos", "Atraso do fornecedor | Alto | Reunião de escalonamento | Em monitoramento", 4)}
     </div>
     <div class="dr-sec">
-      <h4>Próximos passos (até 4)</h4>
+      <h4>Próximos passos (até ${SR_LIM.passos})</h4>
       ${ta("passos", "Um por linha", 4)}
     </div>
     <div class="dr-sec">
-      <h4>Entregas do período (até 4)</h4>
+      <h4>Entregas do período (até ${SR_LIM.entregas})</h4>
       ${ta("entregas", "Um por linha", 3)}
     </div>
     <div class="dr-sec">
