@@ -3870,7 +3870,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796838812"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796841681"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6131,7 +6131,7 @@ document.addEventListener("submit", e => {
 });
 function renderGestaoProjeto(id){
   const r = achar(id);
-  if (r && fluxoAtivo(r) && podeEditar() && flxConcl(r, "FORM07") && !r.fluxo.reqCards && !flxReqPerguntado.has(r.ID) && flxReqLista(r).length)
+  if (r && fluxoAtivo(r) && !flxLeve(r) && podeEditar() && flxConcl(r, "FORM07") && !r.fluxo.reqCards && !flxReqPerguntado.has(r.ID) && flxReqLista(r).length)
     setTimeout(() => { if (currentProjId() === r.ID && !flxReqPerguntado.has(r.ID)) flxReqModoModal(r); }, 400);
   const p = progProjeto(r);
   const n = r.tarefas.filter(t => efetivo(t) !== "cancelado").length;
@@ -9333,7 +9333,10 @@ function flxCardDoc(r, cod){ return r.tarefas.find(x => x.doc === cod) || null; 
 function flxProjetoDe(t){ return rows.find(x => x.tarefas.includes(t)); }
 /* Um card ligado a documento só conclui com o documento concluído (ou "não se aplica") */
 /* Card de documento (do guia) só conclui com o documento concluído, o PDF/evidência anexado e, nos termos assináveis, as assinaturas feitas (ou evidência de aprovação) */
-const flxCardDeDoc = t => !!(t && t.doc && t.origem && /^(guia|doc):/.test(t.origem));
+/* Projeto com regras reduzidas (já estava em andamento): só Passagem para Sustentação e Encerramento são obrigatórios */
+const flxLeve = r => !!(r && r.fluxo && r.fluxo.leve);
+const flxDocObrig = (r, c) => flxLeve(r) ? FLX_OBRIG_DOC.includes(c) : true;
+const flxCardDeDoc = t => { if (!(t && t.doc && t.origem && /^(guia|doc):/.test(t.origem))) return false; const r = flxProjetoDe(t); return flxDocObrig(r, t.doc); };
 function flxPendenciaDoc(r, t){
   const c = t.doc, f = guiaForm(c), n = f ? f.n : c;
   if (c === "FORM01") return flxConcl(r, c) ? "" : "carregue a solicitação (FORM01)";
@@ -9379,7 +9382,8 @@ function flxEstadoDoc(r, f){
   if (d && d.ok) return {k: "ok", txt: "Concluído"};
   let bloq = "";
   const etapaIni = f.etapa.k === "ini" || FLX_BASE.includes(c);
-  if (c === "FORM06") bloq = r.fluxo.solic ? "" : "Carregue a solicitação em Receber a Solicitação para liberar o Escopo.";
+  if (flxLeve(r)) bloq = "";
+  else if (c === "FORM06") bloq = r.fluxo.solic ? "" : "Carregue a solicitação em Receber a Solicitação para liberar o Escopo.";
   else if (c === "FORM07") bloq = !r.fluxo.solic ? "Carregue a solicitação primeiro." : flxConcl(r, "FORM06") ? "" : "Conclua e salve o Levantamento de Escopo (FORM06) primeiro.";
   void etapaIni; /* demais documentos ficam liberados desde o início */
   if (bloq) return {k: "bloq", txt: "Bloqueado", motivo: bloq};
@@ -9819,7 +9823,8 @@ function flxGuiaFaseHtml(r, fase, semDocs){
     <h5 style="margin:10px 0 4px">Etapas do processo</h5><ol>${lin}</ol></div>`;
 }
 function flxDocsHtml(r){
-  const aviso = fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si e os cards de documento passam a ser obrigatórios.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`;
+  const regras = fluxoAtivo(r) && perfil() === "admin" ? `<div class="card flx-banner"><div><b>Regras de formalização: ${flxLeve(r) ? "reduzidas" : "completas"}</b><span class="note" style="margin:2px 0 0;display:block">${flxLeve(r) ? "Projeto que já estava em andamento: só o Termo de Passagem para Sustentação e o Termo de Encerramento são obrigatórios. Os demais documentos são opcionais e não travam os cards." : "Todos os cards de documento são obrigatórios: só concluem com o documento, o PDF e as assinaturas."}</span></div><button class="btn" data-flx="leve">${flxLeve(r) ? "Voltar às regras completas" : "Reduzir regras (projeto em andamento)"}</button></div>` : "";
+  const aviso = regras + (fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si e os cards de documento passam a ser obrigatórios.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`);
   const secoes = flxListaDocs(r).map(({s, fase, docs}) => {
     const lib = flxFaseLib(r, fase);
     return `<section class="card flx-sec ${lib ? "" : "lock"}"><div class="flx-sh"><h4>${esc(s.n)}</h4>${lib ? "" : `<span class="flx-badge bloq">🔒 Fase bloqueada</span>`}${flxGuiaLink({key: fase})}</div>
@@ -10543,7 +10548,7 @@ function flxReparar(){
     const sl = r.fluxo.solic, t = flxCardDoc(r, "FORM01");
     if (sl && !sl.arquivo) { r.fluxo.rascunhoSolic = sl.campos || {}; delete r.fluxo.solic; n++; }
     if (!r.fluxo.solic && t && t.bucket === "concluido") { setBucket(t, "backlog"); t.vinc = false; n++; }
-    r.tarefas.forEach(x => { if (x.origem && /^(guia|doc):/.test(x.origem)) { const ob = !!x.doc; if (!!x.obrig !== ob) { x.obrig = ob; n++; } } });
+    r.tarefas.forEach(x => { if (x.origem && /^(guia|doc):/.test(x.origem)) { const ob = !!x.doc && flxDocObrig(r, x.doc); if (!!x.obrig !== ob) { x.obrig = ob; n++; } } });
     /* projetos que já tinham o fluxo guiado: cria os cards pré-definidos das demais fases (as fases não bloqueiam mais) */
     if (!r.fluxo.todasFases && podeEditar()) { r.fluxo.todasFases = true; const c = fluxoCriarCards(r, "todas"); if (c) registrar(r, `Fluxo guiado: ${c} card(s) pré-definidos criados nas demais fases`); n++; }
     const antes = r.tarefas.length;
@@ -10738,6 +10743,15 @@ document.addEventListener("click", async e => {
   const r = achar(drawerCtx && ["vinc-ok","vinc-desfaz"].includes(ac) ? drawerCtx.pid : (ac === "ref-usar" || ac === "ref-nao") && flxRef ? flxRef.pid : pid);
   if (ac === "ir-docs") { e.preventDefault(); flxIrDocs(r ? r.ID : pid); return; }
   if (!r) return;
+  if (ac === "leve") {
+    if (perfil() !== "admin" || !fluxoAtivo(r)) return;
+    const vira = !flxLeve(r);
+    if (!confirm(vira ? "Reduzir as regras deste projeto?\n\nSó o Termo de Passagem para Sustentação (FORM18) e o Termo de Encerramento (FORM20) continuam obrigatórios. Os outros cards de documento passam a poder ser concluídos ou excluídos normalmente." : "Voltar às regras completas?\n\nTodos os cards de documento voltam a ser obrigatórios.")) return;
+    r.fluxo.leve = vira;
+    r.tarefas.forEach(x => { if (x.origem && /^(guia|doc):/.test(x.origem)) x.obrig = !!x.doc && flxDocObrig(r, x.doc); });
+    registrar(r, vira ? "Regras de formalização reduzidas: obrigatórios só FORM18 e FORM20" : "Regras de formalização completas restabelecidas");
+    salvar(); route(); toast(vira ? "Regras reduzidas neste projeto." : "Regras completas restabelecidas."); return;
+  }
   if (ac === "ativar") {
     if (!confirm("Ativar o fluxo guiado neste projeto?\n\nOs cards já criados são mantidos e os cards pré-definidos do guia são criados em todas as fases. Os cards de documento só concluem com o documento, o PDF e as assinaturas.")) return;
     fluxoIniciar(r); salvar(); route(); return;
