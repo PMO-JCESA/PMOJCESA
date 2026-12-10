@@ -9148,17 +9148,67 @@ function demRenderClassif(){
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
-      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
+      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td>${perfil() === "admin" ? `<td><button type="button" class="btn sm primary dec-btn" data-dec-pop="${esc(it.id)}" title="Aprovar, mandar para o backlog, bloquear, reprovar ou cancelar">Decidir ▾</button></td>` : ""}</tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
       ${its.map(it => { const k = demCamDe(it), st = demStatus(it); return `<button type="button" class="cam-card" data-dem-ir="${esc(it.id)}" style="--cc:${CAM_COR[c][0]}"><span class="cam-ct">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"} · ${demDataBR(k.em).slice(0, 5)}</span></button>`; }).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
   const semCam = abertas.filter(it => !demPre(it) && !demCamDe(it));
   $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
-      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
+      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Critérios</th><th>Camada</th>${perfil() === "admin" ? "<th>Decisão</th>" : ""}</tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}</div>
     ${semCam.length ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) em backlog ou aprovadas ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
 }
+
+/* ===== Decisão rápida na fila de classificação: escolhe o novo status e registra sem abrir o card ===== */
+const DEC_RAPIDA = ["Aprovado", "Backlog", "Aguardando análise", "Bloqueado (Pendente Usuário)", "Reprovado", "Cancelada"];
+function demDecPop(el, itId){
+  document.querySelectorAll(".cam-pop").forEach(x => x.remove());
+  const it = demItens.find(x => String(x.id) === String(itId)); if (!it) return;
+  const st = demStatus(it), colSt = demAchar("status"), base = (colSt && colSt.choices) || DEM_STATUS;
+  const ops = DEC_RAPIDA.filter(o => base.includes(o) && o !== st);
+  const p = document.createElement("div"); p.className = "cam-pop dec-pop";
+  p.innerHTML = ops.map(o => `<button type="button" data-dec-set="${esc(o)}" data-dec-id="${esc(it.id)}" style="--cc:${demCorStatus(o)};--cb:#F1F4F9"><i class="dem-dot" style="background:${demCorStatus(o)}"></i> ${esc(o)}</button>`).join("")
+    + `<button type="button" data-dem-ir="${esc(it.id)}" class="rm" style="color:var(--text)">Outro status · abrir o card</button>`;
+  document.body.appendChild(p);
+  const r = el.getBoundingClientRect(); p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 4) + "px"; p.style.left = Math.max(8, Math.min(innerWidth - p.offsetWidth - 8, r.right - p.offsetWidth)) + "px";
+}
+function demDecModal(itId, novo){
+  const it = demItens.find(x => String(x.id) === String(itId)); if (!it) return;
+  const num = it.campos.ID || it.id, st = demStatus(it), bloq = demBloqueado(novo);
+  const temOrient = demExiste(it, "orient") || !demColunas.length;
+  const colInfo = demAchar("info"), base = (colInfo && colInfo.choices) || DEM_INFO;
+  flxModal(`<form id="decForm" class="dem-form" novalidate style="display:block">
+    <h3 style="margin:0 0 4px">Registrar decisão · #${esc(num)}</h3>
+    <p class="note" style="margin:0 0 12px">${esc(demTxt(it.campos.Title) || "")}<br><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")} → <b>${esc(novo)}</b></p>
+    <label class="w" style="display:block;margin-bottom:10px">Justificativa da decisão <span class="dem-req on">mínimo 5 caracteres</span><textarea name="justificativa" rows="3" style="width:100%"></textarea></label>
+    ${temOrient ? `<label class="w" style="display:block;margin-bottom:10px">Orientação ao solicitante <span class="dem-req on">mínimo 5 caracteres · vai no e-mail</span><textarea name="orientacao" rows="2" style="width:100%"></textarea></label>` : ""}
+    ${bloq ? `<fieldset class="w dem-info destaque" style="margin-bottom:10px"><legend>Informações pendentes <span class="dem-req on">vão no e-mail de bloqueio</span></legend>${base.map(o => `<label class="dem-chk"><input type="checkbox" name="info" value="${esc(o)}">${esc(o)}</label>`).join("")}</fieldset>` : ""}
+    <p class="note" style="margin:0 0 12px">${bloq ? "Ao registrar, o Fluxo 2 envia ao solicitante o e-mail com as pendências e o botão de complemento." : "Ao registrar, o Fluxo 2 envia o e-mail da decisão ao solicitante."}</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn" onclick="flxFechar()">Cancelar</button><button type="submit" class="btn primary">Registrar decisão</button></div>
+  </form>`);
+  const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(560px,100%)";
+  const f = $("decForm"); f.elements.justificativa.focus();
+  f.addEventListener("input", e => e.target.classList && e.target.classList.remove("inval"));
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const alt = {status: novo, just: f.elements.justificativa.value};
+    if (f.elements.orientacao) alt.orient = f.elements.orientacao.value;
+    if (bloq) alt.info = [...f.querySelectorAll('input[name="info"]:checked')].map(x => x.value);
+    const faltaJ = !demOk(alt.just), faltaO = alt.orient !== undefined && !demOk(alt.orient);
+    f.elements.justificativa.classList.toggle("inval", faltaJ); if (f.elements.orientacao) f.elements.orientacao.classList.toggle("inval", faltaO);
+    if (faltaJ || faltaO) { toast(DEM_MSG_RL01); return; }
+    flxFechar();
+    await demSalvar(alt, it);
+  });
+}
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-dec-set]");
+  if (s) { e.preventDefault(); e.stopImmediatePropagation(); document.querySelectorAll(".cam-pop").forEach(x => x.remove()); if (perfil() === "admin") demDecModal(s.dataset.decId, s.dataset.decSet); return; }
+  const p = e.target.closest("[data-dec-pop]");
+  if (p) { e.preventDefault(); e.stopImmediatePropagation(); if (perfil() === "admin") demDecPop(p, p.dataset.decPop); return; }
+  if (e.target.closest(".dec-pop [data-dem-ir]")) setTimeout(() => document.querySelectorAll(".cam-pop").forEach(x => x.remove()), 0);
+}, true);
 
 /* ===== Setores: lista oficial; o PMO ajusta à mão o setor de cada demanda (gravado no config "setor") ===== */
 const SETORES_PMO = ["Logística", "Recursos Humanos", "PCP", "MDM", "Compras", "Compras Internacionais", "Contabilidade", "Controladoria", "Fiscal", "Financeiro", "COMEX", "Engenharia", "Qualidade", "Comercial Aqua", "Comercial Nordtech", "Comercial Toyama", "Marketing Aqua", "Marketing Nordtech", "Marketing Toyama", "Jurídico", "Houp", "Assistência Técnica Nordtech", "Assistência Técnica Toyama", "Tecnologia da Informação", "Pricing", "Secretaria da Diretoria", "TI Projetos", "Diretoria Financeira", "CSC - Centro de Serviços Compartilhados", "Diretoria Executiva", "Diretoria Administrativa"];
@@ -9427,10 +9477,10 @@ function demLerForm(){
   return r;
 }
 const DEM_ROTULOS = {status: "Status", just: "Justificativa da decisão", orient: "Orientação ao solicitante", info: "Informações pendentes"};
-async function demSalvar(alt){
-  const it = demItens.find(x => x.id === demSel);
+async function demSalvar(alt, itAlvo){
+  const it = itAlvo || demItens.find(x => x.id === demSel);
   if (!it || !alt.status) return;
-  const f = $("demForm");
+  const f = itAlvo ? null : $("demForm");
   const muda = alt.status !== (demNotif(it) || demStatus(it));
   // RL-01: mudar o status exige justificativa e orientação com 5+ caracteres (sem contar espaços)
   if (muda) {
