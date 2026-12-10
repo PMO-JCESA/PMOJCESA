@@ -160,6 +160,7 @@ h3.sub{font-size:13px;margin:0 0 8px}
 .legend3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .legend3>div{border:1px solid var(--slate-200);border-top:4px solid var(--tc);border-radius:10px;padding:9px 12px;background:#fff;font-size:12px;color:var(--slate-500);line-height:1.45}
 .legend3 b{display:block;color:var(--navy);font-size:13px;margin-bottom:2px}
+.protobox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed var(--blue);background:#EFF6FF;border-radius:10px;padding:12px 14px;margin:0 0 16px;font-size:13px;color:var(--slate-700)}.protobox>div{flex:1 1 360px}.protobox small{color:var(--slate-500)}body.gd-ro .protobox{display:none}
 .addbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
 #barBot{margin:4px 0 0}
 .addbar .lb,.addbar .fl{font-size:12px;font-weight:600;color:var(--slate-500)}
@@ -473,7 +474,7 @@ html.gd-emb body{background:transparent}
 <body>
 
 <header class="topbar screen">
-  <a class="gpback" href="../index.html#/guia/pla" target="_top" data-gd-hash="#/guia/pla" title="Voltar ao fluxo da etapa">← Fluxo: Planejamento</a>
+  <a class="gpback" href="../index.html#/guia/pla" target="_top" data-gd-hash="#/guia/pla" title="Voltar ao fluxo da etapa">← Fluxo: Iniciação</a>
   <img id="tbLogo" alt="JCE SA Brazil">
   <div class="tb-title"><b>Levantamento de Requisitos e Regras de Negócio</b><span>FORM07 | V.1</span></div>
   <div class="tb-right">
@@ -523,6 +524,8 @@ html.gd-emb body{background:transparent}
       <div style="--tc:#8B5CF6"><b>Não-funcional</b>Como o sistema <u>se comporta</u>: velocidade, segurança, disponibilidade.</div>
       <div style="--tc:#F59E0B"><b>Regra de negócio</b>Regra da empresa ou da lei, <u>independente</u> do sistema.<br>“Imposto de 10% para SP.”</div>
     </div>
+    <div class="protobox"><div><b>Tem protótipo?</b> Suba o HTML do protótipo (artefato do Claude ou outra tela em HTML) e o formulário monta o rascunho dos requisitos, das regras de negócio e dos critérios de aceite. Depois é só refinar.</div>
+      <button class="btn navy" type="button" id="btnProto">Gerar a partir do protótipo</button><input type="file" id="fileProto" accept=".html,.htm,text/html" hidden><small id="protoSt"></small></div>
     <div class="addbar" id="barTop"></div>
     <div id="reqList"></div>
     <div class="addbar" id="barBot"></div>
@@ -849,6 +852,98 @@ window.addEventListener('afterprint',()=>{if(printedFlag){printedFlag=false;setT
 $('#tbLogo').src=LOGO_W;
 buildStatic();$('#btnFinish').onclick=finish;$('#btnFinish2').onclick=finish;fillAll();showTab('s-proj');
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>buildPrint());
+</script>
+<script>
+/* ===== Gerar requisitos a partir do protótipo (artefato do Claude ou HTML) =====
+   O arquivo roda isolado num iframe sem acesso ao portal (sandbox sem same-origin). Um leitor injetado percorre a tela já
+   montada (inclusive páginas feitas em React) e devolve telas, ações, campos, tabelas e frases com regra. Com isso o
+   formulário monta o rascunho: requisitos funcionais, não funcionais, regras de negócio e critérios de aceite. O GP refina. */
+(()=>{
+const LEITOR=`<script>(function(){function tx(e){return(e&&(e.innerText||e.textContent)||'').replace(/\\s+/g,' ').trim()}
+function sec(e){var n=e;while(n&&n!==document.body){var h=n.querySelector&&n.querySelector('h1,h2,h3,h4,legend,[role=heading]');if(h&&h!==e&&!h.contains(e)){var t=tx(h);if(t&&t.length<80)return t}n=n.parentElement}return ''}
+function lab(i){var t='';if(i.id){var l=document.querySelector('label[for="'+i.id+'"]');if(l)t=tx(l)}if(!t){var p=i.closest('label');if(p)t=tx(p).replace(tx(i),'')}if(!t)t=i.getAttribute('aria-label')||i.placeholder||i.name||'';return t.replace(/[*:]+$/,'').trim()}
+function run(){var out={titulo:document.title||tx(document.querySelector('h1')),telas:[],acoes:[],forms:[],tabelas:[],frases:[],flags:{}};
+var vis={};document.querySelectorAll('h1,h2,h3,[role=tab],nav a,nav button,[data-tab],[data-view]').forEach(function(e){var t=tx(e);if(t&&t.length>2&&t.length<60&&!vis[t]){vis[t]=1;out.telas.push(t)}});
+var va={};document.querySelectorAll('button,[role=button],input[type=submit],input[type=button],a.btn,a.button').forEach(function(e){if(e.closest('nav,aside,header,[role=tablist],[role=navigation],[role=menu],.tabs,.seg,.nav,.side,.sidebar,.menu,.pagination'))return;var t=(tx(e)||e.value||e.getAttribute('aria-label')||e.title||'').trim();if(!t||t.length<3||t.length>60)return;var k=t.toLowerCase();if(va[k])return;va[k]=1;out.acoes.push({t:t,sec:sec(e)})});
+var grupos=new Map();document.querySelectorAll('input,select,textarea').forEach(function(i){var ty=(i.type||'').toLowerCase();if(['hidden','submit','button','reset','image'].indexOf(ty)>=0)return;if(ty==='search'||/busca|pesquis|search|filtr/i.test(i.placeholder||'')){out.flags.busca=1;return}
+var c=i.closest('form,fieldset,section,article,[role=dialog],.card,.modal')||document.body;if(!grupos.has(c))grupos.set(c,{sec:tx(c.querySelector('h1,h2,h3,h4,legend'))||sec(i),campos:[]});var n=lab(i);if(!n||n.length>60)return;var g=grupos.get(c);if(g.campos.some(function(x){return x.n===n}))return;
+g.campos.push({n:n,tipo:i.tagName==='SELECT'?'lista':ty||'texto',obrig:i.required||i.getAttribute('aria-required')==='true',max:i.maxLength>0?i.maxLength:0,min:i.min||'',maxv:i.max||'',ops:i.tagName==='SELECT'?[].slice.call(i.options).map(function(o){return tx(o)}).filter(Boolean).slice(0,8):[]});if(ty==='password')out.flags.login=1});
+grupos.forEach(function(g){if(g.campos.length)out.forms.push(g)});
+document.querySelectorAll('table').forEach(function(t){var cols=[].slice.call(t.querySelectorAll('th')).map(tx).filter(Boolean);if(cols.length)out.tabelas.push({sec:tx(t.querySelector('caption'))||sec(t),cols:cols.slice(0,12)})});
+out.flags.graficos=!!document.querySelector('canvas,svg.recharts-surface,[class*=chart],[class*=grafico]');out.flags.responsivo=!!document.querySelector('meta[name=viewport]');
+out.flags.exportar=out.acoes.some(function(a){return /export|baixar|download|pdf|excel|csv/i.test(a.t)});
+var corpo=[].slice.call(document.querySelectorAll('p,li,small,.hint,.note,blockquote,dd,div,span')).filter(function(e){return e.tagName==='P'||e.tagName==='LI'||!e.children.length}).map(tx).concat([].slice.call(document.querySelectorAll('[title],[data-tip]')).map(function(e){return e.getAttribute('title')||e.getAttribute('data-tip')})).join('\\n');
+var vf={};corpo.split(/[\\n.!?;]+/).forEach(function(s){s=s.replace(/\\s+/g,' ').trim();if(s.length<18||s.length>220)return;if(!/\\b(deve|devem|n[aã]o pode|obrigat[oó]ri|somente|apenas|no m[ií]nimo|no m[aá]ximo|acima de|abaixo de|exige|precisa ser|permitid|bloque|aprova[cç][aã]o|prazo de|limite)/i.test(s))return;var k=s.toLowerCase();if(vf[k])return;vf[k]=1;out.frases.push(s)});
+parent.postMessage({protoLeitor:out},'*')}
+window.addEventListener('load',function(){setTimeout(run,1800)});})();<\/script>`;
+const cap=s=>{s=String(s||'').trim();return s.charAt(0).toUpperCase()+s.slice(1)};
+const ignora=/^(x|×|✕|ok|fechar|cancelar|voltar|sim|n[aã]o|close|cancel|menu|anterior|pr[oó]xim[oa]|«|»|‹|›|\+|-|—|\.\.\.)$/i;
+function gerar(o){
+  const out=[],vistos=new Set();
+  const add=r=>{const k=(r.t+'|'+r.nome).toLowerCase();if(!r.nome||vistos.has(k))return;vistos.add(k);out.push(Object.assign(blankReq(r.t),r));};
+  const tela=s=>s&&s.length<60?s:'';
+  (o.forms||[]).forEach(g=>{
+    const nome=tela(g.sec)||'Cadastro';
+    const obr=g.campos.filter(c=>c.obrig);
+    add({t:'rf',nome:cap('Registrar '+nome.toLowerCase()).slice(0,90),desc:`O sistema deve permitir registrar ${nome.toLowerCase()} com os campos: ${g.campos.map(c=>c.n).join(', ')}.`,hist:nome,
+      crit:[...obr.map(c=>`O campo "${c.n}" é obrigatório`),...g.campos.filter(c=>c.tipo==='email').map(c=>`"${c.n}" aceita só e-mail válido`),...g.campos.filter(c=>c.max).map(c=>`"${c.n}" aceita até ${c.max} caracteres`),...g.campos.filter(c=>c.ops&&c.ops.length>1).map(c=>`"${c.n}" oferece as opções: ${c.ops.join(', ')}`)].join('\n'),orig:''});
+    g.campos.filter(c=>c.min!==''||c.maxv!=='').forEach(c=>add({t:'rn',nome:cap(`Limite de ${c.n}`).slice(0,90),desc:`${c.n}: ${c.min!==''?'mínimo '+c.min:''}${c.min!==''&&c.maxv!==''?' e ':''}${c.maxv!==''?'máximo '+c.maxv:''}.`,orig:'Protótipo'}));
+  });
+  (o.tabelas||[]).forEach(t=>{const nome=tela(t.sec)||'Registros';add({t:'rf',nome:cap('Listar '+nome.toLowerCase()).slice(0,90),desc:`O sistema deve exibir a lista de ${nome.toLowerCase()} com as colunas: ${t.cols.join(', ')}.`,hist:nome,crit:'A lista mostra todas as colunas previstas'});});
+  if(o.flags&&o.flags.busca)add({t:'rf',nome:'Buscar e filtrar registros',desc:'O sistema deve permitir buscar e filtrar os registros exibidos.',hist:'Consulta',crit:'A busca filtra a lista enquanto o usuário digita'});
+  (o.acoes||[]).filter(a=>!ignora.test(a.t.trim())&&/[a-zà-ú]{3}/i.test(a.t)).slice(0,60).forEach(a=>{
+    const s=tela(a.sec);add({t:'rf',nome:cap(a.t.replace(/^[^\p{L}\d]+/u,'')).slice(0,90),desc:`O sistema deve permitir "${a.t.trim()}"${s?` na tela "${s}"`:''}.`,hist:s||'Geral',crit:''});});
+  if(o.flags&&o.flags.graficos)add({t:'rf',nome:'Exibir indicadores em gráficos',desc:'O sistema deve exibir os indicadores da tela em gráficos.',hist:'Painel',crit:''});
+  (o.frases||[]).slice(0,40).forEach(f=>add({t:'rn',nome:cap(f.split(' ').slice(0,7).join(' ')).replace(/[,:]$/,'').slice(0,90),desc:cap(f)+'.',orig:'Protótipo'}));
+  if(o.flags&&o.flags.login)add({t:'rnf',nome:'Acesso com login',desc:'O acesso ao sistema deve exigir login do usuário.',cat:'Segurança'});
+  if(o.flags&&o.flags.responsivo)add({t:'rnf',nome:'Interface responsiva',desc:'As telas devem funcionar no computador e no celular.',cat:'Usabilidade'});
+  if(o.flags&&o.flags.exportar)add({t:'rnf',nome:'Exportação de dados',desc:'Os dados exibidos devem poder ser exportados (PDF/Excel), conforme os botões do protótipo.',cat:'Usabilidade'});
+  return out;
+}
+let fr=null,esp=null;
+function ler(html){
+  return new Promise((ok,erro)=>{
+    if(fr)fr.remove();
+    fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.style.cssText='position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0';
+    const doc=/<\/body>/i.test(html)?html.replace(/<\/body>/i,LEITOR+'</body>'):html+LEITOR;
+    const t=setTimeout(()=>{window.removeEventListener('message',esp);erro(new Error('o protótipo não respondeu em 20 segundos'));},20000);
+    esp=e=>{if(e.source!==fr.contentWindow||!e.data||!e.data.protoLeitor)return;clearTimeout(t);window.removeEventListener('message',esp);fr.remove();fr=null;ok(e.data.protoLeitor);};
+    window.addEventListener('message',esp);fr.srcdoc=doc;document.body.appendChild(fr);
+  });
+}
+function previa(o,lista){
+  const por=k=>lista.filter(r=>r.t===k).length;
+  showModal(`<h3 style="margin:0 0 6px">Rascunho gerado a partir do protótipo</h3>
+    <p style="margin:0 0 10px;color:#64748B;font-size:13px">${esc(o.titulo||'Protótipo')}: ${(o.telas||[]).length} tela(s)/seção(ões), ${(o.forms||[]).length} formulário(s), ${(o.tabelas||[]).length} tabela(s), ${(o.acoes||[]).length} ação(ões).</p>
+    <p style="margin:0 0 8px"><b>${lista.length}</b> item(ns): ${por('rf')} funcional(is), ${por('rnf')} não funcional(is), ${por('rn')} regra(s) de negócio. Desmarque o que não faz sentido:</p>
+    <div style="max-height:46vh;overflow:auto;border:1px solid #E2E8F0;border-radius:10px;padding:6px">${lista.map((r,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:6px;border-bottom:1px solid #F1F5F9;font-size:13px"><input type="checkbox" data-pi="${i}" checked style="margin-top:3px"><span><b style="color:${T[r.t].c}">${T[r.t].p}</b> ${esc(r.nome)}<br><small style="color:#64748B">${esc(r.desc)}</small></span></label>`).join('')}</div>
+    <p style="margin:10px 0 0;font-size:12px;color:#64748B">Os itens entram sem prioridade: revise, ajuste os textos e marque a prioridade de cada um (é o seu refinamento). Nada é apagado do que já existe.</p>
+    <div class="acts"><button class="btn" type="button" id="pCanc">Cancelar</button><button class="btn primary" type="button" id="pOk">Adicionar ao documento</button></div>`);
+  $('#pCanc').onclick=closeModal;
+  $('#pOk').onclick=()=>{
+    const sel=[...document.querySelectorAll('[data-pi]')].filter(c=>c.checked).map(c=>lista[+c.dataset.pi]);
+    S.req=S.req.filter(r=>!emptyReq(r));
+    const tem=new Set(S.req.map(r=>(r.t+'|'+r.nome).toLowerCase()));
+    sel.forEach(r=>{if(!tem.has((r.t+'|'+r.nome).toLowerCase()))S.req.push(r);});
+    if(!S.req.length)S.req.push(blankReq('rf'));
+    if(!String(S.id.nome||'').trim()&&o.titulo)S.id.nome=o.titulo;
+    closeModal();renderReq();renderLive();fillValues('body');
+    try{markDirty();}catch(e){}document.body.dispatchEvent(new Event('input',{bubbles:true}));
+    alert(sel.length+' item(ns) adicionado(s). Agora refine: revise os textos e marque a prioridade de cada requisito.');
+  };
+}
+async function importar(file){
+  if(!file)return;
+  if(!/\.html?$/i.test(file.name)&&!/html/i.test(file.type)){alert('Escolha o arquivo HTML do protótipo (.html). No artefato do Claude, use Baixar/Download para salvar o HTML.');return;}
+  const st=$('#protoSt');st.textContent='Lendo o protótipo…';
+  try{const html=await file.text();const o=await ler(html);const lista=gerar(o);st.textContent='';
+    if(!lista.length){alert('Não encontrei telas, campos ou ações no protótipo. Confira se o arquivo é o HTML completo do protótipo.');return;}
+    previa(o,lista);}
+  catch(e){st.textContent='';alert('Não consegui ler o protótipo: '+(e.message||e));}
+}
+document.addEventListener('click',e=>{if(e.target.closest('#btnProto'))$('#fileProto').click();});
+document.addEventListener('change',e=>{if(e.target.id==='fileProto'){importar(e.target.files[0]);e.target.value='';}});
+})();
 </script>
 <script>(()=>{let d=0;const marca=()=>{d=1;window.__gdSujo=1;};document.addEventListener("input",marca,true);document.addEventListener("change",marca,true);const a=document.querySelector(".gpback");a&&a.addEventListener("click",e=>{if(window.top!==window){e.preventDefault();try{window.top.location.hash=a.dataset.gdHash;}catch(x){window.top.location.href=a.href;}return;}if(d&&!confirm("Voltar ao fluxo?\n\nOs dados preenchidos que não foram salvos (rascunho ou PDF) serão perdidos."))e.preventDefault();});})();</script><script id="gd-bridge">
 /* Ponte com o Portal PMO: só age quando o formulário está dentro do portal (iframe) e o portal responde. */

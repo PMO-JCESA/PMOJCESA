@@ -4011,7 +4011,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796930717"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796933189"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9171,12 +9171,60 @@ setInterval(() => demAtualizar(false), DEM_INTERVALO);
 setTimeout(() => demAtualizar(false), 10000);
 
 /* ================= GUIA DO PROJETO (PMO e GP): ciclo de vida, fluxos e formulários ================= */
-const GUIA_V = "96";
+const GUIA_V = "97";
 const GUIA_DIR = "guia/";
 const GUIA_SOLICITACAO = "https://pmo-jcesa.github.io/SOLICIT_PROJ_MELHORIAS/";
 const GUIA_D = [{"k":"ini","n":"Iniciação","sub":"Solicitação e formalização do projeto","entra":"Solicitação do setor (FORM01)","sai":"Projeto autorizado","desc":"A demanda entra pelo setor, é justificada e o projeto é formalizado com stakeholders, governança e papéis definidos.","acts":[{"t":"Receber a Solicitação","d":"A demanda chega do setor pelo formulário de solicitação (FORM01) e entra na lista de Demandas do PMO.","r":"Área solicitante, PMO","f":"FORM01"},{"t":"Criar a Pasta do Projeto","d":"Criar a pasta do projeto na biblioteca PMO-Projetos do SharePoint. Os PDFs e documentos do projeto ficam nela.","r":"PMO, GP","f":"","lk":"https://nordtechmaquinas.sharepoint.com/sites/PortalTecnologia/Documentos%20Compartilhados/Forms/AllItems.aspx?id=%2Fsites%2FPortalTecnologia%2FDocumentos%20Compartilhados%2FPMO%2DProjetos%2F01%2EProjetos&viewid=039abd9b%2D3b27%2D489f%2Db785%2Dea30496c7b96&viewpath=%2Fsites%2FProjetosJCE%2FDocumentos%20Compartilhados%2FForms%2FAllItems%2Easpx&share=cgo3PmX7TnPwSrcDOmaE7tQFEgUDm3YnaEXOseXRa0qaYkkFRg","lkt":"Abrir a pasta no SharePoint"},{"t":"Elaborar Business Case","d":"Justificativa formal do investimento, custos, benefícios e retorno esperado.","r":"GP, PMO, Sponsor","f":"FORM02"},{"t":"Registrar Stakeholders","d":"Identificação e análise das partes interessadas no projeto.","r":"GP, PMO","f":"FORM03"},{"t":"Definir Governança","d":"Organização interna do projeto e fluxo de decisão por nível.","r":"GP, PMO","f":"FORM04"},{"t":"Definir Papéis","d":"Criação da Matriz RACI com as responsabilidades de cada ator.","r":"GP, PMO","f":"FORM05"},{"t":"Obter Autorização","d":"Assinatura formal do Sponsor autorizando o início do projeto.","r":"Sponsor","f":""}],"forms":[{"c":"FORM01","n":"Solicitação de Projeto","d":"Entrada das demandas dos setores (equivalente ao TAP). Chega pelo formulário de solicitação e é analisada pelo PMO em Demandas; não é responsabilidade do GP.","w":"Recebido pelo PMO antes do início do projeto.","tipo":"Controle","at":"Específica","f":"","ext":1},{"c":"FORM02","n":"Business Case","d":"Justificativa financeira e estratégica do projeto.","w":"Após a solicitação ser aceita pelo PMO.","tipo":"Controle","at":"Específica","f":"form02-business-case.html"},{"c":"FORM03","n":"Registro de Stakeholders","d":"Partes interessadas, influência e interesse.","w":"Ao formalizar o projeto.","tipo":"Controle","at":"Contínua","f":"form03-registro-de-stakeholders.html"},{"c":"FORM04","n":"Governança do Projeto","d":"Organização interna e fluxo de decisão.","w":"Ao formalizar o projeto.","tipo":"Controle","at":"Específica","f":"form04-governanca-do-projeto.html"},{"c":"FORM05","n":"Matriz RACI","d":"Responsável, Aprovador, Consultado e Informado por atividade.","w":"Ao definir os papéis da equipe.","tipo":"Controle","at":"Específica","f":"form05-matriz-raci.html"}]},{"k":"pla","n":"Planejamento","sub":"Estruturação e baseline","entra":"Projeto autorizado","sai":"Plano do projeto aprovado (baseline)","desc":"Define o que será entregue, os requisitos, o custo, os riscos e como a comunicação vai funcionar.","acts":[{"t":"Levantar Escopo","d":"Delimitação do que está dentro e fora do projeto.","r":"GP, Equipe","f":"FORM06"},{"t":"Levantar Requisitos","d":"Requisitos funcionais, não funcionais e regras de negócio.","r":"GP, Área de negócio","f":"FORM07"},{"t":"Definir Cronograma","d":"Cronograma detalhado do projeto no Portal PMO, na aba Gestão.","r":"GP, Equipe","f":"","lk":"#/gestao","lkt":"Abrir a Gestão"},{"t":"Elaborar Orçamento","d":"Detalhamento do orçamento por categoria.","r":"GP, PMO","f":"FORM08"},{"t":"Identificar Riscos","d":"Probabilidade, impacto e plano de resposta.","r":"GP, Equipe","f":"FORM09"},{"t":"Planejar Comunicação","d":"Quem recebe o quê, quando e por qual canal.","r":"GP","f":"FORM10"},{"t":"Aprovar Baseline","d":"Aprovação do escopo, prazo e custo de referência.","r":"Sponsor, Comitê","f":""}],"forms":[{"c":"FORM06","n":"Levantamento de Escopo","d":"O que está dentro e fora do escopo.","w":"Início do planejamento.","tipo":"Controle","at":"Específica","f":"form06-levantamento-de-escopo.html"},{"c":"FORM07","n":"Levantamento de Requisitos","d":"Requisitos funcionais, não funcionais e regras de negócio.","w":"Depois do escopo.","tipo":"Controle","at":"Específica","f":"form07-levantamento-de-requisitos.html"},{"c":"FORM08","n":"Detalhamento do Orçamento","d":"Orçamento por categoria com gráficos.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Contínua","f":"form08-detalhamento-do-orcamento.html"},{"c":"FORM09","n":"Matriz de Riscos","d":"Riscos, probabilidade, impacto e resposta.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Contínua","f":"form09-matriz-de-riscos.html"},{"c":"FORM10","n":"Plano de Comunicação","d":"Público, frequência e canal de cada comunicação.","w":"Antes de aprovar a baseline.","tipo":"Controle","at":"Específica","f":"form10-plano-de-comunicacao.html"}]},{"k":"exe","n":"Execução","sub":"Construção das entregas","entra":"Plano do projeto aprovado","sai":"Entregas concluídas","desc":"Construção das entregas. Toda mudança de escopo, prazo ou custo passa pela Gestão de Mudanças, o único registro que guarda histórico.","acts":[{"t":"Kick off","d":"Formalizar o Kick off do projeto: benefícios, entregas, premissas, restrições, riscos e o roadmap de implantação, aprovado pelo Sponsor.","r":"GP, PMO, Sponsor","f":"FORM11A"},{"t":"Executar Entregas","d":"Desenvolvimento dos pacotes de trabalho conforme o escopo.","r":"GP, Equipe","f":""},{"t":"Gerenciar Equipe","d":"Coordenação, motivação e resolução de conflitos.","r":"GP","f":""},{"t":"Gerenciar Mudanças","d":"Abertura e decisão das Change Requests no portal.","r":"GP, Sponsor","f":"FORM11"},{"t":"Garantir Qualidade","d":"Inspeção contínua e validação técnica das entregas.","r":"GP, Qualidade","f":""},{"t":"Gerenciar Fornecedores","d":"Acompanhamento de contratos e entregas de terceiros.","r":"GP","f":""},{"t":"Comunicar Progresso","d":"Atualização dos stakeholders sobre o andamento.","r":"GP","f":""}],"forms":[{"c":"FORM11A","n":"Kick off","d":"Benefícios, entregas, premissas, restrições, riscos, equipe e roadmap de implantação com mini cronograma.","w":"No início da execução, antes da primeira entrega.","tipo":"Controle","at":"Específica","f":"form11a-kick-off.html"},{"c":"FORM11","n":"Gestão de Mudanças","d":"Portal por projeto: Change Requests, painel de gestão e PDFs. Único com histórico salvo.","w":"Durante todo o projeto, a cada mudança.","tipo":"Controle","at":"Contínua","f":"form11-gestao-de-mudancas.html"}]},{"k":"hom","n":"Homologação e Testes","sub":"Testes, aceite e Go-Live","entra":"Entregas concluídas","sai":"Aceite do Go-Live","desc":"Testes, aceite do negócio, preparação da virada e implantação em produção.","acts":[{"t":"Realizar Testes","d":"Testes funcionais e de integração das entregas.","r":"Qualidade","f":"FORM12"},{"t":"Corrigir Não Conformidades","d":"Ajustes dos defeitos encontrados nos testes.","r":"Equipe, GP","f":""},{"t":"Obter Aceite dos Testes","d":"Aprovação formal das entregas pelo negócio.","r":"Cliente, Sponsor","f":"FORM13"},{"t":"Planejar Cutover e Rollback","d":"Roteiro da virada e plano de reversão.","r":"GP, TI","f":"FORM14 · FORM15"},{"t":"Autorizar Go-Live","d":"Autorização formal para implantar em produção.","r":"Sponsor, Comitê","f":"FORM16"},{"t":"Implantar e Estabilizar","d":"Deploy em produção e acompanhamento (Hypercare).","r":"TI, GP","f":""},{"t":"Obter Aceite de Implantação","d":"Validação pós-implantação e início da operação.","r":"Sponsor, Cliente","f":"FORM17"}],"forms":[{"c":"FORM12","n":"Relatório de Testes","d":"Resultados, casos aprovados/reprovados e defeitos.","w":"Ao fim da rodada de testes.","tipo":"Report","at":"Específica","f":"form12-relatorio-de-testes.html"},{"c":"FORM13","n":"Termo de Aceite dos Testes","d":"Aceite formal das entregas pelo negócio.","w":"Após os testes aprovados.","tipo":"Controle","at":"Específica","f":"form13-termo-de-aceite-dos-testes.html"},{"c":"FORM14","n":"Plano de Cutover","d":"Sequência e responsáveis pela virada.","w":"Antes da implantação.","tipo":"Controle","at":"Específica","f":"form14-plano-de-cutover.html"},{"c":"FORM15","n":"Plano de Rollback","d":"Passos para reverter em caso de falha.","w":"Antes da implantação.","tipo":"Controle","at":"Específica","f":"form15-plano-de-rollback.html"},{"c":"FORM16","n":"Termo de Aceite do Go Live","d":"Autorização para implantar em produção.","w":"Antes da virada.","tipo":"Controle","at":"Específica","f":"form16-termo-de-aceite-do-go-live.html"},{"c":"FORM17","n":"Termo de Aceite de Implantação","d":"Validação pós-implantação.","w":"Depois da virada.","tipo":"Controle","at":"Específica","f":"form17-termo-de-aceite-de-implantacao.html"}]},{"k":"enc","n":"Encerramento","sub":"Formalização e lições aprendidas","entra":"Aceite do Go-Live","sai":"Projeto encerrado e arquivado","desc":"Registro das lições, verificação do escopo entregue e arquivamento dos PDFs nas pastas do projeto no SharePoint.","acts":[{"t":"Ajustes Pós Go-Live","d":"Suporte imediato e estabilização da solução.","r":"Equipe, GP","f":""},{"t":"Encerrar Pagamentos e Contratos","d":"Finalização das pendências financeiras e com fornecedores.","r":"GP, PMO","f":""},{"t":"Passagem para Sustentação","d":"Treinamentos, documentos técnicos e acessos entregues à sustentação, com evidências.","r":"GP, Sustentação","f":"FORM18"},{"t":"Lições Aprendidas","d":"Registro dos aprendizados para os próximos projetos.","r":"GP","f":"FORM19"},{"t":"Termo de Encerramento","d":"Verificação da entrega do escopo e assinaturas.","r":"GP, Sponsor","f":"FORM20"},{"t":"Arquivar o Projeto","d":"Salvar os PDFs nas pastas do projeto no SharePoint e concluir o projeto no Portal PMO.","r":"GP","f":"","lk":"#/gestao","lkt":"Abrir a Gestão"}],"forms":[{"c":"FORM18","n":"Termo de Passagem para Sustentação","d":"Checklist da transição para a operação (treinamentos, documentação, acessos) com evidências e aceite da sustentação.","w":"Ao fim da operação assistida.","tipo":"Controle","at":"Específica","f":"form18-termo-de-passagem-para-sustentacao.html"},{"c":"FORM19","n":"Lições Aprendidas","d":"O que manter, o que ajustar e plano de ação.","w":"Após o Go-Live.","tipo":"Controle","at":"Específica","f":"form19-licoes-aprendidas.html"},{"c":"FORM20","n":"Termo de Encerramento do Projeto","d":"Confirma se todos os pontos do escopo foram entregues.","w":"Último documento do projeto.","tipo":"Controle","at":"Específica","f":"form20-termo-de-encerramento-do-projeto.html"}]}];
 /* Termo de Aceite de Implantação (FORM17) excluído do processo (era a última ação da Homologação: não desloca as demais) */
 GUIA_D.forEach(s => { s.forms = s.forms.filter(f => f.c !== "FORM17"); s.acts = s.acts.filter(a => a.f !== "FORM17"); });
+/* ===== Processo dinâmico (dez/2026): a documentação não trava o projeto =====
+   Ficam só: TAP (vinculada na abertura), Requisitos e Regras de Negócio (obrigatório), Gestão de Mudanças, Relatório de Testes,
+   Termo de Aceite dos Testes, Termo de Passagem para Sustentação (obrigatório) e Termo de Encerramento (obrigatório). */
+const GUIA_DOCS_ATIVOS = ["FORM01", "FORM07", "FORM11", "FORM12", "FORM13", "FORM18", "FORM20"];
+(() => {
+  const F = c => { for (const s of GUIA_D) { const f = s.forms.find(x => x.c === c); if (f) return f; } return null; };
+  const f07 = F("FORM07"), f01 = F("FORM01");
+  if (f01) { f01.n = "Termo de Abertura (TAP)"; f01.d = "A solicitação aprovada em Demandas. Na abertura do projeto ela é vinculada automaticamente na Gestão, com o PDF salvo em 01. Iniciação."; f01.w = "Na aprovação da demanda (automático)."; }
+  if (f07) { f07.n = "Requisitos e Regras de Negócio"; f07.d = "Requisitos funcionais, não funcionais e regras de negócio. Pode ser gerado a partir do protótipo (artefato do Claude ou HTML). Assinam o Owner e o GP. Obrigatório."; f07.w = "Logo após a abertura do projeto."; }
+  const ini = GUIA_D.find(s => s.k === "ini"), pla = GUIA_D.find(s => s.k === "pla"), exe = GUIA_D.find(s => s.k === "exe"), hom = GUIA_D.find(s => s.k === "hom"), enc = GUIA_D.find(s => s.k === "enc");
+  const pasta = ini.acts.find(a => a.lk) || {};
+  Object.assign(ini, {sub: "Demanda aprovada vira projeto", entra: "Demanda aprovada em Demandas", sai: "Requisitos e regras de negócio assinados (Owner e GP)",
+    desc: "Fase curta. A demanda aprovada vira projeto, a pasta é criada e a TAP já chega vinculada na Gestão. O único documento obrigatório é o de Requisitos e Regras de Negócio: se a demanda já tem protótipo (artefato do Claude ou HTML), o GP sobe o arquivo, o portal gera o rascunho e o GP só refina e envia para o Owner e o GP assinarem.",
+    acts: [
+      {t: "Receber a demanda aprovada (TAP)", d: "Ao aprovar a demanda, o projeto é aberto e a solicitação (TAP) é vinculada na Gestão, com o PDF salvo em 01. Iniciação › Solicitação - TAP.", r: "PMO", f: "FORM01"},
+      Object.assign({}, pasta, {t: "Criar a Pasta do Projeto", d: "Criada automaticamente na abertura do projeto (cópia da PASTA BASE, numerada e travada no projeto).", r: "Portal (automático)", f: ""}),
+      {t: "Levantar Requisitos e Regras de Negócio", d: "Suba o protótipo (artefato do Claude ou HTML): o portal gera o rascunho dos requisitos, das regras de negócio e dos critérios de aceite. O GP refina e envia para assinatura do Owner (área de negócio) e do GP. Obrigatório.", r: "GP, Owner", f: "FORM07"}],
+    forms: [f01, f07].filter(Boolean)});
+  Object.assign(pla, {sub: "Do requisito ao backlog", entra: "Requisitos assinados", sai: "Backlog e cronograma no Kanban",
+    desc: "Sem documentos. Os requisitos viram cards (por história, por requisito ou nenhum), o GP monta o cronograma na Gestão (Kanban e Gantt) e define a equipe de cada card.",
+    acts: [
+      {t: "Transformar requisitos em cards", d: "Ao concluir os Requisitos, escolha: um card por história, um card por requisito ou nenhum card.", r: "GP", f: ""},
+      {t: "Montar o cronograma", d: "Datas e responsáveis de cada card na Gestão do projeto (Kanban e Gantt).", r: "GP, Equipe", f: "", lk: "#/gestao", lkt: "Abrir a Gestão"},
+      {t: "Definir a equipe", d: "Quem participa do projeto e de cada card (Acesso ao projeto).", r: "GP", f: ""}],
+    forms: []});
+  Object.assign(exe, {sub: "Construção em ciclos", entra: "Backlog no Kanban", sai: "Entregas prontas para teste",
+    desc: "Construção das entregas direto no Kanban, em ciclos curtos. O único registro formal é a Gestão de Mudanças, para mudanças de escopo, prazo ou custo.",
+    acts: [
+      {t: "Gerenciar Mudanças", d: "Abertura e decisão das mudanças de escopo, prazo ou custo (Change Requests).", r: "GP, Sponsor", f: "FORM11"},
+      {t: "Construir as entregas", d: "Os cards dos requisitos andam no Kanban até ficarem prontos para teste.", r: "GP, Equipe", f: ""},
+      {t: "Comunicar o andamento", d: "Status report semanal pela Gestão do projeto.", r: "GP", f: ""}],
+    forms: [F("FORM11")].filter(Boolean)});
+  Object.assign(hom, {sub: "Testes e aceite", entra: "Entregas prontas para teste", sai: "Testes aceitos e solução em produção",
+    desc: "Os requisitos viram atividades de validação no card de testes. Registre o resultado no Relatório de Testes e o aceite do negócio no Termo de Aceite dos Testes.",
+    acts: [
+      {t: "Realizar Testes", d: "Validar cada requisito e registrar o resultado no Relatório de Testes.", r: "Qualidade, Área de negócio", f: "FORM12"},
+      {t: "Corrigir Não Conformidades", d: "Ajustar os defeitos encontrados nos testes.", r: "Equipe, GP", f: ""},
+      {t: "Obter Aceite dos Testes", d: "Aceite formal das entregas pelo negócio.", r: "Owner, Sponsor", f: "FORM13"},
+      {t: "Implantar em produção", d: "Publicar a solução e acompanhar os primeiros dias de uso.", r: "TI, GP", f: ""}],
+    forms: [F("FORM12"), F("FORM13")].filter(Boolean)});
+  Object.assign(enc, {sub: "Passagem e encerramento", entra: "Solução em produção", sai: "Projeto encerrado e arquivado",
+    desc: "Dois documentos obrigatórios: o Termo de Passagem para Sustentação e o Termo de Encerramento do Projeto.",
+    acts: [
+      {t: "Ajustes Pós Go-Live", d: "Suporte imediato e estabilização da solução.", r: "Equipe, GP", f: ""},
+      {t: "Passagem para Sustentação", d: "Treinamentos, documentação e acessos entregues à sustentação, com evidências. Obrigatório.", r: "GP, Sustentação", f: "FORM18"},
+      {t: "Termo de Encerramento", d: "Confirma a entrega do escopo e encerra o projeto. Obrigatório.", r: "GP, Sponsor", f: "FORM20"}],
+    forms: [F("FORM18"), F("FORM20")].filter(Boolean)});
+})();
 const GUIA_COR = {ini: "#7D879C", pla: "#4697A8", exe: "#3E8E57", hom: "#C07F2A", enc: "#ED174F"};
 const GUIA_ICO = {
   ini: '<path d="M4 22V4M4 4h12l-2 4 2 4H4"/>',
@@ -9421,10 +9469,10 @@ $("v-guia").addEventListener("input", e => {
    Sequência: Escopo (FORM06) → libera os demais documentos de Iniciação e o Requisitos (FORM07)
               Requisitos (FORM07) → libera todas as fases, cria os cards pré-definidos e a escolha dos requisitos-card. */
 const FLX_PDF_MAX = 1.5 * 1024 * 1024;
-const FLX_BASE = ["FORM06", "FORM07"];
+const FLX_BASE = ["FORM07"]; /* único documento obrigatório da abertura: Requisitos e Regras de Negócio */
 /* Documentos obrigatórios (além de Escopo e Requisitos, em FLX_BASE): Termo de Passagem para Sustentação e Termo de Encerramento. Não podem ser marcados como não se aplica nem excluídos. Os demais podem ser marcados como "não se aplica". */
 const FLX_OBRIG_DOC = ["FORM18", "FORM20"];
-const FLX_EXCLUIDOS = ["FORM17"];
+const FLX_EXCLUIDOS = ["FORM02", "FORM03", "FORM04", "FORM05", "FORM06", "FORM08", "FORM09", "FORM10", "FORM11A", "FORM14", "FORM15", "FORM16", "FORM17", "FORM19"];
 const flxDocTrava = c => c === "FORM01" || FLX_BASE.includes(c) || FLX_OBRIG_DOC.includes(c);
 /* PLACEHOLDER: documentos que só o PMO edita (o GP apenas consulta). A matriz real ainda será definida. */
 const FLX_SO_PMO = []; /* nenhum documento é exclusivo do PMO: o GP do projeto edita todos (FORM04 e FORM20 inclusive) */
@@ -9435,8 +9483,8 @@ const flxPasta = () => { const a = (GUIA_D[0].acts || []).find(x => x.lk); retur
 const fluxoAtivo = r => !!(r && r.fluxo && r.fluxo.ativo);
 const flxDoc = (r, c) => (r && r.fluxo && r.fluxo.docs && r.fluxo.docs[c]) || null;
 const flxConcl = (r, c) => { if (c === "FORM01") return !fluxoAtivo(r) || !!(r.fluxo && r.fluxo.solic && r.fluxo.solic.arquivo); const d = flxDoc(r, c); return !!(d && (d.ok || d.na)); };
-const flxEscopoOk = r => !fluxoAtivo(r) || flxConcl(r, "FORM06");
-const flxReqOk = r => !fluxoAtivo(r) || (flxConcl(r, "FORM06") && flxConcl(r, "FORM07"));
+const flxEscopoOk = r => true; /* Escopo (FORM06) saiu do processo */
+const flxReqOk = r => !fluxoAtivo(r) || flxConcl(r, "FORM07");
 /* Segurança: fase que já tem tarefas criadas à mão nunca é bloqueada (projetos em andamento não perdem acesso) */
 function flxFaseLib(r, fk){ return true; } /* as fases não ficam mais bloqueadas: a obrigatoriedade está nos cards de documento */
 const flxFaseKey = k => Object.keys(FLX_ETAPA_FASE).find(e => FLX_ETAPA_FASE[e] === k) || "ini";
@@ -9446,16 +9494,8 @@ const flxKB = n => Math.max(1, Math.round((n || 0) / 1024)) + " KB";
 
 /* ---------- Cards pré-definidos ---------- */
 function flxAtosFase(){
-  /* Escopo e Requisitos pertencem à Iniciação no fluxo guiado */
-  const pla = GUIA_D.find(s => s.k === "pla").acts;
-  const ini = GUIA_D.find(s => s.k === "ini").acts.map((a, i) => ({a, key: "guia:ini:" + i}));
-  const base = [{a: pla[0], key: "guia:pla:0"}, {a: pla[1], key: "guia:pla:1"}];
-  const lista = {iniciacao: ini.slice(0, 2).concat(base, ini.slice(2))};
-  GUIA_D.forEach(s => {
-    if (s.k === "ini") return;
-    const fase = FLX_ETAPA_FASE[s.k];
-    lista[fase] = s.acts.map((a, i) => ({a, key: "guia:" + s.k + ":" + i})).filter(x => !(s.k === "pla" && (x.key === "guia:pla:0" || x.key === "guia:pla:1")));
-  });
+  const lista = {};
+  GUIA_D.forEach(s => { lista[FLX_ETAPA_FASE[s.k]] = s.acts.map((a, i) => ({a, key: "guia:" + s.k + ":" + i})); });
   return lista;
 }
 function flxNovoCard(r, fase, nome, extra){
@@ -9465,6 +9505,8 @@ function flxNovoCard(r, fase, nome, extra){
   return t;
 }
 /* Execução: só o Kick off vira card fixo; o resto da Execução vem dos requisitos */
+/* atos só de orientação (sem card): todo o Planejamento e "Construir as entregas" / "Comunicar o andamento" */
+const FLX_SO_GUIA = (key, a) => /^guia:pla:/.test(key) || (/^guia:exe:/.test(key) && !(a && a.f));
 const FLX_SEM_CARD = new Set(["guia:exe:1", "guia:exe:2", "guia:exe:3", "guia:exe:4", "guia:exe:5", "guia:exe:6", "guia:hom:6"]);
 function fluxoCriarCards(r, qual){
   const lista = flxAtosFase();
@@ -9472,11 +9514,12 @@ function fluxoCriarCards(r, qual){
   Object.keys(lista).forEach(fase => {
     if (qual !== "todas" && qual !== fase) return;
     lista[fase].forEach(({a, key}) => {
-      if (FLX_SEM_CARD.has(key) || r.tarefas.some(x => x.origem === key)) return;
+      if (FLX_SEM_CARD.has(key) || FLX_SO_GUIA(key, a) || r.tarefas.some(x => x.origem === key)) return;
+      { const cd = /^FORM\d+A?$/.test(a.f || "") ? a.f : ""; if (cd && r.tarefas.some(x => x.doc === cd)) return; }
       const ext = a.f === "FORM01";
       const desc = ext ? FLX_DESC_SOLIC : a.d + (a.lk ? "\nPasta do projeto: " + a.lk : "");
       const dc = /^FORM\d+A?$/.test(a.f || "") ? a.f : (a.f || "").split(" · ")[0] || "";
-      const t = flxNovoCard(r, fase, a.t, {descricao: desc, origem: key, obrig: !!dc, doc: dc});
+      const t = flxNovoCard(r, fase, a.t, {descricao: desc, origem: key, obrig: !!dc && flxDocObrig(r, dc), doc: dc});
       n++;
     });
   });
@@ -9509,7 +9552,7 @@ function flxProjetoDe(t){ return rows.find(x => x.tarefas.includes(t)); }
 /* Projeto com regras reduzidas (já estava em andamento): só Passagem para Sustentação e Encerramento são obrigatórios */
 const flxLeve = r => !!(r && r.fluxo && r.fluxo.leve);
 const flxSemObrig = r => !!(r && r.fluxo && r.fluxo.leve === "nenhuma");
-const flxDocObrig = (r, c) => flxSemObrig(r) ? false : flxLeve(r) ? FLX_OBRIG_DOC.includes(c) : true;
+const flxDocObrig = (r, c) => flxSemObrig(r) ? false : FLX_OBRIG_DOC.includes(c) || (!flxLeve(r) && FLX_BASE.includes(c));
 const flxCardDeDoc = t => { if (!(t && t.doc && t.origem && /^(guia|doc):/.test(t.origem))) return false; const r = flxProjetoDe(t); return flxDocObrig(r, t.doc); };
 function flxPendenciaDoc(r, t){
   const c = t.doc, f = guiaForm(c), n = f ? f.n : c;
@@ -9541,24 +9584,20 @@ function flxMsgTrava(t){
 /* ---------- Estado dos documentos ---------- */
 function flxListaDocs(r){
   return GUIA_D.map(s => {
-    let fs = s.forms.map(f => guiaForm(f.c));
-    if (s.k === "ini") fs = [fs[0], guiaForm("FORM06"), guiaForm("FORM07")].concat(fs.slice(1));
-    if (s.k === "pla") fs = fs.filter(f => !FLX_BASE.includes(f.c));
-    fs = fs.filter(f => f && !FLX_EXCLUIDOS.includes(f.c));
+    const fs = s.forms.map(f => guiaForm(f.c)).filter(f => f && !FLX_EXCLUIDOS.includes(f.c));
     return {s, fase: FLX_ETAPA_FASE[s.k], docs: fs};
   });
 }
 function flxEstadoDoc(r, f){
   const c = f.c, d = flxDoc(r, c);
   if (!fluxoAtivo(r)) return f.ext ? {k: "ok", txt: "Origem do projeto"} : {k: "disp", txt: "Disponível"};
-  if (f.ext) return r.fluxo.solic ? {k: "ok", txt: "Solicitação carregada"} : {k: "disp", txt: "Carregar solicitação"};
+  if (f.ext) return r.fluxo.solic ? {k: "ok", txt: "TAP vinculada"} : {k: "disp", txt: "Vincular a TAP"};
   if (d && d.na) return {k: "na", txt: "Não será utilizado"};
   if (d && d.ok) return {k: "ok", txt: "Concluído"};
   let bloq = "";
   const etapaIni = f.etapa.k === "ini" || FLX_BASE.includes(c);
   if (flxLeve(r)) bloq = "";
-  else if (c === "FORM06") bloq = r.fluxo.solic ? "" : "Carregue a solicitação em Receber a Solicitação para liberar o Escopo.";
-  else if (c === "FORM07") bloq = !r.fluxo.solic ? "Carregue a solicitação primeiro." : flxConcl(r, "FORM06") ? "" : "Conclua e salve o Levantamento de Escopo (FORM06) primeiro.";
+
   void etapaIni; /* demais documentos ficam liberados desde o início */
   if (bloq) return {k: "bloq", txt: "Bloqueado", motivo: bloq};
   if (FLX_SO_PMO.includes(c) && perfil() !== "admin" && !flxSouEditor(r, c)) return {k: "pmo", txt: "Somente PMO", motivo: "Documento preenchido pelo PMO. O gerente do projeto apenas consulta."};
@@ -9679,6 +9718,12 @@ function flxPatchFonte(r, cod, id){
 function flxPrefillInicial(cod, r){
   const p = flxBase(cod, r), usados = [];
   if (cod === "FORM06" && r.fluxo.solic) { flxMesclar(p, flxDeSolic(r.fluxo.solic.campos)); usados.push("Formulário de solicitação (FORM01)"); }
+  if (cod === "FORM07") {
+    const c = (r.fluxo.solic && r.fluxo.solic.campos) || {};
+    const obj = [c.objetivos, c.necessidade].filter(x => String(x || "").trim()).join("\n\n");
+    flxMesclar(p, {id: {nome: c.titulo || r["Título"] || "", obj}, apr: {lista: [{papel: "Owner (área de negócio)", nome: r.Solicitante || c.solicitante || ""}, {papel: "Gerente de Projeto (GP)", nome: r["Responsável TI"] || ""}]}});
+    if (obj) usados.push("Termo de Abertura (TAP)");
+  }
   Object.keys(FLX_MAP[cod] || {}).forEach(fc => {
     const d = flxDoc(r, fc);
     if (d && d.dados) { flxMesclar(p, FLX_MAP[cod][fc](d.dados, r)); usados.push((FLX_ROT[fc] || fc) + " (" + fc + ")"); }
@@ -9933,9 +9978,9 @@ function flxReqModal(r){
 
 /* ---------- Tela "Documentos" do projeto (repositório) ---------- */
 function flxStepperHtml(r){
-  const so = !!r.fluxo.solic, e = flxConcl(r, "FORM06"), q = flxConcl(r, "FORM07");
+  const so = !!r.fluxo.solic, q = flxConcl(r, "FORM07");
   const p = (n, t, ok, atual) => `<li class="${ok ? "ok" : atual ? "at" : ""}"><i>${ok ? "✓" : n}</i><span>${t}</span></li>`;
-  return `<ol class="flx-steps">${p(1, "Solicitação carregada", so, !so)}${p(2, "Levantamento de Escopo", e, so && !e)}${p(3, "Levantamento de Requisitos", q, e && !q)}${p(4, "Cards dos requisitos definidos", e && q && !!r.fluxo.reqCards, false)}</ol>`;
+  return `<ol class="flx-steps">${p(1, "TAP vinculada", so, !so)}${p(2, "Requisitos e regras de negócio", q, !q)}${p(3, "Cards dos requisitos definidos", q && !!r.fluxo.reqCards, q && !r.fluxo.reqCards)}</ol>`;
 }
 function flxDocHtml(r, f){
   const st = flxEstadoDoc(r, f), d = flxDoc(r, f.c);
@@ -9998,14 +10043,14 @@ function flxGuiaFaseHtml(r, fase, semDocs){
 }
 function flxDocsHtml(r){
   const nv = flxSemObrig(r) ? "nenhuma" : flxLeve(r) ? "reduzida" : "completa";
-  const regras = fluxoAtivo(r) && perfil() === "admin" ? `<div class="card flx-banner"><div><b>Regras de formalização: ${({completa: "completas", reduzida: "reduzidas", nenhuma: "sem obrigatoriedade"})[nv]}</b><span class="note" style="margin:2px 0 0;display:block">${({completa: "Todos os cards de documento são obrigatórios: só concluem com o documento, o PDF e as assinaturas.", reduzida: "Só o Termo de Passagem para Sustentação e o Termo de Encerramento são obrigatórios. Os demais documentos são opcionais.", nenhuma: "Nenhum documento é obrigatório neste projeto: todos os cards podem ser concluídos ou excluídos normalmente."})[nv]}</span></div>
+  const regras = fluxoAtivo(r) && perfil() === "admin" ? `<div class="card flx-banner"><div><b>Regras de formalização: ${({completa: "completas", reduzida: "reduzidas", nenhuma: "sem obrigatoriedade"})[nv]}</b><span class="note" style="margin:2px 0 0;display:block">${({completa: "Obrigatórios: Requisitos e Regras de Negócio, Termo de Passagem para Sustentação e Termo de Encerramento (só concluem com o documento, o PDF e as assinaturas). Os demais documentos são opcionais.", reduzida: "Projeto já em andamento: só o Termo de Passagem para Sustentação e o Termo de Encerramento são obrigatórios.", nenhuma: "Nenhum documento é obrigatório neste projeto: todos os cards podem ser concluídos ou excluídos normalmente."})[nv]}</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${nv !== "completa" ? `<button class="btn" data-flx="leve" data-nivel="completa">Regras completas</button>` : ""}${nv !== "reduzida" ? `<button class="btn" data-flx="leve" data-nivel="reduzida">Só Passagem e Encerramento</button>` : ""}${nv !== "nenhuma" ? `<button class="btn" data-flx="leve" data-nivel="nenhuma">Sem obrigatoriedade</button>` : ""}</div></div>` : "";
   const aviso = regras + (fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si e os cards de documento passam a ser obrigatórios.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`);
   const secoes = flxListaDocs(r).map(({s, fase, docs}) => {
     const lib = flxFaseLib(r, fase);
     return `<section class="card flx-sec ${lib ? "" : "lock"}"><div class="flx-sh"><h4>${esc(s.n)}</h4>${lib ? "" : `<span class="flx-badge bloq">🔒 Fase bloqueada</span>`}${flxGuiaLink({key: fase})}</div>
       ${flxGuiaFaseHtml(r, fase, true)}
-      ${docs.map(f => flxDocHtml(r, f)).join("")}</section>`;
+      ${docs.length ? docs.map(f => flxDocHtml(r, f)).join("") : `<p class="note" style="margin:6px 0 0">Sem documentos nesta fase: o trabalho acontece direto no Kanban.</p>`}</section>`;
   }).join("");
   const pasta = flxPasta();
   const temReq = flxDoc(r, "FORM07") && flxDoc(r, "FORM07").ok;
@@ -10026,8 +10071,7 @@ function flxBannerKanban(r){
     return "";
   }
   if (!fluxoAtivo(r) || flxLeve(r)) return "";
-  const e = flxConcl(r, "FORM06");
-  return `<div class="card flx-banner"><div><b>${!r.fluxo.solic ? "Comece carregando a solicitação" : e ? "Falta o Levantamento de Requisitos" : "Falta o Levantamento de Escopo"}</b>
+  return `<div class="card flx-banner"><div><b>Falta o documento de Requisitos e Regras de Negócio${r.fluxo.solic ? "" : " (e vincular a TAP)"}</b>
     <span class="note" style="margin:2px 0 0;display:block">As fases estão liberadas. Os cards de documento são obrigatórios: só concluem com o documento, o PDF e as assinaturas.${perfil() === "admin" ? " Projeto que já estava em andamento? Reduza as regras: ficam obrigatórios só a Passagem para Sustentação e o Encerramento." : ""}</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${perfil() === "admin" ? `<button class="btn" data-flx="leve">Reduzir regras</button>` : ""}<button class="btn primary" data-flx="ir-docs">Abrir documentos</button></div></div>`;
 }
@@ -10280,6 +10324,20 @@ async function grafEsperar(monitor, maxSeg){
   throw new Error("a cópia demorou demais; confira a pasta no SharePoint");
 }
 const pastaEtapa = (txt, ok) => { const el = $("pastaProg"); if (el) el.insertAdjacentHTML("beforeend", `<li style="color:${ok === false ? "#FF7A9A" : ok ? "#7FD39A" : "inherit"}">${esc(txt)}</li>`); };
+/* TAP vinculada na abertura: a solicitação aprovada vira o Termo de Abertura do projeto (card "Receber a demanda" concluído) */
+function flxTapDaDemanda(r, it){
+  try {
+    if (!r.fluxo) return;
+    const campos = flxCanonDemanda(it) || {};
+    const url = demUrl(demValor(it, "pdf"));
+    const arq = {nome: `TAP_Solicitacao_${demIdDe(it)}.pdf`, tam: 0, url, tipo: "application/pdf"};
+    r.fluxo.solic = {em: new Date().toISOString(), por: autor, origem: "demanda #" + demIdDe(it), campos, arquivo: {nome: arq.nome, tam: 0, url}};
+    const t = flxCardDoc(r, "FORM01");
+    if (url) flxAnexarNoCard(r, "FORM01", arq, "");
+    if (t) { t.vinc = true; flxEncerrarDoc(r, t, "FORM01"); }
+    registrar(r, `TAP vinculada automaticamente (solicitação da demanda #${demIdDe(it)})`);
+  } catch (e) { registrar(r, "TAP não vinculada automaticamente: " + (e.message || e)); }
+}
 async function pastaCriarDaDemanda(r, it, tipoPasta){
   flxModal(`<h3>Abrindo o projeto #${esc(r.ID)}</h3><p class="note">Montando a pasta no SharePoint. Não feche a página.</p><ul id="pastaProg" style="font-size:13px;line-height:1.8"></ul><div class="flx-acts"><button class="btn primary" data-pasta-ok hidden>Abrir o projeto</button></div>`);
   const fim = ok => { const b = document.querySelector("[data-pasta-ok]"); if (b) { b.hidden = false; b.dataset.pid = r.ID; b.textContent = ok ? "Abrir o projeto" : "Abrir o projeto (pasta pendente)"; } };
@@ -10986,7 +11044,7 @@ function flxUltimaHtml(r){
   const u = flxUltima;
   const f = guiaForm(u.cod);
   const prox = u.cod === "FORM01"
-    ? `<p>O formulário de solicitação foi arquivado no card <b>Receber a Solicitação</b>. Abra o <b>Levantamento de Escopo</b>: ele já vem preenchido com estas informações, e você pode editar o que quiser.</p>`
+    ? `<p>A TAP foi vinculada ao projeto. Abra <b>Requisitos e Regras de Negócio</b>: ele já vem com o título e os objetivos da TAP, e você pode gerar os requisitos a partir do protótipo.</p>`
     : u.cod === "FORM06"
     ? `<p>O <b>Levantamento de Requisitos</b> pode ser aberto, já preenchido com o que veio do Escopo.</p>`
     : u.cod === "FORM07" ? `<p>Escolha como os requisitos viram cards: por história de usuário, por requisito ou sem criar cards.</p>` : "";
@@ -13449,7 +13507,7 @@ document.addEventListener("submit", e => {
   v["Título"] = v["Título"].trim();
   const dm = npDemanda; npDemanda = null;
   const novo = criarProjetoNovo(v);
-  if (dm) { novo.demanda = demIdDe(dm); registrar(novo, `Projeto aberto a partir da demanda #${novo.demanda} (aprovada)`); salvar(); setTimeout(() => pastaCriarDaDemanda(novo, dm, v.Categoria === "Melhoria" ? "MELHORIA" : "PROJETOS"), 200); }
+  if (dm) { novo.demanda = demIdDe(dm); registrar(novo, `Projeto aberto a partir da demanda #${novo.demanda} (aprovada)`); flxTapDaDemanda(novo, dm); salvar(); setTimeout(() => pastaCriarDaDemanda(novo, dm, v.Categoria === "Melhoria" ? "MELHORIA" : "PROJETOS"), 200); }
   flxFechar(); renderBase();
   toast(`Projeto #${novo.ID} criado. Abra a Gestão para carregar a solicitação.`);
 });
