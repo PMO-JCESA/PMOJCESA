@@ -3601,7 +3601,7 @@ const podeEditarTarefa = t => podeEditar() || (minhaTarefa(t) && !spBloqueado())
 function bloqueado(){ if (podeEditar()) return false; if (spBloqueado()) { toast("Sem conexão com o SharePoint. Clique no indicador do topo e entre com sua conta Microsoft para editar."); return true; } toast(perfil() === "resp" ? "Você só pode editar as tarefas em que é responsável ou apoio." : "Perfil Visualizador: somente visualização."); return true; }
 function viewPermitida(v){
   const p = perfil();
-  if (p === "admin") return true;
+  if (p === "admin") return !(admRestrito() && v === "perfil");
   if (p === "assin") return ["assinaturas","guia"].includes(v);
   if (p === "solic") return v === "solicitacoes";
   if (v === "solicitacoes") return p === "gp";
@@ -3618,17 +3618,18 @@ function aplicarPerfil(){
     tb.hidden = p === "solic" ? k !== "solicitacoes" : k === "solicitacoes" ? !(p === "admin" || p === "gp") : p === "assin" ? k !== "assinaturas" : k === "assinaturas" ? !(p === "admin" || p === "gp") : (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin") || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
   });
   document.querySelectorAll('.tab[data-tab="gerentes"]').forEach(tb => { tb.hidden = p !== "admin"; });
+  if (admRestrito()) document.querySelectorAll('.tab[data-tab="base"], .tab[data-tab="perfil"]').forEach(tb => { tb.hidden = true; });
   document.body.classList.toggle("resp", p === "resp");
   if (p !== "viewer") autor = sessao.nome;
   atualizarBadgeEmails();
-  $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? "Acesso total" : p === "resp" ? "Usuário" : p === "assin" ? "Assinatura de termos" : p === "solic" ? "Minhas solicitações" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
+  $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? (admRestrito() ? "Administrador (sem Base e Perfil)" : "Acesso total") : p === "resp" ? "Usuário" : p === "assin" ? "Assinatura de termos" : p === "solic" ? "Minhas solicitações" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
   $("topUser").innerHTML = `
     <button class="tu-btn" data-tu aria-haspopup="true">
-      <span class="tu-txt"><b>${esc(sessao.nome)}</b><span>${(p === "gp" || p === "resp" || p === "assin" || p === "solic") ? PERFIS[p] + " · " + esc(sessao.email) : p === "admin" ? "Acesso total" : "Somente visualização"}</span></span>
+      <span class="tu-txt"><b>${esc(sessao.nome)}</b><span>${(p === "gp" || p === "resp" || p === "assin" || p === "solic") ? PERFIS[p] + " · " + esc(sessao.email) : p === "admin" ? (admRestrito() ? "Administrador (sem Base e Perfil)" : "Acesso total") : "Somente visualização"}</span></span>
       ${sessaoAvatar(40)}
     </button>
     <div class="tu-menu" hidden>
-      ${p === "admin" || p === "gp" ? `<a href="#/perfil" data-tu-fecha>Meu perfil</a>` : ""}
+      ${(p === "admin" && !admRestrito()) || p === "gp" ? `<a href="#/perfil" data-tu-fecha>Meu perfil</a>` : ""}
       <button data-sair>Sair</button>
     </div>`;
 }
@@ -3681,9 +3682,10 @@ $("loginForm").addEventListener("submit", async e => {
   if (!loginLiberado(p)) return erro("Entre com Microsoft primeiro (botão acima) para usar este perfil.");
   let nova;
   if (p === "admin") {
-    if (comContaMs() !== PMO_ADM_EMAIL) return erro("O perfil Administrador é só da conta " + PMO_ADM_EMAIL + ". Clique em Trocar conta (acima) e entre com ela." + (comContaMs() ? " Conta conectada agora: " + comContaMs() + "." : ""));
+    if (!admContaOk(comContaMs())) return erro("O perfil Administrador é só da conta " + PMO_ADM_EMAIL + ". Clique em Trocar conta (acima) e entre com ela." + (comContaMs() ? " Conta conectada agora: " + comContaMs() + "." : ""));
     if (!senhaAdminOk(senha)) return erro("Senha incorreta.");
-    nova = {perfil: "admin", nome: "Administrador", email: PMO_ADM_EMAIL}; /* e-mail do administrador (responsável ao salvar) */
+    nova = comContaMs() === PMO_ADM_EMAIL ? {perfil: "admin", nome: "Administrador", email: PMO_ADM_EMAIL}
+      : {perfil: "admin", nome: ADM_RESTRITOS[comContaMs()], email: comContaMs(), restrito: true}; /* e-mail do administrador (responsável ao salvar) */
   } else if (p === "gp") {
     const g = cadastros.gerentes.find(x => (x.email || "").toLowerCase() === email);
     if (!email) return erro("Informe o seu e-mail.");
@@ -3904,7 +3906,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796921882"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796928306"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4194,7 +4196,7 @@ function route(){
   if (["projeto","editar","gestao-projeto"].includes(view) && !achar(id)) view = view === "gestao-projeto" ? "gestao" : "home";
   { const pidEq = view === "gestao-projeto" || view === "editar" ? id : view === "guia" ? idExtra : "";
     if (pidEq && achar(pidEq) && !projAcesso(achar(pidEq))) { toast("Você não faz parte da equipe deste projeto. Peça ao gerente ou ao administrador para incluir você."); location.hash = "#/gestao"; return; } }
-  if (!viewPermitida(view)) { toast("Seu perfil não tem acesso a esta área."); location.hash = viewInicial(); return; }
+  if (!viewPermitida(view) || (admRestrito() && view === "base" && id !== "diretoria")) { toast("Seu perfil não tem acesso a esta área."); location.hash = viewInicial(); return; }
   if (view !== "guia" && $("gdFrame")) $("v-guia").innerHTML = ""; /* ao sair do formulário, o próximo acesso abre o documento do zero (estado atual, leitura/edição corretas) */
   document.querySelectorAll(".view").forEach(s => s.classList.remove("active"));
   const aba = (view === "base" && id === "diretoria") ? "base/diretoria" : (view === "assinaturas" || (view === "guia" && perfil() === "assin")) ? "assinaturas" : (view === "gestao-projeto" || view === "concluidos" || view === "guia") ? "gestao" : (view === "projeto" || view === "editar") ? "lista" : view;
@@ -13170,7 +13172,11 @@ document.addEventListener("input", e => { const pi = e.target.closest && e.targe
 document.addEventListener("change", e => { const inp = e.target.closest && e.target.closest("[data-eq-in]"); if (inp && /<[^>]+@[^>]+>/.test(inp.value)) eqAdicionar(inp.closest("[data-eq-box]")); });
 
 /* ===== Pessoa fora do cadastro: o GP pede ao PMO e o portal monta e envia o e-mail ===== */
-const PMO_ADM_EMAIL = "projetos@jcesa.com.br"; /* caixa do PMO: recebe pedidos de cadastro e e-mails de Alocação/Orçamentos */
+const PMO_ADM_EMAIL = "projetos@jcesa.com.br";
+/* Administradores com acesso restrito: tudo do administrador, menos a Base (dados) e o Perfil (senhas). Entram com a própria conta Microsoft. */
+const ADM_RESTRITOS = {"andre.vasques@jcesa.com.br": "André Vasques"};
+const admContaOk = e => e === PMO_ADM_EMAIL || Object.prototype.hasOwnProperty.call(ADM_RESTRITOS, e);
+const admRestrito = () => !!(sessao && sessao.perfil === "admin" && sessao.restrito); /* caixa do PMO: recebe pedidos de cadastro e e-mails de Alocação/Orçamentos */
 function eqSolicitarCadastro(texto, box){
   const t = String(texto || "").trim(), em = (t.match(/[^\s<>]+@[^\s<>]+\.[^\s<>]+/) || [""])[0].toLowerCase();
   const nome = t.replace(/<[^>]*>/g, "").replace(em, "").trim();
@@ -13987,8 +13993,8 @@ function spAvisarSemAcesso(){
 /* ---------- Conexão, recarga e importação ---------- */
 function spRedesenhar(){
   /* Administrador só com a conta do PMO: se a conta Microsoft mudou, encerra a sessão de administrador */
-  if (sessao && sessao.perfil === "admin" && spLigado() && comContaMs() && comContaMs() !== PMO_ADM_EMAIL) { sair(); toast("O perfil Administrador é só da conta " + PMO_ADM_EMAIL + "."); return; }
-  if (sessaoEspera && sessaoEspera.perfil === "admin" && spLigado() && comContaMs() !== PMO_ADM_EMAIL) { sessaoEspera = null; try { sessionStorage.removeItem(SESSAO_KEY); } catch (e) {} }
+  if (sessao && sessao.perfil === "admin" && spLigado() && comContaMs() && comContaMs() !== (sessao.email || PMO_ADM_EMAIL)) { sair(); toast("O perfil Administrador é só da conta " + PMO_ADM_EMAIL + "."); return; }
+  if (sessaoEspera && sessaoEspera.perfil === "admin" && spLigado() && comContaMs() !== (sessaoEspera.email || PMO_ADM_EMAIL)) { sessaoEspera = null; try { sessionStorage.removeItem(SESSAO_KEY); } catch (e) {} }
   if (!sessao && solicPendTentar()) return;
   if (sessaoEspera) {
     const s = sessaoEspera;
