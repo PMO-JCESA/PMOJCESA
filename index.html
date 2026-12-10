@@ -10817,8 +10817,8 @@ function flxTapDaDemanda(r, it){
   } catch (e) { registrar(r, "TAP não vinculada automaticamente: " + (e.message || e)); }
 }
 async function pastaCriarDaDemanda(r, it, tipoPasta){
-  flxModal(`<h3>Abrindo o projeto #${esc(r.ID)}</h3><p class="note">Montando a pasta no SharePoint. Não feche a página.</p><ul id="pastaProg" style="font-size:13px;line-height:1.8"></ul><div class="flx-acts"><button class="btn primary" data-pasta-ok hidden>Abrir o projeto</button></div>`);
-  const fim = ok => { const b = document.querySelector("[data-pasta-ok]"); if (b) { b.hidden = false; b.dataset.pid = r.ID; b.textContent = ok ? "Abrir o projeto" : "Abrir o projeto (pasta pendente)"; } };
+  flxModal(`<h3>Abrindo o projeto #${esc(r.ID)}</h3><p class="note">Montando a pasta no SharePoint. Não feche a página.</p><ul id="pastaProg" style="font-size:13px;line-height:1.8"></ul><div class="flx-acts"><button class="btn" data-pasta-ficar hidden>Permanecer em Demandas</button><button class="btn primary" data-pasta-ok hidden>Abrir o projeto</button></div>`);
+  const fim = ok => { const fc = document.querySelector("[data-pasta-ficar]"); if (fc) fc.hidden = false; const b = document.querySelector("[data-pasta-ok]"); if (b) { b.hidden = false; b.dataset.pid = r.ID; b.textContent = ok ? "Abrir o projeto" : "Abrir o projeto (pasta pendente)"; } };
   try {
     if (!spLigado() || !spSt.siteId) throw new Error("sem conexão com o SharePoint");
     const ano = new Date().getFullYear();
@@ -10879,6 +10879,8 @@ async function pastaCriarDaDemanda(r, it, tipoPasta){
   }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-pasta-ok]"); if (!b) return; flxFechar(); pVisao = "docs"; location.hash = "#/gestao/" + b.dataset.pid; });
+/* depois de criar a pasta, o PMO pode continuar decidindo as demais demandas */
+document.addEventListener("click", e => { if (!e.target.closest("[data-pasta-ficar]")) return; flxFechar(); demSel = null; if (location.hash.startsWith("#/demandas")) { demRender(); } else location.hash = "#/demandas"; });
 let flxSolicArq = null, flxSp = {caminho: [], itens: [], erro: "", pid: ""};
 const FLX_ROTULOS = [
   ["tipo", /o que voc[eê] precisa\??/i], ["titulo", /\bt[ií]tulo\b/i], ["departamento", /\bdepartamento\b/i], ["solicitante", /solicitante( da demanda)?/i],
