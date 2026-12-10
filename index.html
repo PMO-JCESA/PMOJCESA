@@ -2205,6 +2205,40 @@ main{max-width:none}
 /* Moderno: textos um pouco mais fortes */
 :root.mod{--muted:#44546F;--line:rgba(9,30,66,.16);--line2:rgba(9,30,66,.26)}
 :root.mod .gr-k,:root.mod .ea-k,:root.mod .rh-k{background:#fff;border-radius:8px}
+/* ---------- Gestão · Linha do tempo ---------- */
+.tl-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.tl-sp{flex:1}
+.tl-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}.tl-leg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.tl-board{--tlw:620px;overflow:auto;max-height:calc(100vh - 290px);border:1px solid var(--line);border-radius:8px;background:var(--surface);position:relative}
+.tl-grid{display:grid;position:relative;min-width:max-content}
+.tl-lh,.tl-rh{position:sticky;top:0;z-index:4;background:var(--surface2);height:46px;border-bottom:2px solid var(--line)}
+.tl-lh{left:0;z-index:6;display:grid;grid-template-columns:1fr 112px 104px 70px 56px;align-items:end;padding-bottom:8px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--line)}
+.tl-lh>div{padding:0 8px}
+.tl-mo{position:absolute;top:6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;padding-left:6px;white-space:nowrap}
+.tl-wk{position:absolute;top:26px;font-size:10.5px;color:var(--muted);padding-left:3px}
+.tl-row{display:contents}
+.tl-l{position:sticky;left:0;z-index:3;background:var(--surface);display:grid;grid-template-columns:1fr 112px 104px 70px 56px;align-items:center;height:38px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:13px}
+.tl-l>div{padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-r{position:relative;height:38px;border-bottom:1px solid var(--line)}
+.tl-row:hover .tl-l,.tl-row:hover .tl-r{background:var(--surface3)}
+.tl-row.g .tl-l,.tl-row.g .tl-r{background:var(--surface2)}
+.tl-row.ph .tl-l{font-size:12.5px;color:var(--muted)}
+.tl-nm{display:flex;align-items:center;gap:6px}.tl-nm small{color:var(--muted);font-size:11.5px;margin-left:4px}
+.tl-tg{width:20px;height:20px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:10px;border-radius:3px;flex:none}.tl-tg:hover{background:var(--surface2)}
+.tl-k{color:var(--teal-l);font-weight:700;font-size:12px;text-decoration:none}.tl-t{color:var(--text);text-decoration:none;overflow:hidden;text-overflow:ellipsis}.tl-t:hover{text-decoration:underline}
+.tl-gp{display:flex;align-items:center;gap:4px}
+.tl-trk{display:block;height:6px;border-radius:3px;background:var(--line2);overflow:hidden}.tl-trk i{display:block;height:100%;background:var(--teal-l)}
+.tl-f{font-size:12px;color:var(--muted)}.tl-l .note{margin:0;font-size:12px}
+.tl-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.tl-b{position:absolute;top:9px;height:20px;border-radius:4px;background:var(--c);color:#fff;font-size:11px;font-weight:600;padding:0 6px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;cursor:pointer;z-index:2}
+.tl-b.sum{top:12px;height:14px;background:repeating-linear-gradient(135deg,var(--c) 0 8px,color-mix(in srgb,var(--c) 75%,#000) 8px 16px)}
+.tl-b.grp{top:15px;height:9px;border-radius:2px;opacity:.6;cursor:default}
+.tl-b.late{outline:2px solid #C9372C;outline-offset:1px}
+.tl-over{position:absolute;top:0;bottom:0;pointer-events:none;z-index:1}
+.tl-vl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.tl-hoje{position:absolute;top:0;bottom:0;width:2px;background:#F5A623;z-index:5}
+.tl-hoje span{position:sticky;top:2px;display:inline-block;transform:translateX(-50%);background:#F5A623;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px}
+.tl-tip{position:fixed;z-index:200;background:#172B4D;color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:4px;pointer-events:none;max-width:300px}
 </style>
 </head>
 <body>
@@ -2320,7 +2354,7 @@ main{max-width:none}
       <label class="lbl">Ordenar
         <select id="gOrdenar"><option value="fim">Prazo (fim)</option><option value="avanco">Avanço</option><option value="nome">Nome</option><option value="id">ID</option></select>
       </label>
-      <div class="seg"><button data-gvisao="cards" class="on">Cards</button><button data-gvisao="gantt">Gantt</button></div>
+      <div class="seg"><button data-gvisao="linha" class="on">Linha do tempo</button><button data-gvisao="cards">Cards</button><button data-gvisao="gantt">Gantt</button></div>
       <span class="count" id="gContador"></span>
     </div>
     <p class="note" id="gDica">Para mudar a fase (ou o status) de um projeto, arraste o card para outro grupo. Também dá para mudar na tela do projeto, em Atualizar informações ou na Base.</p>
@@ -2993,7 +3027,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script>
-try { const t = localStorage.getItem("projetos_ti_tema2") || "moderno"; if (t === "claro" || t === "moderno") document.documentElement.classList.add("claro"); if (t === "moderno") document.documentElement.classList.add("mod"); } catch (e) { document.documentElement.classList.add("claro", "mod"); }
+try { const t = localStorage.getItem("projetos_ti_tema2") === "escuro" ? "escuro" : "moderno"; if (t === "moderno") document.documentElement.classList.add("claro", "mod"); } catch (e) { document.documentElement.classList.add("claro", "mod"); }
 /* Escala da tela: padrão 85% no computador; cada pessoa ajusta em A− / A+ e o navegador guarda */
 const UI_ZOOM_KEY = "projetos_ti_zoom", UI_ZOOMS = [0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1, 1.1], UI_ZOOM_PADRAO = 0.85;
 function uiZoomPref(){ let z = UI_ZOOM_PADRAO; try { const s = parseFloat(localStorage.getItem(UI_ZOOM_KEY)); if (UI_ZOOMS.includes(s)) z = s; } catch (e) {} return z; }
@@ -4011,7 +4045,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796933189"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796933924"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4753,7 +4787,7 @@ function mudarCampoProjeto(r, campo, novo){
   salvar();
   return true;
 }
-let gVisao = "cards";
+let gVisao = "linha";
 const gruposFechados = new Set();
 function filtrarGestao(){ const b = filtrarGestaoBase(); return gSit ? b.filter(r => r.Status === gSit) : b; }
 function filtrarGestaoBase(){
@@ -4806,8 +4840,8 @@ function pcardHtml(r, agrup){
 }
 function renderGestaoLista(){
   catOpcoes();
-  $("gSaude").innerHTML = gVisao === "cards" ? catSaudeHtml(filtrarGestaoBase()) : "";
-  $("gAgrLbl").hidden = gVisao === "cards";
+  $("gSaude").innerHTML = gVisao !== "gantt" ? catSaudeHtml(filtrarGestaoBase()) : "";
+  $("gAgrLbl").hidden = gVisao !== "gantt";
   $("gRaiaLbl").hidden = gVisao !== "cards";
   const lista = ordenarGestao(filtrarGestao());
   const agrup = $("gAgrupar").value;
@@ -4816,6 +4850,8 @@ function renderGestaoLista(){
   let html;
   if (!lista.length) {
     html = `<div class="card empty">Nenhum projeto encontrado com esses filtros.</div>`;
+  } else if (gVisao === "linha") {
+    html = tlHtml(lista);
   } else if (gVisao === "gantt") {
     const linhas = [];
     grupos.filter(g => g.itens.length).forEach(g => {
@@ -4834,10 +4870,115 @@ function renderGestaoLista(){
   $("gDica").hidden = true;
   if (lista.length) html = guiaLoteCard() + html;
   $("gConteudo").innerHTML = html;
+  if (gVisao === "linha" && !renderGestaoLista.tlOk) { renderGestaoLista.tlOk = true; setTimeout(tlIrHoje); }
   const emGestao = rows.filter(r => !isConcluido(r)).length;
   $("gContador").textContent = `${lista.length} de ${emGestao} projetos em gestão`;
   $("gLinkConcl").innerHTML = `Projetos concluídos <span class="cnt-b">${rows.filter(isConcluido).length}</span> →`;
 }
+/* ================= GESTÃO · LINHA DO TEMPO (estilo Jira Plans) =================
+   Projetos agrupados por Programa, GP, Frente de negócio ou Fase atual, com o Gantt ao lado.
+   Fases e avanço vêm das tarefas reais de cada fase (Kanban); GP só se estiver cadastrado em Gerentes de projetos. */
+const TL_COR = {iniciacao: "#8F7EE7", planejamento: "#1D7AFC", execucao: "#22A06B", homologacao: "#D9A300", encerramento: "#8590A2"};
+const TL_PX = {sem: 4, mes: 2.6, tri: 1.0};
+let tlGrupo = "prog", tlZoom = "mes";
+const tlAbertos = new Set(), tlFechados = new Set();
+const tlD = s => toDate(s);
+const tlFmt = d => d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}` : "—";
+function tlGp(r){ const n = separaNomes(r["Responsável TI"])[0] || ""; return n && cadastros.gerentes.some(g => g.nome === n) ? n : ""; }
+function tlFases(r){
+  return FASES_MACRO.map(f => {
+    const ts = r.tarefas.filter(t => t.fase === f.key && t.bucket !== "cancelado");
+    const ini = ts.map(t => tlD(t.inicio) || tlD(t.fimPrevisto)).filter(Boolean), fim = ts.map(t => tlD(t.fimReal) || tlD(t.fimPrevisto) || tlD(t.inicio)).filter(Boolean);
+    const a = ini.length ? new Date(Math.min(...ini)) : null, b = fim.length ? new Date(Math.max(...fim)) : null;
+    return {key: f.key, nome: f.nome, n: ts.length, a, b: a && b && b < a ? a : b, p: ts.length ? progLista(ts) : null, atr: ts.filter(t => efetivo(t) === "atraso").length};
+  });
+}
+function tlPeriodo(r, fs){
+  const a = tlD(r.Inicio) || fs.map(f => f.a).filter(Boolean).sort((x, y) => x - y)[0] || null;
+  const b = tlD(r.Fim) || fs.map(f => f.b).filter(Boolean).sort((x, y) => y - x)[0] || null;
+  return {a, b};
+}
+function tlChave(r){
+  if (tlGrupo === "gp") return tlGp(r) || "Sem GP cadastrado";
+  if (tlGrupo === "area") return r.Frente || "Sem frente de negócio";
+  if (tlGrupo === "fase") return faseNome(faseMacro(r.Fase));
+  return String(r["Nome do Programa"] || "").trim() || "Sem programa";
+}
+function tlHtml(lista){
+  const itens = lista.map(r => { const fs = tlFases(r); return {r, fs, ...tlPeriodo(r, fs)}; });
+  const datas = itens.flatMap(x => [x.a, x.b, ...x.fs.flatMap(f => [f.a, f.b])]).filter(Boolean);
+  const ctl = `<div class="tl-ctl"><span class="lbl">Agrupar por</span><div class="seg">${[["prog", "Programa"], ["gp", "Gerente (GP)"], ["area", "Frente de negócio"], ["fase", "Fase atual"]].map(([k, n]) => `<button type="button" data-tl-g="${k}" class="${tlGrupo === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    <span class="tl-sp"></span><div class="tl-leg">${FASES_MACRO.map(f => `<span><i style="background:${TL_COR[f.key]}"></i>${esc(f.nome)}</span>`).join("")}</div>
+    <div class="seg">${[["sem", "Semanas"], ["mes", "Meses"], ["tri", "Trimestres"]].map(([k, n]) => `<button type="button" data-tl-z="${k}" class="${tlZoom === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    <button type="button" class="btn sm" data-tl-hoje>Hoje</button><button type="button" class="btn sm" data-tl-exp="1">Expandir</button><button type="button" class="btn sm" data-tl-exp="0">Recolher</button></div>`;
+  if (!datas.length) return ctl + `<div class="card empty">Os projetos filtrados ainda não têm datas (início, fim ou datas nas tarefas) para montar a linha do tempo.</div>`;
+  const i0 = new Date(Math.min(...datas, +HOJE)); i0.setDate(1); i0.setMonth(i0.getMonth() - 1);
+  const f0 = new Date(Math.max(...datas, +HOJE)); f0.setMonth(f0.getMonth() + 2, 1);
+  const px = d => Math.round((d - i0) / 864e5 * TL_PX[tlZoom]);
+  const W = px(f0) + 20;
+  let hdr = "", lin = "";
+  for (const m = new Date(i0); m < f0; m.setMonth(m.getMonth() + 1)) {
+    if (tlZoom !== "tri" || m.getMonth() % 3 === 0) hdr += `<div class="tl-mo" style="left:${px(m)}px">${tlZoom === "tri" ? "T" + (Math.floor(m.getMonth() / 3) + 1) + " " + m.getFullYear() : MESES_CURTOS[m.getMonth()] + " " + String(m.getFullYear()).slice(2)}</div>`;
+    lin += `<div class="tl-vl" style="left:${px(m)}px"></div>`;
+  }
+  if (tlZoom === "sem") for (const s = new Date(i0); s < f0; s.setDate(s.getDate() + 7)) hdr += `<div class="tl-wk" style="left:${px(s)}px">${s.getDate()}</div>`;
+  const barra = (a, b, cor, txt, extra, cls) => a && b ? `<div class="tl-b ${cls || ""}" ${extra || ""} style="left:${px(a)}px;width:${Math.max(4, px(b) - px(a))}px;--c:${cor}">${txt || ""}</div>` : "";
+  const grupos = {};
+  itens.forEach(x => (grupos[tlChave(x.r)] = grupos[tlChave(x.r)] || []).push(x));
+  const ordem = Object.keys(grupos).sort((a, b) => (/^Sem /.test(a) - /^Sem /.test(b)) || a.localeCompare(b, "pt-BR"));
+  let rows = "";
+  ordem.forEach(g => {
+    const xs = grupos[g], fech = tlFechados.has(g);
+    const ga = xs.map(x => x.a).filter(Boolean).sort((p, q) => p - q)[0], gb = xs.map(x => x.b).filter(Boolean).sort((p, q) => q - p)[0];
+    const pm = media(xs.map(x => progProjeto(x.r)));
+    rows += `<div class="tl-row g"><div class="tl-l"><div class="tl-nm"><button type="button" class="tl-tg" data-tl-gt="${esc(g)}">${fech ? "▶" : "▼"}</button><b>${esc(g)}</b><small>${xs.length} projeto(s)</small></div><div></div><div></div><div>${pm == null ? "—" : pm + "%"}</div><div></div></div>
+      <div class="tl-r" style="width:${W}px">${barra(ga, gb, "var(--muted)", "", "", "grp")}</div></div>`;
+    if (fech) return;
+    xs.sort((p, q) => (p.a || f0) - (q.a || f0)).forEach(x => {
+      const r = x.r, ab = tlAbertos.has(r.ID), p = progProjeto(r), atr = r.Status === "3.Atrasado";
+      const gp = tlGp(r);
+      rows += `<div class="tl-row" data-tl-p="${esc(r.ID)}"><div class="tl-l"><div class="tl-nm" style="padding-left:16px"><button type="button" class="tl-tg" data-tl-pt="${esc(r.ID)}">${ab ? "▼" : "▶"}</button><a href="#/gestao/${esc(r.ID)}" class="tl-k">#${esc(r.ID)}</a><a href="#/gestao/${esc(r.ID)}" class="tl-t" title="${esc(r["Título"])}">${esc(r["Título"])}</a></div>
+        <div><span class="badge b${String(r.Status).charAt(0)}">${esc(statusLabel(r.Status) || "—")}</span></div>
+        <div class="tl-gp">${gp ? avatarHtml(gp, 22) + " " + esc(gp.split(" ")[0]) : "—"}</div>
+        <div class="tl-pc"><span class="tl-trk"><i style="width:${p ?? 0}%"></i></span></div><div class="tl-f">${tlFmt(x.b)}</div></div>
+        <div class="tl-r" style="width:${W}px">${ab ? barra(x.a, x.b, "var(--azul, #0C66E4)", "", `data-tl-tip="${esc(r.ID)}"`, "sum" + (atr ? " late" : ""))
+          : (x.fs.some(f => f.a) ? x.fs.map(f => barra(f.a, f.b, TL_COR[f.key], px(f.b) - px(f.a) > 70 ? esc(f.nome) : "", `data-tl-tip="${esc(r.ID)}" data-tl-f="${f.key}"`, f.atr ? "late" : "") + "").join("")
+          : barra(x.a, x.b, "var(--azul, #0C66E4)", "sem datas nas tarefas", `data-tl-tip="${esc(r.ID)}"`, "sum"))}</div></div>`;
+      if (ab) x.fs.forEach(f => {
+        rows += `<div class="tl-row ph"><div class="tl-l"><div class="tl-nm" style="padding-left:58px"><i class="tl-dot" style="background:${TL_COR[f.key]}"></i>${esc(f.nome)}<small>${f.n} card(s)${f.atr ? ` · <span class="warn">${f.atr} em atraso</span>` : ""}</small></div>
+          <div class="note">${tlFmt(f.a)}</div><div></div><div>${f.p == null ? "—" : f.p + "%"}</div><div class="tl-f">${tlFmt(f.b)}</div></div>
+          <div class="tl-r" style="width:${W}px">${barra(f.a, f.b, TL_COR[f.key], f.p == null ? "" : f.p + "%", `data-tl-tip="${esc(r.ID)}" data-tl-f="${f.key}"`, f.atr ? "late" : "")}</div></div>`;
+      });
+    });
+  });
+  return ctl + `<div class="tl-board" id="tlBoard"><div class="tl-grid" style="grid-template-columns:var(--tlw) ${W}px">
+    <div class="tl-lh"><div>Programa / projeto / fase</div><div>Status</div><div>GP</div><div>Avanço</div><div>Fim</div></div>
+    <div class="tl-rh">${hdr}</div>${rows}
+    <div class="tl-over" style="left:var(--tlw);width:${W}px">${lin}<div class="tl-hoje" style="left:${px(HOJE)}px"><span>Hoje</span></div></div></div></div>
+    <p class="note" style="margin:8px 0 0">As barras de cada fase vão da primeira à última data dos cards daquela fase no Kanban. Clique no projeto para abrir a gestão. A linha laranja é hoje.</p>`;
+}
+const MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+function tlIrHoje(){ const b = document.getElementById("tlBoard"); const h = b && b.querySelector(".tl-hoje"); if (b && h) b.scrollLeft = Math.max(0, parseInt(h.style.left, 10) - 240); }
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest("#gConteudo")) return;
+  const g = e.target.closest("[data-tl-g]"); if (g) { tlGrupo = g.dataset.tlG; tlFechados.clear(); renderGestaoLista(); setTimeout(tlIrHoje); return; }
+  const z = e.target.closest("[data-tl-z]"); if (z) { tlZoom = z.dataset.tlZ; renderGestaoLista(); setTimeout(tlIrHoje); return; }
+  if (e.target.closest("[data-tl-hoje]")) { tlIrHoje(); return; }
+  const ex = e.target.closest("[data-tl-exp]"); if (ex) { tlAbertos.clear(); if (ex.dataset.tlExp === "1") filtrarGestao().forEach(r => tlAbertos.add(r.ID)); const sl = (document.getElementById("tlBoard") || {}).scrollLeft; renderGestaoLista(); const b = document.getElementById("tlBoard"); if (b) b.scrollLeft = sl || 0; return; }
+  const gt = e.target.closest("[data-tl-gt]"); if (gt) { const k = gt.dataset.tlGt; tlFechados.has(k) ? tlFechados.delete(k) : tlFechados.add(k); const sl = document.getElementById("tlBoard").scrollLeft; renderGestaoLista(); document.getElementById("tlBoard").scrollLeft = sl; return; }
+  const pt = e.target.closest("[data-tl-pt]"); if (pt) { const k = pt.dataset.tlPt; tlAbertos.has(k) ? tlAbertos.delete(k) : tlAbertos.add(k); const sl = document.getElementById("tlBoard").scrollLeft; renderGestaoLista(); document.getElementById("tlBoard").scrollLeft = sl; return; }
+  const b = e.target.closest("[data-tl-tip]"); if (b) { location.hash = "#/gestao/" + b.dataset.tlTip; }
+});
+document.addEventListener("mousemove", e => {
+  let tip = document.getElementById("tlTip");
+  const b = e.target.closest && e.target.closest("[data-tl-tip]");
+  if (!b) { if (tip) tip.hidden = true; return; }
+  if (!tip) { tip = document.createElement("div"); tip.id = "tlTip"; tip.className = "tl-tip"; document.body.appendChild(tip); }
+  const r = achar(b.dataset.tlTip); if (!r) return;
+  const fs = tlFases(r), f = b.dataset.tlF && fs.find(x => x.key === b.dataset.tlF), pr = tlPeriodo(r, fs);
+  tip.innerHTML = `<b>${esc(r["Título"])}</b><br>${f ? `${esc(f.nome)}: ${tlFmt(f.a)} → ${tlFmt(f.b)} · ${f.n} card(s) · ${f.p == null ? "—" : f.p + "%"}` : `Projeto: ${tlFmt(pr.a)} → ${tlFmt(pr.b)} · ${progProjeto(r) ?? 0}%`}<br>GP: ${esc(tlGp(r) || "—")} · ${esc(statusLabel(r.Status))}`;
+  tip.hidden = false; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px";
+});
 $("gConteudo").addEventListener("click", e => {
   const h = e.target.closest(".grp-h");
   if (h) {
@@ -9253,29 +9394,64 @@ function guiaChip(cod){
     : `<a class="gd-chip" href="#/guia/form/${f.c}" title="Abrir ${esc(f.n)}">${esc(f.c)}</a>`;
 }
 const guiaSubnav = atual => `<div class="gd-seg"><a href="#/guia" class="${atual === "home" ? "on" : ""}">Visão geral do ciclo</a><a href="#/guia/rapido" class="${atual === "rapido" ? "on" : ""}">Acesso rápido aos documentos</a></div>`;
+/* ===== Colocar um projeto em andamento no NOVO FLUXO (dinâmico) =====
+   Ativa o fluxo, retira os cards de documentos que saíram do processo e os cards de orientação antigos que nunca foram mexidos,
+   cria os cards que faltam do novo fluxo e aplica a regra nova: obrigatórios só Requisitos, Passagem e Encerramento.
+   Nada com conteúdo (anexo, comentário, atividade feita ou concluído) é apagado. Projeto marcado "sem obrigatoriedade" continua assim. */
+function flxNovoFluxo(r){
+  if (!r) return 0;
+  const antes = r.tarefas.length, jaNovo = false;
+  if (!fluxoAtivo(r)) { r.fluxo = Object.assign({docs: {}, reqCards: false}, r.fluxo || {}, {ativo: true}); }
+  r.fluxo.v2 = true; r.fluxo.todasFases = true;
+  if (r.fluxo.leve !== "nenhuma") delete r.fluxo.leve;
+  const nomesNovos = new Set(GUIA_D.flatMap(s => s.acts.map(a => semAcento(a.t))));
+  const intocado = x => x.bucket !== "concluido" && !(x.anexos || []).length && !(x.atividades || []).some(a => a.feito) && !(x.comentarios || []).length && !(x.comunicacao || []).length;
+  r.tarefas = r.tarefas.filter(x => {
+    if (!intocado(x)) return true;
+    if (x.doc && FLX_EXCLUIDOS.includes(x.doc)) return false;
+    if (x.origem && /^guia:/.test(x.origem) && !x.doc && !nomesNovos.has(semAcento(x.nome))) return false;
+    return true;
+  });
+  const removidos = antes - r.tarefas.length;
+  const ids0 = new Set(r.tarefas.map(x => x.id));
+  let criados = fluxoCriarCards(r, "todas");
+  /* projeto já em andamento: não cria "Receber a demanda (TAP)" nem "Criar a Pasta" (a pasta e a solicitação já existem) */
+  if (!jaNovo) { const n0 = r.tarefas.length; r.tarefas = r.tarefas.filter(x => ids0.has(x.id) || !["guia:ini:0", "guia:ini:1"].includes(x.origem)); criados -= n0 - r.tarefas.length; }
+  r.tarefas.forEach(x => { if (x.origem && /^(guia|doc):/.test(x.origem)) x.obrig = !!x.doc && flxDocObrig(r, x.doc); });
+  registrar(r, `Projeto colocado no novo fluxo: ${removidos} card(s) antigos sem uso retirados e ${criados} card(s) do novo fluxo criados. Obrigatórios: Requisitos e Regras de Negócio, Termo de Passagem e Termo de Encerramento.`);
+  return {removidos, criados};
+}
+const flxForaNovo = () => rows.filter(r => !isConcluido(r) && !(r.fluxo && r.fluxo.v2)).sort((a, b) => (parseInt(a.ID, 10) || 0) - (parseInt(b.ID, 10) || 0));
 /* ---------- Projetos antigos: ativação do fluxo guiado em lote (somente administrador) ---------- */
 const flxSemFluxo = () => rows.filter(r => !isConcluido(r) && !fluxoAtivo(r)).sort((a, b) => (parseInt(a.ID, 10) || 0) - (parseInt(b.ID, 10) || 0));
 const flxTemGuia = r => r.tarefas.some(t => t.origem || t.doc);
 function guiaLoteCard(){
   if (perfil() !== "admin") return "";
-  const n = flxSemFluxo().length;
+  const n = flxForaNovo().length;
   if (!n) return "";
-  return `<div class="card gd-entrada" style="margin-bottom:12px"><span class="gd-entrada-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg></span>
-    <div><b>${n} projeto(s) antigo(s) sem o fluxo guiado</b><small>Sem o fluxo guiado, a TAP (FORM01) não pode ser subida no portal. Ativando o fluxo, aparece o botão "Subir TAP" em cada projeto.</small></div>
-    <div class="gd-entrada-acts"><button type="button" class="btn sm primary" data-guia-lote="abrir">Revisar e ativar</button></div></div>`;
+  return `<div class="card gd-entrada" style="margin-bottom:12px"><span class="gd-entrada-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></span>
+    <div><b>${n} projeto(s) em andamento ainda no fluxo antigo</b><small>Coloque no novo fluxo dinâmico: saem os documentos que não são mais usados e ficam obrigatórios só Requisitos, Passagem e Encerramento.</small></div>
+    <div class="gd-entrada-acts"><button type="button" class="btn sm primary" data-guia-lote="abrir">Colocar no novo fluxo</button></div></div>`;
+}
+function flxNovoFluxoConfirmar(ids){
+  let rem = 0, cri = 0;
+  ids.forEach(id => { const r = achar(id); if (!r) return; const x = flxNovoFluxo(r); rem += x.removidos; cri += x.criados; });
+  salvar(); route();
+  toast(`${ids.length} projeto(s) no novo fluxo: ${rem} card(s) antigos sem uso retirados, ${cri} card(s) novos criados.`);
 }
 function guiaLoteAbrir(){
-  const lista = flxSemFluxo();
-  if (!lista.length) { toast("Todos os projetos abertos já estão com o fluxo guiado."); return; }
+  const lista = flxForaNovo();
+  if (!lista.length) { toast("Todos os projetos em andamento já estão no novo fluxo."); return; }
   const ov = document.createElement("div"); ov.className = "dlg-ov"; ov.id = "guiaLote";
-  ov.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="Ativar fluxo guiado" style="width:min(640px,94vw)">
-    <div class="dlg-h"><h3 class="dlg-t">Ativar o fluxo guiado nos projetos antigos</h3></div>
+  ov.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-label="Colocar no novo fluxo" style="width:min(680px,94vw)">
+    <div class="dlg-h"><h3 class="dlg-t">Colocar projetos em andamento no novo fluxo</h3></div>
     <div class="dlg-b" style="white-space:normal">
-      <p style="margin:0 0 8px">Os cards já criados são mantidos. Nas fases sem cards manuais, o fluxo bloqueia os documentos até concluir Escopo e Requisitos. Marque os projetos que devem ser ativados:</p>
+      <p style="margin:0 0 6px">No novo fluxo a documentação não trava o projeto. Para cada projeto marcado:</p>
+      <ul style="margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.6"><li>saem os cards de documentos e etapas antigas que <b>nunca foram mexidos</b> (o que tem anexo, comentário, atividade feita ou está concluído fica);</li><li>entram os cards que faltam do novo fluxo (Requisitos, Mudanças, Testes, Aceite, Passagem, Encerramento);</li><li>obrigatórios: <b>Requisitos e Regras de Negócio</b>, <b>Termo de Passagem</b> e <b>Termo de Encerramento</b>. Projeto marcado "sem obrigatoriedade" continua assim.</li></ul>
       <div style="display:flex;gap:8px;margin:0 0 8px"><button type="button" class="btn sm" data-lote-todos="1">Marcar todos</button><button type="button" class="btn sm" data-lote-todos="0">Desmarcar todos</button></div>
-      <div style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px">${lista.map(r => `<label style="display:flex;gap:10px;align-items:center;padding:7px 9px;border-radius:7px;cursor:pointer"><input type="checkbox" data-lote-id="${esc(r.ID)}" ${flxTemGuia(r) ? "checked" : ""}><span style="flex:1">#${esc(r.ID)} · ${esc(r["Título"])}</span><small class="muted">${flxTemGuia(r) ? "com documentos da guia" : "sem documentos da guia"}</small></label>`).join("")}</div>
+      <div style="max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px">${lista.map(r => `<label style="display:flex;gap:10px;align-items:center;padding:7px 9px;border-radius:6px;cursor:pointer"><input type="checkbox" data-lote-id="${esc(r.ID)}" checked><span style="flex:1"><b>#${esc(r.ID)} ${esc(r["Título"])}</b><br><small class="note" style="margin:0">${esc(r["Responsável TI"] || "sem GP")} · ${esc(faseNome(faseMacro(r.Fase)))}${r.fluxo && r.fluxo.leve === "nenhuma" ? " · sem obrigatoriedade (mantida)" : ""}${fluxoAtivo(r) ? "" : " · sem fluxo guiado"}</small></span></label>`).join("")}</div>
     </div>
-    <div class="dlg-f"><button type="button" class="btn" data-lote-cancela="1">Cancelar</button><button type="button" class="btn primary" data-lote-ok="1">Ativar nos selecionados</button></div></div>`;
+    <div class="dlg-f"><button type="button" class="btn" data-lote-cancela="1">Cancelar</button><button type="button" class="btn primary" data-lote-ok="1">Colocar no novo fluxo</button></div></div>`;
   document.body.appendChild(ov);
   const fecha = () => ov.remove();
   ov.addEventListener("click", e => {
@@ -9285,14 +9461,16 @@ function guiaLoteAbrir(){
     if (e.target.closest("[data-lote-ok]")) {
       const ids = [...ov.querySelectorAll("[data-lote-id]:checked")].map(c => c.dataset.loteId);
       if (!ids.length) { toast("Marque ao menos um projeto."); return; }
-      if (!confirm(`Ativar o fluxo guiado em ${ids.length} projeto(s)?`)) return;
-      let n = 0;
-      ids.forEach(id => { const r = achar(id); if (r && !fluxoAtivo(r)) { fluxoIniciar(r); n++; } });
-      fecha(); salvar(); route();
-      toast(`Fluxo guiado ativado em ${n} projeto(s).`);
+      fecha(); flxNovoFluxoConfirmar(ids);
     }
   });
 }
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-flx-novo]"); if (!b) return;
+  const r = achar(b.dataset.flxNovo); if (!r || !podeEditar()) return;
+  if (!(await dlgConfirm(`Colocar "${r["Título"]}" no novo fluxo? Saem os cards antigos de documentos que nunca foram mexidos e ficam obrigatórios só Requisitos, Passagem e Encerramento.`, {ok: "Colocar no novo fluxo"}))) return;
+  flxNovoFluxoConfirmar([r.ID]);
+});
 document.addEventListener("click", e => { const b = e.target.closest("[data-guia-lote]"); if (b) guiaLoteAbrir(); });
 function guiaHome(){
   return `
@@ -9516,6 +9694,7 @@ function fluxoCriarCards(r, qual){
     lista[fase].forEach(({a, key}) => {
       if (FLX_SEM_CARD.has(key) || FLX_SO_GUIA(key, a) || r.tarefas.some(x => x.origem === key)) return;
       { const cd = /^FORM\d+A?$/.test(a.f || "") ? a.f : ""; if (cd && r.tarefas.some(x => x.doc === cd)) return; }
+      if (r.tarefas.some(x => x.origem && /^guia:/.test(x.origem) && semAcento(x.nome) === semAcento(a.t))) return;
       const ext = a.f === "FORM01";
       const desc = ext ? FLX_DESC_SOLIC : a.d + (a.lk ? "\nPasta do projeto: " + a.lk : "");
       const dc = /^FORM\d+A?$/.test(a.f || "") ? a.f : (a.f || "").split(" · ")[0] || "";
@@ -9526,7 +9705,7 @@ function fluxoCriarCards(r, qual){
   return n;
 }
 function fluxoIniciar(r){
-  r.fluxo = Object.assign({docs: {}, reqCards: false}, r.fluxo || {}, {ativo: true, todasFases: true}); /* mantém documentos já existentes */
+  r.fluxo = Object.assign({docs: {}, reqCards: false}, r.fluxo || {}, {ativo: true, todasFases: true, v2: true}); /* mantém documentos já existentes */
   fluxoCriarCards(r, "todas");
   registrar(r, "Fluxo guiado ativado: cards pré-definidos criados em todas as fases");
 }
@@ -10043,8 +10222,9 @@ function flxGuiaFaseHtml(r, fase, semDocs){
 }
 function flxDocsHtml(r){
   const nv = flxSemObrig(r) ? "nenhuma" : flxLeve(r) ? "reduzida" : "completa";
-  const regras = fluxoAtivo(r) && perfil() === "admin" ? `<div class="card flx-banner"><div><b>Regras de formalização: ${({completa: "completas", reduzida: "reduzidas", nenhuma: "sem obrigatoriedade"})[nv]}</b><span class="note" style="margin:2px 0 0;display:block">${({completa: "Obrigatórios: Requisitos e Regras de Negócio, Termo de Passagem para Sustentação e Termo de Encerramento (só concluem com o documento, o PDF e as assinaturas). Os demais documentos são opcionais.", reduzida: "Projeto já em andamento: só o Termo de Passagem para Sustentação e o Termo de Encerramento são obrigatórios.", nenhuma: "Nenhum documento é obrigatório neste projeto: todos os cards podem ser concluídos ou excluídos normalmente."})[nv]}</span></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${nv !== "completa" ? `<button class="btn" data-flx="leve" data-nivel="completa">Regras completas</button>` : ""}${nv !== "reduzida" ? `<button class="btn" data-flx="leve" data-nivel="reduzida">Só Passagem e Encerramento</button>` : ""}${nv !== "nenhuma" ? `<button class="btn" data-flx="leve" data-nivel="nenhuma">Sem obrigatoriedade</button>` : ""}</div></div>` : "";
+  const novoBtn = !isConcluido(r) && podeEditar() && !(r.fluxo && r.fluxo.v2) ? `<div class="card flx-banner"><div><b>Este projeto ainda está no fluxo antigo</b><span class="note" style="margin:2px 0 0;display:block">No novo fluxo, a documentação não trava o projeto: obrigatórios só Requisitos, Passagem e Encerramento.</span></div><button class="btn primary" data-flx-novo="${esc(r.ID)}">Colocar no novo fluxo</button></div>` : "";
+  const regras = novoBtn + (fluxoAtivo(r) && perfil() === "admin" ? `<div class="card flx-banner"><div><b>Regras de formalização: ${({completa: "completas", reduzida: "reduzidas", nenhuma: "sem obrigatoriedade"})[nv]}</b><span class="note" style="margin:2px 0 0;display:block">${({completa: "Obrigatórios: Requisitos e Regras de Negócio, Termo de Passagem para Sustentação e Termo de Encerramento (só concluem com o documento, o PDF e as assinaturas). Os demais documentos são opcionais.", reduzida: "Projeto já em andamento: só o Termo de Passagem para Sustentação e o Termo de Encerramento são obrigatórios.", nenhuma: "Nenhum documento é obrigatório neste projeto: todos os cards podem ser concluídos ou excluídos normalmente."})[nv]}</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${nv !== "completa" ? `<button class="btn" data-flx="leve" data-nivel="completa">Regras completas</button>` : ""}${nv !== "reduzida" ? `<button class="btn" data-flx="leve" data-nivel="reduzida">Só Passagem e Encerramento</button>` : ""}${nv !== "nenhuma" ? `<button class="btn" data-flx="leve" data-nivel="nenhuma">Sem obrigatoriedade</button>` : ""}</div></div>` : "");
   const aviso = regras + (fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si e os cards de documento passam a ser obrigatórios.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`);
   const secoes = flxListaDocs(r).map(({s, fase, docs}) => {
     const lib = flxFaseLib(r, fase);
@@ -14516,9 +14696,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && solicAbert
 
 /* ================= TEMA (azul-marinho / branco) ================= */
 const temaClaro = () => document.documentElement.classList.contains("claro");
-const TEMAS = {moderno: "Tema moderno", escuro: "Tema azul-marinho", claro: "Tema branco"};
+const TEMAS = {moderno: "Tema moderno", escuro: "Tema azul-marinho"};
 const temaAtual = () => document.documentElement.classList.contains("mod") ? "moderno" : temaClaro() ? "claro" : "escuro";
-const temaProximo = () => ({moderno: "escuro", escuro: "claro", claro: "moderno"})[temaAtual()];
+const temaProximo = () => temaAtual() === "moderno" ? "escuro" : "moderno";
 function temaBtnHtml(extra = ""){
   const prox = temaProximo();
   return `<button type="button" class="btn tema-btn ${extra}" data-tema title="Mudar para o ${TEMAS[prox].toLowerCase()}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>${TEMAS[prox]}</button>`;
