@@ -531,10 +531,10 @@ html.gd-emb body{background:transparent}
 
   <section class="card" id="s-apr">
     <div class="sec-h"><span class="n">3</span><h2>Aprovação</h2></div>
-    <p class="sec-sub">Quem valida e assina os requisitos. Cada aprovador terá um campo de assinatura no PDF.</p>
+    <p class="sec-sub">Quem valida e assina os requisitos: o Owner (área de negócio) e o GP. Cada um terá um campo de assinatura no PDF.</p>
     <div class="grow hd" style="--cols:minmax(0,1fr) minmax(0,1fr) 34px"><span>Papel</span><span>Nome</span><span></span></div>
     <div id="aprList"></div>
-    <button class="btn navy sm" type="button" data-act="add:apr">+ Adicionar aprovador</button>
+    <p class="sec-sub" style="margin:8px 0 0">Aprovam os requisitos somente o Owner (área de negócio) e o Gerente de Projeto.</p>
     <div class="tip" style="margin-top:18px"><b>Termo de aceite (incluído no PDF).</b> “Declaro que revisei os requisitos e regras de negócio deste documento e confirmo que atendem às necessidades do negócio. Após esta assinatura, mudanças passam pelo processo formal de Gestão de Mudança (Change Request), podendo impactar prazo e custo.”</div>
     <div class="stepnav" data-nav="s-apr" style="margin-top:18px"></div>
   </section>
@@ -563,7 +563,7 @@ const emptyReq=r=>!(r.nome+r.desc+r.prio+r.cat+r.orig+(r.hist||'')+(r.crit||''))
 const makeState=()=>({
   id:{nome:'',data:localToday(),analista:'',versao:'001',obj:''},team:[],
   req:[blankReq('rf')],
-  apr:{lista:[{papel:'Gerente de Projeto (GP)',nome:''},{papel:'Solicitante (PO)',nome:''},{papel:'Suporte TI',nome:''}]}
+  apr:{lista:[{papel:'Owner (área de negócio)',nome:''},{papel:'Gerente de Projeto (GP)',nome:''}]}
 });
 let S=makeState(),flt='all';
 const LST={apr:{p:'apr.lista',el:'aprList',blank:()=>({papel:'',nome:''}),first:'.papel'}};
@@ -609,9 +609,12 @@ function renderReq(){
   const dl=$('#hists');if(dl)dl.innerHTML=[...new Set(S.req.map(r=>(r.hist||'').trim()).filter(Boolean))].map(h=>`<option value="${esc(h)}">`).join('');
   fillValues('#reqList');$$('textarea',e).forEach(autosize);renderCounts();
 }
-function renderApr(){const e=$('#aprList');
-  e.innerHTML=arr('apr').map((r,i)=>`<div class="grow" style="--cols:minmax(0,1fr) minmax(0,1fr) 34px">${inp(`apr.lista.${i}.papel`,'Papel')}${inp(`apr.lista.${i}.nome`,'Nome')}<button type="button" class="memx" data-act="del:apr" data-i="${i}" title="Remover">×</button></div>`).join('');
-  fillValues('#aprList');}
+/* Quem aprova os requisitos: somente o Owner (área de negócio) e o GP. Os nomes de rascunhos antigos são aproveitados pelo papel. */
+const APR_FIXOS=[['Owner (área de negócio)',/owner|\bpo\b|product|solicit|neg[oó]c|[aá]rea/i],['Gerente de Projeto (GP)',/gerente|\bgp\b/i]];
+function aprFix(){const old=(S.apr&&Array.isArray(S.apr.lista))?S.apr.lista:[];S.apr={lista:APR_FIXOS.map(([pap,re])=>{const o=old.find(x=>x&&x.papel===pap)||old.find(x=>x&&re.test(x.papel||''));return {papel:pap,nome:(o&&o.nome)||''};})};}
+function renderApr(){const e=$('#aprList');aprFix();
+  e.innerHTML=arr('apr').map((r,i)=>`<div class="grow" style="--cols:minmax(0,1fr) minmax(0,1fr) 34px">${inp(`apr.lista.${i}.papel`,'Papel')}${inp(`apr.lista.${i}.nome`,'Nome')}<span></span></div>`).join('');
+  fillValues('#aprList');$$('#aprList [data-path$=".papel"]').forEach(x=>{x.readOnly=true;x.tabIndex=-1;x.style.opacity='.85';});}
 function renderList(k){k==='req'?renderReq():renderApr();}
 function fillValues(root){$$(root+' [data-path]').forEach(e=>{const v=getP(e.dataset.path);e.value=v==null?'':v;});}
 function fillAll(){fillValues('body');renderQueue();renderReq();renderApr();renderLive();autosizeVisible();}
@@ -726,6 +729,7 @@ function validate(){
     chk(r.desc.trim(),`${c}: informe a descrição.`,P(`req.${i}.desc`),'s-req');
     if(r.t!=='rn')chk(r.prio,`${c}: escolha a prioridade.`,P(`req.${i}.prio`),'s-req');
     if(r.t==='rnf')chk(r.cat,`${c}: escolha a categoria.`,P(`req.${i}.cat`),'s-req');});
+  aprFix();
   chk(S.apr.lista.some(r=>!isEmpty(r)),'Cadastre ao menos um aprovador.',P('apr.lista.0.papel'),'s-apr');
   S.apr.lista.forEach((r,i)=>{if(isEmpty(r))return;chk(r.papel.trim(),`Aprovador ${i+1}: informe o papel.`,P(`apr.lista.${i}.papel`),'s-apr');chk(r.nome.trim(),`${r.papel.trim()||'Aprovador '+(i+1)}: informe o nome.`,P(`apr.lista.${i}.nome`),'s-apr');});
   return {E,total};
