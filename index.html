@@ -2259,10 +2259,10 @@ main{max-width:none}
 .cam-fila{padding:14px 16px}.cam-fh{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
 .cam-tb td{vertical-align:middle;white-space:normal}.cam-tb td.num{color:var(--muted);font-weight:700}
 .cam-tb tr.ok td{opacity:.75}
-.cam-tb .cam-crit{max-width:260px}
+.cam-tb .cam-crit{width:34%}.cam-tb .cam-crit .cam-tags{display:flex;flex-wrap:wrap;gap:4px}.cam-tb .cam-crit .dkb-crit{white-space:nowrap;margin:0}.cam-tb td:nth-child(3),.cam-tb td:nth-child(4),.cam-tb td:last-child{white-space:nowrap;width:1%}.cam-tb .cam-btns{flex-wrap:nowrap}
 .cam-ir{color:var(--text);font-weight:700;text-decoration:none}.cam-ir:hover{text-decoration:underline}
 .cam-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
-.cam-lane{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
+.cam-lane{background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;padding-bottom:0}
 .cam-lh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--cb);color:var(--cc)}
 .cam-lh span small{display:block;font-size:11px;font-weight:600;opacity:.85}.cam-lh>b{font-size:20px}
 .cam-lane>.cam-card:first-of-type{margin-top:8px}
@@ -4087,7 +4087,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796942677"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796943121"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9145,7 +9145,7 @@ function demRenderClassif(){
   const pend = fila.filter(it => !demCamDe(it)).length;
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demTxt(demValor(it, "setor")), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
-      <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td class="cam-crit">${demCritTags(n, 3) || `<span class="note" style="margin:0">sem critério</span>`}</td>
+      <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
       <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
