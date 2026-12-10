@@ -2081,6 +2081,25 @@ main{max-width:none}
 .as-tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .as-pj-t{font-weight:700;padding:6px 0 0}
 .as-tbw{overflow:auto}.as-tb{width:100%;border-collapse:collapse;font-size:13px}.as-tb th,.as-tb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.as-tb th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}.as-tb td.r{text-align:right}
+
+/* ---------- Minhas solicitações ---------- */
+.sol-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sol-kpi{font:inherit;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer;color:var(--text)}
+.sol-kpi b{display:block;font-size:26px;font-weight:800;color:var(--hi);line-height:1.1}
+.sol-kpi span{font-size:12px;color:var(--muted)}
+.sol-kpi.on{box-shadow:inset 0 -3px 0 var(--cherry)}
+.sol-tb td{vertical-align:top}
+.sol-tb td.title{white-space:normal;min-width:220px;max-width:300px}
+.sol-tb td.sol-q{white-space:normal;min-width:170px;max-width:240px;color:var(--muted);font-size:12.5px}
+.sol-tb tr[data-sol]{cursor:pointer}
+.sol-ov{position:fixed;inset:0;background:rgba(4,10,24,.55);z-index:80;display:flex;justify-content:flex-end}
+.sol-drw{width:min(520px,100%);height:100%;overflow:auto;background:var(--surface);border-left:1px solid var(--line);padding:24px 26px;position:relative}
+.sol-drw h2{margin:4px 0 8px;font-size:21px;font-weight:800;color:var(--hi);padding-right:90px}
+.sol-drw h3{margin:18px 0 8px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.sol-fecha{position:absolute;top:20px;right:22px}
+.sol-txt{white-space:pre-wrap;background:var(--surface3);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px}
+@media(max-width:1100px){.sol-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.sol-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -2102,11 +2121,13 @@ main{max-width:none}
         <label class="lg-p"><input type="radio" name="perfil" value="resp"><span class="av av-ic" style="width:44px;height:44px;background:#3E8E57"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><b>Usuário</b><small>Projetos em que está incluído</small></label>
         <label class="lg-p"><input type="radio" name="perfil" value="assin"><span class="av av-ic" style="width:44px;height:44px;background:#7A5AC8"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M5 16c2-5 4-9 6-9 2 0 0 7 2 7s2-3 4-3"/></svg></span><b>Assinatura de termos</b><small>Só para assinar documentos</small></label>
         <label class="lg-p"><input type="radio" name="perfil" value="viewer" ><span class="av av-ic" style="width:44px;height:44px;background:#8A8A89"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>Visualizador</b><small>Só a Gestão, sem alterar</small></label>
+        <label class="lg-p"><input type="radio" name="perfil" value="solic"><span class="av av-ic" style="width:44px;height:44px;background:#C07F2A"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span><b>Minhas solicitações</b><small>Acompanhe as demandas que você abriu</small></label>
         </div>
       </div>
       <div class="fld" data-lg="email"><label>E-mail</label><input type="email" name="email" placeholder="Digite seu nome ou e-mail" list="lgEmails" data-sugere="login" autocomplete="off"><datalist id="lgEmails"></datalist></div>
       <div class="fld" data-lg="senha"><label>Senha</label><input type="password" name="senha" placeholder="Digite a senha"></div>
       <p class="note lg-info" data-lg="assin">Acesso só para assinar termos. Informe o e-mail que recebeu o pedido de assinatura e entre antes com a mesma conta Microsoft.</p>
+      <p class="note lg-info" data-lg="solic">Informe o e-mail que você usou ao abrir a solicitação. Na primeira vez, a Microsoft pede para confirmar a sua conta da empresa.</p>
       <p class="note lg-info" data-lg="viewer">Somente para visualizar a Gestão. Nada pode ser alterado.</p>
       <p class="note lg-info" id="lgSoAdmin" hidden>Gerente de Projeto, Usuário e Visualizador ficam liberados depois de entrar com Microsoft.</p>
       <p class="lg-erro" id="lgErro"></p>
@@ -2130,6 +2151,7 @@ main{max-width:none}
     <button class="tab" data-tab="gestao" data-nome="Gestão" title="Gestão"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Gestão</button>
     <button class="tab" data-tab="assinaturas" data-nome="Assinaturas" title="Termos para assinar" hidden><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M5 16c2-5 4-9 6-9 2 0 0 7 2 7s2-3 4-3"/></svg>Assinaturas</button>
     <button class="tab" data-tab="demandas" data-nome="Demandas" title="Demandas"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></svg>Demandas<span class="tab-badge" id="demBadge" hidden></span></button>
+<button class="tab" data-tab="solicitacoes" data-nome="Solicitações" title="Solicitações de demanda"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>Solicitações</button>
     <button class="tab" data-tab="base/diretoria" data-nome="Report Diretoria" title="Report Diretoria"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Report Diretoria</button>
     <button class="tab" data-tab="gerentes" data-nome="Gerentes" title="Gestão dos gerentes de projeto"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.7 3.5 2.8 3.5 6"/></svg>Gerentes</button>
     <button class="tab" data-tab="perfil" data-nome="Perfil" title="Perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Perfil</button>
@@ -2244,6 +2266,7 @@ main{max-width:none}
   <!-- BASE -->
   <section id="v-guia" class="view"></section>
   <section id="v-assinaturas" class="view"></section>
+  <section id="v-solicitacoes" class="view"></section>
   <section id="v-base" class="view">
     <div class="page-h"><div><span class="eyebrow">Configuração</span><h1>Base de dados</h1><p>Cadastros usados nas listas do sistema, projetos, importação e exportação.</p></div></div>
     <nav class="subnav" id="baseNav">
@@ -3481,12 +3504,12 @@ const PERFIL_ICONE = {
 };
 const PERFIL_COR = {admin: "#ED174F", gp: "#4697A8", resp: "#3E8E57", viewer: "#8A8A89", assin: "#7A5AC8"};
 const perfilAvatar = (p, size = 40) => `<span class="av av-ic" style="width:${size}px;height:${size}px;background:${PERFIL_COR[p]}">${PERFIL_ICONE[p]}</span>`;
-const sessaoAvatar = size => (perfil() === "gp" || perfil() === "resp") ? avatarHtml(sessao.nome, size) : perfilAvatar(perfil(), size);
+const sessaoAvatar = size => (perfil() === "gp" || perfil() === "resp" || perfil() === "solic") ? avatarHtml(sessao.nome, size) : perfilAvatar(perfil(), size);
 
 /* ================= ACESSO E PERFIS ================= */
 const SENHAS_KEY = "projetos_ti_senhas", SESSAO_KEY = "projetos_ti_sessao";
 const SENHA_PADRAO = {admin: "123456", gp: "gpJCE2026", resp: "tarefaJCE2026"};
-const PERFIS = {admin: "Administrador", gp: "Gerente de Projeto", resp: "Usuário", viewer: "Visualizador", assin: "Assinatura de termos"};
+const PERFIS = {admin: "Administrador", gp: "Gerente de Projeto", resp: "Usuário", viewer: "Visualizador", assin: "Assinatura de termos", solic: "Minhas solicitações"};
 let senhas = (() => { const s = lerJSON(SENHAS_KEY); return s && typeof s === "object" ? {admin: s.admin || "", gp: s.gp || {}, gpPadrao: s.gpPadrao || "", respPadrao: s.respPadrao || ""} : {admin: "", gp: {}, gpPadrao: "", respPadrao: ""}; })();
 let sessao = (() => { try { return JSON.parse(sessionStorage.getItem(SESSAO_KEY) || "null"); } catch (e) { return null; } })();
 const fnv = s => { let h = 0x811c9dc5; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); };
@@ -3580,26 +3603,28 @@ function viewPermitida(v){
   const p = perfil();
   if (p === "admin") return true;
   if (p === "assin") return ["assinaturas","guia"].includes(v);
+  if (p === "solic") return v === "solicitacoes";
+  if (v === "solicitacoes") return p === "gp";
   if (p === "gp") return v !== "base" && v !== "demandas" && v !== "gerentes";
   if (p === "resp") return ["gestao","gestao-projeto","guia"].includes(v);
   return ["gestao","gestao-projeto","concluidos","guia"].includes(v);
 }
-const viewInicial = () => perfil() === "assin" ? "#/assinaturas" : (perfil() === "viewer" || perfil() === "resp") ? "#/gestao" : "#/home";
+const viewInicial = () => perfil() === "solic" ? "#/solicitacoes" : perfil() === "assin" ? "#/assinaturas" : (perfil() === "viewer" || perfil() === "resp") ? "#/gestao" : "#/home";
 function aplicarPerfil(){
   const p = perfil();
   document.body.classList.toggle("ro", !podeEditar());
   document.querySelectorAll(".tab").forEach(tb => {
     const k = tb.dataset.tab;
-    tb.hidden = p === "assin" ? k !== "assinaturas" : k === "assinaturas" ? !(p === "admin" || p === "gp") : (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin") || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
+    tb.hidden = p === "solic" ? k !== "solicitacoes" : k === "solicitacoes" ? !(p === "admin" || p === "gp") : p === "assin" ? k !== "assinaturas" : k === "assinaturas" ? !(p === "admin" || p === "gp") : (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin") || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
   });
   document.querySelectorAll('.tab[data-tab="gerentes"]').forEach(tb => { tb.hidden = p !== "admin"; });
   document.body.classList.toggle("resp", p === "resp");
   if (p !== "viewer") autor = sessao.nome;
   atualizarBadgeEmails();
-  $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? "Acesso total" : p === "resp" ? "Usuário" : p === "assin" ? "Assinatura de termos" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
+  $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? "Acesso total" : p === "resp" ? "Usuário" : p === "assin" ? "Assinatura de termos" : p === "solic" ? "Minhas solicitações" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
   $("topUser").innerHTML = `
     <button class="tu-btn" data-tu aria-haspopup="true">
-      <span class="tu-txt"><b>${esc(sessao.nome)}</b><span>${(p === "gp" || p === "resp" || p === "assin") ? PERFIS[p] + " · " + esc(sessao.email) : p === "admin" ? "Acesso total" : "Somente visualização"}</span></span>
+      <span class="tu-txt"><b>${esc(sessao.nome)}</b><span>${(p === "gp" || p === "resp" || p === "assin" || p === "solic") ? PERFIS[p] + " · " + esc(sessao.email) : p === "admin" ? "Acesso total" : "Somente visualização"}</span></span>
       ${sessaoAvatar(40)}
     </button>
     <div class="tu-menu" hidden>
@@ -3610,11 +3635,12 @@ function aplicarPerfil(){
 function mostrarLogin(){
   $("app").hidden = true;
   $("login").hidden = false;
+  if (/^#\/(solicitacoes|minhas)/.test(location.hash) && !mostrarLogin.feito) { mostrarLogin.feito = true; const r = $("loginForm").querySelector('input[name=perfil][value=solic]'); if (r) r.checked = true; }
   $("lgEmails").innerHTML = "";
   ajustarLogin();
   setTimeout(() => { const s = $("loginForm").querySelector("[name=senha]"); if (s && !s.closest("[hidden]")) s.focus(); }, 50);
 }
-const loginLiberado = p => p === "admin" || spLigado();
+const loginLiberado = p => p === "admin" || p === "solic" || spLigado();
 let sessaoEspera = null;
 function ajustarLogin(){
   const f = $("loginForm");
@@ -3626,11 +3652,13 @@ function ajustarLogin(){
   if (!loginLiberado(f.perfil.value)) f.querySelector('input[name=perfil][value=admin]').checked = true;
   $("lgSoAdmin").hidden = spLigado();
   const p = $("loginForm").perfil.value;
-  $("loginForm").querySelector('[data-lg="email"]').hidden = !(p === "gp" || p === "resp" || p === "assin");
-  DL_FONTES.login = () => (p === "assin" ? [...new Set([comContaMs(), ...flxEmailsAssinantes()].filter(Boolean))].map(e => ({v: e, l: e})) : p === "resp" ? emailsUsuarios().map(e => ({v: e, l: nomeCompletoDe(e)})) : cadastros.gerentes.filter(g => g.email).map(g => ({v: g.email, l: g.nome})));
+  $("loginForm").querySelector('[data-lg="email"]').hidden = !(p === "gp" || p === "resp" || p === "assin" || p === "solic");
+  DL_FONTES.login = () => (p === "solic" ? (comContaMs() ? [{v: comContaMs(), l: comContaMs()}] : []) : p === "assin" ? [...new Set([comContaMs(), ...flxEmailsAssinantes()].filter(Boolean))].map(e => ({v: e, l: e})) : p === "resp" ? emailsUsuarios().map(e => ({v: e, l: nomeCompletoDe(e)})) : cadastros.gerentes.filter(g => g.email).map(g => ({v: g.email, l: g.nome})));
   $("lgEmails").innerHTML = "";
-  { const ei = $("loginForm").email; if (ei) { if (p === "assin" && !ei.value && comContaMs()) ei.value = comContaMs(); else if (p !== "assin" && ei.value && ei.value === comContaMs() && ei.dataset.auto) ei.value = ""; if (p === "assin") ei.dataset.auto = "1"; else delete ei.dataset.auto; } }
-  $("loginForm").querySelector('[data-lg="senha"]').hidden = p === "viewer" || p === "resp" || p === "assin";
+  { const ei = $("loginForm").email; if (ei) { if ((p === "assin" || p === "solic") && !ei.value && comContaMs()) ei.value = comContaMs(); else if (p !== "assin" && p !== "solic" && ei.value && ei.value === comContaMs() && ei.dataset.auto) ei.value = ""; if (p === "assin" || p === "solic") ei.dataset.auto = "1"; else delete ei.dataset.auto; } }
+  $("loginForm").querySelector('[data-lg="senha"]').hidden = p === "viewer" || p === "resp" || p === "assin" || p === "solic";
+  $("loginForm").querySelector('[data-lg="solic"]').hidden = p !== "solic";
+  $("lgSoAdmin").hidden = spLigado() || p === "solic";
   $("loginForm").querySelector('[data-lg="assin"]').hidden = p !== "assin";
   $("loginForm").querySelector('[data-lg="viewer"]').hidden = p !== "viewer";
   $("lgErro").textContent = "";
@@ -3666,6 +3694,11 @@ $("loginForm").addEventListener("submit", async e => {
     if (!email) return erro("Informe o seu e-mail.");
     if (!emailsUsuarios().includes(email)) return erro("E-mail não encontrado nos projetos. Peça ao gerente para incluir você na equipe do projeto (Acesso ao projeto) ou num card.");
     nova = {perfil: "resp", nome: nomeCompletoDe(email), email};
+  } else if (p === "solic") {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return erro("Informe o seu e-mail da empresa.");
+    if (!comContaMs()) { solicPendGravar(email); erro("Abrindo o login da Microsoft…"); spEntrar(email); return; }
+    if (comContaMs() !== email) return erro("A conta Microsoft conectada (" + comContaMs() + ") não é a do e-mail informado. Clique em Trocar conta (acima) e entre com " + email + ".");
+    nova = {perfil: "solic", nome: nomeSolic(email), email};
   } else if (p === "assin") {
     if (!email) return erro("Informe o e-mail que recebeu o pedido de assinatura.");
     if (!flxEmailsAssinantes().includes(email) && spLigado()) { erro("Procurando pedidos de assinatura no SharePoint…"); await spRecarregar(true); erro(""); } /* pedido feito depois que esta página abriu: relê antes de recusar */
@@ -3871,7 +3904,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796913411"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796921882"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4154,7 +4187,7 @@ function route(){
   if (typeof novoForm !== "undefined") novoForm = null;
   const h = location.hash.replace(/^#\/?/, "") || "home";
   const [v, id, idTarefa, idExtra, idModo] = h.split("/");
-  let view = ["home","lista","gestao","base","projeto","editar","concluidos","perfil","demandas","guia","alocacao","orcamentos","gerentes","assinaturas"].includes(v) ? v : (perfil() === "viewer" ? "gestao" : perfil() === "assin" ? "assinaturas" : "home");
+  let view = ["home","lista","gestao","base","projeto","editar","concluidos","perfil","demandas","guia","alocacao","orcamentos","gerentes","assinaturas","solicitacoes"].includes(v) ? v : v === "minhas" ? "solicitacoes" : (perfil() === "viewer" ? "gestao" : perfil() === "assin" ? "assinaturas" : "home");
   if (view === "gestao" && id) view = "gestao-projeto";
   { const pidAtual = view === "gestao-projeto" ? id : ""; if (pidAtual !== flxPidGuia) { flxGuiaAberto.clear(); flxPidGuia = pidAtual; } }
   if (view === "guia" && !(id === "form" && idExtra && achar(idExtra))) { location.hash = idExtra && achar(idExtra) ? "#/gestao/" + idExtra : viewInicial(); return; }
@@ -4180,6 +4213,7 @@ function route(){
   else if (view === "gerentes") renderGerentes();
   else if (view === "guia") renderGuia(id, idTarefa, idExtra, idModo);
   else if (view === "assinaturas") renderAssinaturas();
+  else if (view === "solicitacoes") renderSolicitacoes();
   else if (view === "perfil") renderPerfil();
   else if (view === "alocacao") renderAlocacao();
   else if (view === "orcamentos") renderOrcamentos();
@@ -13453,13 +13487,13 @@ async function spToken(){
     throw e;
   }
 }
-async function spEntrar(){
+async function spEntrar(dica){
   if (spPendente() && !(await dlgConfirm("Ainda há alterações sendo salvas no SharePoint. Entrar de novo agora pode perdê-las. Continuar?", {ok: "Continuar"}))) return;
   try { sessionStorage.setItem("spVoltar", location.hash || ""); } catch (e) {}
   try {
     const app = await spMsal();
     spEstado("conectando", "Abrindo o login da Microsoft…");
-    await app.loginRedirect({scopes: SP_ESCOPOS, prompt: "select_account"});
+    await app.loginRedirect(Object.assign({scopes: SP_ESCOPOS, prompt: "select_account"}, typeof dica === "string" && dica ? {loginHint: dica} : {}));
   } catch (e) {
     spLog("erro", "Login: " + (e.message || e));
     spEstado("erro", "Não foi possível abrir o login da Microsoft: " + (e.message || e));
@@ -13955,9 +13989,11 @@ function spRedesenhar(){
   /* Administrador só com a conta do PMO: se a conta Microsoft mudou, encerra a sessão de administrador */
   if (sessao && sessao.perfil === "admin" && spLigado() && comContaMs() && comContaMs() !== PMO_ADM_EMAIL) { sair(); toast("O perfil Administrador é só da conta " + PMO_ADM_EMAIL + "."); return; }
   if (sessaoEspera && sessaoEspera.perfil === "admin" && spLigado() && comContaMs() !== PMO_ADM_EMAIL) { sessaoEspera = null; try { sessionStorage.removeItem(SESSAO_KEY); } catch (e) {} }
+  if (!sessao && solicPendTentar()) return;
   if (sessaoEspera) {
     const s = sessaoEspera;
-    if (spLigado()) { sessaoEspera = null; entrarNoApp(s, false); return; }
+    if (s.perfil === "solic" && spSt.estado !== "conectando") { sessaoEspera = null; if (comContaMs() === s.email) { entrarNoApp(s, false); return; } try { sessionStorage.removeItem(SESSAO_KEY); } catch (e) {} }
+    else if (spLigado()) { sessaoEspera = null; entrarNoApp(s, false); return; }
     if (spSt.estado !== "conectando") { sessaoEspera = null; try { sessionStorage.removeItem(SESSAO_KEY); } catch (e) {} }
   }
   if (!$("login").hidden) { mostrarLogin(); return; }
@@ -14072,6 +14108,8 @@ function spPintar(){
     ? `<span class="sp-dot ok"></span><span>Conectado ao SharePoint como <b>${esc(spSt.conta)}</b></span><button type="button" class="btn sm" data-sp="entrar">Trocar conta</button>`
     : e === "conectando" || e === "salvando"
     ? `<span class="sp-dot sv"></span><span>${esc(spSt.msg || "Conectando ao SharePoint…")}</span>`
+    : e === "erro" && spSt.conta && /\b(403|404)\b|acesso/i.test(spSt.msg || "")
+    ? `<span class="sp-dot ok"></span><span>Conta Microsoft: <b>${esc(spSt.conta)}</b> · acesso só a <b>Minhas solicitações</b></span><button type="button" class="btn sm" data-sp="entrar">Trocar conta</button>`
     : `<span class="sp-dot ${cls}"></span><span>${e === "erro" ? esc(spSt.msg) : "Os dados ficam no SharePoint. Entre com a sua conta da empresa."}</span><button type="button" class="btn sm" data-sp="entrar">Entrar com Microsoft</button>`;
   if ($("spPainel") && !$("spPainel").hidden) spPainelRender();
   if (!$("login").hidden && typeof ajustarLogin === "function") ajustarLogin();
@@ -14156,6 +14194,156 @@ async function spIniciar(){
   if (app.getAllAccounts().length) await spConectar();
   else { spEstado(spSt.estado === "erro" ? "erro" : "desligado", spSt.msg); spRedesenhar(); }
 }
+
+/* ================= MINHAS SOLICITAÇÕES =================
+   Tela separada, aberta pela tela de acesso (perfil "Minhas solicitações") ou pelo link #/solicitacoes.
+   Quem abriu a demanda informa o e-mail, confirma a conta Microsoft da empresa e vê só as próprias solicitações
+   (coluna EmailSolicitante da lista SolicitacoesPMO). Administrador e Gerentes de Projeto veem todas.
+   Lê só a lista de solicitações: não depende de acesso às listas de projetos. Somente leitura (decisão continua em Demandas). */
+const SOLIC_PEND_KEY = "portal_pmo_solic_pend";
+const SOLIC_LISTA_ID = "632990b7-fb9b-44d9-bb38-a754e64906ae";
+const SOLIC_CAMPOS = "Title,Tipo,Solicitante,EmailSolicitante,Setor,Prioridade,Prazo,Recebida,Status,StatusDesde,JustificativaDecisao,OrientacaoSolicitante,UltimaJustificativa,UltimaOrientacao,InfoPendente,HistoricoDecisoes,FormularioPDF,DecididoPor,DecididoEm,Detalhes,BeneficioEstrategico,Referencia,Ambiente";
+const SOLIC_GRUPOS = [
+  {k: "todas", n: "Todas", f: () => true},
+  {k: "analise", n: "Em análise", f: s => ["Pré escopo (Em Análise)", "Aguardando análise", "Repriorizado"].includes(s)},
+  {k: "pendente", n: "Pendente do solicitante", f: s => /^bloqueado/i.test(s)},
+  {k: "aprovadas", n: "Aprovadas", f: s => /^(aprovado|convertido)/i.test(s)},
+  {k: "backlog", n: "Backlog", f: s => s === "Backlog"},
+  {k: "encerradas", n: "Encerradas", f: s => ["Reprovado", "Cancelada"].includes(s)}
+];
+let solicItens = null, solicErro = "", solicVista = "todas", solicBusca = "", solicDesc = true, solicCarregando = false, solicEm = 0, solicAberta = "";
+const nomeSolic = email => { const s = (cadastros.solicitantes || []).find(x => String(x.email || "").toLowerCase() === email); return (s && s.nome) || nomeCompletoDe(email); };
+function solicPendGravar(email){ try { sessionStorage.setItem(SOLIC_PEND_KEY, email); } catch (e) {} }
+/* volta do login da Microsoft: entra direto se a conta confere com o e-mail informado */
+function solicPendTentar(){
+  let em = "";
+  try { em = sessionStorage.getItem(SOLIC_PEND_KEY) || ""; } catch (e) {}
+  if (!em || spSt.estado === "conectando") return false;
+  try { sessionStorage.removeItem(SOLIC_PEND_KEY); } catch (e) {}
+  const conta = comContaMs();
+  if (conta === em) { entrarNoApp({perfil: "solic", nome: nomeSolic(em), email: em}, true); return true; }
+  setTimeout(() => {
+    const r = $("loginForm").querySelector('input[name=perfil][value=solic]');
+    if (r) { r.checked = true; ajustarLogin(); }
+    $("loginForm").email.value = em;
+    $("lgErro").textContent = conta
+      ? "Você entrou na Microsoft com " + conta + ", que não é o e-mail informado (" + em + "). Clique em Trocar conta (acima) e entre com " + em + "."
+      : "O login da Microsoft não foi concluído. Clique em Entrar de novo.";
+  }, 0);
+  return false;
+}
+const solicSt = x => String(x.Status || "").trim();
+const solicTxt = v => demTexto(v);
+const solicDias = x => { const d = new Date(x.StatusDesde || x.criado); return isNaN(d) ? null : Math.max(0, Math.floor((Date.now() - d.getTime()) / 864e5)); };
+async function solicCarregar(){
+  if (solicCarregando) return;
+  solicCarregando = true; solicErro = "";
+  const dono = perfil() + "|" + ((sessao && sessao.email) || "");
+  try {
+    if (!spSt.siteId) spSt.siteId = (await gx("GET", `/sites/${SP.host}:${SP.sitePath}?$select=id`)).id;
+    const lid = demListaId || SOLIC_LISTA_ID;
+    const its = await gxTodos(`/sites/${spSt.siteId}/lists/${lid}/items?$expand=fields($select=${SOLIC_CAMPOS})&$top=200`);
+    if (dono !== perfil() + "|" + ((sessao && sessao.email) || "")) { solicCarregando = false; return; } /* trocou de perfil durante a leitura */
+    let l = its.map(it => Object.assign({}, it.fields || {}, {id: String(it.id), criado: it.createdDateTime}));
+    if (perfil() === "solic") {
+      const eu = String(sessao.email || "").toLowerCase();
+      l = l.filter(x => String(x.EmailSolicitante || "").trim().toLowerCase() === eu);
+      const nm = l.length && String(l[0].Solicitante || "").trim();
+      if (nm && sessao.nome !== nm) { sessao.nome = nm; try { sessionStorage.setItem(SESSAO_KEY, JSON.stringify(sessao)); } catch (e) {} aplicarPerfil(); }
+    }
+    solicItens = l; solicEm = Date.now();
+  } catch (e) {
+    /* sem nenhuma solicitação liberada para a conta, o SharePoint responde 403/404: para o solicitante é "nada encontrado" */
+    if ((e.status === 403 || e.status === 404) && perfil() === "solic") { solicItens = []; solicEm = Date.now(); }
+    else { solicErro = e.message || String(e); if (!solicItens) solicItens = []; }
+  }
+  solicCarregando = false;
+  if (/^#\/(solicitacoes|minhas)/.test(location.hash)) solicRender();
+}
+let solicDono = "";
+function renderSolicitacoes(){
+  const dono = perfil() + "|" + ((sessao && sessao.email) || "");
+  if (dono !== solicDono) { solicDono = dono; solicItens = null; solicEm = 0; solicAberta = ""; solicVista = "todas"; solicBusca = ""; }
+  if (!solicItens || Date.now() - solicEm > 60000) solicCarregar();
+  solicRender();
+}
+function solicRender(){
+  const el = $("v-solicitacoes");
+  if (!el) return;
+  const p = perfil(), todos = p === "admin" || p === "gp";
+  const it = solicItens || [];
+  const g = k => SOLIC_GRUPOS.find(x => x.k === k);
+  const n = k => it.filter(x => g(k).f(solicSt(x))).length;
+  const q = demNorm(solicBusca);
+  const lista = it.filter(x => g(solicVista).f(solicSt(x)))
+    .filter(x => !q || demNorm([x.Title, x.Solicitante, x.EmailSolicitante, x.Setor, x.Tipo, solicSt(x), x.id].join(" ")).includes(q))
+    .sort((a, b) => { const da = a.Recebida || a.criado || "", db = b.Recebida || b.criado || ""; return solicDesc ? db.localeCompare(da) : da.localeCompare(db); });
+  const kpi = (k, l) => `<button type="button" class="sol-kpi ${solicVista === k ? "on" : ""}" data-sol-v="${k}"><b>${n(k)}</b><span>${l}</span></button>`;
+  const foco = document.activeElement && document.activeElement.id === "solBusca";
+  el.innerHTML = `
+    <div class="page-h"><div><span class="eyebrow">${todos ? "Demandas" : "Acompanhamento"}</span><h1>${todos ? "Solicitações" : "Minhas solicitações"}</h1>
+      <p>${todos ? "Todas as solicitações recebidas pelo formulário (lista SolicitacoesPMO)." : "As demandas que você abriu com o e-mail <b>" + esc(sessao.email) + "</b> e a decisão do PMO sobre cada uma."}</p></div>
+      <div class="acts"><button class="btn" data-sol-atualizar>${solicCarregando ? "Atualizando…" : "Atualizar"}</button></div></div>
+    ${solicErro ? `<p class="warn">Não foi possível ler as solicitações: ${esc(solicErro)}</p>` : ""}
+    <div class="sol-kpis">${kpi("todas", "Total")}${kpi("analise", "Em análise")}${kpi("pendente", "Pendentes do solicitante")}${kpi("aprovadas", "Aprovadas")}${kpi("backlog", "Backlog")}${kpi("encerradas", "Encerradas")}</div>
+    <div class="toolbar">
+      <div class="seg">${SOLIC_GRUPOS.map(v => `<button type="button" class="${v.k === solicVista ? "on" : ""}" data-sol-v="${v.k}">${v.n}</button>`).join("")}</div>
+      <input type="search" id="solBusca" placeholder="Buscar título${todos ? ", solicitante" : ""}, departamento…" value="${esc(solicBusca)}">
+      <span class="count">${lista.length} de ${it.length} solicitação(ões)</span>
+    </div>
+    <div class="wrap"><table class="sol-tb"><thead><tr>
+      <th data-sol-ord>Recebida em<span class="arr">${solicDesc ? "↓" : "↑"}</span></th><th>Nº</th><th>Tipo</th><th>Título</th>${todos ? "<th>Solicitante</th>" : ""}<th>Departamento</th>
+      <th>Benefício estratégico</th><th>Status</th><th>Status desde</th><th>Última justificativa</th><th>Última orientação</th><th>Decidido por</th><th>Formulário</th>
+    </tr></thead><tbody>${solicItens === null || (solicCarregando && !it.length)
+      ? `<tr><td colspan="13" class="empty">Lendo as solicitações…</td></tr>`
+      : lista.length ? lista.map(x => {
+        const st = solicSt(x), d = solicDias(x), pdf = demUrl(x.FormularioPDF);
+        return `<tr data-sol="${esc(x.id)}">
+          <td>${demDataHoraBR(x.Recebida || x.criado)}</td><td>SOL-${esc(x.id)}</td><td><span class="badge" style="--c:${solicTxt(x.Tipo) === "Melhoria" ? "var(--tan)" : "var(--teal-l)"}">${esc(solicTxt(x.Tipo) || "—")}</span></td>
+          <td class="title">${esc(x.Title || "—")}</td>${todos ? `<td>${esc(x.Solicitante || "")}<br><small class="note">${esc(x.EmailSolicitante || "")}</small></td>` : ""}
+          <td>${esc(x.Setor || "—")}</td><td class="sol-q">${esc(demLista(x.BeneficioEstrategico).join(", ") || "—")}</td>
+          <td><span class="badge" style="--c:${demCorStatus(st)}">${esc(st || "—")}</span></td><td>${d == null ? "—" : d + " dia(s)"}</td>
+          <td class="sol-q">${esc(solicTxt(x.UltimaJustificativa || x.JustificativaDecisao) || "—")}</td><td class="sol-q">${esc(solicTxt(x.UltimaOrientacao || x.OrientacaoSolicitante) || "—")}</td>
+          <td>${esc(x.DecididoPor || "—")}</td><td>${pdf ? `<a class="go" href="${esc(pdf)}" target="_blank" rel="noopener" data-sol-pdf>Abrir PDF ↗</a>` : "—"}</td></tr>`;
+      }).join("") : `<tr><td colspan="13" class="empty">${it.length ? "Nenhuma solicitação nesta visão." : todos ? "Nenhuma solicitação na lista." : "Não encontramos solicitações abertas com o e-mail " + esc(sessao.email) + ". Se você abriu uma agora, aguarde alguns minutos e clique em Atualizar."}</td></tr>`}
+    </tbody></table></div>
+    ${solicAberta ? solicDetalheHtml(it.find(x => x.id === solicAberta)) : ""}`;
+  if (foco) { const b = $("solBusca"); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+}
+function solicDetalheHtml(x){
+  if (!x) return "";
+  const todos = perfil() === "admin" || perfil() === "gp", st = solicSt(x), pdf = demUrl(x.FormularioPDF);
+  const lin = (l, v) => v ? `<dt>${l}</dt><dd>${esc(v)}</dd>` : "";
+  const info = demLista(x.InfoPendente).join(", ");
+  const hist = solicTxt(x.HistoricoDecisoes);
+  return `<div class="sol-ov" data-sol-x><aside class="sol-drw" role="dialog" aria-label="Solicitação">
+    <button class="btn sm sol-fecha" data-sol-x>Fechar ✕</button>
+    <span class="eyebrow">SOL-${esc(x.id)} · ${esc(solicTxt(x.Tipo) || "Solicitação")}</span><h2>${esc(x.Title || "")}</h2>
+    <p><span class="badge" style="--c:${demCorStatus(st)}">${esc(st)}</span> <span class="note">há ${solicDias(x) ?? "—"} dia(s)</span></p>
+    ${/^bloqueado/i.test(st) ? `<p class="warn">O PMO precisa de mais informações para seguir${info ? ": <b>" + esc(info) + "</b>" : ""}. Veja a orientação abaixo.</p>` : ""}
+    <h3>Decisão do PMO</h3>
+    <dl>${lin("Justificativa", solicTxt(x.UltimaJustificativa || x.JustificativaDecisao) || "Ainda sem decisão")}${lin("Orientação", solicTxt(x.UltimaOrientacao || x.OrientacaoSolicitante))}${lin("Decidido por", x.DecididoPor)}${lin("Decidido em", x.DecididoEm ? demDataHoraBR(x.DecididoEm) : "")}</dl>
+    <h3>Dados da solicitação</h3>
+    <dl>${lin("Recebida em", demDataHoraBR(x.Recebida || x.criado))}${lin("Solicitante", x.Solicitante)}${todos ? lin("E-mail", x.EmailSolicitante) : ""}${lin("Departamento", x.Setor)}${lin("Prioridade", solicTxt(x.Prioridade))}${lin("Prazo desejado", x.Prazo ? demDataBR(x.Prazo) : "")}${lin("Benefício", demLista(x.BeneficioEstrategico).join(", "))}${lin("Ambiente", solicTxt(x.Ambiente))}${lin("Referência", x.Referencia)}</dl>
+    ${solicTxt(x.Detalhes) ? `<h3>Detalhes</h3><div class="sol-txt">${esc(solicTxt(x.Detalhes))}</div>` : ""}
+    ${hist ? `<h3>Histórico de decisões</h3><div class="sol-txt">${esc(hist)}</div>` : ""}
+    <div class="acts" style="margin-top:16px">${pdf ? `<a class="btn" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir formulário (PDF) ↗</a>` : ""}
+      ${perfil() === "admin" ? `<button class="btn primary" data-sol-decidir="${esc(x.id)}">Decidir em Demandas</button>` : ""}</div>
+  </aside></div>`;
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest("#v-solicitacoes")) return;
+  const v = e.target.closest("[data-sol-v]"); if (v) { solicVista = v.dataset.solV; solicRender(); return; }
+  if (e.target.closest("[data-sol-atualizar]")) { solicCarregar(); solicRender(); return; }
+  if (e.target.closest("[data-sol-ord]")) { solicDesc = !solicDesc; solicRender(); return; }
+  if (e.target.closest("[data-sol-pdf]")) return;
+  const dc = e.target.closest("[data-sol-decidir]"); if (dc) { solicAberta = ""; demSel = dc.dataset.solDecidir; location.hash = "#/demandas"; return; }
+  if (e.target.closest(".sol-fecha") || e.target.classList.contains("sol-ov")) { solicAberta = ""; solicRender(); return; }
+  if (e.target.closest(".sol-drw")) return;
+  const r = e.target.closest("tr[data-sol]"); if (r) { solicAberta = r.dataset.sol; solicRender(); }
+});
+document.addEventListener("input", e => { if (e.target.id === "solBusca") { solicBusca = e.target.value; solicRender(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && solicAberta && /^#\/solicitacoes/.test(location.hash)) { solicAberta = ""; solicRender(); } });
 
 /* ================= TEMA (azul-marinho / branco) ================= */
 const temaClaro = () => document.documentElement.classList.contains("claro");
