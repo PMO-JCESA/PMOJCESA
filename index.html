@@ -3165,7 +3165,8 @@ function normalizar(d){
   r.membrosPapel = d.membrosPapel && typeof d.membrosPapel === "object" ? d.membrosPapel : {};
   r.membros = Array.isArray(d.membros) ? [...new Set(d.membros.map(x => String(x || "").trim().toLowerCase()).filter(Boolean))] : [];
   if (typeof d.pastaSp === "string" && d.pastaSp) r.pastaSp = d.pastaSp;
-  if (d.demanda) r.demanda = String(d.demanda); /* demanda (SolicitacoesPMO) que originou o projeto */
+  if (d.demanda) r.demanda = String(d.demanda);
+  if (d.pastaFixa) r.pastaFixa = true; /* demanda (SolicitacoesPMO) que originou o projeto */
   if (d.fluxoAuto) r.fluxoAuto = true;
   if (d._sp) r._sp = String(d._sp);
   return r;
@@ -3870,7 +3871,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796902299"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796909225"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6585,9 +6586,34 @@ function autoReport(r){
     equipe: nomes.join(", ")
   };
 }
-const SR_LIM = {marcos: 8, riscos: 4, passos: 4, entregas: 4}; /* quantos itens cabem na página do status report */
-const srLimMsg = (txt, n) => { const q = String(txt || "").split("\n").filter(l => l.trim()).length; return q > n ? `${q} linhas: só as ${n} primeiras aparecem no report.` : ""; };
-document.addEventListener("input", e => { const t = e.target.closest && e.target.closest("[data-sr-lim]"); if (!t) return; const w = document.querySelector(`[data-sr-limw="${t.name}"]`); if (w) w.textContent = srLimMsg(t.value, +t.dataset.srLim); });
+const SR_LIM = {marcos: 8, riscos: 4, passos: 4, entregas: 4};
+/* tamanho máximo de cada texto no status report (o que cabe no espaço da página sem invadir o bloco seguinte) */
+const SR_MAX = {situacao: 280, desvio: 200, marco: 55, marcoData: 12, marcoSt: 20, risco: 60, impacto: 6, acao: 100, riscoSt: 25, passos: 90, entregas: 90, titulo: 60, cab: 40, equipe: 110};
+/* Garantia final: se uma coluna da folha passar da altura, tira itens do fim (marcos, pontos, passos, entregas) até caber, nunca sobrepondo blocos */
+function srAjustarFolha(folha){
+  if (!folha) return;
+  folha.querySelectorAll(".sr-col").forEach(col => {
+    let tirados = 0, guarda = 0;
+    while (col.scrollHeight > col.clientHeight + 1 && guarda++ < 40) {
+      const cands = [...col.querySelectorAll(".sr-lst li, .sr-risk, .sr-tb tbody tr")].filter(el => { const irmaos = [...el.parentElement.children].filter(x => x.matches("li, .sr-risk, tr")); return irmaos.length > 1; });
+      const el = cands.pop(); if (!el) break;
+      el.remove(); tirados++;
+    }
+    if (tirados && !col.querySelector(".sr-cortado")) col.insertAdjacentHTML("beforeend", `<small class="sr-cortado" style="display:none">${tirados}</small>`);
+  });
+}
+/* problemas de tamanho por linha nos campos de lista (Marco | Data | Status etc.) */
+function srLinhasExcesso(k, txt){
+  const lim = {marcos: [["Marco", SR_MAX.marco], ["Data", SR_MAX.marcoData], ["Status", SR_MAX.marcoSt]], riscos: [["Risco", SR_MAX.risco], ["Impacto", SR_MAX.impacto], ["Ação", SR_MAX.acao], ["Status", SR_MAX.riscoSt]], passos: [["Texto", SR_MAX.passos]], entregas: [["Texto", SR_MAX.entregas]]}[k];
+  if (!lim) return [];
+  const out = [];
+  String(txt || "").split("\n").filter(l => l.trim()).forEach((l, i) => { const p = lim.length > 1 ? l.split("|").map(x => x.trim()) : [l.trim()]; lim.forEach(([n, mx], j) => { if ((p[j] || "").length > mx) out.push(`linha ${i + 1}: ${n} com ${(p[j] || "").length} caracteres (máx. ${mx})`); }); });
+  return out;
+} /* quantos itens cabem na página do status report */
+const srLimMsg = (txt, n, k) => { const q = String(txt || "").split("\n").filter(l => l.trim()).length; const ex = k ? srLinhasExcesso(k, txt) : []; return [q > n ? `${q} linhas: só as ${n} primeiras aparecem no report.` : "", ex.length ? "Texto longo demais (será cortado): " + ex.join("; ") + "." : ""].filter(Boolean).join(" "); };
+document.addEventListener("input", e => {
+  const c = e.target.closest && e.target.closest("[data-sr-max]"); if (c) { const w = document.querySelector(`[data-sr-cnt="${c.name}"]`); if (w) { w.textContent = `${c.value.length}/${c.maxLength}`; w.style.color = c.value.length >= c.maxLength ? "#FF7A9A" : ""; } }
+  const t = e.target.closest && e.target.closest("[data-sr-lim]"); if (!t) return; const w = document.querySelector(`[data-sr-limw="${t.name}"]`); if (w) w.textContent = srLimMsg(t.value, +t.dataset.srLim, t.name); });
 function srLinhas(txt, n){
   return String(txt || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => {
     const p = l.split("|").map(x => x.trim());
@@ -6649,18 +6675,18 @@ function srSheetHtml(r, d){
   const porFase = FASES_MACRO.map(f => ({k: f.key, n: f.nome, p: progFaseRel(r, d, f.key)}));
   const marcos = d.marcos.length
     ? `<table class="sr-tb"><thead><tr><th>Marco</th><th style="width:20%">Data</th><th style="width:32%">Status</th></tr></thead><tbody>${
-        d.marcos.slice(0, SR_LIM.marcos).map(m => `<tr><td>${esc(srCorta(m.nome, 60))}</td><td>${esc(m.data ? dataBR(m.data) : "—")}</td><td>${srTag(m.status)}</td></tr>`).join("")}</tbody></table>`
+        d.marcos.slice(0, SR_LIM.marcos).map(m => `<tr><td>${esc(srCorta(m.nome, SR_MAX.marco))}</td><td>${esc(m.data ? srCorta(dataBR(m.data), SR_MAX.marcoData) : "—")}</td><td>${srTag(m.status)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="sr-vazio">Nenhum marco. Cadastre tarefas no kanban ou preencha manualmente.</p>`;
   const riscos = d.riscos.length
     ? d.riscos.slice(0, SR_LIM.riscos).map(x => `
         <div class="sr-risk" style="border-left-color:${srCor(x.impacto)}">
-          <div class="sr-rh"><b>${esc(srCorta(x.risco, 70))}</b><span class="sr-imp" style="color:${srCor(x.impacto)};border-color:${srCor(x.impacto)}">${esc(x.impacto)}</span></div>
-          ${x.acao ? `<p>${esc(srCorta(x.acao, 120))}</p>` : ""}
+          <div class="sr-rh"><b>${esc(srCorta(x.risco, SR_MAX.risco))}</b><span class="sr-imp" style="color:${srCor(x.impacto)};border-color:${srCor(x.impacto)}">${esc(x.impacto)}</span></div>
+          ${x.acao ? `<p>${esc(srCorta(x.acao, SR_MAX.acao))}</p>` : ""}
           <div>${srTag(x.status)}</div>
         </div>`).join("")
     : `<p class="sr-vazio">Nenhum ponto de atenção registrado.</p>`;
   const lista = (itens, vazio, cls = "") => itens.length
-    ? `<ul class="sr-lst ${cls}">${itens.slice(0, 4).map(x => `<li>${esc(srCorta(x, 110))}</li>`).join("")}</ul>`
+    ? `<ul class="sr-lst ${cls}">${itens.slice(0, 4).map(x => `<li>${esc(srCorta(x, SR_MAX.passos))}</li>`).join("")}</ul>`
     : `<p class="sr-vazio">${vazio}</p>`;
   const hojeTxt = dataBR(hojeISO());
   return `
@@ -6671,7 +6697,7 @@ function srSheetHtml(r, d){
       <div class="sr-div"></div>
       <div class="sr-tt">
         <div class="sr-eyebrow">Status Report · Projeto #${esc(r.ID)}</div>
-        <h1>${esc(srCorta(d.h.hTitulo, 60))}</h1>
+        <h1>${esc(srCorta(d.h.hTitulo, SR_MAX.titulo))}</h1>
         <div class="sr-sub">
           <span>Programa <b>${esc(d.h.hPrograma)}</b></span>
           <span>Período <b>${esc(d.h.hInicio)} a ${esc(d.h.hFim)}</b></span>
@@ -6702,8 +6728,8 @@ function srSheetHtml(r, d){
         <div class="sr-col">
           <div>
             <div class="sr-t">Resumo executivo</div>
-            <p class="sr-p"><b>Situação.</b> ${esc(srCorta(d.situacao, 380))}</p>
-            <p class="sr-p"><b>Desvio.</b> ${esc(srCorta(d.desvio, 260))}</p>
+            <p class="sr-p"><b>Situação.</b> ${esc(srCorta(d.situacao, SR_MAX.situacao))}</p>
+            <p class="sr-p"><b>Desvio.</b> ${esc(srCorta(d.desvio, SR_MAX.desvio))}</p>
           </div>
           <div>
             <div class="sr-t">Marcos</div>
@@ -6727,13 +6753,14 @@ function srSheetHtml(r, d){
       </div>
     </main>
     <footer class="sr-ft">
-      <div><b>Analista funcional:</b> ${esc(d.h.hAnalista)} · <b>Solicitante:</b> ${esc(d.h.hSolicitante)} · <b>Equipe:</b> ${esc(srCorta(d.equipe || "—", 120))}</div>
+      <div><b>Analista funcional:</b> ${esc(d.h.hAnalista)} · <b>Solicitante:</b> ${esc(d.h.hSolicitante)} · <b>Equipe:</b> ${esc(srCorta(d.equipe || "—", SR_MAX.equipe))}</div>
       <div class="sr-slogan">Juntos, somos um!</div>
     </footer>
   </div>`;
 }
 function reportViewHtml(r){
   const d = dadosReport(r);
+  setTimeout(() => srAjustarFolha($("srSheet")), 0);
   return `
     <div class="sr-tools">
       ${ddDownloadHtml("sr", "btn primary")}
@@ -6841,6 +6868,7 @@ async function capturarReport(){
   copia.style.margin = "0";
   caixa.appendChild(copia);
   document.body.appendChild(caixa);
+  srAjustarFolha(copia);
   try {
     return await h2cSemZoom(copia, {scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, letterRendering: true,
       width: 1123, height: 794, windowWidth: 1123, scrollX: 0, scrollY: 0});
@@ -7763,6 +7791,7 @@ function demVincModal(it){
     <p class="note" style="margin:0 0 10px">${esc(demTxt(it.campos.Title) || "")}. O card passa a mostrar o GP e o avanço do projeto, e o clique abre a Gestão do projeto.</p>
     <input type="search" id="demVincBusca" placeholder="Buscar projeto pelo nome ou número" style="width:100%;margin-bottom:8px">
     <div id="demVincLista" style="max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:4px">${ativos.map(r => { const ja = r.demanda && String(r.demanda) !== demIdDe(it); return `<button type="button" class="flx-opc" data-dem-vok="${esc(r.ID)}" data-busca="${esc(semAcento(r.ID + " " + (r["Título"] || "") + " " + (r["Responsável TI"] || "")))}"${atual === r ? ' style="outline:2px solid var(--accent,#ED174F)"' : ""}><span><b>#${esc(r.ID)} ${esc(r["Título"] || "")}</b><small>GP: ${esc(r["Responsável TI"] || "—")} · ${esc(statusLabel(r.Status) || "—")}${ja ? " · já vinculado à demanda #" + esc(r.demanda) : ""}</small></span></button>`; }).join("")}</div>
+    ${!atual && demAprovadaNova(it) ? `<div style="margin:12px 0 0"><button type="button" class="btn primary" data-dem-abrir>Abrir projeto a partir desta demanda (cria a pasta no SharePoint)</button></div>` : ""}
     <h4 style="margin:14px 0 6px">Ou informe à mão, sem vincular projeto</h4>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
       <label style="flex:2;min-width:180px"><small class="note">GP responsável</small><input type="text" id="demManGp" list="demManGpL" value="${esc((demMan[demIdDe(it)] || {}).gp || "")}" placeholder="Nome do gerente" style="width:100%"></label>
@@ -7804,6 +7833,7 @@ document.addEventListener("click", e => {
       .catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
     return;
   }
+  if (e.target.closest("[data-dem-abrir]") && demVincIt) { const it = demVincIt; demVincIt = null; npAbrirDaDemanda(it); return; }
   if (e.target.closest("[data-dem-vx]")) { demVincIt = null; flxFechar(); }
 });
 function demRenderKanban(lista){
@@ -8906,6 +8936,8 @@ async function demSalvar(alt){
     toast(muda ? `Decisão registrada na demanda #${num}. O Fluxo 2 vai enviar o e-mail ao solicitante.` : `Demanda #${num} atualizada.`);
     await demCarregar();
     demRender();
+    /* aprovada: abre o cadastro do projeto (só neste status; nenhum outro dispara a abertura) */
+    if (mud.status === "Aprovado" && perfil() === "admin") { const it2 = demItens.find(x => String(x.id) === String(it.id)) || it; if (!demProjDe(it2)) setTimeout(() => npAbrirDaDemanda(it2), 300); }
     if (muda) { setTimeout(() => demAtualizar(false), 20000); setTimeout(() => demAtualizar(false), 60000); }
   } catch (e) {
     toast("A lista recusou a alteração: " + (e.message || e));
@@ -9865,7 +9897,7 @@ function flxFaseBloqHtml(r, f){
 /* repositório do projeto: a pasta é definida pelo ADM/GP; visualizador e responsável só veem essa pasta */
 function flxPastaBtns(r){
   const dep = r.pastaSp ? `<span class="note" style="margin:0">Pasta: <b>${esc(r.pastaSp.split("/").pop())}</b></span>` : `<span class="note" style="margin:0">Pasta do projeto ainda não indicada</span>`;
-  return `${dep}<button type="button" class="btn sm" data-docs-abrir="${esc(r.ID)}">Ver documentos</button>${podeEditar() ? `<button type="button" class="btn sm" data-repo-pasta="${esc(r.ID)}">${r.pastaSp ? "Alterar pasta do projeto" : "Definir pasta do projeto"}</button>` : ""}`;
+  return `${dep}<button type="button" class="btn sm" data-docs-abrir="${esc(r.ID)}">Ver documentos</button>${r.pastaFixa ? `<span class="flx-badge ok" title="Criada automaticamente na abertura do projeto: não pode ser alterada">🔒 Pasta travada</span>` : podeEditar() ? `<button type="button" class="btn sm" data-repo-pasta="${esc(r.ID)}">${r.pastaSp ? "Alterar pasta do projeto" : "Definir pasta do projeto"}</button>` : ""}`;
 }
 function flxBadgeCard(t){
   const b = [];
@@ -10074,6 +10106,90 @@ function flxSolicBtn(r, grande){
   return podeEditar() || ok ? `<button class="btn sm ${ok ? "" : "primary"}" data-flx="solic-abrir">${ok ? "TAP carregada · rever" : "Subir TAP"}</button>` : `<span class="note" style="margin:0">Aguardando a TAP</span>`;
 }
 const FLX_RAIZ_SOLIC = "PMO-Projetos/01.Projetos";
+/* Modelo único: toda pasta nova de projeto/melhoria é cópia desta estrutura */
+const PASTA_MODELO = FLX_RAIZ_SOLIC + "/01. 2026/MELHORIA/00. PASTA BASE";
+const pastaNomeLimpo = t => String(t || "").replace(/["*:<>?\/\\|#%~&{}]+/g, " ").replace(/\s+/g, " ").trim().replace(/\.+$/, "").slice(0, 120);
+async function pastaFilhos(id){ return gxTodos(`/sites/${spSt.siteId}/drive/items/${id}/children?$select=id,name,folder,webUrl&$top=200`); }
+async function pastaGarantir(paiId, nome){
+  const f = (await pastaFilhos(paiId)).find(x => x.folder && semAcento(x.name) === semAcento(nome));
+  if (f) return f;
+  return gx("POST", `/sites/${spSt.siteId}/drive/items/${paiId}/children`, {name: nome, folder: {}, "@microsoft.graph.conflictBehavior": "fail"});
+}
+/* pasta do ano: "NN. AAAA" (cria com o próximo número se ainda não existir) */
+async function pastaAno(raizId, ano){
+  const fs = (await pastaFilhos(raizId)).filter(x => x.folder);
+  const ja = fs.find(x => new RegExp("(^|\\D)" + ano + "$").test(x.name.trim()));
+  if (ja) return ja;
+  const n = Math.max(0, ...fs.map(x => parseInt((x.name.match(/^(\d+)/) || [])[1], 10) || 0)) + 1;
+  return pastaGarantir(raizId, String(n).padStart(2, "0") + ". " + ano);
+}
+async function grafCopiar(itemId, destId, nome, driveOrig){
+  const tk = await spToken();
+  const dr = await gx("GET", `/sites/${spSt.siteId}/drive?$select=id`);
+  const url = driveOrig ? `${GRAPH}/drives/${driveOrig}/items/${itemId}/copy` : `${GRAPH}/sites/${spSt.siteId}/drive/items/${itemId}/copy`;
+  const resp = await fetch(url, {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": "application/json"}, body: JSON.stringify({parentReference: {driveId: dr.id, id: destId}, name: nome})});
+  if (resp.status !== 202) { const j = await resp.json().catch(() => null); throw Object.assign(new Error("cópia recusada (" + resp.status + ")" + (j && j.error ? ": " + j.error.message : "")), {status: resp.status}); }
+  return resp.headers.get("Location");
+}
+async function grafEsperar(monitor, maxSeg){
+  for (let i = 0; i < (maxSeg || 120); i++) {
+    await new Promise(r => setTimeout(r, 1500));
+    try { const j = await fetch(monitor).then(r => r.json()); if (j.status === "completed") return j.resourceId; if (j.status === "failed") throw new Error("a cópia falhou no SharePoint"); } catch (e) { if (/falhou/.test(e.message)) throw e; }
+  }
+  throw new Error("a cópia demorou demais; confira a pasta no SharePoint");
+}
+const pastaEtapa = (txt, ok) => { const el = $("pastaProg"); if (el) el.insertAdjacentHTML("beforeend", `<li style="color:${ok === false ? "#FF7A9A" : ok ? "#7FD39A" : "inherit"}">${esc(txt)}</li>`); };
+async function pastaCriarDaDemanda(r, it, tipoPasta){
+  flxModal(`<h3>Abrindo o projeto #${esc(r.ID)}</h3><p class="note">Montando a pasta no SharePoint. Não feche a página.</p><ul id="pastaProg" style="font-size:13px;line-height:1.8"></ul><div class="flx-acts"><button class="btn primary" data-pasta-ok hidden>Abrir o projeto</button></div>`);
+  const fim = ok => { const b = document.querySelector("[data-pasta-ok]"); if (b) { b.hidden = false; b.dataset.pid = r.ID; b.textContent = ok ? "Abrir o projeto" : "Abrir o projeto (pasta pendente)"; } };
+  try {
+    if (!spLigado() || !spSt.siteId) throw new Error("sem conexão com o SharePoint");
+    const ano = new Date().getFullYear();
+    const raiz = await gx("GET", `/sites/${spSt.siteId}/drive/root:/${FLX_RAIZ_SOLIC.split("/").map(encodeURIComponent).join("/")}`);
+    const pAno = await pastaAno(raiz.id, ano); pastaEtapa("Pasta do ano: " + pAno.name, true);
+    const pTipo = await pastaGarantir(pAno.id, tipoPasta); pastaEtapa("Pasta: " + pTipo.name, true);
+    const irmaos = (await pastaFilhos(pTipo.id)).filter(x => x.folder);
+    const nomeBase = pastaNomeLimpo(r["Título"]);
+    const repetida = irmaos.find(x => semAcento(x.name.replace(/^\d+\s*[-.]\s*/, "")) === semAcento(nomeBase));
+    if (repetida) throw new Error(`já existe a pasta "${repetida.name}" em ${pAno.name}/${pTipo.name}`);
+    const num = Math.max(0, ...irmaos.map(x => parseInt((x.name.match(/^(\d+)/) || [])[1], 10) || 0)) + 1;
+    const nome = String(num).padStart(2, "0") + " - " + nomeBase;
+    const modelo = await gx("GET", `/sites/${spSt.siteId}/drive/root:/${PASTA_MODELO.split("/").map(encodeURIComponent).join("/")}`);
+    pastaEtapa(`Copiando a 00. PASTA BASE como "${nome}"…`);
+    const novaId = await grafEsperar(await grafCopiar(modelo.id, pTipo.id, nome));
+    pastaEtapa("Estrutura copiada", true);
+    r.pastaSp = `${pAno.name}/${pTipo.name}/${nome}`; r.pastaFixa = true;
+    registrar(r, `Pasta do projeto criada e travada: ${FLX_RAIZ_SOLIC}/${r.pastaSp}`); salvar();
+    /* PDF da solicitação em 01. Iniciação › Solicitação - TAP */
+    try {
+      const pdf = demUrl(demValor(it, "pdf"));
+      if (!pdf) throw new Error("a demanda não tem PDF da solicitação");
+      const ini = (await pastaFilhos(novaId)).find(x => x.folder && /^0?1\b.*inicia/i.test(semAcento(x.name)));
+      if (!ini) throw new Error("subpasta 01. Iniciação não encontrada na estrutura");
+      const tap = (await pastaFilhos(ini.id)).find(x => x.folder && /solicita|tap/i.test(semAcento(x.name)));
+      if (!tap) throw new Error("subpasta Solicitação - TAP não encontrada");
+      const enc = "u!" + btoa(unescape(encodeURIComponent(pdf))).replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-");
+      const orig = await gx("GET", `/shares/${enc}/driveItem?$select=id,name,parentReference`);
+      const nomePdf = (orig.name && /\.pdf$/i.test(orig.name)) ? orig.name : `Solicitacao_${demIdDe(it)}.pdf`;
+      await grafEsperar(await grafCopiar(orig.id, tap.id, nomePdf, orig.parentReference && orig.parentReference.driveId), 60);
+      pastaEtapa(`PDF da solicitação salvo em ${ini.name} › ${tap.name}`, true);
+      registrar(r, `PDF da solicitação (demanda #${demIdDe(it)}) salvo em ${ini.name}/${tap.name}`); salvar();
+    } catch (e) { pastaEtapa("PDF da solicitação: " + (e.message || e) + ". Salve manualmente na pasta.", false); registrar(r, "PDF da solicitação não copiado: " + (e.message || e)); salvar(); }
+    /* acesso à pasta para a equipe do projeto */
+    try {
+      const emails = [...new Set([...(r.membros || []), ...projEquipe(r)])].filter(x => /@/.test(x) && x !== comContaMs());
+      if (emails.length) await gx("POST", `/sites/${spSt.siteId}/drive/items/${novaId}/invite`, {requireSignIn: true, sendInvitation: false, roles: ["write"], recipients: emails.map(email => ({email}))});
+      pastaEtapa(emails.length ? `Acesso à pasta liberado para a equipe (${emails.length})` : "Equipe ainda sem membros: acesso pela permissão do site", true);
+    } catch (e) { pastaEtapa("Acesso da equipe à pasta: " + (e.message || e), false); }
+    pastaEtapa("Pronto. A pasta fica travada neste projeto.", true);
+    fim(true);
+  } catch (e) {
+    pastaEtapa("Não consegui criar a pasta: " + (e.message || e), false);
+    registrar(r, "Criação automática da pasta falhou: " + (e.message || e)); salvar();
+    fim(false);
+  }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-pasta-ok]"); if (!b) return; flxFechar(); pVisao = "docs"; location.hash = "#/gestao/" + b.dataset.pid; });
 let flxSolicArq = null, flxSp = {caminho: [], itens: [], erro: "", pid: ""};
 const FLX_ROTULOS = [
   ["tipo", /o que voc[eê] precisa\??/i], ["titulo", /\bt[ií]tulo\b/i], ["departamento", /\bdepartamento\b/i], ["solicitante", /solicitante( da demanda)?/i],
@@ -10392,7 +10508,7 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-docs-abrir]");
   if (a) { e.preventDefault(); docsRapidoAbrir(a.dataset.docsAbrir); return; }
   const d = e.target.closest("[data-repo-pasta]");
-  if (d) { e.preventDefault(); flxPaAbrir("definir:repo", d.dataset.repoPasta); }
+  if (d) { e.preventDefault(); const rr = achar(d.dataset.repoPasta); if (rr && rr.pastaFixa) { toast("A pasta deste projeto foi criada na abertura e está travada."); return; } flxPaAbrir("definir:repo", d.dataset.repoPasta); }
 });
 async function flxPaAbrir(ctx, pidForce, estado, nome){
   const pid = pidForce || (ctx === "drawer" ? (drawerCtx && drawerCtx.pid) : currentProjId()), r = achar(pid);
@@ -11363,7 +11479,7 @@ function fecharEdicaoReport(){ repCtx = null; $("rdrawer").hidden = true; }
 function renderEdicaoReport(r, m){
   const a = autoReport(r);
   const sel = (k, auto) => `<select name="${k}"><option value="">Automático: ${esc(auto)}</option>${SR_STATUS_OPTS.map(o => `<option ${o === m[k] ? "selected" : ""}>${o}</option>`).join("")}</select>`;
-  const ta = (k, ph, rows = 4) => `<textarea name="${k}" rows="${rows}" placeholder="${esc(ph)}"${SR_LIM[k] ? ` data-sr-lim="${SR_LIM[k]}"` : ""}>${esc(m[k] || "")}</textarea>${SR_LIM[k] ? `<small class="note sr-limw" data-sr-limw="${k}" style="color:#EDAE49">${srLimMsg(m[k], SR_LIM[k])}</small>` : ""}`;
+  const ta = (k, ph, rows = 4) => { const mx = {situacao: SR_MAX.situacao, desvio: SR_MAX.desvio}[k]; const v = mx ? String(m[k] || "").slice(0, mx) : (m[k] || ""); return `<textarea name="${k}" rows="${rows}" placeholder="${esc(mx ? srCorta(ph, mx) : ph)}"${mx ? ` maxlength="${mx}" data-sr-max` : ""}${SR_LIM[k] ? ` data-sr-lim="${SR_LIM[k]}"` : ""}>${esc(v)}</textarea>${mx ? `<small class="note" data-sr-cnt="${k}" style="display:block;text-align:right">${v.length}/${mx}${String(m[k] || "").length > mx ? " · o texto salvo tinha " + String(m[k]).length + " caracteres e foi encurtado" : ""}</small>` : ""}${SR_LIM[k] ? `<small class="note sr-limw" data-sr-limw="${k}" style="color:#EDAE49">${srLimMsg(m[k], SR_LIM[k], k)}</small>` : ""}`; };
   $("rdTitulo").textContent = r["Título"];
   $("rdBody").innerHTML = `
     <p class="note" style="margin:0">Campos vazios usam os dados dos cards automaticamente. Preencha só o que quiser sobrescrever, ou use o botão abaixo para trazer tudo dos cards e editar a partir dali.</p>
@@ -11413,8 +11529,8 @@ function renderEdicaoReport(r, m){
     <div class="dr-sec">
       <h4>Cabeçalho e rodapé</h4>
       <p class="note">Vazio usa o cadastro do projeto. O que você preencher aqui vale só para o status report.</p>
-      <div class="fgrid">${SR_CAB.map(([k, rot, auto]) => `<div class="fld"><label>${esc(rot)}</label><input type="text" name="${k}" value="${esc(m[k] || "")}" placeholder="${esc(auto(r) || "—")}"></div>`).join("")}
-      <div class="fld full"><label>Equipe</label><input type="text" name="equipe" value="${esc(m.equipe || "")}" placeholder="${esc(a.equipe || "Nomes separados por vírgula")}"></div></div>
+      <div class="fgrid">${SR_CAB.map(([k, rot, auto]) => `<div class="fld"><label>${esc(rot)}</label><input type="text" name="${k}" maxlength="${k === "hTitulo" ? SR_MAX.titulo : SR_MAX.cab}" value="${esc(m[k] || "")}" placeholder="${esc(auto(r) || "—")}"></div>`).join("")}
+      <div class="fld full"><label>Equipe</label><input type="text" name="equipe" maxlength="${SR_MAX.equipe}" value="${esc(m.equipe || "")}" placeholder="${esc(a.equipe || "Nomes separados por vírgula")}"></div></div>
     </div>
     <div class="formbar" style="margin-top:0">
       <button type="button" class="btn" data-rd="cancelar">Cancelar</button>
@@ -13077,14 +13193,33 @@ document.addEventListener("keydown", e => {
 const NP_DATA = (iso, d) => { const x = new Date(iso + "T12:00:00"); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
 function npDistintos(col){ return [...new Set(rows.map(r => String(r[col] || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")); }
 function npEquipeInicial(){ const eu = (perfil() === "gp" && sessao.email) ? sessao.email.toLowerCase() : ""; eqSel = {lista: eu ? [eu] : [], papeis: eu ? {[eu]: "Gerente do projeto"} : {}}; return eqSel.lista; }
+/* A abertura automática (cadastro + pasta) vale só para aprovações a partir desta data; o que já existia não é alterado */
+const ABERTURA_DESDE = new Date("2026-12-10T00:00:00-03:00");
+const demAprovadaNova = it => { const d = demDesde(it); return demStatus(it) === "Aprovado" && !!d && d >= ABERTURA_DESDE; };
+let npDemanda = null; /* demanda aprovada que originou o cadastro em aberto */
+const demCampoLivre = (it, nomes) => { const c = (it && it.campos) || {}; const k = Object.keys(c).find(x => nomes.some(n => semAcento(x) === semAcento(n))); return k ? demTxt(c[k]) : ""; };
+function npAbrirDaDemanda(it){
+  npDemanda = it;
+  flxModal(npModalHtml());
+  const f = $("npForm"); if (!f) return;
+  const set = (n, v) => { const el = f.querySelector(`[name="${n}"]`); if (!el || !v) return; if (el.tagName === "SELECT") { const o = [...el.options].find(o => semAcento(o.value) === semAcento(v)); if (o) el.value = o.value; } else el.value = v; };
+  const tipo = /melhoria/i.test(demTxt(demValor(it, "tipo"))) ? "Melhoria" : "Projeto";
+  set("Título", demTxt(it.campos.Title)); set("Categoria", tipo);
+  set("Solicitante", demCampoLivre(it, ["Solicitante", "NomeSolicitante", "Nome do solicitante"]));
+  set("Departamento", demTxt(demValor(it, "setor")));
+  set("Benefício estratégico", demLista(demValor(it, "benef"))[0] || "");
+  f.querySelector('[name="Solicitante"]') && f.querySelector('[name="Solicitante"]').dispatchEvent(new Event("change", {bubbles: true}));
+  f.querySelector('[name="Título"]').focus();
+}
 function npModalHtml(){
   const maxId = Math.max(0, ...rows.map(r => parseInt(r.ID, 10) || 0)), hoje = hojeISO();
   const lista = (c, extra) => `<select name="${c}" data-np="${c}"><option value="">— selecione —</option>${[...new Set([...(LISTAS[c] || []), ...(extra || [])])].map(o => `<option>${esc(o)}</option>`).join("")}</select>`;
   const eu = cadastros.gerentes.find(g => semAcento(g.nome) === semAcento(autor));
   const gerSel = (c, v) => cadSelectHtml("gerentes", v || "", `name="${c}" data-np="${c}"`);
   const f = (rot, html, cls, dica) => `<div class="fld ${cls || ""}"><label>${rot}</label>${html}${dica ? `<small class="note">${dica}</small>` : ""}</div>`;
-  return `<h3>Novo projeto <small style="font-weight:400;opacity:.7">· ID #${maxId + 1}</small></h3>
-    <p class="note" style="margin:0 0 10px">Escolha nas listas para manter o cadastro padronizado. Tudo pode ser ajustado depois na Base.</p>
+  const dm = npDemanda;
+  return `<h3>${dm ? "Abrir projeto da demanda #" + esc(demIdDe(dm)) : "Novo projeto"} <small style="font-weight:400;opacity:.7">· ID #${maxId + 1}</small></h3>
+    <p class="note" style="margin:0 0 10px">${dm ? `Demanda aprovada: <b>${esc(demTxt(dm.campos.Title))}</b>. Ao criar, o portal monta a pasta no SharePoint (ano da aprovação ${new Date().getFullYear()}, a partir da 00. PASTA BASE), salva o PDF da solicitação em 01. Iniciação › Solicitação - TAP e trava a pasta neste projeto.` : "Escolha nas listas para manter o cadastro padronizado. Tudo pode ser ajustado depois na Base."}</p>
     <form id="npForm" autocomplete="off"><div class="fgrid">
       ${f("Título *", `<input type="text" name="Título" data-np="Título" placeholder="Nome do projeto">`, "full")}
       ${f("Categoria", lista("Categoria").replace("<option value=\"\">— selecione —</option>", ""))}
@@ -13100,7 +13235,7 @@ function npModalHtml(){
       ${f("Início", `<input type="date" name="Inicio" data-np="Inicio" value="${hoje}">`)}
       ${f("Fim previsto", `<input type="date" name="Fim" data-np="Fim" value="${NP_DATA(hoje, 90)}">`, "", `<span class="np-dur"></span> <span class="np-q">${[30, 60, 90, 180, 365].map(d => `<button type="button" class="btn sm" data-np-dias="${d}">+${d} dias</button>`).join(" ")}</span>`)}
     </div><p class="note np-erro" style="color:#f3b0a8;margin:8px 0 0" hidden></p>
-    <div class="flx-acts"><button type="button" class="btn" data-np-fechar>Cancelar</button><button type="submit" class="btn primary">Criar projeto</button></div></form>`;
+    <div class="flx-acts"><button type="button" class="btn" data-np-fechar>Cancelar</button><button type="submit" class="btn primary">${dm ? "Criar projeto e pasta" : "Criar projeto"}</button></div></form>`;
 }
 function npDuracao(){
   const f = $("npForm"); if (!f) return;
@@ -13130,11 +13265,12 @@ function criarProjetoNovo(v){
   return novo;
 }
 $("btnNovo").addEventListener("click", () => {
+  npDemanda = null;
   flxModal(npModalHtml());
   const f = $("npForm"); f.querySelector('[name="Título"]').focus();
 });
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-np-fechar]")) { flxFechar(); return; }
+  if (e.target.closest("[data-np-fechar]")) { npDemanda = null; flxFechar(); return; }
   const q = e.target.closest("[data-np-dias]");
   if (q) { const f = $("npForm"); f.Fim.value = NP_DATA(f.Inicio.value || hojeISO(), +q.dataset.npDias); npDuracao(); }
 });
@@ -13154,7 +13290,9 @@ document.addEventListener("submit", e => {
   const msg = !v["Título"].trim() ? "Informe o título do projeto." : (v.Inicio && v.Fim && v.Fim < v.Inicio) ? "A data de fim não pode ser anterior ao início." : "";
   if (msg) { er.textContent = msg; er.hidden = false; return; }
   v["Título"] = v["Título"].trim();
+  const dm = npDemanda; npDemanda = null;
   const novo = criarProjetoNovo(v);
+  if (dm) { novo.demanda = demIdDe(dm); registrar(novo, `Projeto aberto a partir da demanda #${novo.demanda} (aprovada)`); salvar(); setTimeout(() => pastaCriarDaDemanda(novo, dm, v.Categoria === "Melhoria" ? "MELHORIA" : "PROJETOS"), 200); }
   flxFechar(); renderBase();
   toast(`Projeto #${novo.ID} criado. Abra a Gestão para carregar a solicitação.`);
 });
