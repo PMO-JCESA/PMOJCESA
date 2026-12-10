@@ -3871,7 +3871,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796909225"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796913411"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -10159,7 +10159,19 @@ async function pastaCriarDaDemanda(r, it, tipoPasta){
     const novaId = await grafEsperar(await grafCopiar(modelo.id, pTipo.id, nome));
     pastaEtapa("Estrutura copiada", true);
     r.pastaSp = `${pAno.name}/${pTipo.name}/${nome}`; r.pastaFixa = true;
-    registrar(r, `Pasta do projeto criada e travada: ${FLX_RAIZ_SOLIC}/${r.pastaSp}`); salvar();
+    registrar(r, `Pasta do projeto criada e travada: ${FLX_RAIZ_SOLIC}/${r.pastaSp}`);
+    /* card "Criar a Pasta do Projeto": a pasta já nasceu com o projeto, então o card é encerrado */
+    { const tp = r.tarefas.find(x => x.origem === "guia:ini:1") || r.tarefas.find(x => /criar a pasta/i.test(semAcento(x.nome || "")));
+      if (tp && tp.bucket !== "concluido") {
+        const hj = hojeISO(); if (!tp.inicio) tp.inicio = hj; tp.fimReal = hj; if (!tp.fimPrevisto) tp.fimPrevisto = hj;
+        const rs = flxRespAtual(); if (rs) tp.responsavel = rs;
+        tp.descricao = (tp.descricao ? tp.descricao + "\n" : "") + `Pasta criada automaticamente na abertura: ${FLX_RAIZ_SOLIC}/${r.pastaSp}`;
+        (tp.atividades || []).forEach(a => { a.feito = true; });
+        setBucket(tp, "concluido"); tp.vinc = true;
+        registrar(r, `Card "${tp.nome}" concluído: pasta criada na abertura do projeto`);
+        pastaEtapa(`Card "${tp.nome}" concluído`, true);
+      } }
+    salvar();
     /* PDF da solicitação em 01. Iniciação › Solicitação - TAP */
     try {
       const pdf = demUrl(demValor(it, "pdf"));
