@@ -2272,6 +2272,10 @@ main{max-width:none}
 .cam-aviso{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;margin:0 0 12px;border-radius:8px;border:1px solid color-mix(in srgb,#B85F00 40%,var(--line));background:color-mix(in srgb,#FFF0DC 60%,var(--surface))}
 :root:not(.claro) .cam-aviso{background:color-mix(in srgb,#B85F00 18%,var(--surface))}
 @media(max-width:1100px){.cam-board{grid-template-columns:1fr 1fr}}
+.rs-top{display:flex;gap:12px;align-items:flex-start;padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.rs-b{padding:8px 0;border-bottom:1px solid var(--line)}.rs-b h5{margin:0 0 3px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.rs-b p{margin:2px 0;font-size:13.5px;line-height:1.5}
+.rs .flx-acts{align-items:center}
+.kb-ord{display:flex;gap:8px;align-items:center;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -4078,7 +4082,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796941576"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796942197"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7994,6 +7998,13 @@ function demCatAuto(it){
   return best;
 }
 function demCategoria(it){ const m = ((demRec(it) || {}).cat || demTxt(demValor(it, "cat"))).trim(); return m ? {nome: m, auto: false} : {nome: demCatAuto(it), auto: true}; }
+/* Ordem dos cards no Kanban: pela nota (padrão) ou pela camada (C1 → C4, sem camada por último; empate pela nota) */
+let demKbOrd = (() => { try { return localStorage.getItem("portal_pmo_dem_kb_ord") || "nota"; } catch (e) { return "nota"; } })();
+function demOrdKb(a, b){
+  if (demKbOrd === "camada") { const ca = (demCamDe(a) || {}).c || 9, cb = (demCamDe(b) || {}).c || 9; if (ca !== cb) return ca - cb; }
+  return demOrdenar(a, b);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-kb-ord]"); if (!b) return; demKbOrd = b.dataset.kbOrd; try { localStorage.setItem("portal_pmo_dem_kb_ord", demKbOrd); } catch (er) {} demRenderTabela(); });
 function demOrdenar(a, b){
   const na = demNota(a), nb = demNota(b);
   const ra = DEM_FAIXA_RANK[demFaixaIt(a)], rb = DEM_FAIXA_RANK[demFaixaIt(b)];
@@ -8164,7 +8175,7 @@ function demRenderKanban(lista){
   if (semSt.length) cols.unshift({nome: "Sem status", itens: semSt});
   const vazias = cols.filter(c => !c.itens.length && !c.fixa);
   if (!demFVazias) cols = cols.filter(c => c.itens.length || c.fixa);
-  return `<div class="dkb">${cols.map(c => `<div class="dkb-col"><div class="dkb-h"><span><i class="dem-dot" style="background:${demCorStatus(c.nome)}"></i>${esc(c.nome)}</span><small>${c.itens.length}</small></div>${c.itens.sort(demOrdenar).map(demCardHtml).join("") || `<p class="note" style="margin:4px">Nenhuma.</p>`}</div>`).join("")}</div>
+  return `<div class="dkb">${cols.map(c => `<div class="dkb-col"><div class="dkb-h"><span><i class="dem-dot" style="background:${demCorStatus(c.nome)}"></i>${esc(c.nome)}</span><small>${c.itens.length}</small></div>${c.itens.sort(demOrdKb).map(demCardHtml).join("") || `<p class="note" style="margin:4px">Nenhuma.</p>`}</div>`).join("")}</div>
     ${vazias.length ? `<p class="note" style="margin:4px 2px 0">${demFVazias ? "" : `Sem demandas em: ${vazias.map(c => esc(c.nome)).join(", ")}. `}<a href="#" class="pf-link" data-dem-vazias>${demFVazias ? "Ocultar colunas vazias" : "Mostrar colunas vazias"}</a></p>` : ""}`;
 }
 function demRenderPrio(){
@@ -9119,7 +9130,7 @@ function demCamPop(el, id){
 function demCamFormHtml(it){
   if (!CAM_ST.includes(demStatus(it))) return "";
   const id = demIdDe(it), k = demCam[id];
-  return `<div class="cam-form"><h5>Camada de prioridade</h5><div class="cam-btns">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><b>C${c}</b><small>${CAM_TXT[c]}</small></button>`).join("")}${k ? `<button type="button" class="btn sm" data-cam-set="0" data-cam-id="${esc(id)}">Remover</button>` : ""}</div>
+  return `<div class="cam-form"><h5 style="display:flex;justify-content:space-between;align-items:center">Camada de prioridade<button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}">Análise da solicitação</button></h5><div class="cam-btns">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><b>C${c}</b><small>${CAM_TXT[c]}</small></button>`).join("")}${k ? `<button type="button" class="btn sm" data-cam-set="0" data-cam-id="${esc(id)}">Remover</button>` : ""}</div>
     <p class="note" style="margin:6px 0 0">${k ? `Classificada como <b>C${k.c}</b> em ${demDataBR(k.em)}${k.por ? " por " + esc(k.por) : ""}.` : "Ainda sem camada."}</p></div>`;
 }
 /* Visão "Classificação": fila do pré escopo pela nota + quadro das camadas, com atalho para cada card */
@@ -9130,7 +9141,7 @@ function demRenderClassif(){
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demTxt(demValor(it, "setor")), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td class="cam-crit">${demCritTags(n, 3) || `<span class="note" style="margin:0">sem critério</span>`}</td>
-      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
+      <td><div class="cam-btns sm"><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button>${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
       ${its.map(it => { const k = demCamDe(it), st = demStatus(it); return `<button type="button" class="cam-card" data-dem-ir="${esc(it.id)}" style="--cc:${CAM_COR[c][0]}"><span class="cam-ct">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"} · ${demDataBR(k.em).slice(0, 5)}</span></button>`; }).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
@@ -9153,13 +9164,44 @@ document.addEventListener("click", e => {
   if (p) { e.preventDefault(); e.stopPropagation(); if (perfil() === "admin") demCamPop(p, p.dataset.camPop); return; }
   if (!e.target.closest(".cam-pop")) document.querySelectorAll(".cam-pop").forEach(x => x.remove());
 }, true);
+/* ===== Análise da solicitação: resumo do formulário (o mesmo conteúdo do PDF) ===== */
+const demFrases = (s, n) => { const t = demTexto(s).replace(/\s+/g, " ").trim(); if (!t) return ""; const fr = t.match(/[^.!?]+[.!?]*/g) || [t]; const r = fr.slice(0, n).join(" ").trim(); return r.length > 420 ? r.slice(0, 417) + "…" : r; };
+function demResumoHtml(it){
+  const c = flxCanonDemanda(it) || {}, n = demNota(it), q = demQualidade(it, n), k = demCamDe(it), pdf = demUrl(demValor(it, "pdf"));
+  const bloco = (tit, ...vals) => { const v = vals.map(x => demFrases(x, 3)).filter(Boolean); return v.length ? `<div class="rs-b"><h5>${tit}</h5>${v.map(x => `<p>${esc(x)}</p>`).join("")}</div>` : ""; };
+  const corpo = [
+    bloco("O que é", c.necessidade || demValor(it, "Detalhes")),
+    bloco("Por que agora (justificativa)", c.justificativa),
+    bloco("O que quer mudar · escopo", c.escopo),
+    bloco("Objetivos", c.objetivos),
+    bloco("Processos e áreas impactadas", c.processos, c.processos2),
+    bloco("Benefício e retorno esperado", [c.beneficio || demLista(demValor(it, "benef")).join(", "), c.retorno].filter(Boolean).join(". ")),
+    bloco("Como medir o sucesso", c.medicao),
+    bloco("Obstáculos", c.obstaculos),
+    bloco("Se não for feito", c.consequencias)].join("");
+  const falta = [["necessidade", "o que é"], ["objetivos", "objetivos"], ["retorno", "retorno esperado"], ["medicao", "como medir"], ["processos", "processos impactados"]].filter(([x]) => !String(c[x] || "").trim()).map(([, l]) => l);
+  return `<h3 style="margin:0 0 2px">Análise da solicitação #${esc(demIdDe(it))}</h3>
+    <p class="note" style="margin:0 0 10px"><b>${esc(demTxt(it.campos.Title) || "—")}</b> · ${esc([c.tipo || demTxt(demValor(it, "tipo")), c.departamento || demTxt(demValor(it, "setor")), c.solicitante || demTxt(it.campos.Solicitante)].filter(Boolean).join(" · "))} · ${esc(demStatus(it))}</p>
+    <div class="rs-top"><span class="dkb-sc ${demFaixaIt(it)}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[demFaixaIt(it)]}</small></span>
+      <span>${demCritTags(n, 6) || `<span class="note" style="margin:0">sem critério identificado</span>`}<br><small class="note" style="margin:4px 0 0;display:block">Confiabilidade da nota: <b>${esc(q.conf)}</b>${k ? ` · Camada atual: <b>C${k.c}</b> (${demDataBR(k.em)})` : ""}</small></span></div>
+    ${corpo || `<p class="note">O formulário desta demanda não trouxe texto para resumir. Abra o PDF.</p>`}
+    ${falta.length ? `<p class="warn" style="margin:8px 0 0;font-weight:600">Pontos não respondidos pelo solicitante: ${esc(falta.join(", "))}.</p>` : ""}
+    <div class="flx-acts">${pdf ? `<a class="btn" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir o PDF</a>` : ""}<button type="button" class="btn" data-dem-ir="${esc(it.id)}" data-fecha-modal>Abrir o card</button>
+      ${perfil() === "admin" && CAM_ST.includes(demStatus(it)) ? `<span class="cam-btns sm" style="margin-left:auto">${[1, 2, 3, 4].map(cc => `<button type="button" class="cam-b${k && k.c === cc ? " on" : ""}" data-cam-set="${cc}" data-cam-id="${esc(demIdDe(it))}" data-fecha-modal style="--cc:${CAM_COR[cc][0]};--cb:${CAM_COR[cc][1]}" title="${CAM_TXT[cc]}"><b>C${cc}</b></button>`).join("")}</span>` : ""}
+      <button type="button" class="btn primary" data-flx="fechar">Fechar</button></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-dem-resumo]");
+  if (b) { e.preventDefault(); e.stopPropagation(); const it = demItens.find(x => x.id === b.dataset.demResumo); if (it) flxModal(`<div class="rs">${demResumoHtml(it)}</div>`); return; }
+  if (e.target.closest("[data-fecha-modal]")) setTimeout(() => flxFechar(), 0);
+}, true);
 function demRenderTabela(){
   demPreencherFiltros();
   const nF = demFiltrados().length, cF = $("demFCont");
   if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
   if (demVis === "classif") return demRenderClassif();
-  if (demVis === "kanban") { const l = demFiltrados(); $("demTabela").innerHTML = demCamAvisoHtml() + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); return; }
+  if (demVis === "kanban") { const l = demFiltrados(); $("demTabela").innerHTML = demCamAvisoHtml() + `<div class="kb-ord"><span class="lbl">Ordenar os cards por</span><div class="seg"><button type="button" data-kb-ord="nota" class="${demKbOrd === "nota" ? "on" : ""}">Nota</button><button type="button" data-kb-ord="camada" class="${demKbOrd === "camada" ? "on" : ""}">Camada (C1 → C4)</button></div></div>` + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); return; }
   return demRenderLista();
 }
 function demRenderLista(){
