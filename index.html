@@ -2429,7 +2429,7 @@ main{max-width:none}
     <div id="demPrio"></div>
     <div class="dcats" id="demCats"></div>
     <div class="toolbar dem-tb"><input type="search" id="demBusca" placeholder="Buscar por título, setor, status, tipo ou categoria…" aria-label="Buscar demandas">
-      <select id="demFSetor" aria-label="Filtrar por setor"><option value="">Todos os setores</option></select>
+      <select id="demFSetor" aria-label="Filtrar por setor" style="max-width:240px"><option value="">Todos os setores</option></select><button type="button" class="btn sm" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial">Ajustar setores</button>
       <details class="dem-ms" id="demFStatusBox"><summary id="demFStatusTxt">Status</summary><div class="dem-ms-b"><div class="dem-ms-q"><button type="button" class="btn sm" data-dem-st="todos">Marcar todos</button><button type="button" class="btn sm" data-dem-st="nenhum">Desmarcar todos</button></div><div id="demFStatusList"></div></div></details>
       <select id="demFFaixa" aria-label="Filtrar por faixa de prioridade"><option value="">Todas as faixas</option><option value="a">Alta</option><option value="m">Média</option><option value="b">Baixa</option><option value="n">Sem critério</option></select>
       <select id="demFTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option></select>
@@ -4087,7 +4087,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796943121"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796944555"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7706,7 +7706,7 @@ async function demAtualizar(manual){
 }
 function demAgrupa(chave){
   const m = {};
-  demItens.forEach(it => { const k = demTxt(demValor(it, chave)) || "Não informado"; m[k] = (m[k] || 0) + 1; });
+  demItens.forEach(it => { const k = (chave === "setor" ? demSetorTxt(it) : demTxt(demValor(it, chave))) || "Não informado"; m[k] = (m[k] || 0) + 1; });
   return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([l, n], i) => ({l, n, c: chave === "status" ? demCorStatus(l) : DEM_CORES[i % DEM_CORES.length]}));
 }
 function demBarras(lista){
@@ -7816,6 +7816,7 @@ async function demCfgCarregar(){
     if (j.reclass && typeof j.reclass === "object") { demRecs = j.reclass; localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); }
     if (j.manual && typeof j.manual === "object") { demMan = j.manual; localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); }
     if (j.camada && typeof j.camada === "object") { demCam = j.camada; localStorage.setItem(DEM_CAM_KEY, JSON.stringify(demCam)); }
+    if (j.setor && typeof j.setor === "object") { demSet = j.setor; localStorage.setItem(DEM_SET_KEY, JSON.stringify(demSet)); }
     if (j.ia && typeof j.ia === "object") { demIas = j.ia; localStorage.setItem(DEM_IA_CACHE, JSON.stringify(demIas)); }
     if (j.esforco && Array.isArray(j.esforco.criterios) && j.esforco.criterios.length) { localStorage.setItem(DEM_ESF_KEY, JSON.stringify(j.esforco)); if (typeof demEsfCache !== "undefined") demEsfCache.clear(); }
     localStorage.setItem(DEM_CRIT_KEY + "_seg", "1");
@@ -7829,7 +7830,7 @@ async function demCfgSalvar(alterar){
   try { localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); localStorage.setItem(DEM_IA_CACHE, JSON.stringify(demIas)); } catch (e) {}
   demCache2.clear();
   if (!spLigado() || !spSt.siteId) return "local";
-  const corpo = {atualizado_em: new Date().toISOString(), criterios: demCriterios(), faixas: demFaixaLim(), reclass: demRecs, ia: demIas, esforco: demEsfCfg(), manual: demMan, camada: demCam};
+  const corpo = {atualizado_em: new Date().toISOString(), criterios: demCriterios(), faixas: demFaixaLim(), reclass: demRecs, ia: demIas, esforco: demEsfCfg(), manual: demMan, camada: demCam, setor: demSet};
   await gx("PUT", `/sites/${spSt.siteId}/drive/root:/${DEM_CFG_ARQ}:/content?@microsoft.graph.conflictBehavior=replace`, new Blob([JSON.stringify(corpo, null, 1)], {type: "application/json"}), {bruto: true, headers: {"Content-Type": "application/json"}});
   return "sp";
 }
@@ -8043,9 +8044,9 @@ function demFiltrados(){
   const q = demNorm(demBusca);
   return demItens.filter(it => {
     if (!demFEnc && demFinal(it) && demStatus(it) !== "Reprovado") return false;
-    const cat = demCategoria(it).nome, setor = demTxt(demValor(it, "setor"));
+    const cat = demCategoria(it).nome, setor = demSetorTxt(it);
     if (demFCat && cat !== demFCat) return false;
-    if (demFSetor && setor !== demFSetor) return false;
+    if (demFSetor && (demSetorDe(it) || SETOR_NC) !== demFSetor) return false;
     if (demFStOff.size && demFStOff.has(demStatus(it))) return false;
     if (demFFaixa && demFaixa(demNota(it).pts) !== demFFaixa) return false;
     if (demFTipo && demTxt(demValor(it, "tipo")) !== demFTipo) return false;
@@ -8055,9 +8056,10 @@ function demFiltrados(){
   });
 }
 function demPreencherFiltros(){
-  const ss = [...new Set(demItens.map(it => demTxt(demValor(it, "setor"))).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const setCont = {}; demItens.forEach(it => { const k = demSetorDe(it) || SETOR_NC; setCont[k] = (setCont[k] || 0) + 1; });
   const fs = $("demFSetor");
-  if (fs) fs.innerHTML = `<option value="">Todos os setores</option>` + ss.map(c => `<option ${c === demFSetor ? "selected" : ""}>${esc(c)}</option>`).join("");
+  if ($("demSetLote")) $("demSetLote").hidden = perfil() !== "admin";
+  if (fs) fs.innerHTML = `<option value="">Todos os setores</option>` + [...SETORES_PMO, SETOR_NC].filter(c => setCont[c]).map(c => `<option value="${esc(c)}" ${c === demFSetor ? "selected" : ""}>${esc(c)} (${setCont[c]})</option>`).join("");
   const sts = [...new Set([...DEM_STATUS, ...demItens.map(it => demStatus(it))].filter(Boolean))];
   const fsl = $("demFStatusList");
   if (fsl) fsl.innerHTML = sts.map(c => `<label><input type="checkbox" data-dem-st-chk="${esc(c)}" ${demFStOff.has(c) ? "" : "checked"}> ${esc(c)}</label>`).join("");
@@ -8078,7 +8080,7 @@ function demCritTags(n, max){
 }
 function demCardHtml(it){
   const c = it.campos, st = demStatus(it), n = demNota(it), cat = demCategoria(it), d = demDias(it), f = demFaixaIt(it), rc = f !== demFaixaCalc(it) || n.manual;
-  const setor = demTxt(demValor(it, "setor")), tipo = demTxt(demValor(it, "tipo"));
+  const setor = demSetorTxt(it), tipo = demTxt(demValor(it, "tipo"));
   return `<button type="button" class="dkb-card${demSel === it.id ? " on" : ""}" data-dem="${esc(it.id)}">
     <span class="dkb-sc ${f}" title="Prioridade ${DEM_FAIXA_TXT[f]}${rc ? " (reclassificada pelo PMO; calculada: " + DEM_FAIXA_TXT[demFaixaCalc(it)] + ")" : ""}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}${rc ? " ✎" : ""}</small></span>
     <span class="dkb-body">
@@ -8199,7 +8201,7 @@ function demAnaliseHtml(){
   const prontas = abertas.filter(it => !demBloqueado(demStatus(it))).sort(demOrdenar);
   const bloq = abertas.filter(it => demBloqueado(demStatus(it))).sort(demOrdenar);
   const faixa = f => prontas.filter(it => demFaixaIt(it) === f);
-  const linha = (it, i) => { const n = demNota(it), cat = demCategoria(it); return `<tr><td>${i + 1}</td><td><b>#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title))}</b><br><small class="note" style="margin:0">${esc(cat.nome)} · ${esc(demTxt(demValor(it, "setor")) || "—")} · ${esc(demStatus(it))}</small></td><td><span class="dsc ${demFaixaIt(it)}">${n.pts ? demNotaTxt(n.pts) : "–"}</span></td><td>${esc(demJustificativa(it))}${demFaixaIt(it) !== demFaixaCalc(it) || n.manual ? `<br><b>Reclassificada pelo PMO${n.manual ? " (nota " + demNotaTxt(n.pts) + ")" : ""} para ${DEM_FAIXA_TXT[demFaixaIt(it)]}:</b> ${esc(demMotivo(demReclassHist(it)[0]))}` : ""}</td></tr>`; };
+  const linha = (it, i) => { const n = demNota(it), cat = demCategoria(it); return `<tr><td>${i + 1}</td><td><b>#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title))}</b><br><small class="note" style="margin:0">${esc(cat.nome)} · ${esc(demSetorTxt(it) || "—")} · ${esc(demStatus(it))}</small></td><td><span class="dsc ${demFaixaIt(it)}">${n.pts ? demNotaTxt(n.pts) : "–"}</span></td><td>${esc(demJustificativa(it))}${demFaixaIt(it) !== demFaixaCalc(it) || n.manual ? `<br><b>Reclassificada pelo PMO${n.manual ? " (nota " + demNotaTxt(n.pts) + ")" : ""} para ${DEM_FAIXA_TXT[demFaixaIt(it)]}:</b> ${esc(demMotivo(demReclassHist(it)[0]))}` : ""}</td></tr>`; };
   const tabela = (lst, ini) => lst.length ? `<table class="dem-rank"><thead><tr><th>#</th><th>Demanda</th><th>Pontos</th><th>Justificativa</th></tr></thead><tbody>${lst.map((it, i) => linha(it, i + ini)).join("")}</tbody></table>` : `<p class="note">Nenhuma.</p>`;
   const a = faixa("a"), m = faixa("m"), b = faixa("b"), n = faixa("n"), L = demFaixaLim();
   return `<h3>Análise de priorização das demandas</h3>
@@ -8256,7 +8258,7 @@ function demExportar(silencioso){
     criterios: {regra: "critério no campo Benefício estratégico = peso inteiro; só citado no texto = meio peso; pontos = soma", faixas: {alta: ">= " + demFaixaLim().alta, media: ">= " + demFaixaLim().media}, desempate: ["maior peso principal", "mais dias no status"], lista: crit},
     demandas: demItens.map(it => { const n = demNota(it), cat = demCategoria(it); return {
       id: String(it.campos.ID || it.id), titulo: demTxt(it.campos.Title), status: demStatus(it), encerrada: demFinal(it), bloqueada: demBloqueado(demStatus(it)),
-      setor: demTxt(demValor(it, "setor")), tipo: demTxt(demValor(it, "tipo")), beneficio_estrategico: demLista(demValor(it, "benef")),
+      setor: demSetorTxt(it), tipo: demTxt(demValor(it, "tipo")), beneficio_estrategico: demLista(demValor(it, "benef")),
       criterios_atendidos: n.itens.map(x => ({criterio: x.nome, peso: x.peso, fonte: x.fonte, pontos: x.pts, palavras_encontradas: x.ev || [], trechos: (x.trechos || []).map(t => ({campo: t.campo, palavra: t.palavra, trecho: t.trecho}))})), pontos: n.pts, pontos_calculados: n.calc, nota_ajustada_pelo_pmo: n.manual, faixa: DEM_FAIXA_TXT[demFaixaIt(it)], faixa_calculada: DEM_FAIXA_TXT[demFaixaCalc(it)], reclassificada_pelo_pmo: demFaixaIt(it) !== demFaixaCalc(it) || n.manual, historico_reclassificacao: demReclassHist(it), valores_citados: n.valores,
       categoria: cat.nome, categoria_definida_pelo_pmo: !cat.auto, dias_no_status: demDias(it), atrasada: demAtrasado(it), criada_em: it.criado, justificativa_portal: demJustificativa(it), analise_claude: n.ia ? {resumo: n.ia.resumo, nota: n.ia.nota, criterios: n.ia.criterios, lacunas: n.ia.lacunas, perguntas: n.ia.perguntas, observacoes: n.ia.obs, confianca: n.ia.conf, em: n.ia.em} : null, link: it.web || "", campos: camposTxt(it)}; })
   };
@@ -8522,7 +8524,7 @@ function demQuadHtml(){
   const card = it => {
     const e = demEsf(it), st = demStatus(it), val = demNota(it).valores || [];
     if (demQdCmp) {
-      const n = demNota(it), dv = demQdDiverge(it), dias = demDias(it), setor = demTxt(demValor(it, "setor"));
+      const n = demNota(it), dv = demQdDiverge(it), dias = demDias(it), setor = demSetorTxt(it);
       const top = (n.itens || []).slice().sort((x, y) => y.pts - x.pts).slice(0, 2);
       const tit = `#${it.campos.ID || it.id} · ${demTxt(it.campos.Title) || "—"}\nStatus: ${st || "Sem status"}${dias != null ? " há " + dias + " dia(s)" : ""}\nNota ${n.pts ? demNotaTxt(n.pts) : "–"} · esforço ${e.pts} pts (${e.conf ? "confirmado" : "estimado"})${dv ? "\nAlta prioridade com esforço alto: avaliar fatiar" : ""}`;
       return `<button type="button" class="qd-card c${e.conf ? "" : " tr"}${demQdSel === it.id ? " sel" : ""}${dv ? " dv" : ""}" data-qd-ver="${esc(it.id)}" title="${esc(tit)}">
@@ -8894,7 +8896,7 @@ let demIaRodando = false, demIaMsg = "";
 function demHash(t){ let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function demIaEntrada(it){
   const campos = {}; demCampoTextos(it).forEach(x => { campos[x.campo] = x.texto.slice(0, 6000); });
-  return {id: String(it.campos.ID || it.id), titulo: demTxt(it.campos.Title), status: demStatus(it), setor: demTxt(demValor(it, "setor")), tipo: demTxt(demValor(it, "tipo")),
+  return {id: String(it.campos.ID || it.id), titulo: demTxt(it.campos.Title), status: demStatus(it), setor: demSetorTxt(it), tipo: demTxt(demValor(it, "tipo")),
     beneficio_estrategico_marcado: demLista(demValor(it, "benef")), campos};
 }
 function demIaHashIt(it){ return demHash(JSON.stringify(demIaEntrada(it)) + "|" + JSON.stringify(demCritTodos().map(c => [c.nome, +c.peso, c.chaves || ""]))); }
@@ -9089,7 +9091,7 @@ function demPorQueHtml(it){
 }
 function demPrioSecHtml(it){
   const n = demNota(it), cat = demCategoria(it), f = demFaixaIt(it), calc = demFaixaCalc(it), rc = f !== calc || n.manual, hist = demReclassHist(it);
-  return `${perfil() === "admin" ? demCamFormHtml(it) : ""}<section class="dem-sec dpr-det"><h4>Priorização</h4>
+  return `${perfil() === "admin" ? demSetorFormHtml(it) + demCamFormHtml(it) : ""}<section class="dem-sec dpr-det"><h4>Priorização</h4>
     <div class="dpr-det-h"><span class="dkb-sc ${f}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}${rc ? " ✎" : ""}</small></span><div>${rc ? `<p class="note" style="margin:0 0 6px"><b>Reclassificada pelo PMO</b> (calculada pelos critérios: ${demNotaTxt(n.calc)} pontos · ${DEM_FAIXA_TXT[demFaixa(n.calc)]}).</p>` : ""}${n.itens.length ? `<div class="dkb-chips" style="margin-bottom:6px">${demCritTags(n, 9)}</div>` : ""}<p class="note" style="margin:0">${esc(demJustificativa(it, true))}</p></div></div>
     ${demPorQueHtml(it)}
     <form id="demPForm" class="dem-pform">
@@ -9144,7 +9146,7 @@ function demRenderClassif(){
   const fila = abertas.filter(it => demPre(it)).sort((a, b) => (!!demCamDe(a) - !!demCamDe(b)) || (demNota(b).pts - demNota(a).pts));
   const pend = fila.filter(it => !demCamDe(it)).length;
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
-    return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demTxt(demValor(it, "setor")), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
+    return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
       <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c).sort((a, b) => demNota(b).pts - demNota(a).pts);
@@ -9157,6 +9159,56 @@ function demRenderClassif(){
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}</div>
     ${semCam.length ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) em backlog ou aprovadas ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
 }
+
+/* ===== Setores: lista oficial; o PMO ajusta à mão o setor de cada demanda (gravado no config "setor") ===== */
+const SETORES_PMO = ["Logística", "Recursos Humanos", "PCP", "MDM", "Compras", "Compras Internacionais", "Contabilidade", "Controladoria", "Fiscal", "Financeiro", "COMEX", "Engenharia", "Qualidade", "Comercial Aqua", "Comercial Nordtech e Toyama", "Marketing Aqua", "Marketing Nordtech e Toyama", "Jurídico", "Houp", "Assistência Técnica Nordtech", "Assistência Técnica Toyama", "Tecnologia da Informação", "Pricing", "Secretaria da Diretoria", "TI Projetos", "Diretoria Financeira", "CSC - Centro de Serviços Compartilhados", "Diretoria Executiva", "Diretoria Administrativa"];
+const SETOR_NC = "Sem setor definido";
+const DEM_SET_KEY = "portal_pmo_demandas_setores";
+var demSet = (() => { try { return JSON.parse(localStorage.getItem(DEM_SET_KEY) || "{}") || {}; } catch (e) { return {}; } })();
+const SETOR_ALIAS = {"ti": "Tecnologia da Informação", "t.i.": "Tecnologia da Informação", "tecnologia": "Tecnologia da Informação", "rh": "Recursos Humanos", "csc": "CSC - Centro de Serviços Compartilhados", "centro de servicos compartilhados": "CSC - Centro de Serviços Compartilhados", "comercio exterior": "COMEX", "juridico": "Jurídico", "logistica": "Logística"};
+/* reconhece o texto livre do formulário só quando bate com um setor da lista */
+function demSetorAuto(raw){
+  const t = demNorm(demTxt(raw)).trim(); if (!t) return "";
+  const ex = SETORES_PMO.find(x => demNorm(x) === t); if (ex) return ex;
+  if (SETOR_ALIAS[t]) return SETOR_ALIAS[t];
+  const pre = SETORES_PMO.filter(x => t.startsWith(demNorm(x) + " ") || t.startsWith(demNorm(x) + "-") || t.startsWith(demNorm(x) + "/"));
+  return pre.length === 1 ? pre[0] : "";
+}
+const demSetorDe = it => { const m = demSet[demIdDe(it)]; return (m && m.s) || demSetorAuto(demValor(it, "setor")); };
+const demSetorTxt = it => demSetorDe(it) || demTxt(demValor(it, "setor"));
+const demSetorOpts = sel => `<option value="">— escolher —</option>` + SETORES_PMO.map(x => `<option ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
+async function demSetorSalvar(mapa){
+  const por = (sessao && sessao.nome) || "", em = new Date().toISOString();
+  const ok = await demCfgSalvar(() => { Object.entries(mapa).forEach(([id, v]) => { if (v) demSet[id] = {s: v, em, por}; else delete demSet[id]; }); });
+  try { localStorage.setItem(DEM_SET_KEY, JSON.stringify(demSet)); } catch (e) {}
+  return ok;
+}
+function demSetorFormHtml(it){
+  const id = demIdDe(it), raw = demTxt(demValor(it, "setor")), at = demSetorDe(it), m = demSet[id];
+  return `<div class="cam-form"><h5>Setor</h5><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="set-sel" data-set-id="${esc(id)}" style="min-width:260px">${demSetorOpts(at)}</select></div>
+    <p class="note" style="margin:6px 0 0">Informado no formulário: <b>${esc(raw || "—")}</b>${m ? ` · ajustado em ${demDataBR(m.em)}${m.por ? " por " + esc(m.por) : ""}` : ""}</p></div>`;
+}
+function demSetorLote(){
+  const its = demItens.slice().sort((a, b) => (!!demSetorDe(a) - !!demSetorDe(b)) || (+demIdDe(b) - +demIdDe(a)));
+  const nc = its.filter(it => !demSetorDe(it)).length;
+  flxModal(`<div class="rs"><h3 style="margin:0">Ajustar setores das demandas</h3><p class="note" style="margin:4px 0 10px">${nc ? `<b>${nc}</b> sem setor da lista oficial (aparecem primeiro).` : "Todas com setor da lista oficial."} Escolha o setor e clique em Salvar.</p>
+    <div class="tbl-wrap" style="max-height:60vh;overflow:auto"><table class="dir-tb"><thead><tr><th>#</th><th>Demanda</th><th>Informado no formulário</th><th>Setor</th></tr></thead><tbody>
+    ${its.map(it => `<tr><td>${esc(demIdDe(it))}</td><td>${esc(demTxt(it.campos.Title) || "—")}</td><td><small>${esc(demTxt(demValor(it, "setor")) || "—")}</small></td><td><select class="set-lote" data-set-id="${esc(demIdDe(it))}" data-set-ini="${esc(demSetorDe(it))}">${demSetorOpts(demSetorDe(it))}</select></td></tr>`).join("")}
+    </tbody></table></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="btn" onclick="flxFechar()">Cancelar</button><button type="button" class="btn primary" id="setLoteOk">Salvar</button></div></div>`);
+  const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(1000px,100%)";
+  $("setLoteOk").onclick = async () => {
+    const mapa = {}; document.querySelectorAll(".set-lote").forEach(s => { if (s.value !== s.dataset.setIni) mapa[s.dataset.setId] = s.value; });
+    if (!Object.keys(mapa).length) { flxFechar(); return; }
+    const b = $("setLoteOk"); b.disabled = true; b.textContent = "Salvando…";
+    try { const ok = await demSetorSalvar(mapa); flxFechar(); toast(`${Object.keys(mapa).length} setor(es) atualizado(s)${ok === "local" ? " (salvo só neste navegador: conecte o SharePoint)" : ""}.`); demPreencherFiltros(); demRenderTabela(); if (demSel) demRenderDetalhe(); }
+    catch (e) { b.disabled = false; b.textContent = "Salvar"; toast("Não foi possível salvar: " + (e.message || e)); }
+  };
+}
+document.addEventListener("change", async e => {
+  const s = e.target.closest(".set-sel"); if (!s) return;
+  try { const ok = await demSetorSalvar({[s.dataset.setId]: s.value}); toast(`Setor da demanda #${s.dataset.setId} ${s.value ? "definido: " + s.value : "removido"}${ok === "local" ? " (salvo só neste navegador)" : ""}.`); demPreencherFiltros(); demRenderTabela(); if (demSel) demRenderDetalhe(); }
+  catch (er) { toast("Não foi possível salvar: " + (er.message || er)); }
+});
 function demCamAvisoHtml(){
   if (perfil() !== "admin") return "";
   const n = demItens.filter(it => demPre(it) && !demCamDe(it)).length;
@@ -9217,7 +9269,7 @@ function demResumoHtml(it, c, ex, pdfTxt, pdfErro, det){
   const resumo = [
     linha("O que é", demFrases(c.necessidade || det, 2)),
     linha("Para quê", demFrases(c.objetivos || c.retorno, 2)),
-    linha("Quem é impactado", [c.departamento || demTxt(demValor(it, "setor")), demFrases(c.processos, 1)].filter(Boolean).join(" · ")),
+    linha("Quem é impactado", [c.departamento || demSetorTxt(it), demFrases(c.processos, 1)].filter(Boolean).join(" · ")),
     linha("O que muda", demFrases(c.escopo, 2)),
     linha("Benefício", [c.beneficio || demLista(demValor(it, "benef")).join(", "), demFrases(c.retorno, 1)].filter(Boolean).join(" · ")),
     linha("Se não fizer", demFrases(c.consequencias, 1))].join("");
@@ -9226,7 +9278,7 @@ function demResumoHtml(it, c, ex, pdfTxt, pdfErro, det){
   const falta = [["necessidade", "o que é"], ["objetivos", "objetivos"], ["retorno", "retorno esperado"], ["medicao", "como medir"], ["processos", "processos impactados"], ["escopo", "escopo"]].filter(([x]) => !String(c[x] || "").trim()).map(([, l]) => l);
   const fonte = pdfTxt ? "PDF da solicitação, formulário e lista" : pdfErro ? `formulário e lista (PDF não lido: ${pdfErro})` : "formulário e lista";
   return `<h3 style="margin:0 0 2px">${esc(titulo)}</h3>
-    <p class="note" style="margin:0 0 10px">Solicitação #${esc(demIdDe(it))} · ${esc([c.tipo || demTxt(demValor(it, "tipo")), c.departamento || demTxt(demValor(it, "setor")), c.solicitante || demTxt(it.campos.Solicitante)].filter(Boolean).join(" · "))} · ${esc(demStatus(it))} · recebida em ${demDataBR(it.criado)}</p>
+    <p class="note" style="margin:0 0 10px">Solicitação #${esc(demIdDe(it))} · ${esc([c.tipo || demTxt(demValor(it, "tipo")), c.departamento || demSetorTxt(it), c.solicitante || demTxt(it.campos.Solicitante)].filter(Boolean).join(" · "))} · ${esc(demStatus(it))} · recebida em ${demDataBR(it.criado)}</p>
     <div class="rs-top"><span class="dkb-sc ${demFaixaIt(it)}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[demFaixaIt(it)]}</small></span>
       <span>${demCritTags(n, 6) || `<span class="note" style="margin:0">sem critério identificado</span>`}<br><small class="note" style="margin:4px 0 0;display:block">Confiabilidade da nota: <b>${esc(q.conf)}</b>${k ? ` · Camada atual: <b>C${k.c}</b> (${demDataBR(k.em)})` : ""}</small></span></div>
     <h5 class="rs-h">Resumo</h5><ul class="rs-ul">${resumo || "<li>O formulário não trouxe texto para resumir.</li>"}</ul>
@@ -9263,7 +9315,7 @@ function demRenderLista(){
         return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td>${esc(demTxt(c.Title) || "—")}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips">${demCritTags(demNota(it), 3)}</span></td><td>${esc(demCategoria(it).nome)}</td>`
           + `<td><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${demPendenteFluxo(it) ? `<span class="dem-tag" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>` : ""}</td>`
           + `<td>${dias == null ? "—" : dias + (dias === 1 ? " dia" : " dias")}${atr ? `<span class="dem-tag atr">atrasado</span>` : ""}</td>`
-          + `<td>${esc(demTxt(demValor(it, "tipo")) || "—")}</td><td>${esc(demTxt(demValor(it, "setor")) || "—")}</td><td>${demDataBR(it.criado)}</td>`
+          + `<td>${esc(demTxt(demValor(it, "tipo")) || "—")}</td><td>${esc(demSetorTxt(it) || "—")}</td><td>${demDataBR(it.criado)}</td>`
           + `<td>${pdf ? `<a class="pf-link" href="${esc(pdf)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir PDF</a>` : "—"}</td></tr>`;
       }).join("")}</tbody></table></div>`
     : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`;
@@ -9432,6 +9484,7 @@ $("demAtualizar").addEventListener("click", () => demAtualizar(true));
 $("demBusca").addEventListener("input", e => { demBusca = e.target.value; demRenderTabela(); });
 document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("dem-ind")) demIndAberto = e.target.open; }, true);
 $("demFSetor").addEventListener("change", e => { demFSetor = e.target.value; demRenderTabela(); });
+$("demSetLote").addEventListener("click", () => demSetorLote());
 $("demFEnc").addEventListener("change", e => { demFEnc = e.target.checked; demRenderTabela(); });
 document.addEventListener("change", e => {
   const c = e.target.closest && e.target.closest("[data-dem-st-chk]");
@@ -13796,7 +13849,7 @@ function npAbrirDaDemanda(it){
   const tipo = /melhoria/i.test(demTxt(demValor(it, "tipo"))) ? "Melhoria" : "Projeto";
   set("Título", demTxt(it.campos.Title)); set("Categoria", tipo);
   set("Solicitante", demCampoLivre(it, ["Solicitante", "NomeSolicitante", "Nome do solicitante"]));
-  set("Departamento", demTxt(demValor(it, "setor")));
+  set("Departamento", demSetorTxt(it));
   set("Benefício estratégico", demLista(demValor(it, "benef"))[0] || "");
   f.querySelector('[name="Solicitante"]') && f.querySelector('[name="Solicitante"]').dispatchEvent(new Event("change", {bubbles: true}));
   f.querySelector('[name="Título"]').focus();
