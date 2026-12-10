@@ -2188,6 +2188,23 @@ main{max-width:none}
 :root.mod .gp-nav button:hover,:root.mod .gp-nav a:hover{background:#F1F2F4}
 :root.mod .gp-nav button.on{background:var(--azul-l);color:var(--azul)}
 :root.mod .cc-prazo,:root.mod .cc-feito{border-radius:6px}
+/* Temas claros (Branco e Moderno): cores de texto com contraste (as do tema escuro ficavam apagadas no fundo branco) */
+:root.claro .gr-tg,:root.claro .ea-tg{font-weight:700}
+:root.claro .gr-tg.ok,:root.claro .ea-tg.ok{background:#DCFFF1;color:#216E4E}
+:root.claro .gr-tg.alto,:root.claro .ea-tg.alto{background:#FFECEB;color:#AE2E24}
+:root.claro .gr-tg.medio,:root.claro .ea-tg.medio{background:#FFF7D6;color:#A54800}
+:root.claro .gr-sc.ok,:root.claro .gr-sc-b.ok{color:#216E4E}
+:root.claro .gr-sc.medio,:root.claro .gr-sc-b.medio{color:#A54800}
+:root.claro .gr-sc.alto,:root.claro .gr-sc-b.alto{color:#AE2E24}
+:root.claro .gr-k.alto b,:root.claro .rh-k .alto b,:root.claro .ea-k.alto b{color:#C9372C}
+:root.claro .gr-k.medio b{color:#A54800}
+:root.claro .tl-fer em,:root.claro .tl-ent{color:#AE2E24}
+:root.claro .btn.danger,:root.claro .del,:root.claro .col[data-bucket="atraso"] .col-h,:root.claro .warn,:root.claro .step .s.warn,
+:root.claro .seg button[data-pvisao="report"],:root.claro .lg-erro,:root.claro .eq-rm{color:#C9372C}
+:root.claro .cad-tb input::placeholder{color:#C9372C}
+/* Moderno: textos um pouco mais fortes */
+:root.mod{--muted:#44546F;--line:rgba(9,30,66,.16);--line2:rgba(9,30,66,.26)}
+:root.mod .gr-k,:root.mod .ea-k,:root.mod .rh-k{background:#fff;border-radius:8px}
 </style>
 </head>
 <body>
@@ -3994,7 +4011,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796930396"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796930717"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
