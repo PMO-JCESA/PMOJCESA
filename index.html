@@ -2239,6 +2239,39 @@ main{max-width:none}
 .tl-hoje{position:absolute;top:0;bottom:0;width:2px;background:#F5A623;z-index:5}
 .tl-hoje span{position:sticky;top:2px;display:inline-block;transform:translateX(-50%);background:#F5A623;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px}
 .tl-tip{position:fixed;z-index:200;background:#172B4D;color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:4px;pointer-events:none;max-width:300px}
+/* ---------- Camadas de prioridade das demandas ---------- */
+.cam-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;background:var(--cb);color:var(--cc);cursor:pointer;white-space:nowrap;vertical-align:middle}
+.cam-chip small{font-weight:600;opacity:.8}
+.cam-chip.vazio{background:transparent;border:1px dashed var(--line2);color:var(--muted);font-weight:600}
+.cam-chip.vazio:hover{border-color:var(--teal-l);color:var(--teal-l)}
+.cam-pop{position:fixed;z-index:300;background:var(--surface);border:1px solid var(--line2);border-radius:8px;box-shadow:0 10px 26px rgba(9,30,66,.25);padding:4px;display:flex;flex-direction:column;min-width:210px}
+.cam-pop button{font:inherit;font-size:13px;text-align:left;border:0;background:none;color:var(--text);padding:7px 10px;border-radius:6px;cursor:pointer}
+.cam-pop button b{display:inline-block;min-width:26px;color:var(--cc)}
+.cam-pop button:hover,.cam-pop button.on{background:var(--cb);color:#172B4D}
+.cam-pop button.rm{color:var(--cherry);border-top:1px solid var(--line);border-radius:0 0 6px 6px}
+.cam-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cam-b{font:inherit;border:1px solid var(--line2);background:var(--surface);color:var(--text);border-radius:6px;padding:6px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.cam-b b{color:var(--cc)}.cam-b small{font-size:11px;color:var(--muted)}
+.cam-b:hover{border-color:var(--cc)}
+.cam-b.on{background:var(--cc);border-color:var(--cc)}.cam-b.on b,.cam-b.on small{color:#fff}
+.cam-btns.sm .cam-b{padding:4px 9px}
+.cam-form{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface3)}.cam-form h5{margin:0 0 8px}
+.cam-fila{padding:14px 16px}.cam-fh{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+.cam-tb td{vertical-align:middle;white-space:normal}.cam-tb td.num{color:var(--muted);font-weight:700}
+.cam-tb tr.ok td{opacity:.75}
+.cam-tb .cam-crit{max-width:260px}
+.cam-ir{color:var(--text);font-weight:700;text-decoration:none}.cam-ir:hover{text-decoration:underline}
+.cam-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.cam-lane{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
+.cam-lh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--cb);color:var(--cc)}
+.cam-lh span small{display:block;font-size:11px;font-weight:600;opacity:.85}.cam-lh>b{font-size:20px}
+.cam-lane>.cam-card:first-of-type{margin-top:8px}
+.cam-card{font:inherit;text-align:left;margin:0 8px 8px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--cc);border-radius:6px;background:var(--surface3);color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.cam-card:hover{border-color:var(--cc)}
+.cam-ct{font-weight:700;font-size:13px}.cam-cm{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.cam-aviso{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;margin:0 0 12px;border-radius:8px;border:1px solid color-mix(in srgb,#B85F00 40%,var(--line));background:color-mix(in srgb,#FFF0DC 60%,var(--surface))}
+:root:not(.claro) .cam-aviso{background:color-mix(in srgb,#B85F00 18%,var(--surface))}
+@media(max-width:1100px){.cam-board{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -2395,7 +2428,7 @@ main{max-width:none}
       <button type="button" class="btn sm" id="demFLimpar">Limpar filtros</button>
       <span class="note" id="demFCont" style="margin:0"></span>
       <label class="dem-tg"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas</label>
-      <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Kanban</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div></div>
+      <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Kanban</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button><button type="button" class="btn sm" data-dem-vis="classif">Classificação</button></div></div>
     <div id="demTabela"></div>
     <div id="demInd"></div>
     <div class="dem-ov" id="demOv" hidden></div>
@@ -4045,7 +4078,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796933924"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796941576"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7773,6 +7806,7 @@ async function demCfgCarregar(){
     if (j.faixas) localStorage.setItem(DEM_FAIXA_KEY, JSON.stringify(j.faixas));
     if (j.reclass && typeof j.reclass === "object") { demRecs = j.reclass; localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); }
     if (j.manual && typeof j.manual === "object") { demMan = j.manual; localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); }
+    if (j.camada && typeof j.camada === "object") { demCam = j.camada; localStorage.setItem(DEM_CAM_KEY, JSON.stringify(demCam)); }
     if (j.ia && typeof j.ia === "object") { demIas = j.ia; localStorage.setItem(DEM_IA_CACHE, JSON.stringify(demIas)); }
     if (j.esforco && Array.isArray(j.esforco.criterios) && j.esforco.criterios.length) { localStorage.setItem(DEM_ESF_KEY, JSON.stringify(j.esforco)); if (typeof demEsfCache !== "undefined") demEsfCache.clear(); }
     localStorage.setItem(DEM_CRIT_KEY + "_seg", "1");
@@ -7786,7 +7820,7 @@ async function demCfgSalvar(alterar){
   try { localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); localStorage.setItem(DEM_IA_CACHE, JSON.stringify(demIas)); } catch (e) {}
   demCache2.clear();
   if (!spLigado() || !spSt.siteId) return "local";
-  const corpo = {atualizado_em: new Date().toISOString(), criterios: demCriterios(), faixas: demFaixaLim(), reclass: demRecs, ia: demIas, esforco: demEsfCfg(), manual: demMan};
+  const corpo = {atualizado_em: new Date().toISOString(), criterios: demCriterios(), faixas: demFaixaLim(), reclass: demRecs, ia: demIas, esforco: demEsfCfg(), manual: demMan, camada: demCam};
   await gx("PUT", `/sites/${spSt.siteId}/drive/root:/${DEM_CFG_ARQ}:/content?@microsoft.graph.conflictBehavior=replace`, new Blob([JSON.stringify(corpo, null, 1)], {type: "application/json"}), {bruto: true, headers: {"Content-Type": "application/json"}});
   return "sp";
 }
@@ -8034,6 +8068,7 @@ function demCardHtml(it){
     <span class="dkb-body">
       <span class="dkb-top">#${esc(c.ID || it.id)} · ${esc(cat.nome)}${!n.ia && demQualidade(it, n).conf === "baixa" ? ` <span class="dem-tag atr" title="Respostas genéricas ou sem quantificação: confira antes de priorizar">dados fracos</span>` : ""}${demAtrasado(it) ? ` <span class="dem-tag atr">atrasada</span>` : ""}${demPendenteFluxo(it) ? ` <span class="dem-tag">e-mail pendente</span>` : ""}</span>
       <span class="dkb-t">${esc(demTxt(c.Title) || "—")}</span>
+      ${demCamCardHtml(it) ? `<span class="dkb-cam">${demCamCardHtml(it)}</span>` : ""}
       <span class="dkb-m">${esc([setor, tipo].filter(Boolean).join(" · ") || "—")}${d == null ? "" : ` · ${d}d no status`}</span>
       <span class="dkb-chips">${demCritTags(n, 2) || `<span class="dkb-crit tx">sem critério</span>`}</span>
       ${demVincHtml(it)}
@@ -8138,10 +8173,9 @@ function demRenderPrio(){
   const top = demItens.filter(it => DEM_PRIO_STATUS.includes(demStatus(it)) && demNota(it).pts > 0).sort(demOrdenar).slice(0, 5);
   const crit = demCriterios().filter(c => c.ativo !== false && +c.peso > 0).sort((a, b) => b.peso - a.peso);
   box.innerHTML = `<section class="dpr">
-    <div class="dpr-h"><div><h3>Prioridades sugeridas</h3><p>Pontos pelos critérios: ${crit.map(c => `${esc(c.nome)} <b>${c.peso}</b>`).join(" · ")}</p></div>
+    <div class="dpr-h"><div><h3>Priorização</h3><p>Pontos pelos critérios: ${crit.map(c => `${esc(c.nome)} <b>${c.peso}</b>`).join(" · ")}</p></div>
       <div class="dpr-acts"><button type="button" class="btn" id="demQuad">Quadrante de priorização</button><button type="button" class="btn" id="demCrit">Critérios de priorização</button><button type="button" class="btn primary" id="demAnalisar">Analisar priorização</button></div></div>
-    ${top.length ? `<div class="dpr-top">${top.map((it, i) => { const n = demNota(it); return `<button type="button" class="dpr-card" data-dem-ir="${esc(it.id)}"><span class="dpr-n">${i + 1}</span><span class="dpr-b"><span class="dpr-t">${esc(demTxt(it.campos.Title))}</span><span class="dpr-m">#${esc(it.campos.ID || it.id)} · ${esc(demTxt(demValor(it, "setor")) || "—")}</span><span class="dkb-chips">${demCritTags(n, 2)}</span></span><span class="dkb-sc ${demFaixa(n.pts)}"><b>${demNotaTxt(n.pts)}</b><small>pontos</small></span></button>`; }).join("")}</div>`
-      : `<p class="note" style="margin:0">Nenhuma demanda em pré escopo ou bloqueada aguardando complemento tem pontuação. Revise os critérios ou o benefício estratégico das solicitações.</p>`}
+
   </section>`;
 }
 function demAnaliseHtml(){
@@ -9039,7 +9073,7 @@ function demPorQueHtml(it){
 }
 function demPrioSecHtml(it){
   const n = demNota(it), cat = demCategoria(it), f = demFaixaIt(it), calc = demFaixaCalc(it), rc = f !== calc || n.manual, hist = demReclassHist(it);
-  return `<section class="dem-sec dpr-det"><h4>Priorização</h4>
+  return `${perfil() === "admin" ? demCamFormHtml(it) : ""}<section class="dem-sec dpr-det"><h4>Priorização</h4>
     <div class="dpr-det-h"><span class="dkb-sc ${f}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}${rc ? " ✎" : ""}</small></span><div>${rc ? `<p class="note" style="margin:0 0 6px"><b>Reclassificada pelo PMO</b> (calculada pelos critérios: ${demNotaTxt(n.calc)} pontos · ${DEM_FAIXA_TXT[demFaixa(n.calc)]}).</p>` : ""}${n.itens.length ? `<div class="dkb-chips" style="margin-bottom:6px">${demCritTags(n, 9)}</div>` : ""}<p class="note" style="margin:0">${esc(demJustificativa(it, true))}</p></div></div>
     ${demPorQueHtml(it)}
     <form id="demPForm" class="dem-pform">
@@ -9052,12 +9086,80 @@ function demPrioSecHtml(it){
 }
 /* mostra o total da reclassificação assim que o detalhe é desenhado */
 new MutationObserver(() => { const t = $("rcTot"); if (t && !t.dataset.ok) { t.dataset.ok = "1"; demRecTotal(); } }).observe(document.body, {childList: true, subtree: true});
+/* ================= CAMADAS DE PRIORIDADE (C1 a C4) =================
+   Classificação manual do PMO. Pré escopo entra numa fila ordenada pela nota da plataforma; backlog e aprovados podem ser
+   classificados a qualquer momento. Fica no arquivo de configuração das demandas (vale para todos), com a data da classificação. */
+const DEM_CAM_KEY = "portal_pmo_demandas_camadas";
+let demCam = (() => { try { return JSON.parse(localStorage.getItem(DEM_CAM_KEY) || "{}") || {}; } catch (e) { return {}; } })();
+const CAM_TXT = {1: "Alta prioridade", 2: "Prioridade média-alta", 3: "Prioridade média", 4: "Prioridade baixa"};
+const CAM_COR = {1: ["#B3122A", "#FDE6EA"], 2: ["#B85F00", "#FFF0DC"], 3: ["#8A6D00", "#FFF6CC"], 4: ["#1B64BE", "#E4EFFC"]};
+const CAM_ST = ["Pré escopo (Em Análise)", "Aguardando análise", "Repriorizado", "Backlog", "Aprovado", "Bloqueado (Pendente Usuário)"];
+const demCamDe = it => demCam[demIdDe(it)] || null;
+const demPre = it => /^pr[eé] escopo/i.test(demStatus(it));
+const camChip = (c, em, extra) => `<span class="cam-chip" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" ${extra || ""}>C${c}${em ? `<small>${demDataBR(em).slice(0, 5)}</small>` : ""}</span>`;
+function demCamCardHtml(it){
+  if (!CAM_ST.includes(demStatus(it))) return "";
+  const k = demCamDe(it), adm = perfil() === "admin";
+  if (k) return camChip(k.c, k.em, `title="Camada ${k.c} · ${CAM_TXT[k.c]} · classificada em ${demDataBR(k.em)}${k.por ? " por " + esc(k.por) : ""}${adm ? " (clique para alterar)" : ""}" data-cam-pop="${esc(demIdDe(it))}"`);
+  return adm ? `<span class="cam-chip vazio" data-cam-pop="${esc(demIdDe(it))}" title="Classificar a camada">+ camada</span>` : "";
+}
+async function demCamDefinir(id, c){
+  const ok = await demCfgSalvar(() => { if (c) demCam[id] = {c: +c, em: new Date().toISOString(), por: (sessao && sessao.nome) || autor || ""}; else delete demCam[id]; });
+  try { localStorage.setItem(DEM_CAM_KEY, JSON.stringify(demCam)); } catch (e) {}
+  toast(c ? `Demanda #${id} classificada como C${c}${ok === "local" ? " (salvo só neste navegador: conecte o SharePoint)" : ""}.` : `Camada removida da demanda #${id}.`);
+  demRenderTabela(); if (demSel) demRenderDetalhe();
+}
+function demCamPop(el, id){
+  document.querySelectorAll(".cam-pop").forEach(x => x.remove());
+  const k = demCam[id], p = document.createElement("div"); p.className = "cam-pop";
+  p.innerHTML = [1, 2, 3, 4].map(c => `<button type="button" data-cam-set="${c}" data-cam-id="${esc(id)}" class="${k && k.c === c ? "on" : ""}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><b>C${c}</b> ${CAM_TXT[c]}</button>`).join("") + (k ? `<button type="button" data-cam-set="0" data-cam-id="${esc(id)}" class="rm">Remover camada</button>` : "");
+  document.body.appendChild(p);
+  const r = el.getBoundingClientRect(); p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 4) + "px"; p.style.left = Math.min(innerWidth - p.offsetWidth - 8, r.left) + "px";
+}
+function demCamFormHtml(it){
+  if (!CAM_ST.includes(demStatus(it))) return "";
+  const id = demIdDe(it), k = demCam[id];
+  return `<div class="cam-form"><h5>Camada de prioridade</h5><div class="cam-btns">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><b>C${c}</b><small>${CAM_TXT[c]}</small></button>`).join("")}${k ? `<button type="button" class="btn sm" data-cam-set="0" data-cam-id="${esc(id)}">Remover</button>` : ""}</div>
+    <p class="note" style="margin:6px 0 0">${k ? `Classificada como <b>C${k.c}</b> em ${demDataBR(k.em)}${k.por ? " por " + esc(k.por) : ""}.` : "Ainda sem camada."}</p></div>`;
+}
+/* Visão "Classificação": fila do pré escopo pela nota + quadro das camadas, com atalho para cada card */
+function demRenderClassif(){
+  const abertas = demItens.filter(it => CAM_ST.includes(demStatus(it)));
+  const fila = abertas.filter(it => demPre(it)).sort((a, b) => (!!demCamDe(a) - !!demCamDe(b)) || (demNota(b).pts - demNota(a).pts));
+  const pend = fila.filter(it => !demCamDe(it)).length;
+  const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
+    return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demTxt(demValor(it, "setor")), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
+      <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td class="cam-crit">${demCritTags(n, 3) || `<span class="note" style="margin:0">sem critério</span>`}</td>
+      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
+  const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c).sort((a, b) => demNota(b).pts - demNota(a).pts);
+    return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
+      ${its.map(it => { const k = demCamDe(it), st = demStatus(it); return `<button type="button" class="cam-card" data-dem-ir="${esc(it.id)}" style="--cc:${CAM_COR[c][0]}"><span class="cam-ct">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"} · ${demDataBR(k.em).slice(0, 5)}</span></button>`; }).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
+  const semCam = abertas.filter(it => !demPre(it) && !demCamDe(it));
+  $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
+      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
+    <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
+    <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}</div>
+    ${semCam.length ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) em backlog ou aprovadas ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
+}
+function demCamAvisoHtml(){
+  if (perfil() !== "admin") return "";
+  const n = demItens.filter(it => demPre(it) && !demCamDe(it)).length;
+  return n ? `<div class="cam-aviso"><span><b>${n} demanda(s) em pré escopo</b> sem camada de prioridade.</span><button type="button" class="btn sm primary" data-dem-vis="classif">Classificar agora</button></div>` : "";
+}
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-cam-set]");
+  if (s) { e.preventDefault(); e.stopPropagation(); document.querySelectorAll(".cam-pop").forEach(x => x.remove()); demCamDefinir(s.dataset.camId, +s.dataset.camSet); return; }
+  const p = e.target.closest("[data-cam-pop]");
+  if (p) { e.preventDefault(); e.stopPropagation(); if (perfil() === "admin") demCamPop(p, p.dataset.camPop); return; }
+  if (!e.target.closest(".cam-pop")) document.querySelectorAll(".cam-pop").forEach(x => x.remove());
+}, true);
 function demRenderTabela(){
   demPreencherFiltros();
   const nF = demFiltrados().length, cF = $("demFCont");
   if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
-  if (demVis === "kanban") { const l = demFiltrados(); $("demTabela").innerHTML = l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`; return; }
+  if (demVis === "classif") return demRenderClassif();
+  if (demVis === "kanban") { const l = demFiltrados(); $("demTabela").innerHTML = demCamAvisoHtml() + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); return; }
   return demRenderLista();
 }
 function demRenderLista(){
