@@ -4167,7 +4167,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797021083"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797021285"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7579,7 +7579,7 @@ async function enviarComPdf(tipo, r){
     toast("Para abrir o e-mail com o PDF direto no seu Outlook, entre com sua conta Microsoft (indicador do topo).");
     return false;
   }
-  const janela = window.open("about:blank", "_blank");
+  const janela = null; /* sem aba em branco: o link do rascunho abre por um botão, que o navegador não bloqueia */
   let tk = null;
   try { tk = await spTokenMail(); }
   catch (e) {
@@ -7603,8 +7603,7 @@ async function enviarComPdf(tipo, r){
     const anexo = {nome: base + ".pdf", base64: pdf.output("datauristring").split(",")[1]};
     const cc = tipo === "report" && r ? emailsTimeProjeto(r) : [];
     const link = await spRascunhoGraph(m.assunto, corpoHtml(m.corpo), anexo, tk, cc);
-    if (janela && !janela.closed) janela.location.href = link;
-    else if (!window.open(link, "_blank")) { if (await dlgConfirm("O navegador bloqueou a abertura automática. Clique em Abrir para ver o e-mail no Outlook.", {ok: "Abrir"})) window.open(link, "_blank"); }
+    if (await dlgConfirm("O e-mail está pronto no seu Outlook (em Rascunhos), com o PDF anexado. Clique em Abrir para conferir e enviar.", {ok: "Abrir no Outlook"})) window.open(link, "_blank");
     toast(cc.length ? `E-mail criado no seu Outlook, com o PDF anexado e ${cc.length} pessoa(s) do time do projeto em cópia. Coloque o destinatário principal e envie.` : "E-mail criado no seu Outlook, com o PDF anexado. Confira os destinatários e envie.");
     return true;
   } catch (err) {
