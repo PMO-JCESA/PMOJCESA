@@ -4164,7 +4164,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797015562"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797016312"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9321,9 +9321,9 @@ function granLista(){
   const q = semAcento(gran.busca);
   const lst = gran.itens.filter(it => (gran.todas || granMinha(it)) && (gran.usadas || !it.status) && (!q || semAcento(it.titulo + " " + it.criador + " " + it.part).includes(q)));
   const vazio = !gran.itens.length
-    ? `<div class="gran-vazio"><b>Nenhuma reunião chegou do Granola ainda.</b><br>No Granola, abra a reunião, clique nos três pontos (…) › <b>Send notes via email</b>. No Outlook que abrir, mande para <b>projetos@jcesa.com.br</b>. Em até 1 minuto ela aparece aqui (clique em Atualizar).</div>`
+    ? `<div class="gran-vazio"><b>Nenhuma reunião chegou do Granola ainda.</b><br>O jeito mais rápido: no Granola, abra a reunião, clique nos três pontos (…) › <b>Copy text</b> (ou selecione tudo e copie) e aqui clique em <b>Colar notas do Granola</b>.<br>Também dá para mandar as notas por e-mail para <b>projetos@jcesa.com.br</b>: elas aparecem aqui em até 1 minuto.</div>`
     : `<p class="note">Nenhuma reunião com esses filtros.${gran.todas ? "" : " Marque <b>Mostrar de todo o time</b> para ver as reuniões dos outros."}</p>`;
-  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Reuniões do Granola</h3><p class="note" style="margin:2px 0 0">Escolha a reunião para criar cards no projeto <b>#${esc(r.ID)} ${esc(r["Título"])}</b>.</p></div><button type="button" class="btn sm" data-gran="recarregar">Atualizar</button></div>
+  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Reuniões do Granola</h3><p class="note" style="margin:2px 0 0">Escolha a reunião para criar cards no projeto <b>#${esc(r.ID)} ${esc(r["Título"])}</b>.</p></div><span style="display:flex;gap:6px"><button type="button" class="btn sm primary" data-gran="colar">Colar notas do Granola</button><button type="button" class="btn sm" data-gran="recarregar">Atualizar</button></span></div>
     ${gran.erro ? `<p class="lg-erro">${esc(gran.erro)}</p>` : ""}
     <div class="gran-fil"><input type="search" data-gran-busca placeholder="Buscar reunião, pessoa…" value="${esc(gran.busca)}"><label><input type="checkbox" data-gran-f="todas" ${gran.todas ? "checked" : ""}> Mostrar de todo o time</label><label><input type="checkbox" data-gran-f="usadas" ${gran.usadas ? "checked" : ""}> Mostrar as já usadas</label></div>
     <div class="gran-lst">${lst.length ? lst.map(it => `<button type="button" class="gran-it" data-gran-usar="${esc(it.spId)}"><span class="gran-dt">${esc(it.data ? dataBR(String(it.data).slice(0, 10)) : "—")}</span><span class="gran-tt"><b>${esc(it.titulo)}</b><small>${esc([it.criador || it.email, it.part ? it.part.split(/[,;\n]/).filter(Boolean).length + " participante(s)" : ""].filter(Boolean).join(" · "))}</small></span>${it.status ? `<span class="gran-st usada" title="${esc(it.por ? "por " + it.por : "")}">Usada${it.projetos ? " em #" + esc(it.projetos.split(",").join(", #")) : ""}</span>` : `<span class="gran-st nova">Nova</span>`}</button>`).join("") : vazio}</div>
@@ -9354,6 +9354,32 @@ function granReuniao(spId){
   const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(980px,100%)";
   granContar();
 }
+function granColar(){
+  const r = achar(gran.pid); if (!r) return;
+  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Colar notas do Granola</h3><p class="note" style="margin:2px 0 0">No Granola: abra a reunião › três pontos (…) › <b>Copy text</b>. Depois cole aqui (Ctrl+V).</p></div><button type="button" class="btn sm" data-gran="voltar">← Reuniões</button></div>
+    <label class="gran-cfg" style="display:block;margin:8px 0"><span style="font-size:12px;font-weight:600">Título da reunião</span><input type="text" data-gran-ctit placeholder="Se ficar vazio, uso a primeira linha das notas" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
+    <textarea data-gran-ctxt placeholder="Cole aqui as notas da reunião…" style="width:100%;min-height:300px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></textarea>
+    <p class="lg-erro" data-gran-cerro style="min-height:16px;margin:6px 0 0"></p>
+    <div class="flx-acts"><button class="btn" onclick="flxFechar()">Cancelar</button><button class="btn primary" data-gran="colar-ok">Continuar</button></div></div>`);
+  const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(980px,100%)";
+  setTimeout(() => { const t = document.querySelector("[data-gran-ctxt]"); if (t) t.focus(); }, 60);
+}
+async function granColarOk(){
+  const txt = granTxt((document.querySelector("[data-gran-ctxt]") || {}).value), erro = document.querySelector("[data-gran-cerro]");
+  if (txt.length < 20) { if (erro) erro.textContent = "Cole as notas da reunião (Copy text no Granola)."; return; }
+  const linhas = txt.split(/\r?\n/).map(x => x.replace(/^#+\s*/, "").trim()).filter(Boolean);
+  const titulo = (granTxt((document.querySelector("[data-gran-ctit]") || {}).value) || linhas[0] || "Reunião").slice(0, 250);
+  const link = (txt.match(/https?:\/\/notes\.granola\.ai\/[^\s)\]>"]+/) || [])[0] || "";
+  const b = document.querySelector('[data-gran="colar-ok"]'); if (b) { b.disabled = true; b.textContent = "Salvando…"; }
+  const agora = new Date().toISOString(), eu = flxEmailEu(), nome = (sessao && sessao.nome) || eu;
+  const it = {spId: "local-" + Date.now(), titulo, noteId: "", link, criador: nome, email: eu, data: agora, part: "", resumo: txt, status: "", projetos: "", por: "", procEm: ""};
+  try {
+    const j = await gx("POST", spLista(GRAN_LISTA) + "/items", {fields: {Title: titulo, Resumo: txt, Link: link, Criador: nome, CriadorEmail: eu, DataReuniao: agora}});
+    if (j && j.id) it.spId = j.id;
+  } catch (e) { console.warn("salvar reunião colada:", e.message || e); }
+  gran.itens.unshift(it);
+  granReuniao(it.spId);
+}
 function granContar(){
   const n = document.querySelectorAll("[data-gi-ok]:checked").length, b = document.querySelector('[data-gran="criar"]');
   if (b) { b.textContent = n ? `Criar ${n} card(s)` : "Criar cards"; b.disabled = !n; }
@@ -9377,6 +9403,7 @@ async function granCriar(){
   salvar();
   flxFechar(); pVisao = "kanban"; renderGestaoProjeto(r.ID);
   toast(`${novos.length} card(s) criados em ${faseNome(fase)}.`);
+  if (String(s.it.spId).startsWith("local-")) return;
   try {
     const projs = [...new Set(s.it.projetos.split(",").map(x => x.trim()).filter(Boolean).concat(String(r.ID)))].join(",");
     await gx("PATCH", spLista(GRAN_LISTA) + "/items/" + s.it.spId + "/fields", {StatusPortal: "Usada", ProjetoCodigo: projs, ProcessadoPor: (sessao && sessao.nome) || "", ProcessadoEm: new Date().toISOString()});
@@ -9392,6 +9419,8 @@ document.addEventListener("click", e => {
   if (k === "voltar") granLista();
   else if (k === "recarregar") { granCarregar(true).then(granLista); }
   else if (k === "criar") granCriar();
+  else if (k === "colar") granColar();
+  else if (k === "colar-ok") granColarOk();
   else if (k === "add" && gran.sel) {
     const tb = document.querySelector("[data-gran-tbody]"), i = "n" + Date.now();
     const opP = `<option value="">— sem responsável —</option>` + gran.sel.pessoas.map(p => `<option value="${esc(p.email)}">${esc(p.nome)}</option>`).join("");
