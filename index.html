@@ -2556,7 +2556,6 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
       <button class="btn primary" id="btnNovo">+ Novo projeto</button>
       <button class="btn" id="btnExpCsv">Exportar CSV</button>
       <button class="btn" id="btnExpJson">Exportar JSON</button>
-      <button class="btn danger" id="btnResetReports" hidden title="Apaga os campos preenchidos à mão em todos os status reports e volta a ler tudo dos cards">Voltar todos os status reports aos cards</button>
       <button class="btn" id="btnExpReports" title="Gera um .zip com uma página inicial e um arquivo HTML de status report para cada projeto">Exportar status reports (HTML)</button>
       <button class="btn" id="btnImp">Importar JSON</button>
       <button class="btn danger" id="btnRestaurar">Restaurar dados originais</button>
@@ -4183,7 +4182,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797022466"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797022764"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -12543,22 +12542,6 @@ document.addEventListener("click", e => {
   const rm = e.target.closest("[data-srl-rm]");
   if (rm) { const box = rm.closest("[data-srl]"); rm.closest("[data-srl-row]").remove(); srListaSync(box); }
 });
-
-/* Admin: volta todos os status reports aos dados dos cards (apaga o que foi preenchido à mão) */
-(function(){
-  const b = $("btnResetReports"); if (!b) return;
-  b.hidden = false; /* a Base só abre para administrador */
-  b.addEventListener("click", async () => {
-    if (perfil() !== "admin") return;
-    const lst = rows.filter(r => r.report && Object.keys(r.report).length);
-    if (!lst.length) { toast("Nenhum status report tem campo preenchido à mão."); return; }
-    if (!(await dlgConfirm(`Voltar ${lst.length} status report(s) aos dados dos cards? Tudo o que foi preenchido à mão neles (marcos, pontos de atenção, textos, datas) será apagado. Não dá para desfazer pelo portal.`, {ok: "Voltar todos aos cards"}))) return;
-    lst.forEach(r => { r.report = {}; registrar(r, "Status report voltou aos dados automáticos (reinício geral pelo administrador)"); });
-    salvar();
-    toast(`${lst.length} status report(s) voltaram a ler os cards.`);
-    if (typeof renderGestaoProjeto === "function" && location.hash.startsWith("#/gestao/")) renderGestaoProjeto(decodeURIComponent(location.hash.split("/")[2] || ""));
-  });
-})();
 /* Edição manual */
 let repCtx = null;
 function abrirEdicaoReport(r){
