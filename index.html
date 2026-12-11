@@ -4167,7 +4167,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797017769"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797018584"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -12140,7 +12140,19 @@ const PF_CSS = `html,body{display:block !important;height:auto !important;overfl
 .pf-btn:hover{background:color-mix(in srgb,#4697A8 32%,transparent)}
 .pf-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
 .pf-ent{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-.pf-ent b{display:inline-block;min-width:22px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,#3E8E57 30%,transparent);font-size:12px;text-align:center}`;
+.pf-ent b{display:inline-block;min-width:22px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,#3E8E57 30%,transparent);font-size:12px;text-align:center}
+.pf-view{max-width:1400px;box-sizing:border-box}
+.pf-view .card{max-width:100%;box-sizing:border-box;overflow:hidden}
+.pf-view .tbl-wrap{overflow-x:auto;max-width:100%}
+.pf-view .dir-tb{width:100%;table-layout:fixed}
+.pf-view .dir-tb th,.pf-view .dir-tb td{white-space:normal;overflow-wrap:break-word;vertical-align:middle}
+.pf-view .dir-tb th:nth-child(1),.pf-view .dir-tb td:nth-child(1){width:52px}
+#home .dir-tb th:nth-child(2){width:32%}
+#home .dir-tb th:nth-child(6){width:76px}
+#home .dir-tb th:nth-child(5){width:150px}
+.pf-btn{white-space:normal;text-align:left;max-width:100%;box-sizing:border-box}
+.pf-view .dir-st{white-space:nowrap}
+@media print{.pf-view{max-width:none;padding:0}.pf-view .tbl-wrap{overflow:visible}}`;
 const PF_JS = `function pfMostra(){
   var h = (location.hash || '#home').slice(1);
   var alvo = document.getElementById(h);
