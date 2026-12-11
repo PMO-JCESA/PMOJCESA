@@ -2296,6 +2296,24 @@ main{max-width:none}
 :root.mod .tab:hover svg{stroke:#0C66E4}
 :root.mod .kc-ico{background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);box-shadow:none;transition:background .15s,color .15s,box-shadow .15s}
 :root.mod .kc:hover .kc-ico,:root.mod .kc-ico:hover{background:var(--c);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent)}
+
+/* Home e cards: visual limpo, sem degradê; tons claros e cor forte no hover */
+:root.mod .kc{background:#fff;border:1px solid #DCDFE4;box-shadow:0 1px 2px rgba(9,30,66,.08);transition:background .15s,border-color .15s,box-shadow .15s}
+:root.mod .kc::before{display:block;left:0;right:0;top:0;bottom:auto;width:auto;height:4px;background:var(--c)}
+:root.mod .kc:hover{background:color-mix(in srgb,var(--c) 7%,#fff);border-color:var(--c);box-shadow:0 4px 14px rgba(9,30,66,.12)}
+:root.mod .kc .l{color:#44546F}
+:root.mod .kc .v{color:#172B4D}
+:root.mod .pipe{gap:12px}
+:root.mod .step,:root.mod .step:first-child{clip-path:none;border-radius:12px;background:#F0F6FF;border:1px solid #CCE0FF;padding:16px 18px;transition:background .15s,border-color .15s,color .15s}
+:root.mod .step .t{color:#0C66E4}
+:root.mod .step .n{color:#09326C}
+:root.mod .step .s{color:#44546F}
+:root.mod .step .prog{margin-right:0}
+:root.mod .step:hover{background:#0C66E4;border-color:#0C66E4}
+:root.mod .step:hover .t,:root.mod .step:hover .n,:root.mod .step:hover .s{color:#fff}
+:root.mod .step:hover .prog{background:rgba(255,255,255,.3)}
+:root.mod .step:hover .prog i{background:#fff}
+:root.mod .tab svg{stroke:#626F86;stroke-width:2}
 </style>
 </head>
 <body>
@@ -4100,7 +4118,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796987806"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796988399"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
