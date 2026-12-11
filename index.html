@@ -4148,7 +4148,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796997503"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796999538"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9223,7 +9223,7 @@ function demRenderClassif(){
   const demBk = it => /^backlog/i.test(demStatus(it));
   const semCam = abertas.filter(it => !demPre(it) && !demBk(it) && !demCamDe(it));
   const camCardHtml = (it, cor, data, cls, chip) => { const st = demStatus(it), id = demIdDe(it);
-    return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span>
+    return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span>${demVincHtml(it)}
       <span class="cam-ca">${chip ? demCamCardHtml(it) : ""}<button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button>${cls && perfil() === "admin" ? `<span class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</span>` : ""}</span></div>`; };
   $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
       ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
@@ -9583,7 +9583,9 @@ $("demFLimpar").addEventListener("click", () => {
 });
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-dem-vis]"); if (v) { demVis = v.dataset.demVis; demRenderTabela(); return; }
-  const ir = e.target.closest("[data-dem-ir]"); if (ir) { e.preventDefault(); demSel = ir.dataset.demIr; demRenderTabela(); demRenderDetalhe(); return; }
+  const ir = e.target.closest("[data-dem-ir]");
+  if (ir && e.target.closest(".dkb-vinc") && !e.target.closest("[data-dem-det],[data-dem-vinc]")) { const it = demItens.find(x => String(x.id) === ir.dataset.demIr), r = it ? demProjDe(it) : null; if (r) { e.preventDefault(); pVisao = "kanban"; location.hash = "#/gestao/" + r.ID; return; } }
+  if (ir) { e.preventDefault(); demSel = ir.dataset.demIr; demRenderTabela(); demRenderDetalhe(); return; }
   if (e.target.closest("#demQuad")) { demQdFecharCamada(); demQdAbrir(); return; }
   if (e.target.closest("[data-dem-fechar]")) demQdFecharCamada();
   const qa = e.target.closest("[data-qd-aba]"); if (qa) { demQdAba = qa.dataset.qdAba; demQdAbrir(); return; }
