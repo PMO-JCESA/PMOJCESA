@@ -4085,7 +4085,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796948740"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796949695"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6454,6 +6454,7 @@ document.addEventListener("submit", e => {
 });
 function renderGestaoProjeto(id){
   const r = achar(id);
+  if (r && podeEditar() && flxAutoIni(r)) salvar();
   if (r && fluxoAtivo(r) && !flxLeve(r) && podeEditar() && flxConcl(r, "FORM07") && !r.fluxo.reqCards && !flxReqPerguntado.has(r.ID) && flxReqLista(r).length)
     setTimeout(() => { if (currentProjId() === r.ID && !flxReqPerguntado.has(r.ID)) flxReqModoModal(r); }, 400);
   const p = progProjeto(r);
@@ -9953,7 +9954,28 @@ function fluxoCriarCards(r, qual){
       n++;
     });
   });
+  flxAutoIni(r);
   return n;
+}
+/* "Receber a solicitação" e "Criar a pasta" são automáticos: a demanda já foi aprovada e a pasta é criada quando o projeto fica ativo */
+function flxAutoIni(r){
+  if (!r || !Array.isArray(r.tarefas) || isConcluido(r)) return false;
+  let mud = false;
+  const ehReceber = t => t.origem === "guia:ini:0" || t.doc === "FORM01" || /^receber a (solicitacao|demanda)/.test(semAcento(t.nome));
+  const ehPasta = t => t.origem === "guia:ini:1" || /^criar a pasta/.test(semAcento(t.nome));
+  r.tarefas.forEach(t => {
+    if (t.fase !== "iniciacao" || t.bucket === "concluido" || t.bucket === "cancelado") return;
+    const rec = ehReceber(t); if (!rec && !ehPasta(t)) return;
+    const dia = (r.Inicio && r.Inicio <= hojeISO() ? r.Inicio : "") || hojeISO();
+    if (!t.inicio) t.inicio = dia;
+    if (!t.fimReal) t.fimReal = t.inicio > hojeISO() ? t.inicio : (rec ? t.inicio : hojeISO());
+    if (t.inicio > t.fimReal) t.inicio = t.fimReal;
+    t.bucket = "concluido"; t.andamento = "Concluído"; if (t.doc === "FORM01") t.vinc = true;
+    (t.atividades || []).forEach(x => { x.feito = true; });
+    registrar(r, `Card "${t.nome}" concluído automaticamente (${rec ? "demanda aprovada" : "pasta criada na abertura do projeto"})`);
+    mud = true;
+  });
+  return mud;
 }
 function fluxoIniciar(r){
   r.fluxo = Object.assign({docs: {}, reqCards: false}, r.fluxo || {}, {ativo: true, todasFases: true, v2: true}); /* mantém documentos já existentes */
