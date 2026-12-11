@@ -2343,6 +2343,7 @@ main{max-width:none}
 :root.mod .btn.danger{background:#FFDCD9;border-color:#FFB8B2}
 :root.mod .tab svg{stroke:#0C66E4}
 :root.mod .tab{color:#2C3E5D}
+#v-gestao .g-tb-min>input,#v-gestao .g-tb-min>select,#v-gestao .g-tb-min>label{display:none!important}#v-gestao .g-tb-min{padding:8px 12px;min-height:0}
 </style>
 </head>
 <body>
@@ -2439,7 +2440,7 @@ main{max-width:none}
   <section id="v-gestao" class="view">
     <div class="page-h"><div><span class="eyebrow">Gestão</span><h1>Catálogo de projetos</h1><p>Cada card mostra quem conduz, em que fase está, quanto avançou e como está o prazo. Clique para abrir a gestão do projeto.</p></div><div class="acts"><a class="btn" href="#/concluidos" id="gLinkConcl">Projetos concluídos</a></div></div>
     <div id="gSaude"></div>
-    <div class="toolbar">
+    <div class="toolbar g-tb-min">
       <input type="search" id="gBusca" placeholder="Buscar projeto, gerente, área ou programa…" aria-label="Buscar na gestão">
       <select id="gFase" aria-label="Fase"></select>
       <select id="gGer" aria-label="Gerente"></select>
@@ -4147,7 +4148,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796993759"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796997503"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4974,7 +4975,10 @@ function renderGestaoLista(){
   $("gConteudo").innerHTML = html;
   if (gVisao === "linha" && !renderGestaoLista.tlOk) { renderGestaoLista.tlOk = true; setTimeout(tlIrHoje); }
   const emGestao = rows.filter(r => !isConcluido(r)).length;
-  $("gContador").textContent = `${lista.length} de ${emGestao} projetos em gestão`;
+  { const fF = $("gFase").value, fG = $("gGer").value, fP = $("gProg").value, q = $("gBusca").value.trim(), m = $("gMostrar").value;
+    const ativos = [fF && "fase " + faseNome(fF), fG && "gerente " + fG, fP && "programa " + fP, q && "busca \"" + q + "\"", m !== "ativos" && ($("gMostrar").selectedOptions[0] || {}).textContent].filter(Boolean);
+    $("gContador").innerHTML = `${lista.length} de ${emGestao} projetos em gestão${ativos.length ? ` · filtro: ${esc(ativos.join(", "))} <a href="#" id="gLimparF">limpar</a>` : ""}`;
+    const lf = $("gLimparF"); if (lf) lf.onclick = e => { e.preventDefault(); $("gFase").value = $("gGer").value = $("gProg").value = $("gBusca").value = ""; $("gMostrar").value = "ativos"; renderGestaoLista(); }; }
   $("gLinkConcl").innerHTML = `Projetos concluídos <span class="cnt-b">${rows.filter(isConcluido).length}</span> →`;
 }
 /* ================= GESTÃO · LINHA DO TEMPO (estilo Jira Plans) =================
