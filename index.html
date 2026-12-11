@@ -4167,7 +4167,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797019826"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797020121"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4520,6 +4520,8 @@ const MES_ABR = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","no
 const statusLabel = s => String(s || "").replace(/^\d+\./, "");
 /* Só no report da diretoria: Novo/Em linha mostram o nome da fase atual do projeto */
 const statusRep = r => /^[01]\./.test(String(r.Status || "")) && r.Fase ? faseNome(faseMacro(r.Fase)) : (statusLabel(r.Status) || "—");
+const REP_COR_FASE = {iniciacao: "#5B6CDB", execucao: "#0C66E4", homologacao: "#8A4FD6", encerramento: "#1F9D7A"};
+const repCor = r => /^[01]\./.test(String(r.Status || "")) && r.Fase ? REP_COR_FASE[faseMacro(r.Fase)] : pacCor(r.Status);
 function barras(itens){
   const max = Math.max(1, ...itens.map(i => i.n));
   return itens.map(i =>
@@ -12051,7 +12053,7 @@ function dirLinha(r, comCheck){
   const d = dadosReport(r), pz = prazo(r);
   const chk = comCheck ? `<td><input type="checkbox" data-dsel="tabela" data-id="${esc(r.ID)}" ${dirSel.tabela.includes(String(r.ID)) ? "" : "checked"}></td>` : "";
   return `<tr>${chk}<td>#${esc(r.ID)}</td><td>${esc(r["Título"])}</td><td>${esc(r["Responsável TI"] || "—")}</td><td>${esc(faseNome(faseMacro(r.Fase)) || "—")}</td>`
-    + `<td><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusRep(r))}</span></td>`
+    + `<td><span class="dir-st" style="--c:${repCor(r)}">${esc(statusRep(r))}</span></td>`
     + `<td>${d.avanco == null ? "—" : d.avanco + "%"}</td><td>${pz ? esc(pz.texto) : r.Fim ? "Fim " + esc(dataBR(r.Fim)) : "—"}</td></tr>`;
 }
 const dirTabela = (lista, comCheck) => `<table class="dir-tb"><thead><tr>${comCheck ? `<th style="width:52px" title="Desmarque para ocultar o projeto da tabela e dos números do resumo">Incluir</th>` : ""}<th>ID</th><th>Projeto</th><th>Responsável</th><th>Fase</th><th>Status</th><th>Avanço</th><th>Prazo</th></tr></thead><tbody>${lista.map(r => dirLinha(r, comCheck)).join("")}</tbody></table>`;
@@ -12126,7 +12128,7 @@ function renderDiretoria(){
       <div class="tbl-wrap">${abertos.length ? dirTabela(abertos, true) : `<p class="note" style="margin:0">Nenhum projeto em aberto.</p>`}</div>
       ${concl ? `<p class="note dir-rod">${concl} projeto(s) concluído(s) não aparecem aqui. Estão em Projetos concluídos.</p>` : ""}
     </div>
-    ${abertos.length ? `<h2 class="dir-h2">Status reports · projetos em aberto</h2>` + abertos.map(r => `<div class="dir-sr-row"><label class="dir-chk" title="Incluir no PDF e no e-mail"><input type="checkbox" data-dsel="reports" data-id="${esc(r.ID)}" ${dirSel.reports.includes(String(r.ID)) ? "" : "checked"}></label><details class="dir-sr"><summary><span>#${esc(r.ID)} · ${esc(r["Título"])}</span><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusRep(r))}</span></summary><div class="sr-wrap">${dirSheetHtml(r)}</div></details></div>`).join("") : ""}`;
+    ${abertos.length ? `<h2 class="dir-h2">Status reports · projetos em aberto</h2>` + abertos.map(r => `<div class="dir-sr-row"><label class="dir-chk" title="Incluir no PDF e no e-mail"><input type="checkbox" data-dsel="reports" data-id="${esc(r.ID)}" ${dirSel.reports.includes(String(r.ID)) ? "" : "checked"}></label><details class="dir-sr"><summary><span>#${esc(r.ID)} · ${esc(r["Título"])}</span><span class="dir-st" style="--c:${repCor(r)}">${esc(statusRep(r))}</span></summary><div class="sr-wrap">${dirSheetHtml(r)}</div></details></div>`).join("") : ""}`;
 }
 /* ---------- HTML do portfólio: home + um report por página (link), com botão para voltar ---------- */
 const PF_CSS = `html,body{display:block !important;height:auto !important;overflow:auto !important;margin:0}
@@ -12151,9 +12153,10 @@ const PF_CSS = `html,body{display:block !important;height:auto !important;overfl
 .pf-view .dir-tb th:nth-child(1),.pf-view .dir-tb td:nth-child(1){width:52px}
 #home .dir-tb th:nth-child(2){width:32%}
 #home .dir-tb th:nth-child(6){width:76px}
-#home .dir-tb th:nth-child(5){width:150px}
+#home .dir-tb th:nth-child(5){width:215px}
 .pf-btn{white-space:normal;text-align:left;max-width:100%;box-sizing:border-box}
-.pf-view .dir-st{white-space:nowrap}
+.pf-view .dir-st{white-space:nowrap;padding:3px 12px}
+.pf-view .dir-tb td:nth-child(5){padding-right:18px}
 @media print{.pf-view{max-width:none;padding:0}.pf-view .tbl-wrap{overflow:visible}}`;
 const PF_JS = `function pfMostra(){
   var h = (location.hash || '#home').slice(1);
@@ -12173,7 +12176,7 @@ function gerarHtmlPortfolio(){
     const d = dadosReport(r), pz = prazo(r), nome = esc(r["Título"]);
     return `<tr><td>#${esc(r.ID)}</td><td>${comReport.has(String(r.ID)) ? `<a class="pf-btn" href="#r-${esc(r.ID)}" title="Abrir o status report">${nome}</a>` : nome}</td>`
       + `<td>${esc(r["Responsável TI"] || "—")}</td><td>${esc(faseNome(faseMacro(r.Fase)) || "—")}</td>`
-      + `<td><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusRep(r))}</span></td>`
+      + `<td><span class="dir-st" style="--c:${repCor(r)}">${esc(statusRep(r))}</span></td>`
       + `<td>${d.avanco == null ? "—" : d.avanco + "%"}</td><td>${pz ? esc(pz.texto) : r.Fim ? "Fim " + esc(dataBR(r.Fim)) : "—"}</td></tr>`;
   };
   const tabela = tab.length
