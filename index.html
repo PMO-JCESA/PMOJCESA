@@ -2357,6 +2357,8 @@ main{max-width:none}
 .gran-res{margin:6px 0 10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}.gran-res summary{cursor:pointer;font-weight:600;font-size:13px}.gran-md{font-size:12.5px;max-height:220px;overflow:auto;margin-top:6px;line-height:1.5}
 .gran-cfg{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}.gran-cfg label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600}.gran-cfg select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}.gran-cfg .gran-ck{flex-direction:row;align-items:center;font-weight:500;font-size:13px}
 .gran-tb{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:8px}.gran-tb input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px}.gran-tb select,.gran-tb input[type=date]{width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px}
+.gran-del{font:inherit;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid #FFD5D2;background:#FFECEB;color:#C9372C;cursor:pointer}.gran-del:hover{background:#C9372C;border-color:#C9372C;color:#fff}
+body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.dem-ro #v-demandas .dkb-vinc.vazio{display:none!important}
 </style>
 </head>
 <body>
@@ -3863,7 +3865,7 @@ function viewPermitida(v){
   if (p === "assin") return ["assinaturas","guia"].includes(v);
   if (p === "solic") return v === "solicitacoes";
   if (v === "solicitacoes") return p === "gp";
-  if (p === "gp") return v !== "base" && v !== "demandas" && v !== "gerentes";
+  if (p === "gp") return v !== "base" && v !== "gerentes"; /* GP vê Demandas só para consulta */
   if (p === "resp") return ["gestao","gestao-projeto","guia"].includes(v);
   return ["gestao","gestao-projeto","concluidos","guia"].includes(v);
 }
@@ -3873,11 +3875,12 @@ function aplicarPerfil(){
   document.body.classList.toggle("ro", !podeEditar());
   document.querySelectorAll(".tab").forEach(tb => {
     const k = tb.dataset.tab;
-    tb.hidden = p === "solic" ? k !== "solicitacoes" : k === "solicitacoes" ? !(p === "admin" || p === "gp") : p === "assin" ? k !== "assinaturas" : k === "assinaturas" ? !(p === "admin" || p === "gp") : (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin") || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
+    tb.hidden = p === "solic" ? k !== "solicitacoes" : k === "solicitacoes" ? !(p === "admin" || p === "gp") : p === "assin" ? k !== "assinaturas" : k === "assinaturas" ? !(p === "admin" || p === "gp") : (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin" && !(k === "demandas" && p === "gp")) || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
   });
   document.querySelectorAll('.tab[data-tab="gerentes"]').forEach(tb => { tb.hidden = p !== "admin"; });
   if (admRestrito()) document.querySelectorAll('.tab[data-tab="base"], .tab[data-tab="perfil"]').forEach(tb => { tb.hidden = true; });
   document.body.classList.toggle("resp", p === "resp");
+  document.body.classList.toggle("dem-ro", p !== "admin");
   if (p !== "viewer") autor = sessao.nome;
   atualizarBadgeEmails();
   $("userBox").innerHTML = `<div class="ub">${sessaoAvatar(34)}<div class="ub-txt"><b>${esc(sessao.nome)}</b><span>${p === "gp" ? "Gerente de Projeto" : p === "admin" ? (admRestrito() ? "Administrador (sem Base e Perfil)" : "Acesso total") : p === "resp" ? "Usuário" : p === "assin" ? "Assinatura de termos" : p === "solic" ? "Minhas solicitações" : "Somente visualização"}</span></div></div><button class="btn sm" data-sair style="margin-top:10px">Sair</button>`;
@@ -4164,7 +4167,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797016312"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797017769"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7771,7 +7774,7 @@ function demEditando(){
 }
 async function demAtualizar(manual){
   if (!manual && demEditando()) { const st0 = $("demStatus"); if (st0) st0.textContent = "Atualização automática adiada: edição em andamento."; return; }
-  if (perfil() !== "admin" || !spLigado()) { demRender(); return; }
+  if ((perfil() !== "admin" && perfil() !== "gp") || !spLigado()) { demRender(); return; }
   const st = $("demStatus");
   const f = $("demForm");
   const sujo = f && ([...f.querySelectorAll("select,textarea")].some(x => x.value !== x.dataset.orig) || [...f.querySelectorAll("input[type=checkbox]")].some(x => x.checked !== (x.dataset.orig === "1")));
@@ -7835,7 +7838,7 @@ function demRender(){
   demAtualizarBadge();
   const resumo = $("demResumo");
   $("demInd").innerHTML = ""; $("demCats").innerHTML = ""; $("demPrio").innerHTML = "";
-  if (perfil() !== "admin") { resumo.innerHTML = `<div class="card empty">Área exclusiva do Administrador.</div>`; $("demTabela").innerHTML = ""; $("demDetalhe").innerHTML = ""; return; }
+  if (perfil() !== "admin" && perfil() !== "gp") { resumo.innerHTML = `<div class="card empty">Área exclusiva do Administrador.</div>`; $("demTabela").innerHTML = ""; $("demDetalhe").innerHTML = ""; return; }
   if (!spLigado()) { resumo.innerHTML = `<div class="card empty">Entre com sua conta Microsoft (indicador do topo) para ver as demandas.</div>`; $("demTabela").innerHTML = ""; $("demDetalhe").innerHTML = ""; return; }
   if (!demItens.length) { resumo.innerHTML = `<div class="card empty">Nenhuma demanda cadastrada na lista ainda.</div>`; $("demTabela").innerHTML = ""; $("demDetalhe").innerHTML = ""; return; }
   const total = demItens.length;
@@ -9230,7 +9233,7 @@ function demRenderClassif(){
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
-      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${k && k.c === c ? "Clique de novo para tirar a camada" : CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
+      <td>${perfil() !== "admin" ? (k ? camChip(k.c, k.em) : "—") : ""}<div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${k && k.c === c ? "Clique de novo para tirar a camada" : CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c && !demBk(it)).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
       ${its.map(it => camCardHtml(it, CAM_COR[c][0], demDataBR(demCamDe(it).em).slice(0, 5))).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
@@ -9246,7 +9249,7 @@ function demRenderClassif(){
       ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}${laneBk()}</div>
-    ${semCam.length ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) aprovada(s) ou aguardando ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
+    ${semCam.length && perfil() === "admin" ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) aprovada(s) ou aguardando ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
 }
 
 /* ===== Reuniões do Granola → cards do projeto =====
@@ -9326,7 +9329,7 @@ function granLista(){
   flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Reuniões do Granola</h3><p class="note" style="margin:2px 0 0">Escolha a reunião para criar cards no projeto <b>#${esc(r.ID)} ${esc(r["Título"])}</b>.</p></div><span style="display:flex;gap:6px"><button type="button" class="btn sm primary" data-gran="colar">Colar notas do Granola</button><button type="button" class="btn sm" data-gran="recarregar">Atualizar</button></span></div>
     ${gran.erro ? `<p class="lg-erro">${esc(gran.erro)}</p>` : ""}
     <div class="gran-fil"><input type="search" data-gran-busca placeholder="Buscar reunião, pessoa…" value="${esc(gran.busca)}"><label><input type="checkbox" data-gran-f="todas" ${gran.todas ? "checked" : ""}> Mostrar de todo o time</label><label><input type="checkbox" data-gran-f="usadas" ${gran.usadas ? "checked" : ""}> Mostrar as já usadas</label></div>
-    <div class="gran-lst">${lst.length ? lst.map(it => `<button type="button" class="gran-it" data-gran-usar="${esc(it.spId)}"><span class="gran-dt">${esc(it.data ? dataBR(String(it.data).slice(0, 10)) : "—")}</span><span class="gran-tt"><b>${esc(it.titulo)}</b><small>${esc([it.criador || it.email, it.part ? it.part.split(/[,;\n]/).filter(Boolean).length + " participante(s)" : ""].filter(Boolean).join(" · "))}</small></span>${it.status ? `<span class="gran-st usada" title="${esc(it.por ? "por " + it.por : "")}">Usada${it.projetos ? " em #" + esc(it.projetos.split(",").join(", #")) : ""}</span>` : `<span class="gran-st nova">Nova</span>`}</button>`).join("") : vazio}</div>
+    <div class="gran-lst">${lst.length ? lst.map(it => `<div class="gran-it" role="button" tabindex="0" data-gran-usar="${esc(it.spId)}"><span class="gran-dt">${esc(it.data ? dataBR(String(it.data).slice(0, 10)) : "—")}</span><span class="gran-tt"><b>${esc(it.titulo)}</b><small>${esc([it.criador || it.email, it.part ? it.part.split(/[,;\n]/).filter(Boolean).length + " participante(s)" : ""].filter(Boolean).join(" · "))}</small></span>${it.status ? `<span class="gran-st usada" title="${esc(it.por ? "por " + it.por : "")}">Usada${it.projetos ? " em #" + esc(it.projetos.split(",").join(", #")) : ""}</span>` : `<span class="gran-st nova">Nova</span>`}${perfil() === "admin" ? `<button type="button" class="gran-del" data-gran-del="${esc(it.spId)}" title="Excluir esta reunião">Excluir</button>` : ""}</div>`).join("") : vazio}</div>
     <div class="flx-acts"><button class="btn" onclick="flxFechar()">Fechar</button></div></div>`);
   const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(980px,100%)";
 }
@@ -9380,6 +9383,16 @@ async function granColarOk(){
   gran.itens.unshift(it);
   granReuniao(it.spId);
 }
+async function granExcluir(spId){
+  if (perfil() !== "admin") return;
+  const it = gran.itens.find(x => String(x.spId) === String(spId)); if (!it) return;
+  if (!(await dlgConfirm(`Excluir a reunião "${it.titulo}"? Ela sai da lista para todos. Os cards já criados a partir dela continuam no projeto.`))) return;
+  try { if (!String(spId).startsWith("local-")) await gx("DELETE", spLista(GRAN_LISTA) + "/items/" + spId); }
+  catch (e) { toast("Não consegui excluir: " + (e.message || e)); return; }
+  gran.itens = gran.itens.filter(x => x !== it);
+  toast("Reunião excluída.");
+  if (achar(gran.pid)) { const m = $("flxModal"); if (m && !m.hidden) granLista(); else granAbrir(gran.pid); }
+}
 function granContar(){
   const n = document.querySelectorAll("[data-gi-ok]:checked").length, b = document.querySelector('[data-gran="criar"]');
   if (b) { b.textContent = n ? `Criar ${n} card(s)` : "Criar cards"; b.disabled = !n; }
@@ -9413,6 +9426,7 @@ async function granCriar(){
 document.addEventListener("click", e => {
   const ab = e.target.closest("[data-gran-abrir]"); if (ab) { e.preventDefault(); if (!bloqueado()) granAbrir(ab.dataset.granAbrir); return; }
   if (!e.target.closest || !e.target.closest(".gran")) return;
+  const dl = e.target.closest("[data-gran-del]"); if (dl) { e.stopPropagation(); granExcluir(dl.dataset.granDel); return; }
   const u = e.target.closest("[data-gran-usar]"); if (u) { granReuniao(u.dataset.granUsar); return; }
   const a = e.target.closest("[data-gran]"); if (!a) return;
   const k = a.dataset.gran;
@@ -9456,6 +9470,7 @@ const demSetorDe = it => { const m = demSet[demIdDe(it)]; return (m && m.s) || d
 const demSetorTxt = it => demSetorDe(it) || demTxt(demValor(it, "setor"));
 const demSetorOpts = sel => `<option value="">— escolher —</option>` + SETORES_PMO.map(x => `<option ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("");
 async function demSetorSalvar(mapa){
+  if (perfil() !== "admin") return "local";
   const por = (sessao && sessao.nome) || "", em = new Date().toISOString();
   const ok = await demCfgSalvar(() => { Object.entries(mapa).forEach(([id, v]) => { if (v) demSet[id] = {s: v, em, por}; else delete demSet[id]; }); });
   try { localStorage.setItem(DEM_SET_KEY, JSON.stringify(demSet)); } catch (e) {}
@@ -9494,7 +9509,7 @@ function demCamAvisoHtml(){
 }
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-cam-set]");
-  if (s) { e.preventDefault(); e.stopPropagation(); document.querySelectorAll(".cam-pop").forEach(x => x.remove()); const atual = (demCam[s.dataset.camId] || {}).c, nova = +s.dataset.camSet; demCamDefinir(s.dataset.camId, nova && atual === nova ? 0 : nova); return; }
+  if (s) { e.preventDefault(); e.stopPropagation(); if (perfil() !== "admin") return; document.querySelectorAll(".cam-pop").forEach(x => x.remove()); const atual = (demCam[s.dataset.camId] || {}).c, nova = +s.dataset.camSet; demCamDefinir(s.dataset.camId, nova && atual === nova ? 0 : nova); return; }
   const p = e.target.closest("[data-cam-pop]");
   if (p) { e.preventDefault(); e.stopPropagation(); if (perfil() === "admin") demCamPop(p, p.dataset.camPop); return; }
   if (!e.target.closest(".cam-pop")) document.querySelectorAll(".cam-pop").forEach(x => x.remove());
@@ -9660,7 +9675,7 @@ function demRenderDetalhe(){
       ${it.web ? `<a class="btn" href="${esc(it.web)}" target="_blank" rel="noopener" title="Abre o item no SharePoint: anexos, histórico de versões e o botão Decidir da lista">Ver no SharePoint</a>` : ""}</div>
     ${aviso}
     ${demPrioSecHtml(it)}
-    <section class="dem-sec"><h4>Decidir</h4>
+    ${perfil() === "admin" ? `<section class="dem-sec"><h4>Decidir</h4>
     <form id="demForm" class="dem-form" novalidate>
       <div class="dem-campo"><span class="dem-rot">Status atual</span><span class="dem-atual"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${dias != null ? ` · ${dias} ${dias === 1 ? "dia" : "dias"}` : ""}</span></div>
       <label>Novo status<select name="Status" data-orig="${esc(st)}">${optsSt}</select></label>
@@ -9668,7 +9683,7 @@ function demRenderDetalhe(){
       ${temOrient ? `<label class="w">Orientação ao solicitante <span class="dem-req">mínimo 5 caracteres para mudar o status · vai no e-mail ao solicitante</span><textarea name="orientacao" rows="2" data-orig="${esc(orient)}">${esc(orient)}</textarea></label>` : ""}
       ${infoHtml}
       <div class="dem-acoes"><span class="dem-dica" id="demDica"></span><button type="submit" class="btn primary">Registrar decisão</button></div>
-    </form></section>
+    </form></section>` : `<p class="note" style="margin:8px 0">Consulta: só o PMO decide e classifica as demandas.</p>`}
     ${acomp ? `<section class="dem-sec"><h4>Acompanhamento</h4><dl class="dem-dl">${acomp}</dl></section>` : ""}
     ${dados ? `<section class="dem-sec"><h4>Dados da solicitação</h4><dl class="dem-dl">${dados}</dl></section>` : ""}
   </div>`;
@@ -9707,6 +9722,7 @@ function demLerForm(){
 }
 const DEM_ROTULOS = {status: "Status", just: "Justificativa da decisão", orient: "Orientação ao solicitante", info: "Informações pendentes"};
 async function demSalvar(alt){
+  if (perfil() !== "admin") return;
   const it = demItens.find(x => x.id === demSel);
   if (!it || !alt.status) return;
   const f = $("demForm");
