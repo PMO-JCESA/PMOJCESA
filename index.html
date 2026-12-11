@@ -2314,6 +2314,35 @@ main{max-width:none}
 :root.mod .step:hover .prog{background:rgba(255,255,255,.3)}
 :root.mod .step:hover .prog i{background:#fff}
 :root.mod .tab svg{stroke:#626F86;stroke-width:2}
+
+/* hover com cor forte (não clarear) */
+:root.mod .kc:hover{background:var(--c)!important;border-color:var(--c)!important}
+:root.mod .kc:hover .l,:root.mod .kc:hover .v,:root.mod .kc:hover .s,:root.mod .kc:hover .s a,:root.mod .kc:hover *{color:#fff!important}
+:root.mod .kc:hover .kc-ico{background:#fff!important;color:var(--c)!important;box-shadow:none}
+:root.mod .kc:hover .kc-ico *{color:var(--c)!important}
+:root.mod .kc:hover::before{background:rgba(255,255,255,.35)}
+:root.mod .tab:not(.active):hover{background:#0C66E4;color:#fff}
+:root.mod .tab:not(.active):hover svg{stroke:#fff}
+
+/* Menos branco: fundo azulado, cards com cor, ícones sólidos */
+:root.mod{--bg:#E4EAF3;--side:#F2F6FB}
+:root.mod body{background:#E4EAF3}
+:root.mod .side{background:#F2F6FB;border-right:1px solid #D3DCE8}
+:root.mod .card,:root.mod .panel{box-shadow:0 1px 3px rgba(9,30,66,.12),0 6px 18px rgba(9,30,66,.06)}
+:root.mod .kc{background:color-mix(in srgb,var(--c) 13%,#fff)!important;border:1px solid color-mix(in srgb,var(--c) 35%,#fff)!important}
+:root.mod .kc .kc-ico{background:var(--c)!important;color:#fff!important;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 40%,transparent)!important}
+:root.mod .kc .kc-ico *{color:#fff}
+:root.mod .kc:hover{background:var(--c)!important}
+:root.mod .kc:hover .kc-ico{background:#fff!important}
+:root.mod .kc .l{color:color-mix(in srgb,var(--c) 70%,#172B4D)}
+:root.mod .step,:root.mod .step:first-child{background:#DCEAFF;border:1px solid #A9C9F5}
+:root.mod .step .t{color:#0B56C2}
+:root.mod .step .n{color:#09326C}
+:root.mod .step .s{color:#2C3E5D}
+:root.mod .btn:not(.primary):not(.navy):not(.danger){background:#DCEAFF;border-color:#B3D1FF;color:#0B56C2;font-weight:600}
+:root.mod .btn.danger{background:#FFDCD9;border-color:#FFB8B2}
+:root.mod .tab svg{stroke:#0C66E4}
+:root.mod .tab{color:#2C3E5D}
 </style>
 </head>
 <body>
@@ -4118,7 +4147,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796988399"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796988625"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
