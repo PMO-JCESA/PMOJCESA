@@ -3433,8 +3433,6 @@ function normalizar(d){
   DATE_COLS.forEach(c => r[c] = parseData(r[c]));
   Object.keys(LISTAS).forEach(c => r[c] = canonLista(c, r[c]));
   if (!r.Status) r.Status = "0.Novo/Aguardando";
-  /* Status acompanha a fase: saiu de Backlog/Análise/Pré-escopo (fase 1.0 em diante) e ainda está "Novo/Aguardando" → Em linha */
-  if (r.Status.startsWith("0.") && /^[1-5]\./.test(r.Fase)) r.Status = "1.Em linha";
   r.tarefas = Array.isArray(d.tarefas) ? d.tarefas.map(normalizarTarefa) : [];
   numerarTarefas(r);
   r.historico = Array.isArray(d.historico) ? d.historico : [];
@@ -4169,7 +4167,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797019454"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797019826"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4520,8 +4518,8 @@ const STATUS_COR = {"0.Novo/Aguardando":"var(--st0)","1.Em linha":"var(--st1)","
 const DONUT_ORDEM = ["0.Novo/Aguardando","1.Em linha","2.Alerta","3.Atrasado","5.Concluído","4.Paralisado"];
 const MES_ABR = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const statusLabel = s => String(s || "").replace(/^\d+\./, "");
-/* Status exibido: Novo/Em linha mostram o nome da fase atual do projeto; Alerta, Atrasado, Paralisado e Concluído continuam como estão */
-const statusExib = r => /^[01]\./.test(String(r.Status || "")) && r.Fase ? faseNome(faseMacro(r.Fase)) : (statusLabel(r.Status) || "—");
+/* Só no report da diretoria: Novo/Em linha mostram o nome da fase atual do projeto */
+const statusRep = r => /^[01]\./.test(String(r.Status || "")) && r.Fase ? faseNome(faseMacro(r.Fase)) : (statusLabel(r.Status) || "—");
 function barras(itens){
   const max = Math.max(1, ...itens.map(i => i.n));
   return itens.map(i =>
@@ -4728,7 +4726,7 @@ function renderLista(){
   }));
   $("corpoLista").innerHTML = list.length ? list.map(r =>
     `<tr data-id="${esc(r.ID)}">${colsV.map(c => {
-      if (c === "Status") return `<td><span class="badge b${String(r.Status).charAt(0)}">${esc(statusExib(r))}</span></td>`;
+      if (c === "Status") return `<td>${badgeHtml(r[c])}</td>`;
       if (c === "Título") return `<td class="title">${esc(r[c])}</td>`;
       if (DATE_COLS.includes(c)) return `<td>${esc(dataBR(r[c]))}</td>`;
       if (isNum(c)) return `<td class="num">${esc(r[c])}</td>`;
@@ -4955,7 +4953,7 @@ function pcardHtml(r, agrup){
   const ctx = agrup === "fase" ? (r.Frente || "—") : faseNome(faseMacro(r.Fase));
   return `
     <a class="pcard" draggable="true" data-pid="${esc(r.ID)}" href="#/gestao/${esc(r.ID)}" style="--c:${STATUS_COR[r.Status] || "var(--teal-l)"}">
-      <div class="pc-top"><span class="pid">#${esc(r.ID)} · ${esc(ctx)}</span><span class="badge b${String(r.Status).charAt(0)}">${esc(statusExib(r))}</span></div>
+      <div class="pc-top"><span class="pid">#${esc(r.ID)} · ${esc(ctx)}</span><span class="badge b${String(r.Status).charAt(0)}">${esc(statusLabel(r.Status) || "—")}</span></div>
       <h3>${esc(r["Título"])}</h3>
       <div class="pc-resp">${r["Responsável TI"] ? avatarHtml(separaNomes(r["Responsável TI"])[0], 24) + " " : ""}${dash(r["Responsável TI"])}</div>
       <div class="pc-dates"><span>Início <b>${esc(dataBR(r.Inicio))}</b></span><span>Fim <b>${esc(dataBR(r.Fim))}</b></span>${tagPrazo(r)}</div>
@@ -5067,7 +5065,7 @@ function tlHtml(lista){
       const r = x.r, ab = tlAbertos.has(r.ID), p = progProjeto(r), atr = r.Status === "3.Atrasado";
       const gp = tlGp(r);
       rows += `<div class="tl-row" data-tl-p="${esc(r.ID)}"><div class="tl-l"><div class="tl-nm" style="padding-left:16px"><button type="button" class="tl-tg" data-tl-pt="${esc(r.ID)}">${ab ? "▼" : "▶"}</button><a href="#/gestao/${esc(r.ID)}" class="tl-k">#${esc(r.ID)}</a><a href="#/gestao/${esc(r.ID)}" class="tl-t" title="${esc(r["Título"])}">${esc(r["Título"])}</a></div>
-        <div><span class="badge b${String(r.Status).charAt(0)}">${esc(statusExib(r))}</span></div>
+        <div><span class="badge b${String(r.Status).charAt(0)}">${esc(statusLabel(r.Status) || "—")}</span></div>
         <div class="tl-gp">${gp ? avatarHtml(gp, 22) + " " + esc(gp.split(" ")[0]) : "—"}</div>
         <div class="tl-pc"><span class="tl-trk"><i style="width:${p ?? 0}%"></i></span></div><div class="tl-f">${tlFmt(x.b)}</div></div>
         <div class="tl-r" style="width:${W}px">${ab ? barra(x.a, x.b, "var(--azul, #0C66E4)", "", `data-tl-tip="${esc(r.ID)}"`, "sum" + (atr ? " late" : ""))
@@ -5637,7 +5635,7 @@ function anelHtml(p, tam, esp, cor){
   const raio = (tam - esp) / 2, c = 2 * Math.PI * raio, v = Math.max(0, Math.min(100, Math.round(p || 0))), m = tam / 2;
   return `<span class="anel" style="width:${tam}px;height:${tam}px;color:${cor}"><svg width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}" aria-hidden="true"><circle class="trilho" cx="${m}" cy="${m}" r="${raio}" fill="none" stroke-width="${esp}"></circle><circle cx="${m}" cy="${m}" r="${raio}" fill="none" stroke="currentColor" stroke-width="${esp}" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${m} ${m})"></circle></svg><b>${p == null ? "—" : v + "%"}</b></span>`;
 }
-const stPill = r => `<span class="st-pill s${String(r.Status || "0").charAt(0)}">${esc(r.Status ? statusExib(r) : "Sem status")}</span>`;
+const stPill = r => `<span class="st-pill s${String(r.Status || "0").charAt(0)}">${esc(statusLabel(r.Status) || "Sem status")}</span>`;
 function prazoInfo(fim){
   const d = toDate(fim);
   if (!d) return {txt: "sem data de fim", venc: false};
@@ -5749,7 +5747,7 @@ function fichaTabHtml(r){
       ${podeEditar() ? `<a class="btn primary" href="#/editar/${esc(r.ID)}" data-editar-gestao="${esc(r.ID)}">Atualizar informações</a>` : ""}</div>
     <div class="grid">
       <div class="card"><h3>Situação</h3><dl>
-        <dt>Status</dt><dd><span class="badge b${String(r.Status).charAt(0)}">${esc(statusExib(r))}</span></dd>
+        <dt>Status</dt><dd>${badgeHtml(r.Status)}</dd>
         <dt>Prazo</dt><dd>${tagPrazo(r) || (isConcluido(r) ? "Concluído" : "Sem alerta")}</dd>
         <dt>Avanço</dt><dd>${p == null ? "sem tarefas" : p + "%"}</dd>
         <dt>Início</dt><dd>${campoView(r, "Inicio")}</dd>
@@ -12053,7 +12051,7 @@ function dirLinha(r, comCheck){
   const d = dadosReport(r), pz = prazo(r);
   const chk = comCheck ? `<td><input type="checkbox" data-dsel="tabela" data-id="${esc(r.ID)}" ${dirSel.tabela.includes(String(r.ID)) ? "" : "checked"}></td>` : "";
   return `<tr>${chk}<td>#${esc(r.ID)}</td><td>${esc(r["Título"])}</td><td>${esc(r["Responsável TI"] || "—")}</td><td>${esc(faseNome(faseMacro(r.Fase)) || "—")}</td>`
-    + `<td><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusLabel(r.Status) || "—")}</span></td>`
+    + `<td><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusRep(r))}</span></td>`
     + `<td>${d.avanco == null ? "—" : d.avanco + "%"}</td><td>${pz ? esc(pz.texto) : r.Fim ? "Fim " + esc(dataBR(r.Fim)) : "—"}</td></tr>`;
 }
 const dirTabela = (lista, comCheck) => `<table class="dir-tb"><thead><tr>${comCheck ? `<th style="width:52px" title="Desmarque para ocultar o projeto da tabela e dos números do resumo">Incluir</th>` : ""}<th>ID</th><th>Projeto</th><th>Responsável</th><th>Fase</th><th>Status</th><th>Avanço</th><th>Prazo</th></tr></thead><tbody>${lista.map(r => dirLinha(r, comCheck)).join("")}</tbody></table>`;
@@ -12128,7 +12126,7 @@ function renderDiretoria(){
       <div class="tbl-wrap">${abertos.length ? dirTabela(abertos, true) : `<p class="note" style="margin:0">Nenhum projeto em aberto.</p>`}</div>
       ${concl ? `<p class="note dir-rod">${concl} projeto(s) concluído(s) não aparecem aqui. Estão em Projetos concluídos.</p>` : ""}
     </div>
-    ${abertos.length ? `<h2 class="dir-h2">Status reports · projetos em aberto</h2>` + abertos.map(r => `<div class="dir-sr-row"><label class="dir-chk" title="Incluir no PDF e no e-mail"><input type="checkbox" data-dsel="reports" data-id="${esc(r.ID)}" ${dirSel.reports.includes(String(r.ID)) ? "" : "checked"}></label><details class="dir-sr"><summary><span>#${esc(r.ID)} · ${esc(r["Título"])}</span><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusLabel(r.Status) || "—")}</span></summary><div class="sr-wrap">${dirSheetHtml(r)}</div></details></div>`).join("") : ""}`;
+    ${abertos.length ? `<h2 class="dir-h2">Status reports · projetos em aberto</h2>` + abertos.map(r => `<div class="dir-sr-row"><label class="dir-chk" title="Incluir no PDF e no e-mail"><input type="checkbox" data-dsel="reports" data-id="${esc(r.ID)}" ${dirSel.reports.includes(String(r.ID)) ? "" : "checked"}></label><details class="dir-sr"><summary><span>#${esc(r.ID)} · ${esc(r["Título"])}</span><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusRep(r))}</span></summary><div class="sr-wrap">${dirSheetHtml(r)}</div></details></div>`).join("") : ""}`;
 }
 /* ---------- HTML do portfólio: home + um report por página (link), com botão para voltar ---------- */
 const PF_CSS = `html,body{display:block !important;height:auto !important;overflow:auto !important;margin:0}
@@ -12175,7 +12173,7 @@ function gerarHtmlPortfolio(){
     const d = dadosReport(r), pz = prazo(r), nome = esc(r["Título"]);
     return `<tr><td>#${esc(r.ID)}</td><td>${comReport.has(String(r.ID)) ? `<a class="pf-btn" href="#r-${esc(r.ID)}" title="Abrir o status report">${nome}</a>` : nome}</td>`
       + `<td>${esc(r["Responsável TI"] || "—")}</td><td>${esc(faseNome(faseMacro(r.Fase)) || "—")}</td>`
-      + `<td><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusLabel(r.Status) || "—")}</span></td>`
+      + `<td><span class="dir-st" style="--c:${pacCor(r.Status)}">${esc(statusRep(r))}</span></td>`
       + `<td>${d.avanco == null ? "—" : d.avanco + "%"}</td><td>${pz ? esc(pz.texto) : r.Fim ? "Fim " + esc(dataBR(r.Fim)) : "—"}</td></tr>`;
   };
   const tabela = tab.length
@@ -13046,7 +13044,7 @@ function renderProjeto(id){
       <div class="card">
         <h3>Situação</h3>
         <dl>
-          <dt>Status</dt><dd><span class="badge b${String(r.Status).charAt(0)}">${esc(statusExib(r))}</span></dd>
+          <dt>Status</dt><dd>${badgeHtml(r.Status)}</dd>
           <dt>Prazo</dt><dd>${tagPrazo(r) || (isConcluido(r) ? "Concluído" : "Sem alerta")}</dd>
           <dt>Avanço</dt><dd>${p == null ? "sem tarefas" : p + "%"}</dd>
           <dt>Início</dt><dd>${campoView(r, "Inicio")}</dd>
