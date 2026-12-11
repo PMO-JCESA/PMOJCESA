@@ -700,7 +700,7 @@ optgroup{background:var(--surface);color:var(--muted);font-style:normal}
 .sr-div{width:.3mm;align-self:stretch;background:rgba(224,224,224,.25)}
 .sr-tt{flex:1;position:relative;min-width:0}
 .sr-eyebrow{font-size:7pt;letter-spacing:.2em;font-weight:800;color:var(--c);text-transform:uppercase}
-.sr-hd h1{font-size:19pt;font-weight:800;line-height:1.1;margin:1mm 0 0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-hd h1{font-size:17pt;font-weight:800;line-height:1.12;margin:1mm 0 0;color:#fff;white-space:normal;overflow-wrap:anywhere}
 .sr-sub{font-size:8pt;color:#C9D1E0;margin-top:1.2mm}
 .sr-sub span{margin-right:5mm}
 .sr-sub b,.sr-meta b{color:#fff;font-weight:700}
@@ -711,7 +711,7 @@ optgroup{background:var(--surface);color:var(--muted);font-style:normal}
 .sr-fases{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6mm}
 .sr-f{background:var(--sf);color:var(--mu);padding:2mm 3.2mm;border-radius:1.8mm;font-size:8.8pt}
 .sr-fr{display:flex;align-items:baseline;justify-content:space-between;gap:2mm;margin-top:.3mm}
-.sr-fr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-fr b{white-space:normal;overflow-wrap:anywhere}
 .sr-f small{display:block;font-size:6.2pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .sr-f b{font-weight:700}
 .sr-f span{font-size:7.6pt;font-weight:800;flex:none}
@@ -757,6 +757,21 @@ optgroup{background:var(--surface);color:var(--muted);font-style:normal}
 .sr-ft b{color:#fff}
 .sr-slogan{color:var(--c);font-weight:800;white-space:nowrap}
 .dr-sec textarea{font-size:13px}
+.srl{display:flex;flex-direction:column;gap:8px}
+.srl-head,.srl-row{display:grid;gap:8px;align-items:start}
+.srl[data-srl="marcos"] .srl-head,.srl[data-srl="marcos"] .srl-row{grid-template-columns:minmax(0,1fr) 150px 150px 34px}
+.srl[data-srl="riscos"] .srl-head,.srl[data-srl="riscos"] .srl-row{grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr) 150px 34px}
+.srl[data-srl="passos"] .srl-head,.srl[data-srl="passos"] .srl-row,.srl[data-srl="entregas"] .srl-head,.srl[data-srl="entregas"] .srl-row{grid-template-columns:minmax(0,1fr) 34px}
+.srl-head span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.srl-head b{color:#ED174F}
+.srl-c{display:flex;flex-direction:column;gap:2px;min-width:0}
+.srl-c input,.srl-c select{width:100%;box-sizing:border-box;font-size:13px}
+.srl-cnt{font-size:10px;color:var(--muted);text-align:right}
+.srl-erro{outline:2px solid #ED174F;outline-offset:1px;background:#FFF0F3}
+.srl-x{height:34px;padding:0}
+.srl-bar{display:flex;align-items:center;gap:10px}
+@media(max-width:900px){.srl-head{display:none}.srl[data-srl] .srl-row{grid-template-columns:1fr 1fr 34px}}
+
 
 .seg button.sr-on{color:var(--hi)}
 .seg button[data-pvisao="report"]{color:#FF7A9A}
@@ -4167,7 +4182,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797021285"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797022115"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6951,7 +6966,8 @@ function srCor(txt){
   if (/andamento|execu|monitor|backlog/.test(s)) return "#4697A8";
   return "#999998";
 }
-const srCorta = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
+/* nunca corta texto com reticências: o texto quebra de linha dentro do bloco */
+const srCorta = (s, n) => String(s || "");
 const impactoDe = p => (p === "Prioritário" || p === "Em risco") ? "Alto" : p === "Em atenção" ? "Médio" : "Baixo";
 const slugArq = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
@@ -12449,6 +12465,83 @@ async function exportarPacoteReports(){
 }
 $("btnExpReports").addEventListener("click", exportarPacoteReports);
 
+
+/* ===== Status report: listas por campos (marcos, pontos de atenção, passos e entregas) ===== */
+const SR_OPC_MARCO = ["Concluído","Em andamento","Agendado","Atrasado","Cancelado"];
+const SR_OPC_IMPACTO = ["Alto","Médio","Baixo"];
+const SR_OPC_RISCO = ["Aberto","Em monitoramento","Mitigado","Encerrado"];
+const SR_LISTAS = {
+  marcos: {rot: "Marco", n: () => SR_LIM.marcos, cols: [
+    {k: "nome", t: "text", rot: "Marco", max: () => SR_MAX.marco, ph: "Ex.: Go-live da unidade X"},
+    {k: "data", t: "date", rot: "Data"},
+    {k: "status", t: "sel", rot: "Status", opc: SR_OPC_MARCO}]},
+  riscos: {rot: "Ponto de atenção", n: () => SR_LIM.riscos, cols: [
+    {k: "risco", t: "text", rot: "Risco", max: () => SR_MAX.risco, ph: "Ex.: Atraso do fornecedor"},
+    {k: "impacto", t: "sel", rot: "Impacto", opc: SR_OPC_IMPACTO},
+    {k: "acao", t: "text", rot: "Ação", max: () => SR_MAX.acao, ph: "Ex.: Reunião de escalonamento"},
+    {k: "status", t: "sel", rot: "Status", opc: SR_OPC_RISCO}]},
+  passos: {rot: "Próximo passo", n: () => SR_LIM.passos, cols: [{k: "texto", t: "text", rot: "Próximo passo", max: () => SR_MAX.passos, ph: "Descreva o passo"}]},
+  entregas: {rot: "Entrega", n: () => SR_LIM.entregas, cols: [{k: "texto", t: "text", rot: "Entrega", max: () => SR_MAX.entregas, ph: "Descreva a entrega"}]}
+};
+function srListaLinhaHtml(k, vals){
+  const def = SR_LISTAS[k];
+  const cel = (c, v) => {
+    v = v || "";
+    if (c.t === "text") return `<div class="srl-c"><input type="text" data-srl-c="${c.k}" maxlength="${c.max()}" value="${esc(v)}" placeholder="${esc(c.ph || "")}" aria-label="${esc(c.rot)}"><small class="srl-cnt">${v.length}/${c.max()}</small></div>`;
+    if (c.t === "date") { const iso = parseData(v); return `<div class="srl-c"><input type="date" data-srl-c="${c.k}" value="${/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : ""}" aria-label="${esc(c.rot)}"></div>`; }
+    const extra = v && !c.opc.includes(v) && v !== "—" ? `<option selected>${esc(v)}</option>` : "";
+    return `<div class="srl-c"><select data-srl-c="${c.k}" aria-label="${esc(c.rot)}"><option value="">Selecione…</option>${extra}${c.opc.map(o => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select></div>`;
+  };
+  return `<div class="srl-row" data-srl-row>${def.cols.map((c, i) => cel(c, vals[i])).join("")}<button type="button" class="btn sm danger srl-x" data-srl-rm title="Remover linha" aria-label="Remover linha">✕</button></div>`;
+}
+function srListaHtml(k, texto){
+  const def = SR_LISTAS[k];
+  const linhas = srLinhas(texto, def.cols.length).filter(l => l.some(x => x));
+  const cab = `<div class="srl-head">${def.cols.map(c => `<span>${esc(c.rot)} <b>*</b></span>`).join("")}<span></span></div>`;
+  return `<div class="srl" data-srl="${k}">${cab}<div class="srl-rows">${linhas.map(l => srListaLinhaHtml(k, l)).join("")}</div>
+    <div class="srl-bar"><button type="button" class="btn sm" data-srl-add="${k}">+ Adicionar ${esc(def.rot.toLowerCase())}</button><small class="note" data-srl-info="${k}"></small></div>
+    <textarea name="${k}" hidden>${esc(texto || "")}</textarea></div>`;
+}
+function srListaSync(box){
+  const k = box.dataset.srl, def = SR_LISTAS[k];
+  const linhas = [...box.querySelectorAll("[data-srl-row]")].map(row => def.cols.map(c => {
+    let v = (row.querySelector(`[data-srl-c="${c.k}"]`) || {}).value || "";
+    v = v.replace(/[|\n\r]+/g, " ").trim();
+    if (c.t === "date" && v) v = dataBR(v);
+    return v;
+  })).filter(l => l.some(x => x));
+  box.querySelector(`textarea[name="${k}"]`).value = linhas.map(l => l.join(" | ")).join("\n");
+  const n = box.querySelectorAll("[data-srl-row]").length, lim = def.n();
+  const add = box.querySelector("[data-srl-add]"); if (add) add.disabled = n >= lim;
+  const inf = box.querySelector("[data-srl-info]"); if (inf) inf.textContent = `${n}/${lim} linha(s)${n >= lim ? " · limite da página do report" : ""}`;
+}
+function srListaValidar(){
+  let erros = 0, primeiro = null;
+  document.querySelectorAll("#rdBody [data-srl]").forEach(box => {
+    const def = SR_LISTAS[box.dataset.srl];
+    box.querySelectorAll("[data-srl-row]").forEach(row => {
+      const ins = def.cols.map(c => row.querySelector(`[data-srl-c="${c.k}"]`));
+      const algum = ins.some(i => i.value.trim());
+      ins.forEach(i => { const falta = algum && !i.value.trim(); i.classList.toggle("srl-erro", falta); if (falta) { erros++; if (!primeiro) primeiro = i; } });
+    });
+  });
+  if (primeiro) primeiro.scrollIntoView({block: "center", behavior: "smooth"});
+  return erros;
+}
+document.addEventListener("input", e => {
+  const c = e.target.closest && e.target.closest("[data-srl-c]"); if (!c) return;
+  const box = c.closest("[data-srl]");
+  c.classList.remove("srl-erro");
+  const cnt = c.parentElement.querySelector(".srl-cnt"); if (cnt) cnt.textContent = `${c.value.length}/${c.maxLength}`;
+  srListaSync(box);
+});
+document.addEventListener("change", e => { const c = e.target.closest && e.target.closest("[data-srl-c]"); if (c) { c.classList.remove("srl-erro"); srListaSync(c.closest("[data-srl]")); } });
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-srl-add]");
+  if (add) { const box = add.closest("[data-srl]"), k = box.dataset.srl; if (box.querySelectorAll("[data-srl-row]").length >= SR_LISTAS[k].n()) return; box.querySelector(".srl-rows").insertAdjacentHTML("beforeend", srListaLinhaHtml(k, [])); srListaSync(box); const ult = box.querySelector("[data-srl-row]:last-child input"); if (ult) ult.focus(); return; }
+  const rm = e.target.closest("[data-srl-rm]");
+  if (rm) { const box = rm.closest("[data-srl]"); rm.closest("[data-srl-row]").remove(); srListaSync(box); }
+});
 /* Edição manual */
 let repCtx = null;
 function abrirEdicaoReport(r){
@@ -12491,21 +12584,21 @@ function renderEdicaoReport(r, m){
     </div>
     <div class="dr-sec">
       <h4>Marcos (até ${SR_LIM.marcos})</h4>
-      <p class="note">Um por linha: Marco | Data | Status</p>
-      ${ta("marcos", "Go-live da unidade X | 20/12/2026 | Em andamento", 6)}
+      <p class="note">Todos os campos são obrigatórios: marco, data e status.</p>
+      ${srListaHtml("marcos", m.marcos)}
     </div>
     <div class="dr-sec">
       <h4>Pontos de atenção (até ${SR_LIM.riscos})</h4>
-      <p class="note">Um por linha: Risco | Impacto (Alto, Médio ou Baixo) | Ação | Status</p>
-      ${ta("riscos", "Atraso do fornecedor | Alto | Reunião de escalonamento | Em monitoramento", 4)}
+      <p class="note">Todos os campos são obrigatórios: risco, impacto, ação e status.</p>
+      ${srListaHtml("riscos", m.riscos)}
     </div>
     <div class="dr-sec">
       <h4>Próximos passos (até ${SR_LIM.passos})</h4>
-      ${ta("passos", "Um por linha", 4)}
+      ${srListaHtml("passos", m.passos)}
     </div>
     <div class="dr-sec">
       <h4>Entregas do período (até ${SR_LIM.entregas})</h4>
-      ${ta("entregas", "Um por linha", 3)}
+      ${srListaHtml("entregas", m.entregas)}
     </div>
     <div class="dr-sec">
       <h4>Cabeçalho e rodapé</h4>
@@ -12518,6 +12611,7 @@ function renderEdicaoReport(r, m){
       <button type="button" class="btn primary" data-rd="salvar">Salvar e atualizar o report</button>
     </div>`;
   srAtualizarMedia();
+  $("rdBody").querySelectorAll("[data-srl]").forEach(srListaSync);
 }
 function srAtualizarMedia(){
   const body = $("rdBody"), av = body.querySelector("[data-sr-av]");
@@ -12562,6 +12656,8 @@ $("rdrawer").addEventListener("click", e => {
   }
   if (acao === "limpar") { renderEdicaoReport(r, {}); return; }
   if (acao === "salvar") {
+    const faltas = srListaValidar();
+    if (faltas) { toast(`Preencha todos os campos obrigatórios (${faltas} em branco, marcados em vermelho). Não é possível salvar com marco ou ponto de atenção incompleto.`); return; }
     const m = lerFormReport();
     if (m.avanco && !/^\d{1,3}%?$/.test(m.avanco)) { toast("Informe o avanço como número de 0 a 100."); return; }
     if (m.avanco) m.avanco = m.avanco.replace("%", "");
