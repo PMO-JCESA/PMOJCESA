@@ -3557,10 +3557,13 @@ function efetivo(t){
   if ((t.bucket === "backlog" || t.bucket === "execucao") && toDate(t.fimPrevisto) && toDate(t.fimPrevisto) < HOJE) return "atraso";
   return t.bucket;
 }
+/* Card em execução ou em atraso já conta como trabalho começado: vale no mínimo PESO_EM_EXECUCAO% no avanço */
+const PESO_EM_EXECUCAO = 25;
 function progTarefa(t){
-  if (efetivo(t) === "concluido") return 100;
-  if (t.atividades.length) return Math.round(t.atividades.filter(a => a.feito).length / t.atividades.length * 100);
-  return 0;
+  const ef = efetivo(t);
+  if (ef === "concluido") return 100;
+  const real = t.atividades.length ? Math.round(t.atividades.filter(a => a.feito).length / t.atividades.length * 100) : 0;
+  return ef === "execucao" || ef === "atraso" ? Math.max(real, PESO_EM_EXECUCAO) : real;
 }
 function progLista(ts){
   return media(ts.filter(t => efetivo(t) !== "cancelado").map(progTarefa));
@@ -4148,7 +4151,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796999538"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797001073"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
