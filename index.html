@@ -3433,6 +3433,8 @@ function normalizar(d){
   DATE_COLS.forEach(c => r[c] = parseData(r[c]));
   Object.keys(LISTAS).forEach(c => r[c] = canonLista(c, r[c]));
   if (!r.Status) r.Status = "0.Novo/Aguardando";
+  /* Status acompanha a fase: saiu de Backlog/Análise/Pré-escopo (fase 1.0 em diante) e ainda está "Novo/Aguardando" → Em linha */
+  if (r.Status.startsWith("0.") && /^[1-5]\./.test(r.Fase)) r.Status = "1.Em linha";
   r.tarefas = Array.isArray(d.tarefas) ? d.tarefas.map(normalizarTarefa) : [];
   numerarTarefas(r);
   r.historico = Array.isArray(d.historico) ? d.historico : [];
@@ -4167,7 +4169,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797018584"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797019138"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
