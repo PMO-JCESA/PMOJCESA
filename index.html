@@ -2261,7 +2261,7 @@ main{max-width:none}
 .cam-tb tr.ok td{opacity:.75}
 .cam-tb .cam-crit{width:34%}.cam-tb .cam-crit .cam-tags{display:flex;flex-wrap:wrap;gap:4px}.cam-tb .cam-crit .dkb-crit{white-space:nowrap;margin:0}.cam-tb td:nth-child(3),.cam-tb td:nth-child(4),.cam-tb td:last-child{white-space:nowrap;width:1%}.cam-tb .cam-btns{flex-wrap:nowrap}
 .cam-ir{color:var(--text);font-weight:700;text-decoration:none}.cam-ir:hover{text-decoration:underline}
-.cam-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.cam-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}.cam-ca{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}.cam-ca .btn.sm{padding:3px 9px;font-size:11px}
 .cam-lane{background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;padding-bottom:0}
 .cam-lh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--cb);color:var(--cc)}
 .cam-lh span small{display:block;font-size:11px;font-weight:600;opacity:.85}.cam-lh>b{font-size:20px}
@@ -2282,6 +2282,20 @@ main{max-width:none}
 .rs-al{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}
 .rs-d{border-bottom:1px solid var(--line);padding:6px 0}.rs-d summary{cursor:pointer;font-weight:700;font-size:13px}.rs-d p{margin:6px 0 2px;font-size:13px;line-height:1.5}
 .dl-wrap{overflow-x:auto}.dl-tb{table-layout:fixed;min-width:980px}.dl-tb td{vertical-align:middle;white-space:normal!important;overflow-wrap:break-word}.dl-tb .dl-tit{font-weight:600}.dl-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}.dl-chips{display:flex;flex-wrap:wrap;gap:3px}.dl-chips>*{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* Botões e ícones: tons claros (azul, vermelho ou cinza) e cor forte ao passar o mouse */
+:root.mod .btn:not(.primary):not(.navy):not(.danger){background:#E9F2FF;color:#0C66E4;border-color:#CCE0FF;transition:background .15s,color .15s,border-color .15s}
+:root.mod .btn:not(.primary):not(.navy):not(.danger):hover{background:#0C66E4;border-color:#0C66E4;color:#fff}
+:root.mod .btn:not(.primary):not(.navy):not(.danger).on{background:#0C66E4;border-color:#0C66E4;color:#fff}
+:root.mod .btn.danger{background:#FFECEB;color:#C9372C;border-color:#FFD5D2}
+:root.mod .btn.danger:hover{background:#C9372C;border-color:#C9372C;color:#fff}
+:root.mod .btn.navy:hover{background:#0C66E4;color:#fff}
+:root.mod .btn:disabled,:root.mod .btn[disabled]{background:#F1F2F4!important;color:#8590A2!important;border-color:#DCDFE4!important}
+:root.mod .tab svg{stroke:#8590A2;transition:stroke .15s}
+:root.mod .tab:hover{background:#DCEAFF;color:#0C66E4}
+:root.mod .tab:hover svg{stroke:#0C66E4}
+:root.mod .kc-ico{background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);box-shadow:none;transition:background .15s,color .15s,box-shadow .15s}
+:root.mod .kc:hover .kc-ico,:root.mod .kc-ico:hover{background:var(--c);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent)}
 </style>
 </head>
 <body>
@@ -4086,7 +4100,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796950056"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796987806"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9151,13 +9165,18 @@ function demRenderClassif(){
       <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
-      ${its.map(it => { const k = demCamDe(it), st = demStatus(it); return `<button type="button" class="cam-card" data-dem-ir="${esc(it.id)}" style="--cc:${CAM_COR[c][0]}"><span class="cam-ct">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"} · ${demDataBR(k.em).slice(0, 5)}</span></button>`; }).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
+      ${its.map(it => camCardHtml(it, CAM_COR[c][0], demDataBR(demCamDe(it).em).slice(0, 5))).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
+  const laneBk = () => { const its = semCam.slice().sort((a, b) => demNota(b).pts - demNota(a).pts);
+    return `<div class="cam-lane"><div class="cam-lh" style="--cc:#5E6A80;--cb:#EEF0F4"><span><b>Backlog</b><small>Sem camada definida</small></span><b>${its.length}</b></div>
+      ${its.map(it => camCardHtml(it, "#8590A2", "", true)).join("") || `<p class="note" style="margin:6px">Nenhuma demanda sem camada.</p>`}</div>`; };
   const semCam = abertas.filter(it => !demPre(it) && !demCamDe(it));
+  const camCardHtml = (it, cor, data, cls) => { const st = demStatus(it), id = demIdDe(it);
+    return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span>
+      <span class="cam-ca"><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button>${cls && perfil() === "admin" ? `<span class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</span>` : ""}</span></div>`; };
   $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
       ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
-    <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}</div>
-    ${semCam.length ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) em backlog ou aprovadas ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
+    <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}${laneBk()}</div>`;
 }
 
 /* ===== Setores: lista oficial; o PMO ajusta à mão o setor de cada demanda (gravado no config "setor") ===== */
