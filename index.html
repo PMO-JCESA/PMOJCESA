@@ -4167,7 +4167,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797020121"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797021083"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7603,11 +7603,13 @@ async function enviarComPdf(tipo, r){
     const anexo = {nome: base + ".pdf", base64: pdf.output("datauristring").split(",")[1]};
     const cc = tipo === "report" && r ? emailsTimeProjeto(r) : [];
     const link = await spRascunhoGraph(m.assunto, corpoHtml(m.corpo), anexo, tk, cc);
-    if (janela && !janela.closed) janela.location.href = link; else window.open(link, "_blank");
+    if (janela && !janela.closed) janela.location.href = link;
+    else if (!window.open(link, "_blank")) { if (await dlgConfirm("O navegador bloqueou a abertura automática. Clique em Abrir para ver o e-mail no Outlook.", {ok: "Abrir"})) window.open(link, "_blank"); }
     toast(cc.length ? `E-mail criado no seu Outlook, com o PDF anexado e ${cc.length} pessoa(s) do time do projeto em cópia. Coloque o destinatário principal e envie.` : "E-mail criado no seu Outlook, com o PDF anexado. Confira os destinatários e envie.");
     return true;
   } catch (err) {
     if (janela) janela.close();
+    if (tipo === "diretoria") { toast("Não consegui criar o rascunho no Outlook (" + (err && err.message || err) + "). Abri o e-mail com o texto e o link, sem o PDF anexado."); abrirMailto(emailDiretoria("")); return false; }
     toast("Não foi possível criar o e-mail no Outlook: " + (err && err.message || err));
     return false;
   }
@@ -12280,11 +12282,12 @@ $("baseDir").addEventListener("submit", e => {
   renderDiretoria();
   toast("Report Diretoria atualizado.");
 });
+const LINK_STATUS_REPORT = "https://pmo-jcesa.github.io/STATUS_REPORT_PMO/";
 function emailDiretoria(arquivo){
   const hoje = dataBR(hojeISO());
   const assinatura = autor && autor !== "Administrador" ? autor : "PMO · JCE SA";
   return {assunto: `Status Report do Portfólio de TI · ${hoje}`,
-    corpo: `Prezados Diretores, boa tarde,\n\nSegue o Status Report do Portfólio de TI atualizado em ${hoje}.\n\nRelatório em PDF (anexo): ${arquivo}\n\nQualquer dúvida, estou à disposição.\n\nAtenciosamente,\n${assinatura}`};
+    corpo: `Prezados Diretores,\n\nO Status Report do Portfólio de TI, atualizado em ${hoje}, está disponível para consulta online:\n${LINK_STATUS_REPORT}\n\nNo link vocês encontram o resumo do portfólio, a situação de cada projeto e o status report detalhado de cada um.${arquivo ? `\n\nO PDF do relatório segue em anexo (${arquivo}).` : ""}\n\nQualquer dúvida, estou à disposição.\n\nAtenciosamente,\n${assinatura}`};
 }
 function dirPaginasResumoPdf(ord, st, t){
   const cab = titulo => `<div class="dir-pdf-cab"><div><h1>Portfólio de TI · Status Report</h1><span>${esc(titulo)} · JCE SA · Portal PMO</span></div>`
