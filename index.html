@@ -3926,7 +3926,7 @@ $("loginForm").addEventListener("submit", async e => {
     if (!admContaOk(comContaMs())) return erro("O perfil Administrador é só da conta " + PMO_ADM_EMAIL + ". Clique em Trocar conta (acima) e entre com ela." + (comContaMs() ? " Conta conectada agora: " + comContaMs() + "." : ""));
     if (!senhaAdminOk(senha)) return erro("Senha incorreta.");
     nova = comContaMs() === PMO_ADM_EMAIL ? {perfil: "admin", nome: "Administrador", email: PMO_ADM_EMAIL}
-      : {perfil: "admin", nome: ADM_RESTRITOS[comContaMs()], email: comContaMs(), restrito: true}; /* e-mail do administrador (responsável ao salvar) */
+      : {perfil: "admin", nome: ADM_RESTRITOS[comContaMs()], email: comContaMs(), restrito: ADM_SEM_BASE.has(comContaMs())}; /* e-mail do administrador (responsável ao salvar) */
   } else if (p === "gp") {
     const g = cadastros.gerentes.find(x => (x.email || "").toLowerCase() === email);
     if (!email) return erro("Informe o seu e-mail.");
@@ -4147,7 +4147,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796991744"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796993759"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -13862,7 +13862,8 @@ const PMO_ADM_EMAIL = "projetos@jcesa.com.br";
 /* Administradores com acesso restrito: tudo do administrador, menos a Base (dados) e o Perfil (senhas). Entram com a própria conta Microsoft. */
 const ADM_RESTRITOS = {"andre.vasques@jcesa.com.br": "André Vasques"};
 const admContaOk = e => e === PMO_ADM_EMAIL || Object.prototype.hasOwnProperty.call(ADM_RESTRITOS, e);
-const admRestrito = () => !!(sessao && sessao.perfil === "admin" && sessao.restrito); /* caixa do PMO: recebe pedidos de cadastro e e-mails de Alocação/Orçamentos */
+const ADM_SEM_BASE = new Set(); /* administradores extras sem Base e Perfil (vazio: André Vasques tem acesso completo) */
+const admRestrito = () => !!(sessao && sessao.perfil === "admin" && sessao.restrito && ADM_SEM_BASE.has(String(sessao.email || "").toLowerCase())); /* caixa do PMO: recebe pedidos de cadastro e e-mails de Alocação/Orçamentos */
 function eqSolicitarCadastro(texto, box){
   const t = String(texto || "").trim(), em = (t.match(/[^\s<>]+@[^\s<>]+\.[^\s<>]+/) || [""])[0].toLowerCase();
   const nome = t.replace(/<[^>]*>/g, "").replace(em, "").trim();
