@@ -438,7 +438,7 @@ body.ro .tcm-btn.so-leitura{display:none}
 .legend .t{flex:1}
 .legend b{font-weight:800}
 .legend small{color:var(--muted);width:36px;text-align:right}
-.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .step{background:var(--surface2);padding:16px 18px 16px 30px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);cursor:pointer;min-height:168px;display:flex;flex-direction:column;gap:6px;transition:background .15s}
 .step:first-child{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);padding-left:18px;border-radius:10px 0 0 10px}
 .step:hover{background:#1F3A72}
@@ -599,7 +599,7 @@ body.ro .tcm-btn.so-leitura{display:none}
 .gp-capa .anel b{color:#fff;font-size:22px}
 .gp-capa .anel .trilho{stroke:rgba(255,255,255,.25)}
 .gp-hb{padding:16px 26px 20px;display:flex;flex-direction:column;gap:14px}
-.gp-fases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.gp-fases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .gp-fases>div{display:flex;flex-direction:column;gap:5px;min-width:0}
 .gp-fases i{height:8px;border-radius:99px;background:var(--line2);overflow:hidden;display:block}
 .gp-fases i em{display:block;height:100%;background:var(--teal-l)}
@@ -708,7 +708,7 @@ optgroup{background:var(--surface);color:var(--muted);font-style:normal}
 .sr-bd{flex:1;min-height:0;padding:5mm 12mm 4mm;display:flex;flex-direction:column;gap:4mm}
 .sr-t{font-size:7.6pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-bottom:2.2mm;display:flex;align-items:center;gap:2.2mm}
 .sr-t::before{content:"";width:2.2mm;height:2.2mm;border-radius:50%;background:var(--c)}
-.sr-fases{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6mm}
+.sr-fases{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6mm}
 .sr-f{background:var(--sf);color:var(--mu);padding:2mm 3.2mm;border-radius:1.8mm;font-size:8.8pt}
 .sr-fr{display:flex;align-items:baseline;justify-content:space-between;gap:2mm;margin-top:.3mm}
 .sr-fr b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1543,7 +1543,7 @@ a.qd-bt{text-decoration:none;display:inline-block}
 .gd-entrada b{display:block;color:var(--hi);font-size:14.5px}
 .gd-entrada small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .gd-entrada-acts{display:flex;gap:8px;flex-wrap:wrap}
-.gd-ciclo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px;position:relative}
+.gd-ciclo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px;position:relative}
 .gd-etapa{position:relative;display:flex;flex-direction:column;align-items:stretch;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:16px 16px 14px;transition:transform .15s,border-color .15s,box-shadow .15s}
 .gd-etapa:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 10px 26px rgba(0,0,0,.22)}
 .gd-etapa:not(:last-child)::after{content:"";position:absolute;top:38px;right:-15px;width:16px;height:2px;background:var(--line2)}
@@ -3103,16 +3103,14 @@ const GROUPS = [
 const DATE_COLS = ["Inicio","Fim"];
 const MONEY_COLS = ["Valor Orçado R$","Realizado R$"];
 const FASES_MACRO = [
-  {key:"iniciacao", nome:"Iniciação"},
-  {key:"planejamento", nome:"Planejamento"},
+  {key:"iniciacao", nome:"Iniciação e Planejamento"},
   {key:"execucao", nome:"Execução"},
   {key:"homologacao", nome:"Homologação e Testes"},
   {key:"encerramento", nome:"Encerramento"}
 ];
 /* Fases detalhadas do projeto, agrupadas pelas 5 fases macro */
 const FASES_DETALHE = [
-  {macro:"iniciacao",    opts:["0.0 Backlog","0.1 Em análise","0.2 Pré-escopo","POC/Estudo"]},
-  {macro:"planejamento", opts:["1.0 Planejamento"]},
+  {macro:"iniciacao",    opts:["0.0 Backlog","0.1 Em análise","0.2 Pré-escopo","POC/Estudo","1.0 Planejamento"]},
   {macro:"execucao",     opts:["2.0 Execução","2.1 Desenvolvimento"]},
   {macro:"homologacao",  opts:["3.0 Homologação (UAT)","4.1 Deploy (Release)"]},
   {macro:"encerramento", opts:["5.0 Pós-Implementação","5.1 Termo de aceite","6.0 Concluído"]}
@@ -3251,8 +3249,8 @@ function normalizarTarefa(t){
     ...(t._sp ? {_sp: String(t._sp)} : {})
   };
 }
-/* Numeração dos cards: 1.x Iniciação, 2.x Planejamento, 3.x Execução, 4.x Homologação, 5.x Encerramento */
-const NUM_FASE = {iniciacao: 1, planejamento: 2, execucao: 3, homologacao: 4, encerramento: 5};
+/* Numeração dos cards: 1.x Iniciação e Planejamento, 2.x Execução, 3.x Homologação, 4.x Encerramento */
+const NUM_FASE = {iniciacao: 1, execucao: 2, homologacao: 3, encerramento: 4};
 function proximoNumeroCard(r, fase, exceto){
   const n = NUM_FASE[fase] || 1;
   let max = 0;
@@ -3470,11 +3468,11 @@ const bucketNome = key => (BUCKETS.find(b => b.key === key) || {nome:key}).nome;
 function faseMacro(fase){
   const f = String(fase || "");
   if (/^0\.|POC|Estudo/i.test(f)) return "iniciacao";
-  if (/^1\./.test(f)) return "planejamento";
+  if (/^1\./.test(f)) return "iniciacao";
   if (/^2\./.test(f)) return "execucao";
   if (/^[34]\./.test(f)) return "homologacao";
   if (/^[56]\./.test(f)) return "encerramento";
-  return "planejamento";
+  return "iniciacao";
 }
 
 function prazo(r){
@@ -4087,7 +4085,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796945145"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796948740"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6952,7 +6950,7 @@ function dadosReport(r){
   if (m.avanco !== undefined && m.avanco !== "") d.avanco = Math.max(0, Math.min(100, parseInt(m.avanco, 10) || 0));
   d.fasesAv = {};
   FASES_MACRO.forEach(f => { const v = m["fase_" + f.key]; if (v !== undefined && v !== "") d.fasesAv[f.key] = Math.max(0, Math.min(100, parseInt(v, 10) || 0)); });
-  /* Fases informadas à mão: o avanço global passa a ser a média das 5 fases (fase sem valor conta como 0%) */
+  /* Fases informadas à mão: o avanço global passa a ser a média das fases (fase sem valor conta como 0%) */
   if (Object.keys(d.fasesAv).length) {
     d.avanco = Math.round(FASES_MACRO.reduce((s, f) => s + (d.fasesAv[f.key] ?? progFase(r, f.key) ?? 0), 0) / FASES_MACRO.length);
     d.avancoMedia = true;
@@ -9148,67 +9146,17 @@ function demRenderClassif(){
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
-      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td>${perfil() === "admin" ? `<td><button type="button" class="btn sm primary dec-btn" data-dec-pop="${esc(it.id)}" title="Aprovar, mandar para o backlog, bloquear, reprovar ou cancelar">Decidir ▾</button></td>` : ""}</tr>`; };
+      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
       ${its.map(it => { const k = demCamDe(it), st = demStatus(it); return `<button type="button" class="cam-card" data-dem-ir="${esc(it.id)}" style="--cc:${CAM_COR[c][0]}"><span class="cam-ct">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"} · ${demDataBR(k.em).slice(0, 5)}</span></button>`; }).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
   const semCam = abertas.filter(it => !demPre(it) && !demCamDe(it));
   $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
-      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Critérios</th><th>Camada</th>${perfil() === "admin" ? "<th>Decisão</th>" : ""}</tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
+      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}</div>
     ${semCam.length ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) em backlog ou aprovadas ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
 }
-
-/* ===== Decisão rápida na fila de classificação: escolhe o novo status e registra sem abrir o card ===== */
-const DEC_RAPIDA = ["Aprovado", "Backlog", "Aguardando análise", "Bloqueado (Pendente Usuário)", "Reprovado", "Cancelada"];
-function demDecPop(el, itId){
-  document.querySelectorAll(".cam-pop").forEach(x => x.remove());
-  const it = demItens.find(x => String(x.id) === String(itId)); if (!it) return;
-  const st = demStatus(it), colSt = demAchar("status"), base = (colSt && colSt.choices) || DEM_STATUS;
-  const ops = DEC_RAPIDA.filter(o => base.includes(o) && o !== st);
-  const p = document.createElement("div"); p.className = "cam-pop dec-pop";
-  p.innerHTML = ops.map(o => `<button type="button" data-dec-set="${esc(o)}" data-dec-id="${esc(it.id)}" style="--cc:${demCorStatus(o)};--cb:#F1F4F9"><i class="dem-dot" style="background:${demCorStatus(o)}"></i> ${esc(o)}</button>`).join("")
-    + `<button type="button" data-dem-ir="${esc(it.id)}" class="rm" style="color:var(--text)">Outro status · abrir o card</button>`;
-  document.body.appendChild(p);
-  const r = el.getBoundingClientRect(); p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 4) + "px"; p.style.left = Math.max(8, Math.min(innerWidth - p.offsetWidth - 8, r.right - p.offsetWidth)) + "px";
-}
-function demDecModal(itId, novo){
-  const it = demItens.find(x => String(x.id) === String(itId)); if (!it) return;
-  const num = it.campos.ID || it.id, st = demStatus(it), bloq = demBloqueado(novo);
-  const temOrient = demExiste(it, "orient") || !demColunas.length;
-  const colInfo = demAchar("info"), base = (colInfo && colInfo.choices) || DEM_INFO;
-  flxModal(`<form id="decForm" class="dem-form" novalidate style="display:block">
-    <h3 style="margin:0 0 4px">Registrar decisão · #${esc(num)}</h3>
-    <p class="note" style="margin:0 0 12px">${esc(demTxt(it.campos.Title) || "")}<br><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")} → <b>${esc(novo)}</b></p>
-    <label class="w" style="display:block;margin-bottom:10px">Justificativa da decisão <span class="dem-req on">mínimo 5 caracteres</span><textarea name="justificativa" rows="3" style="width:100%"></textarea></label>
-    ${temOrient ? `<label class="w" style="display:block;margin-bottom:10px">Orientação ao solicitante <span class="dem-req on">mínimo 5 caracteres · vai no e-mail</span><textarea name="orientacao" rows="2" style="width:100%"></textarea></label>` : ""}
-    ${bloq ? `<fieldset class="w dem-info destaque" style="margin-bottom:10px"><legend>Informações pendentes <span class="dem-req on">vão no e-mail de bloqueio</span></legend>${base.map(o => `<label class="dem-chk"><input type="checkbox" name="info" value="${esc(o)}">${esc(o)}</label>`).join("")}</fieldset>` : ""}
-    <p class="note" style="margin:0 0 12px">${bloq ? "Ao registrar, o Fluxo 2 envia ao solicitante o e-mail com as pendências e o botão de complemento." : "Ao registrar, o Fluxo 2 envia o e-mail da decisão ao solicitante."}</p>
-    <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn" onclick="flxFechar()">Cancelar</button><button type="submit" class="btn primary">Registrar decisão</button></div>
-  </form>`);
-  const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(560px,100%)";
-  const f = $("decForm"); f.elements.justificativa.focus();
-  f.addEventListener("input", e => e.target.classList && e.target.classList.remove("inval"));
-  f.addEventListener("submit", async e => {
-    e.preventDefault();
-    const alt = {status: novo, just: f.elements.justificativa.value};
-    if (f.elements.orientacao) alt.orient = f.elements.orientacao.value;
-    if (bloq) alt.info = [...f.querySelectorAll('input[name="info"]:checked')].map(x => x.value);
-    const faltaJ = !demOk(alt.just), faltaO = alt.orient !== undefined && !demOk(alt.orient);
-    f.elements.justificativa.classList.toggle("inval", faltaJ); if (f.elements.orientacao) f.elements.orientacao.classList.toggle("inval", faltaO);
-    if (faltaJ || faltaO) { toast(DEM_MSG_RL01); return; }
-    flxFechar();
-    await demSalvar(alt, it);
-  });
-}
-document.addEventListener("click", e => {
-  const s = e.target.closest("[data-dec-set]");
-  if (s) { e.preventDefault(); e.stopImmediatePropagation(); document.querySelectorAll(".cam-pop").forEach(x => x.remove()); if (perfil() === "admin") demDecModal(s.dataset.decId, s.dataset.decSet); return; }
-  const p = e.target.closest("[data-dec-pop]");
-  if (p) { e.preventDefault(); e.stopImmediatePropagation(); if (perfil() === "admin") demDecPop(p, p.dataset.decPop); return; }
-  if (e.target.closest(".dec-pop [data-dem-ir]")) setTimeout(() => document.querySelectorAll(".cam-pop").forEach(x => x.remove()), 0);
-}, true);
 
 /* ===== Setores: lista oficial; o PMO ajusta à mão o setor de cada demanda (gravado no config "setor") ===== */
 const SETORES_PMO = ["Logística", "Recursos Humanos", "PCP", "MDM", "Compras", "Compras Internacionais", "Contabilidade", "Controladoria", "Fiscal", "Financeiro", "COMEX", "Engenharia", "Qualidade", "Comercial Aqua", "Comercial Nordtech", "Comercial Toyama", "Marketing Aqua", "Marketing Nordtech", "Marketing Toyama", "Jurídico", "Houp", "Assistência Técnica Nordtech", "Assistência Técnica Toyama", "Tecnologia da Informação", "Pricing", "Secretaria da Diretoria", "TI Projetos", "Diretoria Financeira", "CSC - Centro de Serviços Compartilhados", "Diretoria Executiva", "Diretoria Administrativa"];
@@ -9477,10 +9425,10 @@ function demLerForm(){
   return r;
 }
 const DEM_ROTULOS = {status: "Status", just: "Justificativa da decisão", orient: "Orientação ao solicitante", info: "Informações pendentes"};
-async function demSalvar(alt, itAlvo){
-  const it = itAlvo || demItens.find(x => x.id === demSel);
+async function demSalvar(alt){
+  const it = demItens.find(x => x.id === demSel);
   if (!it || !alt.status) return;
-  const f = itAlvo ? null : $("demForm");
+  const f = $("demForm");
   const muda = alt.status !== (demNotif(it) || demStatus(it));
   // RL-01: mudar o status exige justificativa e orientação com 5+ caracteres (sem contar espaços)
   if (muda) {
@@ -9663,6 +9611,11 @@ const GUIA_DOCS_ATIVOS = ["FORM01", "FORM07", "FORM11", "FORM12", "FORM13", "FOR
       {t: "Passagem para Sustentação", d: "Treinamentos, documentação e acessos entregues à sustentação, com evidências. Obrigatório.", r: "GP, Sustentação", f: "FORM18"},
       {t: "Termo de Encerramento", d: "Confirma a entrega do escopo e encerra o projeto. Obrigatório.", r: "GP, Sponsor", f: "FORM20"}],
     forms: [F("FORM18"), F("FORM20")].filter(Boolean)});
+  /* Iniciação e Planejamento viram uma fase só */
+  Object.assign(ini, {n: "Iniciação e Planejamento", sub: "Da demanda aprovada ao backlog", sai: "Requisitos assinados, backlog e cronograma no Kanban",
+    desc: ini.desc + " Em seguida, sem documentos, os requisitos viram cards, o GP monta o cronograma e define a equipe."});
+  ini.acts = ini.acts.concat(pla.acts.map(a => Object.assign({}, a, {so: 1})));
+  GUIA_D.splice(GUIA_D.indexOf(pla), 1);
 })();
 const GUIA_COR = {ini: "#7D879C", pla: "#4697A8", exe: "#3E8E57", hom: "#C07F2A", enc: "#ED174F"};
 const GUIA_ICO = {
@@ -9982,7 +9935,7 @@ function flxNovoCard(r, fase, nome, extra){
 }
 /* Execução: só o Kick off vira card fixo; o resto da Execução vem dos requisitos */
 /* atos só de orientação (sem card): todo o Planejamento e "Construir as entregas" / "Comunicar o andamento" */
-const FLX_SO_GUIA = (key, a) => /^guia:pla:/.test(key) || (/^guia:exe:/.test(key) && !(a && a.f));
+const FLX_SO_GUIA = (key, a) => /^guia:pla:/.test(key) || !!(a && a.so) || (/^guia:exe:/.test(key) && !(a && a.f));
 const FLX_SEM_CARD = new Set(["guia:exe:1", "guia:exe:2", "guia:exe:3", "guia:exe:4", "guia:exe:5", "guia:exe:6", "guia:hom:6"]);
 function fluxoCriarCards(r, qual){
   const lista = flxAtosFase();
@@ -10817,8 +10770,8 @@ function flxTapDaDemanda(r, it){
   } catch (e) { registrar(r, "TAP não vinculada automaticamente: " + (e.message || e)); }
 }
 async function pastaCriarDaDemanda(r, it, tipoPasta){
-  flxModal(`<h3>Abrindo o projeto #${esc(r.ID)}</h3><p class="note">Montando a pasta no SharePoint. Não feche a página.</p><ul id="pastaProg" style="font-size:13px;line-height:1.8"></ul><div class="flx-acts"><button class="btn" data-pasta-ficar hidden>Permanecer em Demandas</button><button class="btn primary" data-pasta-ok hidden>Abrir o projeto</button></div>`);
-  const fim = ok => { const fc = document.querySelector("[data-pasta-ficar]"); if (fc) fc.hidden = false; const b = document.querySelector("[data-pasta-ok]"); if (b) { b.hidden = false; b.dataset.pid = r.ID; b.textContent = ok ? "Abrir o projeto" : "Abrir o projeto (pasta pendente)"; } };
+  flxModal(`<h3>Abrindo o projeto #${esc(r.ID)}</h3><p class="note">Montando a pasta no SharePoint. Não feche a página.</p><ul id="pastaProg" style="font-size:13px;line-height:1.8"></ul><div class="flx-acts"><button class="btn primary" data-pasta-ok hidden>Abrir o projeto</button></div>`);
+  const fim = ok => { const b = document.querySelector("[data-pasta-ok]"); if (b) { b.hidden = false; b.dataset.pid = r.ID; b.textContent = ok ? "Abrir o projeto" : "Abrir o projeto (pasta pendente)"; } };
   try {
     if (!spLigado() || !spSt.siteId) throw new Error("sem conexão com o SharePoint");
     const ano = new Date().getFullYear();
@@ -10879,8 +10832,6 @@ async function pastaCriarDaDemanda(r, it, tipoPasta){
   }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-pasta-ok]"); if (!b) return; flxFechar(); pVisao = "docs"; location.hash = "#/gestao/" + b.dataset.pid; });
-/* depois de criar a pasta, o PMO pode continuar decidindo as demais demandas */
-document.addEventListener("click", e => { if (!e.target.closest("[data-pasta-ficar]")) return; flxFechar(); demSel = null; if (location.hash.startsWith("#/demandas")) { demRender(); } else location.hash = "#/demandas"; });
 let flxSolicArq = null, flxSp = {caminho: [], itens: [], erro: "", pid: ""};
 const FLX_ROTULOS = [
   ["tipo", /o que voc[eê] precisa\??/i], ["titulo", /\bt[ií]tulo\b/i], ["departamento", /\bdepartamento\b/i], ["solicitante", /solicitante( da demanda)?/i],
@@ -12189,7 +12140,7 @@ function renderEdicaoReport(r, m){
     </div>
     <div class="dr-sec">
       <h4>Fases: avanço (%) e situação</h4>
-      <p class="note">Deixe vazio para usar o avanço calculado pelos cards. Ao preencher qualquer fase, o avanço global passa a ser a média das 5 fases (fase vazia usa o valor dos cards; sem cards, conta 0%).</p>
+      <p class="note">Deixe vazio para usar o avanço calculado pelos cards. Ao preencher qualquer fase, o avanço global passa a ser a média das fases (fase vazia usa o valor dos cards; sem cards, conta 0%).</p>
       <div class="sr-fases-ed">${FASES_MACRO.map((f, i) => { const pf = progFase(r, f.key); const stAuto = SR_FST.find(x => x[0] === srFaseStAuto(r, null, i, f.key))[1]; return `<div class="sr-fase-ed"><b>${esc(f.nome)}</b>
         <input type="text" name="fase_${f.key}" data-sr-fase data-auto="${pf == null ? "" : pf}" inputmode="numeric" value="${esc(m["fase_" + f.key] || "")}" placeholder="Auto: ${pf == null ? "sem cards" : pf + "%"}" aria-label="Avanço de ${esc(f.nome)} (%)">
         <select name="fst_${f.key}" aria-label="Situação de ${esc(f.nome)}"><option value="">Auto: ${esc(stAuto)}</option>${SR_FST.map(([v, t]) => `<option value="${v}" ${m["fst_" + f.key] === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>`; }).join("")}</div>
@@ -14302,7 +14253,7 @@ function spPayloadTarefa(t, r){
     Title: String(t.nome || "Tarefa").slice(0, 255),
     ProjetoLookupId: r._sp ? String(r._sp) : undefined,
     Bucket: SP_BUCKET[t.bucket],
-    FaseProjeto: spOpc(faseNome(t.fase), SP_OPC.FaseProjeto),
+    FaseProjeto: spOpc(t.fase === "iniciacao" ? "Iniciação" : faseNome(t.fase), SP_OPC.FaseProjeto),
     Prioridade: spOpc(t.prioridade, SP_OPC.Prioridade),
     Inicio: spDataOut(t.inicio),
     FimPrevisto: spDataOut(t.fimPrevisto),
@@ -14510,7 +14461,7 @@ async function spCarregar(){
     else if (f.Bucket && !d.bucket) d.bucket = "execucao";
     if (d.bucket === "concluido") d.andamento = "Concluído";
     else if (d.andamento === "Concluído") d.andamento = "Em andamento";
-    const fm = FASES_MACRO.find(x => x.nome === f.FaseProjeto);
+    const fm = /^(Inicia|Planej)/.test(f.FaseProjeto || "") ? FASES_MACRO[0] : FASES_MACRO.find(x => x.nome === f.FaseProjeto);
     if (fm) d.fase = fm.key;
     if (f.Prioridade) d.prioridade = f.Prioridade;
     if (f.Inicio) d.inicio = spDataIn(f.Inicio);
