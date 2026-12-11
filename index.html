@@ -4147,7 +4147,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1796988856"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1796991744"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9209,7 +9209,7 @@ function demRenderClassif(){
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
-      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
+      <td><div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${k && k.c === c ? "Clique de novo para tirar a camada" : CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c && !demBk(it)).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
       ${its.map(it => camCardHtml(it, CAM_COR[c][0], demDataBR(demCamDe(it).em).slice(0, 5))).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
@@ -9284,7 +9284,7 @@ function demCamAvisoHtml(){
 }
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-cam-set]");
-  if (s) { e.preventDefault(); e.stopPropagation(); document.querySelectorAll(".cam-pop").forEach(x => x.remove()); demCamDefinir(s.dataset.camId, +s.dataset.camSet); return; }
+  if (s) { e.preventDefault(); e.stopPropagation(); document.querySelectorAll(".cam-pop").forEach(x => x.remove()); const atual = (demCam[s.dataset.camId] || {}).c, nova = +s.dataset.camSet; demCamDefinir(s.dataset.camId, nova && atual === nova ? 0 : nova); return; }
   const p = e.target.closest("[data-cam-pop]");
   if (p) { e.preventDefault(); e.stopPropagation(); if (perfil() === "admin") demCamPop(p, p.dataset.camPop); return; }
   if (!e.target.closest(".cam-pop")) document.querySelectorAll(".cam-pop").forEach(x => x.remove());
@@ -14310,6 +14310,35 @@ function spDadosTarefa(t){
   d.anexos = (t.anexos || []).map(a => { const x = Object.assign({}, a); delete x.dataUrl; return x; });
   return JSON.stringify(d);
 }
+/* Assinaturas: junta as assinaturas gravadas no SharePoint por outras pessoas com a cópia deste navegador */
+function flxAssinMesclar(r, srv){
+  const sd = srv && srv.fluxo && srv.fluxo.docs; if (!sd || !r.fluxo || !r.fluxo.docs) return false;
+  const em = x => String(x || "").trim().toLowerCase();
+  let mud = false;
+  Object.keys(sd).forEach(c => {
+    const sa = sd[c] && sd[c].assin, ld = r.fluxo.docs[c], la = ld && ld.assin;
+    if (!sa || !Array.isArray(sa.partes) || !la || !Array.isArray(la.partes) || la.ver !== sa.ver) return;
+    sa.partes.forEach(sp => {
+      if (!sp.em) return;
+      const lp = la.partes.find(p => em(p.email) === em(sp.email));
+      if (lp && !lp.em) { ["em", "por", "ver", "leituraEm", "metodo", "protocolo"].forEach(k => { if (sp[k] !== undefined) lp[k] = sp[k]; }); mud = true; }
+    });
+    if (la.estado !== "completa" && la.partes.length && la.partes.every(p => p.em)) { la.estado = "completa"; la.completaEm = sa.completaEm || new Date().toISOString(); mud = true; }
+    ["pdfFinal", "pdfFinalPend"].forEach(k => { if (sa[k] && !la[k]) { la[k] = sa[k]; mud = true; } });
+  });
+  if (mud && Array.isArray(srv.historico) && Array.isArray(r.historico)) {
+    const tem = new Set(r.historico.map(h => JSON.stringify(h)));
+    srv.historico.filter(h => /assinado eletronicamente/i.test(JSON.stringify(h)) && !tem.has(JSON.stringify(h))).forEach(h => r.historico.push(h));
+  }
+  return mud;
+}
+async function spMesclarServidor(r){
+  if (!r || !r._sp || !spSt.temDados.projetos) return false;
+  try {
+    const it = await gx("GET", spLista(SP.listas.projetos) + "/items/" + r._sp + "?$expand=fields($select=DadosApp)");
+    return flxAssinMesclar(r, spJSON(it && it.fields && it.fields.DadosApp));
+  } catch (e) { console.warn("mesclar assinaturas:", e.message || e); return false; }
+}
 function spPayloadProjeto(r){
   /* Signatário (acesso só ao item do projeto, sem ler tarefas/pessoas): grava apenas os dados do documento, nunca recalcula avanço, gerente ou solicitante */
   if (typeof perfil === "function" && perfil() === "assin") { const o = spSt.temDados.projetos ? {DadosApp: spDadosProjeto(r)} : {}; if (spSt.temAssinCol) o.AssinantesPendentes = spAssinPend(r); return o; }
@@ -14610,10 +14639,12 @@ async function spPassada(){
     if (!desej.has(k)) { await spApagar(SP.listas.pessoas, ant.spId); spSt.enviado.pes.delete(k); }
   }
   for (const r of rows.slice()) {
-    const f = spPayloadProjeto(r);
+    let f = spPayloadProjeto(r);
     if (!r._sp) { r._sp = await spCriar(SP.listas.projetos, f); spSt.enviado.proj.set(r._sp, f); spLog("ok", `Projeto ${r.ID} criado no SharePoint.`); }
     else {
-      const d = spDiff(f, spSt.enviado.proj.get(r._sp));
+      let d = spDiff(f, spSt.enviado.proj.get(r._sp));
+      /* antes de regravar os dados do projeto, traz as assinaturas feitas por outras pessoas (senão a cópia antiga apaga a assinatura) */
+      if (d.DadosApp !== undefined && await spMesclarServidor(r)) { f = spPayloadProjeto(r); d = spDiff(f, spSt.enviado.proj.get(r._sp)); }
       if (Object.keys(d).length) { await spGravar(SP.listas.projetos, r._sp, d); spSt.enviado.proj.set(r._sp, f); }
     }
   }
@@ -15727,6 +15758,7 @@ document.addEventListener("click", e => {
   flxAssinAbrirPainel(pid, cod, b.dataset.sol === "1");
 });
 function renderAssinaturas(){
+  if (spSt.on && Date.now() - spSt.carregadoEm > 20000 && !spPendente()) setTimeout(() => spRecarregar(false), 50); /* sempre mostra a situação atual das assinaturas */
   if (flxAssinAuto) { const x = flxAssinAuto; flxAssinAuto = null; setTimeout(() => flxAssinAbrirPainel(x.pid, x.cod, false), 80); }
   const v = $("v-assinaturas"), eu = flxEmailEu(), meus = eu ? flxAssinItens(eu) : [];
   const pend = meus.filter(x => x.a.estado === "pendente" && !x.p.em).sort((a, b) => String(a.a.criadoEm).localeCompare(String(b.a.criadoEm)));
