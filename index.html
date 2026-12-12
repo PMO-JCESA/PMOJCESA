@@ -1108,6 +1108,9 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .dem-linha.on td{background:color-mix(in srgb,var(--teal) 18%,transparent)}
 .dem-det{margin-top:14px}
 .dem-ind{margin:14px 0}
+.cam-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.cam-flt select,.cam-flt input{font:inherit;font-size:12.5px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}
+.cam-flt input{min-width:180px}
 .sd-ban{border:1px solid #E0A33A;border-left:5px solid #E0A33A;background:color-mix(in srgb,#E0A33A 16%,var(--surface2));border-radius:12px;padding:10px 14px;margin:0 0 14px}
 .sd-ban>summary{cursor:pointer;font-size:13px;color:var(--hi)}
 .sd-l{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:260px;overflow:auto}
@@ -4237,7 +4240,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797088660"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797089303"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9438,10 +9441,36 @@ async function demProtoCarregar(itens){
   demProtoRodando = false;
   if ($("demTabela") && /demandas/.test(location.hash)) demRenderClassif();
 }
+let demCF = {proto: "", setor: "", tipo: "", cam: "", faixa: "", busca: ""};
+document.addEventListener("input", e => { const f = e.target.closest("[data-cf]"); if (!f || f.tagName !== "INPUT") return; demCF[f.dataset.cf] = f.value; demRenderClassif(); const n = document.querySelector('[data-cf="busca"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+document.addEventListener("change", e => { const f = e.target.closest("[data-cf]"); if (!f || f.tagName !== "SELECT") return; demCF[f.dataset.cf] = f.value; demRenderClassif(); });
+document.addEventListener("click", e => { if (e.target.closest("[data-cf-clr]")) { demCF = {proto: "", setor: "", tipo: "", cam: "", faixa: "", busca: ""}; demRenderClassif(); } });
 function demRenderClassif(){
   const abertas = demItens.filter(it => CAM_ST.includes(demStatus(it)));
-  const fila = abertas.filter(it => demPre(it)).sort((a, b) => (!!demCamDe(a) - !!demCamDe(b)) || (demNota(b).pts - demNota(a).pts));
-  const pend = fila.filter(it => !demCamDe(it)).length;
+  const filaTodas = abertas.filter(it => demPre(it)).sort((a, b) => (!!demCamDe(a) - !!demCamDe(b)) || (demNota(b).pts - demNota(a).pts));
+  const pend = filaTodas.filter(it => !demCamDe(it)).length;
+  const cf = demCF, qb = demNorm(cf.busca);
+  const fila = filaTodas.filter(it => {
+    if (cf.proto && (demProto(it) || "ind") !== cf.proto) return false;
+    if (cf.setor && (demSetorTxt(it) || "Não informado") !== cf.setor) return false;
+    if (cf.tipo && (demTxt(demValor(it, "tipo")) || "Não informado") !== cf.tipo) return false;
+    const k = demCamDe(it);
+    if (cf.cam && (cf.cam === "sem" ? !!k : !k || String(k.c) !== cf.cam)) return false;
+    if (cf.faixa && demFaixaIt(it) !== cf.faixa) return false;
+    if (qb && !demNorm("#" + demIdDe(it) + " " + demTxt(it.campos.Title)).includes(qb)) return false;
+    return true;
+  });
+  const opts = (lista, atual, todos) => `<option value="">${todos}</option>` + lista.map(v => `<option value="${esc(v)}"${v === atual ? " selected" : ""}>${esc(v)}</option>`).join("");
+  const setores = [...new Set(filaTodas.map(it => demSetorTxt(it) || "Não informado"))].sort((a, b) => a.localeCompare(b));
+  const tipos = [...new Set(filaTodas.map(it => demTxt(demValor(it, "tipo")) || "Não informado"))].sort((a, b) => a.localeCompare(b));
+  const nFil = Object.entries(cf).filter(([, v]) => v).length;
+  const barra = `<div class="cam-flt"><input type="search" data-cf="busca" placeholder="Buscar demanda…" value="${esc(cf.busca)}">
+    <select data-cf="proto"><option value="">Protótipo: todos</option><option value="sim"${cf.proto === "sim" ? " selected" : ""}>Com protótipo</option><option value="nao"${cf.proto === "nao" ? " selected" : ""}>Sem protótipo</option><option value="ind"${cf.proto === "ind" ? " selected" : ""}>Protótipo não identificado</option></select>
+    <select data-cf="setor">${opts(setores, cf.setor, "Setor: todos")}</select>
+    <select data-cf="tipo">${opts(tipos, cf.tipo, "Tipo: todos")}</select>
+    <select data-cf="cam"><option value="">Camada: todas</option><option value="sem"${cf.cam === "sem" ? " selected" : ""}>Sem camada</option>${[1, 2, 3, 4].map(c => `<option value="${c}"${cf.cam === String(c) ? " selected" : ""}>C${c}</option>`).join("")}</select>
+    <select data-cf="faixa"><option value="">Nota: todas</option>${["a", "m", "b", "n"].map(f => `<option value="${f}"${cf.faixa === f ? " selected" : ""}>${esc((DEM_FAIXA_TXT[f] || f))}</option>`).join("")}</select>
+    ${nFil ? `<button type="button" class="btn sm" data-cf-clr>Limpar filtros</button>` : ""}<span class="note" style="margin:0">${fila.length} de ${filaTodas.length}</span></div>`;
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td>${demProtoChip(it)}</td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
@@ -9458,7 +9487,8 @@ function demRenderClassif(){
     return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span><span class="cam-px">${demProtoChip(it)}</span>${demVincHtml(it)}
       <span class="cam-ca">${chip ? demCamCardHtml(it) : ""}<button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button>${cls && perfil() === "admin" ? `<span class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</span>` : ""}</span></div>`; };
   $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
-      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Protótipo</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
+      ${barra}
+      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Protótipo</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">${filaTodas.length ? "Nenhuma demanda com esses filtros." : "Nenhuma demanda em pré escopo."}</p>`}</section>
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}${laneBk()}</div>
     ${semCam.length && perfil() === "admin" ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) aprovada(s) ou aguardando ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
@@ -9539,7 +9569,7 @@ function granLista(){
   const vazio = !gran.itens.length
     ? `<div class="gran-vazio"><b>Nenhuma reunião chegou do Granola ainda.</b><br>O jeito mais rápido: no Granola, abra a reunião, clique nos três pontos (…) › <b>Copy text</b> (ou selecione tudo e copie) e aqui clique em <b>Colar notas do Granola</b>.<br>Também dá para mandar as notas por e-mail para <b>projetos@jcesa.com.br</b>: elas aparecem aqui em até 1 minuto.</div>`
     : `<p class="note">Nenhuma reunião com esses filtros.${gran.todas ? "" : " Marque <b>Mostrar de todo o time</b> para ver as reuniões dos outros."}</p>`;
-  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Reuniões do Granola</h3><p class="note" style="margin:2px 0 0">Escolha a reunião para criar cards no projeto <b>#${esc(r.ID)} ${esc(r["Título"])}</b>.</p></div><span style="display:flex;gap:6px"><button type="button" class="btn sm primary" data-gran="colar">Colar notas do Granola</button><button type="button" class="btn sm" data-gran="recarregar">Atualizar</button></span></div>
+  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Reuniões do Granola</h3><p class="note" style="margin:2px 0 0">Escolha a reunião para criar cards no projeto <b>#${esc(r.ID)} ${esc(r["Título"])}</b>.</p></div><span style="display:flex;gap:6px"><button type="button" class="btn sm primary" data-gran="colar">Colar notas do Granola</button><button type="button" class="btn sm primary" data-gran="ata" title="Subir a ata da reunião em PDF, Word ou texto">Subir ata</button><button type="button" class="btn sm" data-gran="recarregar">Atualizar</button></span></div>
     ${gran.erro ? `<p class="lg-erro">${esc(gran.erro)}</p>` : ""}
     <div class="gran-fil"><input type="search" data-gran-busca placeholder="Buscar reunião, pessoa…" value="${esc(gran.busca)}"><label><input type="checkbox" data-gran-f="todas" ${gran.todas ? "checked" : ""}> Mostrar de todo o time</label><label><input type="checkbox" data-gran-f="usadas" ${gran.usadas ? "checked" : ""}> Mostrar as já usadas</label></div>
     <div class="gran-lst">${lst.length ? lst.map(it => `<div class="gran-it" role="button" tabindex="0" data-gran-usar="${esc(it.spId)}"><span class="gran-dt">${esc(it.data ? dataBR(String(it.data).slice(0, 10)) : "—")}</span><span class="gran-tt"><b>${esc(it.titulo)}</b><small>${esc([it.criador || it.email, it.part ? it.part.split(/[,;\n]/).filter(Boolean).length + " participante(s)" : ""].filter(Boolean).join(" · "))}</small></span>${it.status ? `<span class="gran-st usada" title="${esc(it.por ? "por " + it.por : "")}">Usada${it.projetos ? " em #" + esc(it.projetos.split(",").join(", #")) : ""}</span>` : `<span class="gran-st nova">Nova</span>`}${perfil() === "admin" ? `<button type="button" class="gran-del" data-gran-del="${esc(it.spId)}" title="Excluir esta reunião">Excluir</button>` : ""}</div>`).join("") : vazio}</div>
@@ -9570,16 +9600,43 @@ function granReuniao(spId){
   const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(980px,100%)";
   granContar();
 }
-function granColar(){
+function granColar(ata){
   const r = achar(gran.pid); if (!r) return;
   flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Colar notas do Granola</h3><p class="note" style="margin:2px 0 0">No Granola: abra a reunião › três pontos (…) › <b>Copy text</b>. Depois cole aqui (Ctrl+V).</p></div><button type="button" class="btn sm" data-gran="voltar">← Reuniões</button></div>
     <label class="gran-cfg" style="display:block;margin:8px 0"><span style="font-size:12px;font-weight:600">Título da reunião</span><input type="text" data-gran-ctit placeholder="Se ficar vazio, uso a primeira linha das notas" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
-    <textarea data-gran-ctxt placeholder="Cole aqui as notas da reunião…" style="width:100%;min-height:300px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></textarea>
+    <label class="gran-cfg" style="display:block;margin:8px 0"><span style="font-size:12px;font-weight:600">Ou suba a ata (PDF, Word .docx ou texto)</span><input type="file" data-gran-ata accept=".pdf,.docx,.txt,.md,.csv" style="display:block;margin-top:4px"><small class="note" data-gran-atast style="display:block;margin:4px 0 0"></small></label>
+    <textarea data-gran-ctxt placeholder="Cole aqui as notas da reunião, ou suba a ata acima…" style="width:100%;min-height:300px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></textarea>
     <p class="lg-erro" data-gran-cerro style="min-height:16px;margin:6px 0 0"></p>
     <div class="flx-acts"><button class="btn" onclick="flxFechar()">Cancelar</button><button class="btn primary" data-gran="colar-ok">Continuar</button></div></div>`);
   const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(980px,100%)";
-  setTimeout(() => { const t = document.querySelector("[data-gran-ctxt]"); if (t) t.focus(); }, 60);
+  setTimeout(() => { const t = ata ? document.querySelector("[data-gran-ata]") : document.querySelector("[data-gran-ctxt]"); if (t) t.focus(); }, 60);
 }
+/* Ata enviada como arquivo: o texto é extraído no navegador e entra no mesmo fluxo das notas coladas */
+async function granAtaTexto(f){
+  const n = f.name.toLowerCase();
+  if (/\.(txt|md|csv)$/.test(n)) return await f.text();
+  if (/\.pdf$/.test(n)) return await flxPdfTexto(await f.arrayBuffer());
+  if (/\.docx$/.test(n)) {
+    await carregarScript(JSZIP_URL);
+    const z = await window.JSZip.loadAsync(await f.arrayBuffer()), x = z.file("word/document.xml");
+    if (!x) throw new Error("documento Word inválido");
+    const xml = await x.async("string");
+    return xml.replace(/<\/w:p>/g, "\n").replace(/<w:tab\/>/g, " ").replace(/<w:br\/>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  }
+  throw new Error("formato não aceito (use PDF, Word .docx ou texto)");
+}
+document.addEventListener("change", async e => {
+  const i = e.target.closest("[data-gran-ata]"); if (!i || !i.files || !i.files[0]) return;
+  const f = i.files[0], st = document.querySelector("[data-gran-atast]"), t = document.querySelector("[data-gran-ctxt]"), ti = document.querySelector("[data-gran-ctit]");
+  if (st) st.textContent = "Lendo " + f.name + "…";
+  try {
+    const txt = (await granAtaTexto(f)).replace(/\n{3,}/g, "\n\n").trim();
+    if (txt.length < 20) throw new Error("não encontrei texto no arquivo (se for PDF escaneado, cole o texto)");
+    if (t) t.value = txt;
+    if (ti && !ti.value) ti.value = f.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ");
+    if (st) st.textContent = "Ata lida (" + txt.length + " caracteres). Confira o texto e clique em Continuar.";
+  } catch (er) { if (st) st.textContent = "Não consegui ler: " + (er.message || er); }
+});
 async function granColarOk(){
   const txt = granTxt((document.querySelector("[data-gran-ctxt]") || {}).value), erro = document.querySelector("[data-gran-cerro]");
   if (txt.length < 20) { if (erro) erro.textContent = "Cole as notas da reunião (Copy text no Granola)."; return; }
@@ -9646,7 +9703,7 @@ document.addEventListener("click", e => {
   if (k === "voltar") granLista();
   else if (k === "recarregar") { granCarregar(true).then(granLista); }
   else if (k === "criar") granCriar();
-  else if (k === "colar") granColar();
+  else if (k === "colar" || k === "ata") granColar(k === "ata");
   else if (k === "colar-ok") granColarOk();
   else if (k === "add" && gran.sel) {
     const tb = document.querySelector("[data-gran-tbody]"), i = "n" + Date.now();
