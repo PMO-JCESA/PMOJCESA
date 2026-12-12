@@ -757,6 +757,12 @@ optgroup{background:var(--surface);color:var(--muted);font-style:normal}
 .sr-ft b{color:#fff}
 .sr-slogan{color:var(--c);font-weight:800;white-space:nowrap}
 .dr-sec textarea{font-size:13px}
+.px{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.px-s{background:#DDF1E4;color:#1F7A3E}
+.px-n{background:#FDE3E8;color:#C21F45}
+.px-x{background:#E9EDF3;color:#5E6A80}
+.cam-px{display:block;margin:3px 0 2px}
+
 .srl{display:flex;flex-direction:column;gap:8px}
 .srl-head,.srl-row{display:grid;gap:8px;align-items:start}
 .srl[data-srl="marcos"] .srl-head,.srl[data-srl="marcos"] .srl-row{grid-template-columns:minmax(0,1fr) 150px 150px 34px}
@@ -2556,6 +2562,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
       <button class="btn primary" id="btnNovo">+ Novo projeto</button>
       <button class="btn" id="btnExpCsv">Exportar CSV</button>
       <button class="btn" id="btnExpJson">Exportar JSON</button>
+      <button class="btn danger" id="btnResetReports" title="Apaga os campos preenchidos à mão em todos os status reports e volta a ler tudo dos cards">Voltar todos os status reports aos cards</button>
       <button class="btn" id="btnExpReports" title="Gera um .zip com uma página inicial e um arquivo HTML de status report para cada projeto">Exportar status reports (HTML)</button>
       <button class="btn" id="btnImp">Importar JSON</button>
       <button class="btn danger" id="btnRestaurar">Restaurar dados originais</button>
@@ -3890,7 +3897,7 @@ function aplicarPerfil(){
   document.body.classList.toggle("ro", !podeEditar());
   document.querySelectorAll(".tab").forEach(tb => {
     const k = tb.dataset.tab;
-    tb.hidden = p === "solic" ? k !== "solicitacoes" : k === "solicitacoes" ? !(p === "admin" || p === "gp") : p === "assin" ? k !== "assinaturas" : k === "assinaturas" ? !(p === "admin" || p === "gp") : (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin" && !(k === "demandas" && p === "gp")) || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
+    tb.hidden = p === "solic" ? k !== "solicitacoes" : k === "solicitacoes" ? true : p === "assin" ? k !== "assinaturas" : k === "assinaturas" ? !(p === "admin" || p === "gp") : (p === "viewer" || p === "resp") ? k !== "gestao" : ((k === "base" || k.startsWith("base/") || k === "demandas") && p !== "admin" && !(k === "demandas" && p === "gp")) || ((k === "alocacao" || k === "orcamentos") && p !== "admin" && p !== "gp");
   });
   document.querySelectorAll('.tab[data-tab="gerentes"]').forEach(tb => { tb.hidden = p !== "admin"; });
   if (admRestrito()) document.querySelectorAll('.tab[data-tab="base"], .tab[data-tab="perfil"]').forEach(tb => { tb.hidden = true; });
@@ -4182,7 +4189,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797022764"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797078247"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9247,13 +9254,22 @@ function demCamFormHtml(it){
     <p class="note" style="margin:6px 0 0">${k ? `Classificada como <b>C${k.c}</b> em ${demDataBR(k.em)}${k.por ? " por " + esc(k.por) : ""}.` : "Ainda sem camada."}</p></div>`;
 }
 /* Visão "Classificação": fila do pré escopo pela nota + quadro das camadas, com atalho para cada card */
+/* Protótipo: lido da resposta da solicitação ("Você já tem algum protótipo desenvolvido?") */
+function demProto(it){
+  const f = demCampoTextos(it).find(x => /prototip/.test(demNorm(x.campo)));
+  if (!f) return "";
+  const v = demNorm(f.texto).replace(/[.!;:\s]+$/, "");
+  if (!v) return "";
+  return /^(nao|nenhum|ainda nao|n\/a|sem )/.test(v) ? "nao" : "sim";
+}
+const demProtoChip = it => { const k = demProto(it); return k === "sim" ? `<span class="px px-s">Com protótipo</span>` : k === "nao" ? `<span class="px px-n">Sem protótipo</span>` : `<span class="px px-x">Não informado</span>`; };
 function demRenderClassif(){
   const abertas = demItens.filter(it => CAM_ST.includes(demStatus(it)));
   const fila = abertas.filter(it => demPre(it)).sort((a, b) => (!!demCamDe(a) - !!demCamDe(b)) || (demNota(b).pts - demNota(a).pts));
   const pend = fila.filter(it => !demCamDe(it)).length;
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
-      <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
+      <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td>${demProtoChip(it)}</td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
       <td>${perfil() !== "admin" ? (k ? camChip(k.c, k.em) : "—") : ""}<div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${k && k.c === c ? "Clique de novo para tirar a camada" : CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c && !demBk(it)).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
@@ -9264,10 +9280,10 @@ function demRenderClassif(){
   const demBk = it => /^backlog/i.test(demStatus(it));
   const semCam = abertas.filter(it => !demPre(it) && !demBk(it) && !demCamDe(it));
   const camCardHtml = (it, cor, data, cls, chip) => { const st = demStatus(it), id = demIdDe(it);
-    return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span>${demVincHtml(it)}
+    return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span><span class="cam-px">${demProtoChip(it)}</span>${demVincHtml(it)}
       <span class="cam-ca">${chip ? demCamCardHtml(it) : ""}<button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button>${cls && perfil() === "admin" ? `<span class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</span>` : ""}</span></div>`; };
   $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
-      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
+      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Protótipo</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}${laneBk()}</div>
     ${semCam.length && perfil() === "admin" ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) aprovada(s) ou aguardando ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
@@ -9912,7 +9928,7 @@ const GUIA_DOCS_ATIVOS = ["FORM01", "FORM07", "FORM11", "FORM12", "FORM13", "FOR
   Object.assign(exe, {sub: "Construção em ciclos", entra: "Backlog no Kanban", sai: "Entregas prontas para teste",
     desc: "Construção das entregas direto no Kanban, em ciclos curtos. O único registro formal é a Gestão de Mudanças, para mudanças de escopo, prazo ou custo.",
     acts: [
-      {t: "Gerenciar Mudanças", d: "Abertura e decisão das mudanças de escopo, prazo ou custo (Change Requests).", r: "GP, Sponsor", f: "FORM11"},
+      {t: "Desenvolvimento/Acompanhamento", d: "Desenvolvimento das entregas e acompanhamento do andamento no Kanban.", r: "GP, Equipe", f: "", card: 1, kid: 7},
       {t: "Construir as entregas", d: "Os cards dos requisitos andam no Kanban até ficarem prontos para teste.", r: "GP, Equipe", f: ""},
       {t: "Comunicar o andamento", d: "Status report semanal pela Gestão do projeto.", r: "GP", f: ""}],
     forms: [F("FORM11")].filter(Boolean)});
@@ -9920,9 +9936,8 @@ const GUIA_DOCS_ATIVOS = ["FORM01", "FORM07", "FORM11", "FORM12", "FORM13", "FOR
     desc: "Os requisitos viram atividades de validação no card de testes. Registre o resultado no Relatório de Testes e o aceite do negócio no Termo de Aceite dos Testes.",
     acts: [
       {t: "Realizar Testes", d: "Validar cada requisito e registrar o resultado no Relatório de Testes.", r: "Qualidade, Área de negócio", f: "FORM12"},
-      {t: "Corrigir Não Conformidades", d: "Ajustar os defeitos encontrados nos testes.", r: "Equipe, GP", f: ""},
-      {t: "Obter Aceite dos Testes", d: "Aceite formal das entregas pelo negócio.", r: "Owner, Sponsor", f: "FORM13"},
-      {t: "Implantar em produção", d: "Publicar a solução e acompanhar os primeiros dias de uso.", r: "TI, GP", f: ""}],
+      {t: "Obter Aceite dos Testes", d: "Aceite formal das entregas pelo negócio.", r: "Owner, Sponsor", f: "FORM13", kid: 2},
+      {t: "Implantar em produção", d: "Publicar a solução e acompanhar os primeiros dias de uso.", r: "TI, GP", f: "", kid: 3}],
     forms: [F("FORM12"), F("FORM13")].filter(Boolean)});
   Object.assign(enc, {sub: "Passagem e encerramento", entra: "Solução em produção", sai: "Projeto encerrado e arquivado",
     desc: "Dois documentos obrigatórios: o Termo de Passagem para Sustentação e o Termo de Encerramento do Projeto.",
@@ -9935,6 +9950,11 @@ const GUIA_DOCS_ATIVOS = ["FORM01", "FORM07", "FORM11", "FORM12", "FORM13", "FOR
   Object.assign(ini, {n: "Iniciação e Planejamento", sub: "Da demanda aprovada ao backlog", sai: "Requisitos assinados, backlog e cronograma no Kanban",
     desc: ini.desc + " Em seguida, sem documentos, os requisitos viram cards, o GP monta o cronograma e define a equipe."});
   ini.acts = ini.acts.concat(pla.acts.map(a => Object.assign({}, a, {so: 1})));
+  ini.acts = ini.acts.concat([
+    {t: "Desenvolvimento do protótipo", d: "Construir o protótipo da solução para validar o entendimento com a área de negócio.", r: "GP, Equipe", f: "", kid: 6},
+    {t: "Testes iniciais do protótipo", d: "Testar o protótipo com a área de negócio e registrar os ajustes necessários.", r: "GP, Equipe, Área de negócio", f: "", kid: 7},
+    {t: "Documentação do protótipo", d: "Documentar o protótipo validado: telas, regras e decisões tomadas.", r: "GP, Equipe", f: "", kid: 8},
+    {t: "Encaminhamento para desenvolvimento", d: "Encaminhar o protótipo documentado para a equipe de desenvolvimento.", r: "GP", f: "", kid: 9}]);
   GUIA_D.splice(GUIA_D.indexOf(pla), 1);
 })();
 const GUIA_COR = {ini: "#7D879C", pla: "#4697A8", exe: "#3E8E57", hom: "#C07F2A", enc: "#ED174F"};
@@ -10244,7 +10264,7 @@ const flxKB = n => Math.max(1, Math.round((n || 0) / 1024)) + " KB";
 /* ---------- Cards pré-definidos ---------- */
 function flxAtosFase(){
   const lista = {};
-  GUIA_D.forEach(s => { lista[FLX_ETAPA_FASE[s.k]] = s.acts.map((a, i) => ({a, key: "guia:" + s.k + ":" + i})); });
+  GUIA_D.forEach(s => { lista[FLX_ETAPA_FASE[s.k]] = s.acts.map((a, i) => ({a, key: "guia:" + s.k + ":" + (a.kid ?? i)})); });
   return lista;
 }
 function flxNovoCard(r, fase, nome, extra){
@@ -10255,7 +10275,7 @@ function flxNovoCard(r, fase, nome, extra){
 }
 /* Execução: só o Kick off vira card fixo; o resto da Execução vem dos requisitos */
 /* atos só de orientação (sem card): todo o Planejamento e "Construir as entregas" / "Comunicar o andamento" */
-const FLX_SO_GUIA = (key, a) => /^guia:pla:/.test(key) || !!(a && a.so) || (/^guia:exe:/.test(key) && !(a && a.f));
+const FLX_SO_GUIA = (key, a) => /^guia:pla:/.test(key) || !!(a && a.so) || (/^guia:exe:/.test(key) && !(a && (a.f || a.card)));
 const FLX_SEM_CARD = new Set(["guia:exe:1", "guia:exe:2", "guia:exe:3", "guia:exe:4", "guia:exe:5", "guia:exe:6", "guia:hom:6"]);
 function fluxoCriarCards(r, qual){
   const lista = flxAtosFase();
@@ -12542,6 +12562,20 @@ document.addEventListener("click", e => {
   const rm = e.target.closest("[data-srl-rm]");
   if (rm) { const box = rm.closest("[data-srl]"); rm.closest("[data-srl-row]").remove(); srListaSync(box); }
 });
+
+/* Admin: volta todos os status reports aos dados dos cards (apaga o que foi preenchido à mão) */
+(function(){
+  const b = $("btnResetReports"); if (!b) return;
+  b.addEventListener("click", async () => {
+    if (perfil() !== "admin") return;
+    const lst = rows.filter(r => r.report && Object.keys(r.report).length);
+    if (!lst.length) { toast("Nenhum status report tem campo preenchido à mão."); return; }
+    if (!(await dlgConfirm(`Voltar ${lst.length} status report(s) aos dados dos cards? Tudo o que foi preenchido à mão neles (marcos, pontos de atenção, textos, datas) será apagado. Não dá para desfazer pelo portal.`, {ok: "Voltar todos aos cards"}))) return;
+    lst.forEach(r => { r.report = {}; registrar(r, "Status report voltou aos dados automáticos (reinício geral pelo administrador)"); });
+    salvar();
+    toast(`${lst.length} status report(s) voltaram a ler os cards.`);
+  });
+})();
 /* Edição manual */
 let repCtx = null;
 function abrirEdicaoReport(r){
