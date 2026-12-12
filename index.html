@@ -3686,11 +3686,11 @@ function setAndamento(t, a){
 /* Coluna coerente com as datas: início no futuro = Backlog; início chegou (ou vazio) = Em execução */
 const iniciouT = t => { const d = toDate(t.inicio); return !!d && d <= HOJE; };
 const vencidaT = t => { const d = toDate(t.fimPrevisto); return !!d && d < HOJE; };
-const bucketPorDatas = t => { if (depPendentes(t).length) return "backlog"; const d = toDate(t.inicio); return d && d > HOJE ? "backlog" : "execucao"; };
+const bucketPorDatas = t => { if (depPendentes(t).length || faltaDadosCard(t).length) return "backlog"; const d = toDate(t.inicio); return d && d > HOJE ? "backlog" : "execucao"; };
 /* Dados obrigatórios do card: no Backlog podem faltar; para sair do Backlog (ou editar fora dele) precisam estar preenchidos */
 const faltaDadosCard = t => [!t.responsavel ? "responsável" : "", !toDate(t.inicio) ? "data de início" : "", !toDate(t.fimPrevisto) ? "data de fim" : ""].filter(Boolean);
 function motivoBloqueioArraste(t, destino){
-  if (destino !== "backlog" && destino !== "cancelado") { const f = faltaDadosCard(t); if (f.length) return `Preencha ${f.join(", ")} antes de movimentar este card. No Backlog ele pode ficar sem, mas não sai de lá sem esses dados.`; }
+  if (destino !== "cancelado") { const f = faltaDadosCard(t); if (f.length) return `Preencha ${f.join(", ")} antes de movimentar este card. Sem esses dados ele só pode ser movido para Cancelado.`; }
   if (destino === "concluido" && !flxPodeConcluir(t)) return flxMsgTrava(t);
   if (destino === "concluido" || destino === "cancelado") return "";
   if (destino === "execucao") {
@@ -3708,7 +3708,7 @@ function autoMover(){
   if (typeof sessao === "undefined" || !sessao) return 0;
   const movidas = [];
   rows.forEach(r => r.tarefas.forEach(t => {
-    if (t.bucket !== "backlog" || !iniciouT(t) || !podeEditarTarefa(t) || depPendentes(t).length) return;
+    if (t.bucket !== "backlog" || !iniciouT(t) || !podeEditarTarefa(t) || depPendentes(t).length || faltaDadosCard(t).length) return;
     setBucket(t, "execucao");
     registrar(r, `Tarefa "${t.nome}" foi para Em execução automaticamente (início ${dataBR(t.inicio)})`);
     movidas.push(t.nome);
@@ -4244,7 +4244,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797089782"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797090605"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -5370,7 +5370,7 @@ function novaTarefaFormHtml(f){
         <div class="fld"><label>Andamento</label><select name="andamento" data-nt-and>${ANDAMENTOS.map(a => `<option ${a === andPadrao ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
       </div>
       <div class="nt-r2">
-        <div class="fld"><label>Início${bk.key === "backlog" ? "" : " *"}</label><input type="date" name="inicio" value="${hojeISO()}"></div>
+        <div class="fld"><label>Início${bk.key === "backlog" ? "" : " *"}</label><input type="date" name="inicio" value="${bk.key === "backlog" ? "" : hojeISO()}"></div>
         <div class="fld"><label>Fim previsto${bk.key === "backlog" ? "" : " *"}</label><input type="date" name="fimPrevisto"></div>
         <div class="fld"><label>Fim real</label><input type="text" class="ro" readonly data-nt-fimreal value="${esc(ntFimRealTxt(andPadrao))}"></div>
         <div class="fld nt-desc"><label>Descrição da tarefa</label><textarea name="descricao" rows="2" placeholder="Detalhes, critério de aceite, observações…"></textarea></div>
@@ -5862,7 +5862,7 @@ function gpHeroHtml(r, p){
       <div class="gp-fases">${fases}</div>
       <div class="gp-acts">
         ${ed ? `<button type="button" class="btn primary" data-gp-nova="${esc(fi < 0 ? FASES_MACRO[0].key : fk)}">+ Nova tarefa</button>
-        <button type="button" class="btn" data-gran-abrir="${esc(r.ID)}" title="Criar cards a partir de reuniões do Granola ou de uma ata em arquivo">Reuniões e atas</button>
+        <button type="button" class="btn" data-gran-abrir="${esc(r.ID)}" title="Subir a ata da reunião deste projeto e criar cards a partir dela">Subir ata</button>
         <button type="button" class="btn" data-gp-escrever>Escrever para a equipe</button>` : ""}
         <button type="button" class="btn" data-pvisao="docs">Documentos da fase</button>
         <button type="button" class="btn" data-pvisao="report">Gerar status report</button>
@@ -6629,7 +6629,7 @@ function semDadosLista(r){
 function semDadosBanner(r){
   if (perfil() !== "admin" && perfil() !== "gp") return "";
   const l = semDadosLista(r); if (!l.length) return "";
-  return `<details class="sd-ban"${semDadosAberto ? " open" : ""}><summary><b>${l.length} card${l.length > 1 ? "s ativos estão" : " ativo está"} sem dados obrigatórios.</b> Preencha responsável, data de início e data de fim. Sem isso o card não sai do Backlog.</summary>
+  return `<details class="sd-ban"${semDadosAberto ? " open" : ""}><summary><b>${l.length} card${l.length > 1 ? "s ativos estão" : " ativo está"} sem dados obrigatórios.</b> Preencha responsável, data de início e data de fim. Sem isso o card só pode ser movido para Cancelado.</summary>
     <div class="sd-l">${l.map(x => `<button type="button" class="sd-i" data-sd-tid="${esc(x.t.id)}"><b>${esc((x.t.numero ? x.t.numero + " " : "") + x.t.nome)}</b><span>Falta: ${esc(x.falta.join(", "))}</span></button>`).join("")}</div></details>`;
 }
 document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("sd-ban")) semDadosAberto = e.target.open; }, true);
@@ -9561,10 +9561,8 @@ function granPrazo(texto){
 const granMinha = it => { const eu = flxEmailEu(); return !!eu && (it.email === eu || it.part.toLowerCase().includes(eu)); };
 async function granAbrir(pid){
   gran.pid = pid; gran.sel = null;
-  flxModal(`<div class="gran"><h3 style="margin:0">Reuniões e atas</h3><p class="note">Lendo as reuniões…</p></div>`);
-  const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(980px,100%)";
-  await granCarregar(true);
-  granLista();
+  if (!Array.isArray(gran.itens)) gran.itens = [];
+  granColar(true);
 }
 function granLista(){
   const r = achar(gran.pid); if (!r) return;
@@ -9591,7 +9589,7 @@ function granReuniao(spId){
   const fAtual = faseMacro(r.Fase);
   const opP = sel => `<option value="">— sem responsável —</option>` + pessoas.map(p => `<option value="${esc(p.email)}" ${p.email === sel ? "selected" : ""}>${esc(p.nome)}</option>`).join("");
   const linha = (x, i) => `<tr><td><input type="checkbox" data-gi-ok="${i}" ${x.ok ? "checked" : ""}></td><td><input type="text" data-gi-txt="${i}" value="${esc(x.texto)}"></td><td><select data-gi-resp="${i}">${opP(x.resp)}</select></td><td><input type="date" data-gi-prazo="${i}" value="${esc(x.prazo)}"></td></tr>`;
-  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">${esc(it.titulo)}</h3><p class="note" style="margin:2px 0 0">${esc([it.data ? dataBR(String(it.data).slice(0, 10)) : "", it.criador].filter(Boolean).join(" · "))}${it.link ? ` · <a href="${esc(it.link)}" target="_blank" rel="noopener">Abrir no Granola ↗</a>` : ""}</p></div><button type="button" class="btn sm" data-gran="voltar">← Reuniões</button></div>
+  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">${esc(it.titulo)}</h3><p class="note" style="margin:2px 0 0">${esc([it.data ? dataBR(String(it.data).slice(0, 10)) : "", it.criador].filter(Boolean).join(" · "))}${it.link ? ` · <a href="${esc(it.link)}" target="_blank" rel="noopener">Abrir no Granola ↗</a>` : ""}</p></div><button type="button" class="btn sm" data-gran="voltar">← Ataões</button></div>
     ${it.status ? `<p class="warn" style="margin:6px 0">Esta reunião já foi usada${it.projetos ? " no projeto #" + esc(it.projetos) : ""}${it.por ? " por " + esc(it.por) : ""}. Dá para usar de novo.</p>` : ""}
     <details class="gran-res"><summary>Resumo da reunião</summary><div class="gran-md">${esc(it.resumo || "Sem resumo.").replace(/\n/g, "<br>")}</div></details>
     <div class="gran-cfg"><label>Raia (fase)<select data-gran-fase>${FASES_MACRO.map(f => `<option value="${f.key}" ${f.key === fAtual ? "selected" : ""}>${esc(f.nome)}</option>`).join("")}</select></label>
@@ -9606,7 +9604,7 @@ function granReuniao(spId){
 }
 function granColar(ata){
   const r = achar(gran.pid); if (!r) return;
-  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Colar notas do Granola</h3><p class="note" style="margin:2px 0 0">No Granola: abra a reunião › três pontos (…) › <b>Copy text</b>. Depois cole aqui (Ctrl+V).</p></div><button type="button" class="btn sm" data-gran="voltar">← Reuniões</button></div>
+  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Subir ata</h3><p class="note" style="margin:2px 0 0">Projeto <b>#${esc(r.ID)} ${esc(r["Título"])}</b>. A ata pode vir do Granola ou de qualquer outra ferramenta: anexe o arquivo (PDF, Word ou texto) ou cole o texto abaixo. No Granola: três pontos (…) › <b>Copy text</b>.</p></div></div>
     <label class="gran-cfg" style="display:block;margin:8px 0"><span style="font-size:12px;font-weight:600">Título da reunião</span><input type="text" data-gran-ctit placeholder="Se ficar vazio, uso a primeira linha das notas" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:4px"></label>
     <label class="gran-cfg" style="display:block;margin:8px 0"><span style="font-size:12px;font-weight:600">Ou suba a ata (PDF, Word .docx ou texto)</span><input type="file" data-gran-ata accept=".pdf,.docx,.txt,.md,.csv" style="display:block;margin-top:4px"><small class="note" data-gran-atast style="display:block;margin:4px 0 0"></small></label>
     <textarea data-gran-ctxt placeholder="Cole aqui as notas da reunião, ou suba a ata acima…" style="width:100%;min-height:300px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px"></textarea>
@@ -9704,7 +9702,7 @@ document.addEventListener("click", e => {
   const u = e.target.closest("[data-gran-usar]"); if (u) { granReuniao(u.dataset.granUsar); return; }
   const a = e.target.closest("[data-gran]"); if (!a) return;
   const k = a.dataset.gran;
-  if (k === "voltar") granLista();
+  if (k === "voltar") granColar(true);
   else if (k === "recarregar") { granCarregar(true).then(granLista); }
   else if (k === "criar") granCriar();
   else if (k === "colar" || k === "ata") granColar(k === "ata");
