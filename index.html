@@ -2383,7 +2383,7 @@ main{max-width:none}
 :root.mod .btn.danger{background:#FFDCD9;border-color:#FFB8B2}
 :root.mod .tab svg{stroke:#0C66E4}
 :root.mod .tab{color:#2C3E5D}
-#v-gestao .g-tb-min>input,#v-gestao .g-tb-min>select,#v-gestao .g-tb-min>label{display:none!important}#v-gestao .g-tb-min{padding:8px 12px;min-height:0}
+#v-gestao .g-tb-min>input,#v-gestao .g-tb-min>select,#v-gestao .g-tb-min>label:not(#gAgrLbl):not(#gRaiaLbl){display:none!important}#v-gestao .g-tb-min>label[hidden]{display:none!important}#v-gestao .g-tb-min{padding:8px 12px;min-height:0}
 :root.mod .step:hover,:root.mod .step:first-child:hover{background:#0C66E4!important;border-color:#0C66E4!important}
 :root.mod .step:hover .t,:root.mod .step:hover .n,:root.mod .step:hover .s{color:#fff!important}
 .gran-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
@@ -4209,7 +4209,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797085622"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797086646"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
