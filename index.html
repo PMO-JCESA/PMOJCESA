@@ -4209,7 +4209,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797086646"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797087225"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -14396,7 +14396,7 @@ document.addEventListener("change", e => { const inp = e.target.closest && e.tar
 /* ===== Pessoa fora do cadastro: o GP pede ao PMO e o portal monta e envia o e-mail ===== */
 const PMO_ADM_EMAIL = "projetos@jcesa.com.br";
 /* Administradores com acesso restrito: tudo do administrador, menos a Base (dados) e o Perfil (senhas). Entram com a própria conta Microsoft. */
-const ADM_RESTRITOS = {"andre.vasques@jcesa.com.br": "André Vasques"};
+const ADM_RESTRITOS = {"andre.vasques@jcesa.com.br": "André Vasques", "alisson.santos@jcesa.com.br": "Alisson Santos"};
 const admContaOk = e => e === PMO_ADM_EMAIL || Object.prototype.hasOwnProperty.call(ADM_RESTRITOS, e);
 const ADM_SEM_BASE = new Set(); /* administradores extras sem Base e Perfil (vazio: André Vasques tem acesso completo) */
 const admRestrito = () => !!(sessao && sessao.perfil === "admin" && sessao.restrito && ADM_SEM_BASE.has(String(sessao.email || "").toLowerCase())); /* caixa do PMO: recebe pedidos de cadastro e e-mails de Alocação/Orçamentos */
