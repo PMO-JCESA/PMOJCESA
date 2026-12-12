@@ -1108,6 +1108,11 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .dem-linha.on td{background:color-mix(in srgb,var(--teal) 18%,transparent)}
 .dem-det{margin-top:14px}
 .dem-ind{margin:14px 0}
+.sd-ban{border:1px solid #E0A33A;border-left:5px solid #E0A33A;background:color-mix(in srgb,#E0A33A 16%,var(--surface2));border-radius:12px;padding:10px 14px;margin:0 0 14px}
+.sd-ban>summary{cursor:pointer;font-size:13px;color:var(--hi)}
+.sd-l{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:260px;overflow:auto}
+.sd-i{display:flex;justify-content:space-between;gap:12px;font:inherit;font-size:12.5px;text-align:left;border:1px solid var(--line);background:var(--surface2);color:var(--hi);border-radius:8px;padding:6px 10px;cursor:pointer}
+.sd-i span{color:#C07F2A;font-weight:700}.sd-i:hover{background:color-mix(in srgb,#E0A33A 30%,var(--surface2));border-color:#E0A33A}
 .dem-ind2 .ig-top{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:0 0 12px}
 .ig-kpi{border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:var(--surface2);min-width:120px;display:flex;flex-direction:column;justify-content:center}
 .ig-kpi b{font-size:26px;line-height:1;font-weight:800;color:var(--hi)}.ig-kpi span{font-size:11.5px;color:var(--muted);margin-top:4px}
@@ -4232,7 +4237,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797088460"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797088660"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6607,6 +6612,24 @@ document.addEventListener("submit", e => {
     .then(onde => { renderGerentes(); toast("Férias cadastradas" + (onde === "sp" ? " no SharePoint." : " (só neste navegador).")); })
     .catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
 });
+/* Aviso ao gerente: cards ativos (não concluídos nem cancelados) sem responsável, início ou fim previsto */
+let semDadosAberto = false;
+function semDadosLista(r){
+  return (r.tarefas || []).filter(t => !["concluido", "cancelado"].includes(efetivo(t)))
+    .map(t => ({t, falta: [!t.responsavel ? "responsável" : "", !toDate(t.inicio) ? "início" : "", !toDate(t.fimPrevisto) ? "fim previsto" : ""].filter(Boolean)}))
+    .filter(x => x.falta.length);
+}
+function semDadosBanner(r){
+  if (perfil() !== "admin" && perfil() !== "gp") return "";
+  const l = semDadosLista(r); if (!l.length) return "";
+  return `<details class="sd-ban"${semDadosAberto ? " open" : ""}><summary><b>${l.length} card${l.length > 1 ? "s ativos estão" : " ativo está"} sem dados obrigatórios.</b> Preencha responsável, data de início e data de fim.</summary>
+    <div class="sd-l">${l.map(x => `<button type="button" class="sd-i" data-sd-tid="${esc(x.t.id)}"><b>${esc((x.t.numero ? x.t.numero + " " : "") + x.t.nome)}</b><span>Falta: ${esc(x.falta.join(", "))}</span></button>`).join("")}</div></details>`;
+}
+document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("sd-ban")) semDadosAberto = e.target.open; }, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-sd-tid]"); if (!b) return;
+  const id = currentProjId(); if (id) openDrawer(id, b.dataset.sdTid);
+});
 function renderGestaoProjeto(id){
   const r = achar(id);
   if (r && podeEditar() && flxAutoIni(r)) salvar();
@@ -6658,7 +6681,7 @@ function renderGestaoProjeto(id){
   $("v-gestao-projeto").innerHTML = `
     <div class="crumb">${isConcluido(r) ? `<a href="#/concluidos">Projetos concluídos</a>` : `<a href="#/gestao">Catálogo de projetos</a>`} / ${esc(r["Título"])}</div>
     ${gpHeroHtml(r, p)}
-    <div class="gp-lay">${gpNavHtml(r)}<div class="gp-main" id="gpMain">${corpo}</div></div>`;
+    <div class="gp-lay">${gpNavHtml(r)}<div class="gp-main" id="gpMain">${semDadosBanner(r)}${corpo}</div></div>`;
   if (pVisao === "gantt") {
     requestAnimationFrame(() => desenharDepsGantt(r));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => desenharDepsGantt(r));
