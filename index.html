@@ -1879,6 +1879,20 @@ details.sec-fecha>.sec-corpo{padding:2px 14px 12px}
 #demDetalhe:not(:empty){overflow-x:hidden}
 #demDetalhe *{min-width:0}
 #demDetalhe a{word-break:break-all}
+/* ===== Janelas centralizadas (card da tarefa e análise de demanda) ===== */
+@keyframes popc{from{transform:translateY(16px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@keyframes popd{from{transform:translate(-50%,-47%) scale(.98);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+.drawer{justify-content:center;align-items:center;padding:3vh 3vw}
+.dr-panel{width:min(1180px,100%);height:auto;max-height:94vh;border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.55);animation:popc .2s ease;overflow-x:hidden}
+.dr-body{display:block;column-count:2;column-gap:16px}
+.dr-body>*{break-inside:avoid;margin:0 0 14px}
+#demDetalhe:not(:empty){top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(1180px,94vw);max-height:92vh;border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.55);animation:popd .2s ease}
+#demDetalhe .dem-det{column-count:2;column-gap:18px}
+#demDetalhe .dem-det>*{break-inside:avoid}
+#demDetalhe .dem-det>.dem-dh,#demDetalhe .dem-det>.dem-aviso{column-span:all}
+#demDetalhe .dem-dl{grid-template-columns:150px 1fr}
+@media (max-width:900px){.dr-body,#demDetalhe .dem-det{column-count:1}}
+@media (max-width:620px){.drawer{padding:0}.dr-panel{border-radius:0;max-height:100vh;height:100%}#demDetalhe:not(:empty){width:100vw;max-height:100vh;height:100%;border-radius:0}}
 .dep-add select{flex:1 1 220px;min-width:0}
 /* menu lateral mais estreito; recolhe sozinho abaixo de 1700 px */
 .shell{grid-template-columns:220px minmax(0,1fr)}
@@ -4195,7 +4209,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797083722"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797085622"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7639,10 +7653,10 @@ async function enviarComPdf(tipo, r){
     const pdf = tipo === "report" ? await pdfDoReport() : tipo === "diretoria" ? await pdfPortfolio() : await pdfDaHome();
     const base = tipo === "report" ? nomeReport(r) : tipo === "diretoria" ? arqDir : nomeHome();
     const anexo = {nome: base + ".pdf", base64: pdf.output("datauristring").split(",")[1]};
-    const cc = tipo === "report" && r ? emailsTimeProjeto(r) : [];
+    const cc = tipo === "report" && r ? emailsTimeProjeto(r) : tipo === "diretoria" ? CC_DIRETORIA : [];
     const link = await spRascunhoGraph(m.assunto, corpoHtml(m.corpo), anexo, tk, cc);
     if (await dlgConfirm("O e-mail está pronto no seu Outlook (em Rascunhos), com o PDF anexado. Clique em Abrir para conferir e enviar.", {ok: "Abrir no Outlook"})) window.open(link, "_blank");
-    toast(cc.length ? `E-mail criado no seu Outlook, com o PDF anexado e ${cc.length} pessoa(s) do time do projeto em cópia. Coloque o destinatário principal e envie.` : "E-mail criado no seu Outlook, com o PDF anexado. Confira os destinatários e envie.");
+    toast(cc.length ? `E-mail criado no seu Outlook, com o PDF anexado e ${cc.length} pessoa(s) em cópia. Coloque o destinatário principal e envie.` : "E-mail criado no seu Outlook, com o PDF anexado. Confira os destinatários e envie.");
     return true;
   } catch (err) {
     if (janela) janela.close();
@@ -7654,10 +7668,11 @@ async function enviarComPdf(tipo, r){
 function abrirMailto(m, dica){
   const enc = t => encodeURIComponent(String(t).replace(/\n/g, "\r\n"));
   let corpo = m.corpo, cortado = false;
-  let url = `mailto:?subject=${enc(m.assunto)}&body=${enc(corpo)}`;
+  const ccQ = m.cc && m.cc.length ? `&cc=${encodeURIComponent(m.cc.join(";"))}` : "";
+  let url = `mailto:?subject=${enc(m.assunto)}${ccQ}&body=${enc(corpo)}`;
   while (url.length > 7500 && corpo.length > 400) {
     corpo = corpo.slice(0, Math.floor(corpo.length * 0.85)).replace(/\s+\S*$/, "") + "\n\n(continua: veja no sistema)";
-    url = `mailto:?subject=${enc(m.assunto)}&body=${enc(corpo)}`;
+    url = `mailto:?subject=${enc(m.assunto)}${ccQ}&body=${enc(corpo)}`;
     cortado = true;
   }
   const a = document.createElement("a");
@@ -12255,6 +12270,60 @@ const PF_CSS = `html,body{display:block !important;height:auto !important;overfl
 .pf-btn{white-space:normal;text-align:left;max-width:100%;box-sizing:border-box}
 .pf-view .dir-st{white-space:nowrap;padding:3px 12px}
 .pf-view .dir-tb td:nth-child(5){padding-right:18px}
+@media (max-width:760px){
+.pf-view{padding:14px 10px}
+.pf-top h1{font-size:20px}
+.pf-view .card{padding:14px 12px}
+.dir-rh{flex-direction:column;align-items:flex-start}
+.dir-kpis{grid-template-columns:1fr 1fr;gap:10px}
+.dg-grid{grid-template-columns:1fr}
+.dg-lbl{white-space:normal}
+.dir-cols{grid-template-columns:1fr}
+.pf-view .tbl-wrap{overflow:visible}
+.pf-view .dir-tb,.pf-view .dir-tb tbody{display:block;width:100%;table-layout:auto}
+.pf-view .dir-tb thead{display:none}
+.pf-view .dir-tb tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.pf-view .dir-tb td,.pf-view .dir-tb td:nth-child(n){display:block;width:auto !important;padding:0 !important;border:0;min-width:0}
+.pf-view .dir-tb td::before{content:attr(data-l);display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:2px}
+.pf-view .dir-tb td:nth-child(1){grid-column:1/-1;order:-2}
+.pf-view .dir-tb td:nth-child(1)::before{display:none}
+.pf-view .dir-tb td:nth-child(2){grid-column:1/-1;order:-1;font-weight:700}
+.pf-view .dir-tb td:nth-child(2)::before{display:none}
+.pf-btn{font-size:14px;padding:8px 14px}
+.pf-bar{gap:8px}
+.pf-wrap{overflow:visible;padding:0}
+/* folha do status report: deixa de ser A4 e vira coluna única */
+.pf-wrap .sr-sheet{width:100%;height:auto;overflow:visible;font-size:11pt;box-shadow:none;border-radius:12px}
+.pf-wrap .sr-hd{flex-wrap:wrap;gap:12px;padding:16px 14px}
+.pf-wrap .sr-logo{height:34px}
+.pf-wrap .sr-div,.pf-wrap .sr-sym{display:none}
+.pf-wrap .sr-tt{flex:1 1 100%}
+.pf-wrap .sr-hd h1{font-size:18pt}
+.pf-wrap .sr-eyebrow{font-size:8.5pt}
+.pf-wrap .sr-sub{font-size:10pt}
+.pf-wrap .sr-sub span{display:inline-block;margin:0 12px 2px 0}
+.pf-wrap .sr-meta{flex:1 1 100%;text-align:left;font-size:9.5pt}
+.pf-wrap .sr-bd{padding:14px;gap:16px}
+.pf-wrap .sr-fases{grid-template-columns:1fr 1fr;gap:8px}
+.pf-wrap .sr-f{font-size:10.5pt;padding:8px 10px}
+.pf-wrap .sr-f small{font-size:8pt}
+.pf-wrap .sr-cols{grid-template-columns:1fr;gap:18px}
+.pf-wrap .sr-col{overflow:visible;gap:16px}
+.pf-wrap .sr-t{font-size:9.5pt}
+.pf-wrap .sr-l{font-size:8.5pt}
+.pf-wrap .sr-v{font-size:34pt}
+.pf-wrap .sr-s{font-size:9.5pt}
+.pf-wrap .sr-sem .sr-lbl{font-size:8.5pt}
+.pf-wrap .sr-tag{font-size:10.5pt}
+.pf-wrap .sr-un{grid-template-columns:42% 1fr 40px;font-size:10.5pt}
+.pf-wrap .sr-tb{font-size:10.5pt}
+.pf-wrap .sr-sheet .sr-tb th{font-size:8pt}
+.pf-wrap .sr-risk{padding:10px 12px}
+.pf-wrap .sr-rh b{font-size:11pt}
+.pf-wrap .sr-imp{font-size:8.5pt}
+.pf-wrap .sr-vazio{font-size:10pt}
+.pf-wrap .sr-ft{flex-wrap:wrap;padding:12px 14px;font-size:9pt;gap:6px 16px}
+}
 @media print{.pf-view{max-width:none;padding:0}.pf-view .tbl-wrap{overflow:visible}}`;
 const PF_JS = `function pfMostra(){
   var h = (location.hash || '#home').slice(1);
@@ -12272,17 +12341,17 @@ function gerarHtmlPortfolio(){
   const css = [...document.styleSheets].map(ss => { let out = []; try { out = [...ss.cssRules].map(x => x.cssText); } catch (e) {} return out.join("\n"); }).join("\n");
   const linha = r => {
     const d = dadosReport(r), pz = prazo(r), nome = esc(r["Título"]);
-    return `<tr><td>#${esc(r.ID)}</td><td>${comReport.has(String(r.ID)) ? `<a class="pf-btn" href="#r-${esc(r.ID)}" title="Abrir o status report">${nome}</a>` : nome}</td>`
-      + `<td>${esc(r["Responsável TI"] || "—")}</td><td>${esc(faseNome(faseMacro(r.Fase)) || "—")}</td>`
-      + `<td><span class="dir-st" style="--c:${repCor(r)}">${esc(statusRep(r))}</span></td>`
-      + `<td>${d.avanco == null ? "—" : d.avanco + "%"}</td><td>${pz ? esc(pz.texto) : r.Fim ? "Fim " + esc(dataBR(r.Fim)) : "—"}</td></tr>`;
+    return `<tr><td data-l="ID">#${esc(r.ID)}</td><td data-l="Projeto">${comReport.has(String(r.ID)) ? `<a class="pf-btn" href="#r-${esc(r.ID)}" title="Abrir o status report">${nome}</a>` : nome}</td>`
+      + `<td data-l="Responsável">${esc(r["Responsável TI"] || "—")}</td><td data-l="Fase">${esc(faseNome(faseMacro(r.Fase)) || "—")}</td>`
+      + `<td data-l="Status"><span class="dir-st" style="--c:${repCor(r)}">${esc(statusRep(r))}</span></td>`
+      + `<td data-l="Avanço">${d.avanco == null ? "—" : d.avanco + "%"}</td><td data-l="Prazo">${pz ? esc(pz.texto) : r.Fim ? "Fim " + esc(dataBR(r.Fim)) : "—"}</td></tr>`;
   };
   const tabela = tab.length
     ? `<div class="tbl-wrap"><table class="dir-tb"><thead><tr><th>ID</th><th>Projeto</th><th>Responsável</th><th>Fase</th><th>Status</th><th>Avanço</th><th>Prazo</th></tr></thead><tbody>${tab.map(linha).join("")}</tbody></table></div>`
     : `<p class="note">Nenhum projeto selecionado para a tabela.</p>`;
   const entregues = rows.filter(isConcluido).sort((a, b) => String(b.Fim || "").localeCompare(String(a.Fim || "")) || (parseInt(b.ID, 10) || 0) - (parseInt(a.ID, 10) || 0));
   const tabEnt = entregues.length
-    ? `<div class="tbl-wrap"><table class="dir-tb"><thead><tr><th>ID</th><th>Projeto</th><th>Responsável</th><th>Início</th><th>Fim</th></tr></thead><tbody>${entregues.map(r => `<tr><td>#${esc(r.ID)}</td><td>${esc(r["Título"])}</td><td>${esc(r["Responsável TI"] || "—")}</td><td>${r.Inicio ? esc(dataBR(r.Inicio)) : "—"}</td><td>${r.Fim ? esc(dataBR(r.Fim)) : "—"}</td></tr>`).join("")}</tbody></table></div>`
+    ? `<div class="tbl-wrap"><table class="dir-tb"><thead><tr><th>ID</th><th>Projeto</th><th>Responsável</th><th>Início</th><th>Fim</th></tr></thead><tbody>${entregues.map(r => `<tr><td data-l="ID">#${esc(r.ID)}</td><td data-l="Projeto">${esc(r["Título"])}</td><td data-l="Responsável">${esc(r["Responsável TI"] || "—")}</td><td data-l="Início">${r.Inicio ? esc(dataBR(r.Inicio)) : "—"}</td><td data-l="Fim">${r.Fim ? esc(dataBR(r.Fim)) : "—"}</td></tr>`).join("")}</tbody></table></div>`
     : `<p class="note">Nenhum projeto entregue.</p>`;
   const atual = dirAtualizado();
   const home = `<section class="pf-view" id="home">
@@ -12379,10 +12448,12 @@ $("baseDir").addEventListener("submit", e => {
   toast("Report Diretoria atualizado.");
 });
 const LINK_STATUS_REPORT = "https://pmo-jcesa.github.io/STATUS_REPORT_PMO/";
+/* Em cópia no e-mail do Status Report à diretoria */
+const CC_DIRETORIA = ["renato.fiedler@jcesa.com.br", "carlos@nordtech.com.br", "eduardo.santos@nordtech.com.br", "gustavo.seffrin@aquabrazil.com.br", "pcmenucci@jcesa.com.br", "marlbor.necchio@jcesa.com.br", "adriano.dietrich@jcesa.com.br"];
 function emailDiretoria(arquivo){
   const hoje = dataBR(hojeISO());
   const assinatura = autor && autor !== "Administrador" ? autor : "PMO · JCE SA";
-  return {assunto: `Status Report do Portfólio de TI · ${hoje}`,
+  return {cc: CC_DIRETORIA, assunto: `Status Report do Portfólio de TI · ${hoje}`,
     corpo: `Prezados Diretores,\n\nO Status Report do Portfólio de TI, atualizado em ${hoje}, está disponível para consulta online:\n${LINK_STATUS_REPORT}\n\nNo link vocês encontram o resumo do portfólio, a situação de cada projeto e o status report detalhado de cada um.${arquivo ? `\n\nO PDF do relatório segue em anexo (${arquivo}).` : ""}\n\nQualquer dúvida, estou à disposição.\n\nAtenciosamente,\n${assinatura}`};
 }
 function dirPaginasResumoPdf(ord, st, t){
