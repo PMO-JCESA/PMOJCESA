@@ -3678,6 +3678,7 @@ function setBucket(t, b){
 }
 function setAndamento(t, a){
   if (a === "Concluído" && !flxPodeConcluir(t)) { toast(flxMsgTrava(t)); return; }
+  if (a === "Concluído") { const f = faltaDadosCard(t); if (f.length) { toast(`Preencha ${f.join(", ")} antes de concluir o card.`); return; } }
   t.andamento = a;
   if (a === "Concluído") setBucket(t, "concluido");
   else if (t.bucket === "concluido") setBucket(t, bucketPorDatas(t));
@@ -3686,7 +3687,10 @@ function setAndamento(t, a){
 const iniciouT = t => { const d = toDate(t.inicio); return !!d && d <= HOJE; };
 const vencidaT = t => { const d = toDate(t.fimPrevisto); return !!d && d < HOJE; };
 const bucketPorDatas = t => { if (depPendentes(t).length) return "backlog"; const d = toDate(t.inicio); return d && d > HOJE ? "backlog" : "execucao"; };
+/* Dados obrigatórios do card: no Backlog podem faltar; para sair do Backlog (ou editar fora dele) precisam estar preenchidos */
+const faltaDadosCard = t => [!t.responsavel ? "responsável" : "", !toDate(t.inicio) ? "data de início" : "", !toDate(t.fimPrevisto) ? "data de fim" : ""].filter(Boolean);
 function motivoBloqueioArraste(t, destino){
+  if (destino !== "backlog" && destino !== "cancelado") { const f = faltaDadosCard(t); if (f.length) return `Preencha ${f.join(", ")} antes de movimentar este card. No Backlog ele pode ficar sem, mas não sai de lá sem esses dados.`; }
   if (destino === "concluido" && !flxPodeConcluir(t)) return flxMsgTrava(t);
   if (destino === "concluido" || destino === "cancelado") return "";
   if (destino === "execucao") {
@@ -4240,7 +4244,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797089303"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797089634"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -5358,7 +5362,7 @@ function novaTarefaFormHtml(f){
       <div class="nt-head"><b>Nova tarefa em ${esc(f.nome)} · ${esc(bk.nome)}</b><span class="note" style="margin:0">A tarefa entra na coluna ${esc(bk.nome)}. Atividades, anexos e comunicação já podem ser lançados aqui.</span></div>
       <div class="nt-r1">
         <div class="fld"><label>Nome da tarefa *</label><input type="text" name="nome" placeholder="O que precisa ser feito?" required></div>
-        <div class="fld"><label>Responsável *</label>${acPessoaHtml(`name="responsavel"`, "")}</div>
+        <div class="fld"><label>Responsável${bk.key === "backlog" ? "" : " *"}</label>${acPessoaHtml(`name="responsavel"`, "")}</div>
         <div class="fld"><label>Apoio</label>
           ${acHtml("apoio-nt", {placeholder: "Digite para adicionar apoio…"})}
           <div data-nt-apchips>${ntApoioHtml()}</div></div>
@@ -5366,8 +5370,8 @@ function novaTarefaFormHtml(f){
         <div class="fld"><label>Andamento</label><select name="andamento" data-nt-and>${ANDAMENTOS.map(a => `<option ${a === andPadrao ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
       </div>
       <div class="nt-r2">
-        <div class="fld"><label>Início *</label><input type="date" name="inicio" value="${hojeISO()}" required></div>
-        <div class="fld"><label>Fim previsto *</label><input type="date" name="fimPrevisto" required></div>
+        <div class="fld"><label>Início${bk.key === "backlog" ? "" : " *"}</label><input type="date" name="inicio" value="${hojeISO()}"></div>
+        <div class="fld"><label>Fim previsto${bk.key === "backlog" ? "" : " *"}</label><input type="date" name="fimPrevisto"></div>
         <div class="fld"><label>Fim real</label><input type="text" class="ro" readonly data-nt-fimreal value="${esc(ntFimRealTxt(andPadrao))}"></div>
         <div class="fld nt-desc"><label>Descrição da tarefa</label><textarea name="descricao" rows="2" placeholder="Detalhes, critério de aceite, observações…"></textarea></div>
       </div>
@@ -6625,7 +6629,7 @@ function semDadosLista(r){
 function semDadosBanner(r){
   if (perfil() !== "admin" && perfil() !== "gp") return "";
   const l = semDadosLista(r); if (!l.length) return "";
-  return `<details class="sd-ban"${semDadosAberto ? " open" : ""}><summary><b>${l.length} card${l.length > 1 ? "s ativos estão" : " ativo está"} sem dados obrigatórios.</b> Preencha responsável, data de início e data de fim.</summary>
+  return `<details class="sd-ban"${semDadosAberto ? " open" : ""}><summary><b>${l.length} card${l.length > 1 ? "s ativos estão" : " ativo está"} sem dados obrigatórios.</b> Preencha responsável, data de início e data de fim. Sem isso o card não sai do Backlog.</summary>
     <div class="sd-l">${l.map(x => `<button type="button" class="sd-i" data-sd-tid="${esc(x.t.id)}"><b>${esc((x.t.numero ? x.t.numero + " " : "") + x.t.nome)}</b><span>Falta: ${esc(x.falta.join(", "))}</span></button>`).join("")}</div></details>`;
 }
 document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("sd-ban")) semDadosAberto = e.target.open; }, true);
@@ -6854,9 +6858,10 @@ $("v-gestao-projeto").addEventListener("submit", e => {
   const inicio = parseData(fd.get("inicio")), fim = parseData(fd.get("fimPrevisto"));
   if (toDate(inicio) && toDate(fim) && toDate(fim) < toDate(inicio)) { toast("O fim previsto não pode ser antes do início."); return; }
   const resp = String(fd.get("responsavel") || "").trim();
-  if (!resp) { toast("Informe o responsável da tarefa."); const c = form.querySelector('[name="responsavel"]'); const vis = c && (c.closest(".fld").querySelector(".ac-in") || c); if (vis) vis.focus(); return; }
-  if (!toDate(inicio)) { toast("Informe a data de início."); const c = form.querySelector('[name="inicio"]'); if (c) c.focus(); return; }
-  if (!toDate(fim)) { toast("Informe a data de fim previsto."); const c = form.querySelector('[name="fimPrevisto"]'); if (c) c.focus(); return; }
+  const noBk = novoForm.bucket === "backlog";
+  if (!noBk && !resp) { toast("Informe o responsável da tarefa."); const c = form.querySelector('[name="responsavel"]'); const vis = c && (c.closest(".fld").querySelector(".ac-in") || c); if (vis) vis.focus(); return; }
+  if (!noBk && !toDate(inicio)) { toast("Informe a data de início."); const c = form.querySelector('[name="inicio"]'); if (c) c.focus(); return; }
+  if (!noBk && !toDate(fim)) { toast("Informe a data de fim previsto."); const c = form.querySelector('[name="fimPrevisto"]'); if (c) c.focus(); return; }
   const apoio = novoForm.apoio.filter(x => x !== resp);
   const novaT = normalizarTarefa({
     fase: form.dataset.nt, nome, bucket: novoForm.bucket, responsavel: resp, apoio, prioridade: fd.get("prioridade"),
@@ -9450,35 +9455,34 @@ function demRenderClassif(){
   const filaTodas = abertas.filter(it => demPre(it)).sort((a, b) => (!!demCamDe(a) - !!demCamDe(b)) || (demNota(b).pts - demNota(a).pts));
   const pend = filaTodas.filter(it => !demCamDe(it)).length;
   const cf = demCF, qb = demNorm(cf.busca);
-  const fila = filaTodas.filter(it => {
+  const fila = filaTodas;
+  const passaCF = it => {
     if (cf.proto && (demProto(it) || "ind") !== cf.proto) return false;
     if (cf.setor && (demSetorTxt(it) || "Não informado") !== cf.setor) return false;
     if (cf.tipo && (demTxt(demValor(it, "tipo")) || "Não informado") !== cf.tipo) return false;
-    const k = demCamDe(it);
-    if (cf.cam && (cf.cam === "sem" ? !!k : !k || String(k.c) !== cf.cam)) return false;
     if (cf.faixa && demFaixaIt(it) !== cf.faixa) return false;
     if (qb && !demNorm("#" + demIdDe(it) + " " + demTxt(it.campos.Title)).includes(qb)) return false;
     return true;
-  });
+  };
+  const abertasF = abertas.filter(passaCF);
   const opts = (lista, atual, todos) => `<option value="">${todos}</option>` + lista.map(v => `<option value="${esc(v)}"${v === atual ? " selected" : ""}>${esc(v)}</option>`).join("");
-  const setores = [...new Set(filaTodas.map(it => demSetorTxt(it) || "Não informado"))].sort((a, b) => a.localeCompare(b));
-  const tipos = [...new Set(filaTodas.map(it => demTxt(demValor(it, "tipo")) || "Não informado"))].sort((a, b) => a.localeCompare(b));
+  const setores = [...new Set(abertas.map(it => demSetorTxt(it) || "Não informado"))].sort((a, b) => a.localeCompare(b));
+  const tipos = [...new Set(abertas.map(it => demTxt(demValor(it, "tipo")) || "Não informado"))].sort((a, b) => a.localeCompare(b));
   const nFil = Object.entries(cf).filter(([, v]) => v).length;
   const barra = `<div class="cam-flt"><input type="search" data-cf="busca" placeholder="Buscar demanda…" value="${esc(cf.busca)}">
     <select data-cf="proto"><option value="">Protótipo: todos</option><option value="sim"${cf.proto === "sim" ? " selected" : ""}>Com protótipo</option><option value="nao"${cf.proto === "nao" ? " selected" : ""}>Sem protótipo</option><option value="ind"${cf.proto === "ind" ? " selected" : ""}>Protótipo não identificado</option></select>
     <select data-cf="setor">${opts(setores, cf.setor, "Setor: todos")}</select>
     <select data-cf="tipo">${opts(tipos, cf.tipo, "Tipo: todos")}</select>
-    <select data-cf="cam"><option value="">Camada: todas</option><option value="sem"${cf.cam === "sem" ? " selected" : ""}>Sem camada</option>${[1, 2, 3, 4].map(c => `<option value="${c}"${cf.cam === String(c) ? " selected" : ""}>C${c}</option>`).join("")}</select>
     <select data-cf="faixa"><option value="">Nota: todas</option>${["a", "m", "b", "n"].map(f => `<option value="${f}"${cf.faixa === f ? " selected" : ""}>${esc((DEM_FAIXA_TXT[f] || f))}</option>`).join("")}</select>
-    ${nFil ? `<button type="button" class="btn sm" data-cf-clr>Limpar filtros</button>` : ""}<span class="note" style="margin:0">${fila.length} de ${filaTodas.length}</span></div>`;
+    ${nFil ? `<button type="button" class="btn sm" data-cf-clr>Limpar filtros</button>` : ""}<span class="note" style="margin:0">${abertasF.length} de ${abertas.length} demandas</span></div>`;
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td>${demProtoChip(it)}</td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
       <td>${perfil() !== "admin" ? (k ? camChip(k.c, k.em) : "—") : ""}<div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${k && k.c === c ? "Clique de novo para tirar a camada" : CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
-  const lane = c => { const its = abertas.filter(it => (demCamDe(it) || {}).c === c && !demBk(it)).sort((a, b) => demNota(b).pts - demNota(a).pts);
+  const lane = c => { const its = abertasF.filter(it => (demCamDe(it) || {}).c === c && !demBk(it)).sort((a, b) => demNota(b).pts - demNota(a).pts);
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
       ${its.map(it => camCardHtml(it, CAM_COR[c][0], demDataBR(demCamDe(it).em).slice(0, 5))).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
-  const laneBk = () => { const its = abertas.filter(demBk).sort((a, b) => (((demCamDe(a) || {}).c || 9) - ((demCamDe(b) || {}).c || 9)) || (demNota(b).pts - demNota(a).pts));
+  const laneBk = () => { const its = abertasF.filter(demBk).sort((a, b) => (((demCamDe(a) || {}).c || 9) - ((demCamDe(b) || {}).c || 9)) || (demNota(b).pts - demNota(a).pts));
     return `<div class="cam-lane"><div class="cam-lh" style="--cc:#5E6A80;--cb:#EEF0F4"><span><b>Backlog</b><small>Demandas em backlog, com a camada</small></span><b>${its.length}</b></div>
       ${its.map(it => camCardHtml(it, "#8590A2", "", false, true)).join("") || `<p class="note" style="margin:6px">Nenhuma demanda em backlog.</p>`}</div>`; };
   const demBk = it => /^backlog/i.test(demStatus(it));
@@ -9487,9 +9491,9 @@ function demRenderClassif(){
     return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span><span class="cam-px">${demProtoChip(it)}</span>${demVincHtml(it)}
       <span class="cam-ca">${chip ? demCamCardHtml(it) : ""}<button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button>${cls && perfil() === "admin" ? `<span class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</span>` : ""}</span></div>`; };
   $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
-      ${barra}
-      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Protótipo</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">${filaTodas.length ? "Nenhuma demanda com esses filtros." : "Nenhuma demanda em pré escopo."}</p>`}</section>
+      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Protótipo</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
+    ${barra}
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}${laneBk()}</div>
     ${semCam.length && perfil() === "admin" ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) aprovada(s) ou aguardando ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
   demProtoCarregar(abertas);
@@ -13323,7 +13327,7 @@ function renderDrawer(){
 /* Campos com alteração imediata */
 function applyField(t, f, v){
   const OBR = {responsavel: "o responsável", inicio: "a data de início", fimPrevisto: "a data de fim"};
-  if (OBR[f] && !String(v || "").trim()) { toast(`O card precisa ter ${OBR[f]}. Escolha um valor em vez de apagar.`); setTimeout(() => { if (drawerCtx) renderDrawer(); }, 0); return false; }
+  if (OBR[f] && t.bucket !== "backlog" && !String(v || "").trim()) { toast(`O card precisa ter ${OBR[f]}. Escolha um valor em vez de apagar.`); setTimeout(() => { if (drawerCtx) renderDrawer(); }, 0); return false; }
   switch (f) {
     case "nome": t.nome = v.trim() || "Sem nome"; break;
     case "fase": if (t.fase !== v) { const rf = achar(drawerCtx.pid); t.fase = v; t.numero = proximoNumeroCard(rf, v, t); } break;
@@ -13398,7 +13402,7 @@ $("drawer").addEventListener("click", e => {
   const act = btn.dataset.act;
   if (act === "excluir" && t.obrig) { toast("Card obrigatório do guia: não pode ser excluído. Cancele-o se não for usar."); return; }
   if (!podeEditarTarefa(t) || (!podeEditar() && (act === "excluir" || act === "rm-apoio"))) { bloqueado(); return; }
-  if (act === "concluir") { setAndamento(t, "Concluído"); toast("Tarefa concluída · fim real registrado"); }
+  if (act === "concluir") { if (faltaDadosCard(t).length) { toast(`Preencha ${faltaDadosCard(t).join(", ")} antes de concluir o card.`); return; } setAndamento(t, "Concluído"); toast("Tarefa concluída · fim real registrado"); }
   else if (act === "cancelar") { setBucket(t, "cancelado"); toast("Tarefa cancelada"); }
   else if (act === "reabrir") { const b = bucketPorDatas(t); setBucket(t, b); toast(`Tarefa reaberta em ${bucketNome(b)}`); }
   else if (act === "excluir") {
