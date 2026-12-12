@@ -4195,7 +4195,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797083403"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797083587"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6737,7 +6737,10 @@ $("v-gestao-projeto").addEventListener("click", e => {
   const pv = e.target.closest("[data-pvisao]");
   if (pv) { pVisao = pv.dataset.pvisao; novoForm = null; renderGestaoProjeto(currentProjId()); return; }
   const gtg = e.target.closest("[data-gtog]");
-  if (gtg) { const k = gtg.dataset.gtog; ganttAbertos.has(k) ? ganttAbertos.delete(k) : ganttAbertos.add(k); renderGestaoProjeto(currentProjId()); return; }
+  if (gtg) { const k = gtg.dataset.gtog; const gw = document.querySelector("#v-gestao-projeto .gantt-wrap"), sx = gw ? gw.scrollLeft : 0, sy = gw ? gw.scrollTop : 0, py = window.scrollY, mn = document.scrollingElement ? document.scrollingElement.scrollTop : 0, ct = $("v-gestao-projeto") ? $("v-gestao-projeto").closest("main,.content,.view-wrap") : null, cy = ct ? ct.scrollTop : 0;
+    ganttAbertos.has(k) ? ganttAbertos.delete(k) : ganttAbertos.add(k); renderGestaoProjeto(currentProjId());
+    const gw2 = document.querySelector("#v-gestao-projeto .gantt-wrap"); if (gw2) { gw2.scrollLeft = sx; gw2.scrollTop = sy; }
+    if (ct) ct.scrollTop = cy; window.scrollTo(0, py); if (document.scrollingElement) document.scrollingElement.scrollTop = mn; return; }
   const gpt = e.target.closest("[data-ptid]");
   if (gpt) { openDrawer(currentProjId(), gpt.dataset.ptid); return; }
   const gt = e.target.closest("[data-tid]:not(.tcard)");
