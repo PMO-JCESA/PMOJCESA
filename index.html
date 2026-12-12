@@ -316,6 +316,8 @@ body.ro .tcm-btn.so-leitura{display:none}
 .com-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .com-h-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .com-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
+.cmt-box>summary{cursor:pointer;list-style:none;padding:2px 0}.cmt-box>summary::-webkit-details-marker{display:none}.cmt-box>summary::before{content:"▸ ";color:var(--muted)}.cmt-box[open]>summary::before{content:"▾ "}
+.cmt-lista{display:grid;gap:8px;margin:10px 0;max-height:300px;overflow:auto}.cmt-item{border:1px solid var(--border);border-radius:8px;padding:8px 10px}.cmt-top{display:flex;gap:8px;align-items:center;font-size:12px}.cmt-top span{color:var(--muted);flex:1}.cmt-tx{font-size:13px;white-space:pre-wrap;word-break:break-word;margin-top:4px}.cmt-add{align-items:flex-end}.cmt-add textarea{flex:1;min-height:44px}
 .com-hist{max-height:340px;overflow:auto;display:grid;gap:10px;padding-right:4px}
 .com-msg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface2)}
 .com-top{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px}
@@ -3337,6 +3339,7 @@ function normalizarTarefa(t){
     atividades: Array.isArray(t.atividades) ? t.atividades.map(a => ({id: a.id || uid(), texto: String(a.texto || ""), feito: !!a.feito, dependencias: normDeps(a.dependencias)})) : [],
     anexos: Array.isArray(t.anexos) ? t.anexos : [],
     comunicacao: Array.isArray(t.comunicacao) ? t.comunicacao.map(normalizarMsg) : [],
+    comentarios: Array.isArray(t.comentarios) ? t.comentarios.filter(c => c && String(c.texto || "").trim()).map(c => ({id: c.id || uid(), autor: String(c.autor || ""), email: String(c.email || "").toLowerCase(), texto: String(c.texto), ts: c.ts || new Date().toISOString()})) : [],
     numero: String(t.numero || ""),
     dependencias: normDeps(t.dependencias),
     criadoEm: t.criadoEm || new Date().toISOString(),
@@ -4189,7 +4192,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797080339"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797082575"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -12934,6 +12937,18 @@ function pessoasOptions(atual){
     + (semEmail.length ? `<optgroup label="Sem e-mail no cadastro (complete em Base para poder selecionar)">` + semEmail.map(n => `<option disabled>${esc(n)}</option>`).join("") + `</optgroup>` : "");
 }
 let drwDepAid = "";
+/* Comentários do card: texto, autor, data e hora; só quem escreveu pode excluir */
+let drwCmtAberto = false;
+const cmtEu = () => ({email: String((sessao && sessao.email) || "").toLowerCase(), nome: String(autor || (sessao && sessao.nome) || "")});
+const cmtMeu = c => { const eu = cmtEu(); if (c.email && eu.email) return c.email === eu.email; return !!eu.nome && !c.email && c.autor === eu.nome; };
+function cmtHtml(t){
+  const l = t.comentarios || [];
+  return `<div class="dr-sec"><details class="cmt-box" ${drwCmtAberto ? "open" : ""}>
+    <summary><h4 style="display:inline">Comentários <small class="note" style="margin:0">${l.length ? l.length + " comentário(s)" : "nenhum"}</small></h4></summary>
+    <div class="cmt-lista">${l.length ? l.slice().reverse().map(c => `<div class="cmt-item"><div class="cmt-top"><b>${esc(c.autor || "—")}</b><span>${esc(dataHoraBR(c.ts))}</span>${cmtMeu(c) ? `<button class="del" data-act="cmt-del" data-cid="${esc(c.id)}" title="Excluir meu comentário">✕</button>` : ""}</div><div class="cmt-tx">${esc(c.texto)}</div></div>`).join("") : `<p class="note" style="margin:0">Nenhum comentário ainda.</p>`}</div>
+    <div class="addrow cmt-add"><textarea data-f="novo-cmt" rows="2" placeholder="Escreva um comentário…" aria-label="Novo comentário"></textarea><button class="btn primary" data-act="cmt-add">Comentar</button></div>
+  </details></div>`;
+}
 function renderDrawer(){
   if (!drawerCtx) return;
   const r = achar(drawerCtx.pid);
@@ -13016,6 +13031,7 @@ function renderDrawer(){
         </div>`).join("") : `<p class="note" style="margin:0">Nenhum anexo.</p>`}
     </div>
 
+    ${cmtHtml(t)}
     <div class="dr-sec">
       <h4>Comunicação <small class="note" style="margin:0">${t.comunicacao.length ? t.comunicacao.length + " mensagem(ns)" : "nenhuma"}</small></h4>
       ${reporteBannerHtml(t)}
@@ -13100,6 +13116,7 @@ $("drawer").addEventListener("change", async e => {
   if (applyField(t, el.dataset.f, el.value)) depoisAlterar();
 });
 
+$("drawer").addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("cmt-box")) drwCmtAberto = e.target.open; }, true);
 $("drawer").addEventListener("click", e => {
   const btn = e.target.closest("[data-act]");
   if (!btn || !drawerCtx) return;
@@ -13155,6 +13172,19 @@ $("drawer").addEventListener("click", e => {
   }
   else if (act === "dep-rm") { t.dependencias = (t.dependencias || []).filter((_, i) => i !== +btn.dataset.idx); }
   else if (act === "rm-apoio") { t.apoio = t.apoio.filter(x => x !== btn.dataset.email); }
+  else if (act === "cmt-add") {
+    const ta = $("drBody").querySelector('[data-f="novo-cmt"]');
+    const texto = ta ? ta.value.trim() : "";
+    if (!texto) return;
+    const eu = cmtEu();
+    (t.comentarios = t.comentarios || []).push({id: uid(), autor: eu.nome || "Você", email: eu.email, texto, ts: new Date().toISOString()});
+    drwCmtAberto = true;
+  }
+  else if (act === "cmt-del") {
+    const c = (t.comentarios || []).find(x => x.id === btn.dataset.cid);
+    if (!c || !cmtMeu(c)) { toast("Só quem escreveu o comentário pode excluí-lo."); return; }
+    t.comentarios = t.comentarios.filter(x => x.id !== c.id);
+  }
   else if (act === "com-send") {
     const ta = $("drBody").querySelector('[data-f="novo-com"]');
     const texto = ta.value.trim();
