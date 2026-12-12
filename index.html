@@ -4189,7 +4189,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797078247"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797080339"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -9254,15 +9254,45 @@ function demCamFormHtml(it){
     <p class="note" style="margin:6px 0 0">${k ? `Classificada como <b>C${k.c}</b> em ${demDataBR(k.em)}${k.por ? " por " + esc(k.por) : ""}.` : "Ainda sem camada."}</p></div>`;
 }
 /* Visão "Classificação": fila do pré escopo pela nota + quadro das camadas, com atalho para cada card */
-/* Protótipo: lido da resposta da solicitação ("Você já tem algum protótipo desenvolvido?") */
+/* Protótipo: vem da resposta do solicitante no PDF da solicitação ("Você já tem algum protótipo desenvolvido?"). O PDF é lido em segundo plano e o resultado fica guardado neste navegador. */
+const DEM_PROTO_KEY = "portal_pmo_demandas_proto";
+let demProtoMapa = {}; try { demProtoMapa = JSON.parse(localStorage.getItem(DEM_PROTO_KEY) || "{}") || {}; } catch (e) {}
+const demProtoPend = new Set(); let demProtoRodando = false;
+function demProtoClasse(txt){
+  const ex = demExtras(txt).prototipo;
+  let v = ex ? demNorm(ex) : "";
+  if (!v) { const m = String(txt || "").match(/prot[oó]tipo[^\n]{0,120}?\b(sim|n[aã]o)\b/i); v = m ? demNorm(m[1]) : ""; }
+  v = v.replace(/[.!;:\s]+$/, "");
+  if (!v) return "";
+  return /^(nao|nenhum|ainda nao|n\/a|sem )/.test(v) ? "nao" : "sim";
+}
 function demProto(it){
+  const c = demProtoMapa[it.id]; if (c && c.v) return c.v === "?" ? "" : c.v;
   const f = demCampoTextos(it).find(x => /prototip/.test(demNorm(x.campo)));
   if (!f) return "";
   const v = demNorm(f.texto).replace(/[.!;:\s]+$/, "");
   if (!v) return "";
   return /^(nao|nenhum|ainda nao|n\/a|sem )/.test(v) ? "nao" : "sim";
 }
-const demProtoChip = it => { const k = demProto(it); return k === "sim" ? `<span class="px px-s">Com protótipo</span>` : k === "nao" ? `<span class="px px-n">Sem protótipo</span>` : `<span class="px px-x">Não informado</span>`; };
+const demProtoChip = it => { const k = demProto(it); return k === "sim" ? `<span class="px px-s">Com protótipo</span>` : k === "nao" ? `<span class="px px-n">Sem protótipo</span>` : (!demProtoMapa[it.id] && demUrl(demValor(it, "pdf")) && spLigado()) ? `<span class="px px-x">Lendo o PDF…</span>` : `<span class="px px-x">Não informado</span>`; };
+async function demProtoCarregar(itens){
+  if (demProtoRodando || !spLigado()) return;
+  const fila = itens.filter(it => !demProtoMapa[it.id] && demUrl(demValor(it, "pdf")) && !demProtoPend.has(it.id));
+  if (!fila.length) return;
+  demProtoRodando = true;
+  let feitos = 0;
+  const um = async it => {
+    demProtoPend.add(it.id);
+    try { const t = await demPdfTexto(it); demProtoMapa[it.id] = {v: demProtoClasse(t) || "?"}; feitos++; }
+    catch (e) { demProtoMapa[it.id] = {v: "?", erro: 1}; }
+    try { localStorage.setItem(DEM_PROTO_KEY, JSON.stringify(demProtoMapa)); } catch (e) {}
+  };
+  const lote = fila.slice();
+  const trab = async () => { let it; while ((it = lote.shift())) { await um(it); if (typeof demRenderClassif === "function" && $("demTabela") && /demandas/.test(location.hash) && feitos % 4 === 0) demRenderClassif(); } };
+  await Promise.all([trab(), trab(), trab()]);
+  demProtoRodando = false;
+  if ($("demTabela") && /demandas/.test(location.hash)) demRenderClassif();
+}
 function demRenderClassif(){
   const abertas = demItens.filter(it => CAM_ST.includes(demStatus(it)));
   const fila = abertas.filter(it => demPre(it)).sort((a, b) => (!!demCamDe(a) - !!demCamDe(b)) || (demNota(b).pts - demNota(a).pts));
@@ -9287,6 +9317,7 @@ function demRenderClassif(){
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}${laneBk()}</div>
     ${semCam.length && perfil() === "admin" ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) aprovada(s) ou aguardando ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
+  demProtoCarregar(abertas);
 }
 
 /* ===== Reuniões do Granola → cards do projeto =====
