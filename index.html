@@ -1108,6 +1108,29 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .dem-linha.on td{background:color-mix(in srgb,var(--teal) 18%,transparent)}
 .dem-det{margin-top:14px}
 .dem-ind{margin:14px 0}
+.dem-ind2 .ig-top{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:0 0 12px}
+.ig-kpi{border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:var(--surface2);min-width:120px;display:flex;flex-direction:column;justify-content:center}
+.ig-kpi b{font-size:26px;line-height:1;font-weight:800;color:var(--hi)}.ig-kpi span{font-size:11.5px;color:var(--muted);margin-top:4px}
+.ig-flt{flex:1 1 280px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:8px 12px}
+.ig-chip{font:inherit;font-size:12px;border:0;border-radius:999px;padding:5px 10px;background:var(--teal);color:#fff;cursor:pointer;font-weight:700}
+.ig-chip small{opacity:.85;font-weight:600}.ig-chip:hover{background:#0E5F73}
+.ig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ig-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface2)}
+.ig-card h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.ig-card h4 em{font-style:normal;color:var(--teal);text-transform:none;letter-spacing:0;margin-left:6px}
+.ig-mes{grid-column:span 2}
+.ig-row{display:grid;grid-template-columns:minmax(90px,150px) 1fr 26px 34px;gap:8px;align-items:center;width:100%;font:inherit;font-size:12px;color:var(--hi);background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 6px;margin:1px 0;cursor:pointer;text-align:left}
+.ig-row:hover{background:color-mix(in srgb,var(--teal) 18%,transparent);border-color:var(--teal)}
+.ig-row.on{background:color-mix(in srgb,var(--teal) 24%,transparent);border-color:var(--teal);font-weight:800}
+.ig-row.off{opacity:.5}.ig-row.off:hover{opacity:1}.ig-row.zero .ig-t i{display:none}
+.ig-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ig-t{display:block;height:10px;border-radius:999px;background:var(--surface3);overflow:hidden}.ig-t i{display:block;height:100%;border-radius:999px;transition:width .35s}
+.ig-row b{text-align:right;font-weight:800}.ig-row small{color:var(--muted);text-align:right;font-size:10.5px}
+.ig-lista{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface2)}
+.ig-lista h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ig-dem{display:flex;flex-direction:column;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--hi);font-size:13px}.ig-dem span{font-size:11.5px;color:var(--muted)}
+.ig-dem:hover{background:color-mix(in srgb,var(--teal) 18%,transparent)}
+@media (max-width:1100px){.ig-grid{grid-template-columns:repeat(2,1fr)}}@media (max-width:700px){.ig-grid{grid-template-columns:1fr}.ig-mes{grid-column:auto}}
+
 .dcrit input:not([type=checkbox]),.dcrit select{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}.dcrit th:nth-child(1){width:52px!important}.dcrit th:nth-child(2){width:26%!important}.dcrit th:nth-child(3){width:74px!important}.dcrit th:nth-child(5){width:48px}
 .dcats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .dcat{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--hi);cursor:pointer}
@@ -4209,7 +4232,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797087225"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797088033"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -7892,6 +7915,79 @@ function demAvisaNovas(){
   }
   try { localStorage.setItem(DEM_VISTAS_KEY, JSON.stringify(Object.fromEntries(demItens.map(it => [it.id, demStatus(it)])))); } catch (e) {}
 }
+/* ===== Indicadores analíticos das demandas: clique numa barra e os demais gráficos se recalculam (filtro cruzado) ===== */
+let demIndSel = {status: new Set(), tipo: new Set(), setor: new Set(), mes: new Set(), benef: new Set(), prio: new Set()};
+const DEM_IND_DIMS = [
+  ["status", "Status"], ["tipo", "Projeto ou melhoria (tipo)"], ["setor", "Setor"], ["mes", "Criadas por mês"], ["benef", "Benefício estratégico"], ["prio", "Prioridade"]
+];
+function demIndRotulos(it, dim){
+  if (dim === "status") return [demStatus(it) || "Não informado"];
+  if (dim === "setor") return [demSetorTxt(it) || "Não informado"];
+  if (dim === "mes") { const d = new Date(it.criado); return isNaN(d) ? [] : [`${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`]; }
+  if (dim === "benef") { const l = demLista(demValor(it, "benef")).map(x => x.trim()).filter(Boolean); return l.length ? l : ["Não informado"]; }
+  return [demTxt(demValor(it, dim)).trim() || "Não informado"];
+}
+function demIndPassa(it, ignora){
+  return DEM_IND_DIMS.every(([d]) => d === ignora || !demIndSel[d].size || demIndRotulos(it, d).some(r => demIndSel[d].has(r)));
+}
+function demIndContagem(dim){
+  const m = new Map();
+  demItens.forEach(it => demIndRotulos(it, dim).forEach(r => { if (!m.has(r)) m.set(r, {l: r, n: 0}); }));
+  demItens.forEach(it => { if (demIndPassa(it, dim)) demIndRotulos(it, dim).forEach(r => m.get(r).n++); });
+  let l = [...m.values()];
+  if (dim === "mes") {
+    const hoje = new Date(), ord = [];
+    for (let i = 11; i >= 0; i--) { const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1); ord.push(`${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`); }
+    l = ord.map(r => m.get(r) || {l: r, n: 0});
+  } else if (dim === "status") {
+    l.sort((x, y) => (DEM_STATUS.indexOf(x.l) < 0 ? 99 : DEM_STATUS.indexOf(x.l)) - (DEM_STATUS.indexOf(y.l) < 0 ? 99 : DEM_STATUS.indexOf(y.l)));
+  } else l.sort((x, y) => y.n - x.n || x.l.localeCompare(y.l));
+  l.forEach((x, i) => x.c = dim === "status" ? demCorStatus(x.l) : dim === "mes" ? "#2B8DA3" : DEM_CORES[i % DEM_CORES.length]);
+  return l;
+}
+function demIndBarras(dim){
+  let l = demIndContagem(dim);
+  if (dim === "setor") l = l.filter((x, i) => i < 10 || demIndSel.setor.has(x.l));
+  const sel = demIndSel[dim], max = Math.max(1, ...l.map(x => x.n));
+  const tot = l.reduce((a, x) => a + x.n, 0);
+  if (!l.length) return `<p class="note">Sem dados.</p>`;
+  return l.map(x => {
+    const on = sel.has(x.l), dim_ = sel.size && !on;
+    const pct = tot ? Math.round(x.n / tot * 100) : 0;
+    return `<button type="button" class="ig-row${on ? " on" : ""}${dim_ ? " off" : ""}${x.n ? "" : " zero"}" data-ig="${dim}" data-igv="${esc(x.l)}" title="${esc(x.l)}: ${x.n} (${pct}%). Clique para filtrar os demais gráficos">
+      <span class="ig-l">${esc(x.l)}</span><span class="ig-t"><i style="width:${Math.round(x.n / max * 100)}%;background:${x.c}"></i></span><b>${x.n}</b><small>${pct}%</small></button>`;
+  }).join("");
+}
+function demIndRender(){
+  const el = $("demInd"); if (!el) return;
+  const ativos = DEM_IND_DIMS.filter(([d]) => demIndSel[d].size);
+  const sub = demItens.filter(it => demIndPassa(it, ""));
+  const total = demItens.length, n = sub.length;
+  const atr = sub.filter(demAtrasado).length, acao = sub.filter(it => DEM_ACAO_PMO.includes(demStatus(it))).length;
+  const enc = sub.filter(demFinal).length;
+  const chips = ativos.map(([d, nome]) => [...demIndSel[d]].map(v => `<button type="button" class="ig-chip" data-igx="${d}" data-igv="${esc(v)}" title="Remover este filtro"><small>${esc(nome)}:</small> ${esc(v)} <b>✕</b></button>`).join("")).join("");
+  const temPrio = demItens.some(it => demTxt(demValor(it, "prio")));
+  const dims = DEM_IND_DIMS.filter(([d]) => d !== "prio" || temPrio);
+  const lista = ativos.length ? `<div class="ig-lista"><h4>Demandas nesta seleção (${n})</h4>${sub.slice(0, 12).map(it => `<a href="#" class="ig-dem" data-dem-ir="${esc(String(it.id))}"><b>${esc(demTxt(it.campos.Title) || "(sem título)")}</b><span>${esc(demSetorTxt(it) || "—")} · ${esc(demTxt(demValor(it, "tipo")) || "—")} · ${esc(demStatus(it) || "—")}</span></a>`).join("") || `<p class="note">Nenhuma demanda combina com esses filtros.</p>`}${n > 12 ? `<p class="note">E mais ${n - 12}. Use a tabela abaixo para ver todas.</p>` : ""}</div>` : "";
+  el.innerHTML = `<details class="dem-ind dem-ind2"${demIndAberto ? " open" : ""}><summary>Indicadores analíticos · clique para cruzar (status, tipo, setor, mês, benefício)</summary>
+    <div class="ig-top">
+      <div class="ig-kpi"><b>${n}</b><span>${ativos.length ? `de ${total} demandas (${total ? Math.round(n / total * 100) : 0}%)` : "demandas"}</span></div>
+      <div class="ig-kpi"><b style="color:var(--st1)">${acao}</b><span>aguardam o PMO</span></div>
+      <div class="ig-kpi"><b style="color:var(--st3)">${atr}</b><span>em atraso</span></div>
+      <div class="ig-kpi"><b style="color:var(--st4)">${enc}</b><span>encerradas</span></div>
+      <div class="ig-flt">${chips || `<span class="note">Clique em qualquer barra (ex.: um benefício) para ver os outros gráficos só com essas demandas. Clique de novo para tirar.</span>`}${ativos.length ? `<button type="button" class="btn sm" data-igclr>Limpar filtros</button>` : ""}</div>
+    </div>
+    <div class="ig-grid">${dims.map(([d, nome]) => `<div class="ig-card${d === "mes" ? " ig-mes" : ""}"><h4>${nome}${demIndSel[d].size ? ` <em>${demIndSel[d].size} filtro(s)</em>` : ""}</h4>${demIndBarras(d)}</div>`).join("")}</div>
+    ${lista}</details>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ig]"), x = e.target.closest("[data-igx]"), c = e.target.closest("[data-igclr]");
+  if (!b && !x && !c) return;
+  e.preventDefault();
+  if (c) Object.values(demIndSel).forEach(s => s.clear());
+  else { const d = (b || x).dataset.ig || (b || x).dataset.igx, v = (b || x).dataset.igv, st = demIndSel[d]; if (x || st.has(v)) st.delete(v); else st.add(v); }
+  demIndRender();
+});
 function demRender(){
   demAtualizarBadge();
   const resumo = $("demResumo");
@@ -7920,14 +8016,7 @@ function demRender(){
       ${kc("Encerradas", encerr, encDet, "var(--st4)")}
     </div>
     `;
-  $("demInd").innerHTML = `<details class="dem-ind"${demIndAberto ? " open" : ""}><summary>Indicadores (status, tipo, setor, mês e benefício)</summary><div class="dg-grid">
-      <div class="dg-card"><h4>Demandas por status</h4>${demBarras(demAgrupa("status"))}</div>
-      <div class="dg-card"><h4>Demandas por tipo</h4>${demBarras(demAgrupa("tipo"))}</div>
-      <div class="dg-card"><h4>Demandas por setor</h4>${demBarras(demAgrupa("setor").slice(0, 8))}</div>
-      <div class="dg-card"><h4>Criadas por mês (12 meses)</h4>${demBarras(demMeses())}</div>
-      <div class="dg-card"><h4>Por benefício estratégico</h4>${demBarras(demAgrupa("benef"))}</div>
-      ${temPrio ? `<div class="dg-card"><h4>Demandas por prioridade</h4>${demBarras(demAgrupa("prio"))}</div>` : ""}
-    </div></details>`;
+  demIndRender();
   demRenderPrio();
   demRenderTabela();
   demRenderDetalhe();
@@ -16333,7 +16422,7 @@ function renderAssinaturas(){
   if (perfil() === "admin" || perfil() === "gp") {
     const todos = [];
     rows.forEach(r => { if (!fluxoAtivo(r) || (perfil() === "gp" && !projAcesso(r))) return; FLX_ASSINAVEIS.forEach(cod => { const a = flxAssinDe(r, cod); if (a && (a.estado === "pendente" || (a.estado === "completa" && !a.pdfFinal))) todos.push({r, cod, a}); }); });
-    geral = `<div class="card"><h3 style="margin:0 0 4px">Acompanhamento dos termos em assinatura</h3><p class="note" style="margin:0 0 8px">${perfil() === "admin" ? "Todos os projetos." : "Seus projetos."} Quando todos assinam, o PDF assinado é salvo na pasta pelo gerente.</p>${todos.length ? `<div class="as-tbw"><table class="as-tb"><thead><tr><th>Projeto</th><th>Documento</th><th>Situação</th><th>Pedido</th><th></th></tr></thead><tbody>${todos.map(x => { const f = guiaForm(x.cod), ok = x.a.estado === "completa"; return `<tr><td><b>${esc(x.r["Título"])}</b><br><small>#${esc(x.r.ID)}</small></td><td>${esc(x.cod)} ${esc(f ? f.n : "")}</td><td>${ok ? `<span class="flx-badge ok">Todos assinaram</span><br><small>Falta salvar o PDF na pasta</small>` : `Faltam:${x.a.partes.filter(p => !p.em).map(p => `<br>${esc(p.nome)} <small style="color:${p.email ? "var(--muted,#9aa3b8)" : "#FF7A9A"}">${p.email ? esc(p.email) : "sem e-mail"}</small>`).join("")}`}</td><td>${esc(dataBR((x.a.criadoEm || "").slice(0, 10)))}</td><td class="r"><a class="btn sm ${ok ? "primary" : ""}" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">${ok ? "Salvar PDF assinado" : "Abrir"}</a></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Nenhum termo em assinatura.</p>`}</div>`;
+    geral = `<div class="card"><h3 style="margin:0 0 4px">Acompanhamento dos termos em assinatura</h3><p class="note" style="margin:0 0 8px">${perfil() === "admin" ? "Todos os projetos." : "Seus projetos."} Quando todos assinam, o PDF assinado é salvo na pasta pelo gerente.</p>${todos.length ? `<div class="as-tbw"><table class="as-tb"><thead><tr><th>Projeto</th><th>Documento</th><th>Situação</th><th>Pedido</th><th></th></tr></thead><tbody>${todos.map(x => { const f = guiaForm(x.cod), ok = x.a.estado === "completa"; return `<tr><td><b>${esc(x.r["Título"])}</b><br><small>#${esc(x.r.ID)}</small></td><td>${esc(x.cod)} ${esc(f ? f.n : "")}</td><td>${ok ? `<span class="flx-badge ok">Todos assinaram</span><br><small>Falta salvar o PDF na pasta</small>` : `Faltam:${x.a.partes.filter(p => !p.em).map(p => `<br>${esc(p.nome)} <small style="color:${p.email ? "var(--muted,#9aa3b8)" : "#FF7A9A"}">${p.email ? esc(p.email) : "sem e-mail"}</small>`).join("")}`}</td><td>${esc(dataBR((x.a.criadoEm || "").slice(0, 10)))}</td><td class="r">${ok ? `<a class="btn sm primary" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Salvar PDF assinado</a>` : `<button type="button" class="btn sm" data-as-abrir="${esc(x.r.ID)}|${x.cod}" data-sol="1" title="Ver o PDF com a marca d'água">Ver PDF</button>`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Nenhum termo em assinatura.</p>`}</div>`;
   }
   v.innerHTML = `<div class="page-h"><div><span class="eyebrow">Assinatura de termos</span><h1>Termos para assinar</h1><p>${eu ? `Conectado como ${esc(eu)}.` : "Entre com um e-mail para ver as suas pendências."} Você precisa ler o documento até o fim antes de assinar; a assinatura é confirmada com um código enviado ao seu e-mail.</p></div></div>
     <div class="vg-kpis"><div class="vg-kpi ${pend.length ? "ra" : "ok"}"><span>Pendentes</span><b>${pend.length}</b><small>termo(s) aguardando a sua assinatura</small></div><div class="vg-kpi"><span>Assinados</span><b>${feitos.length}</b><small>por você</small></div></div>
