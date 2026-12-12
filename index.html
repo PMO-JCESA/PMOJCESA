@@ -4195,7 +4195,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797083587"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797083722"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -15739,7 +15739,7 @@ const FCP_INT = [
   ["pontos", [/risco|ponto de atencao|pontos de atencao|problema|impediment|bloqueio|alerta|critico/]],
   ["orcamento", [/orcament|custo|gasto|gastou|realizad|investiment|saldo|budget|financ|\bvalor\b|\br\$/]],
   ["entregas", [/entrega|proxim[ao]s? (vencimento|marco)|vence|vencem|marco/, /proxim/]],
-  ["equipe", [/equipe|time\b|pessoas|participantes|membros|quem (trabalha|participa|esta no)/]],
+  ["equipe", [/equipe|(^|\s)(o )?time( do projeto)?\s*$|pessoas|participantes|membros|quem (trabalha|participa|esta no)/]],
   ["gerente", [/gerente|\bgp\b|responsavel pelo projeto|quem (e|cuida|toca|lidera|gerencia)|analista|solicitante|patrocinador|sponsor|\bpo\b/]],
   ["prazo", [/prazo|quando|termin|\bfim\b|inicio|comec|previs|data|go ?live|quantos dias|faltam/]],
   ["fase", [/\bfase\b|etapa|iniciacao|planejamento|homologacao|encerramento/]],
@@ -15748,9 +15748,35 @@ const FCP_INT = [
   ["msgs", [/mensage|comunicac|recado|conversa/]],
   ["resumo", [/resum|situacao|\bstatus\b|como (esta|anda|vai)|andamento|panorama|visao geral|progresso|percentual|%/]]
 ];
+/* Pergunta sobre um fato específico ("a política comercial já foi enviada ao time X?"): procura o assunto nos textos do projeto; sem registro, diz que não encontrou */
+const FCP_EVENTO = /\b(ja foi|ja foram|foi enviad|foram enviad|enviou|enviaram|ja enviou|foi aprovad|foi assinad|foi publicad|foi respondid|foi recebid|ja recebeu|ja respondeu|ja aprovou|ja assinou|foi entregue|ja entregou|foi combinad|foi decidid|foi alinhad|ficou definid|foi acordad|ja tem|existe|houve)\b/;
+const FCP_STOP = new Set("para pelo pela pelos pelas sobre entre foram sendo estao esta esse essa isso aqui ainda quando onde qual quais quem como porque projeto time equipe enviada enviado enviadas enviados entregue aprovada aprovado assinada assinado publicada publicado respondida respondido recebida recebido alguma algum alguem todos todas ja foi tem existe houve fazer feito feita".split(" "));
+function fcpAssunto(n){ return n.split(" ").filter(w => w.length >= 4 && !FCP_STOP.has(w)); }
+function fcpBuscaTexto(r, palavras){
+  const corp = [];
+  (r.tarefas || []).forEach(t => {
+    const base = fcpTar(t);
+    corp.push({onde: `Card ${base}`, tx: [t.nome, t.descricao].join(" ")});
+    (t.atividades || []).forEach(a => corp.push({onde: `Atividade de ${base}`, tx: a.texto}));
+    (t.comunicacao || []).forEach(m => corp.push({onde: `Comunicação do card ${base}`, tx: m.texto}));
+    (t.comentarios || []).forEach(m => corp.push({onde: `Comentário do card ${base}`, tx: m.texto}));
+  });
+  (r.mensagens || []).forEach(m => corp.push({onde: "Comunicação do projeto", tx: m.texto}));
+  (r.historico || []).forEach(h => corp.push({onde: "Histórico do projeto", tx: h.texto}));
+  const min = Math.max(1, Math.ceil(palavras.length * 0.6));
+  return corp.filter(c => { const t = fcpN(c.tx); return t && palavras.filter(w => t.includes(w.slice(0, 5))).length >= min; });
+}
 function fcpResponder(r, q){
   const n = fcpN(q), nao = {txt: "Não encontrei essa informação nos dados do projeto.\n\n" + FCP_AJUDA, acao: {rot: "Enviar esta pergunta ao gerente do projeto", q}};
   if (!n) return nao;
+  if (FCP_EVENTO.test(n)) {
+    const pal = fcpAssunto(n);
+    if (pal.length) {
+      const ach = fcpBuscaTexto(r, pal);
+      if (ach.length) return {txt: `**Encontrei ${ach.length} registro(s) no projeto sobre isso** (não consigo confirmar por eles se já foi feito):\n` + fcpLista(ach, 5, c => `${c.onde}: ${c.tx.length > 110 ? c.tx.slice(0, 107) + "…" : c.tx}`), acao: {rot: "Não era isso? Enviar ao gerente do projeto", q}};
+      return {txt: "Não encontrei nenhum registro sobre isso nos dados do projeto (cards, atividades, comunicação e histórico), então não consigo confirmar se já foi feito. O gerente do projeto saberá responder.", acao: {rot: "Enviar esta pergunta ao gerente do projeto", q}};
+    }
+  }
   const pes = pessoasProjeto(r).find(p => { const nm = fcpN(p.nome); return nm && (n.includes(nm) || nm.split(" ").some(w => w.length > 3 && new RegExp("\\b" + w + "\\b").test(n))); });
   const aval = FCP_INT.map(([k, res], i) => [k, res.reduce((s, re) => s + (re.test(n) ? 1 : 0), 0), i]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[2] - b[2]);
   let k = aval.length ? aval[0][0] : "";
