@@ -4195,7 +4195,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797083114"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797083403"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -10385,14 +10385,17 @@ function flxProjetoDe(t){ return rows.find(x => x.tarefas.includes(t)); }
 /* Card de documento (do guia) só conclui com o documento concluído, o PDF/evidência anexado e, nos termos assináveis, as assinaturas feitas (ou evidência de aprovação) */
 /* Projeto com regras reduzidas (já estava em andamento): só Passagem para Sustentação e Encerramento são obrigatórios */
 const flxLeve = r => !!(r && r.fluxo && r.fluxo.leve);
+/* Passagem para Sustentação pode ser marcada como opcional por projeto (r.fluxo.opc) */
+const FLX_OPCIONAVEL = ["FORM18"];
+const flxOpc = (r, c) => !!(r && r.fluxo && Array.isArray(r.fluxo.opc) && r.fluxo.opc.includes(c));
 const flxSemObrig = r => !!(r && r.fluxo && r.fluxo.leve === "nenhuma");
-const flxDocObrig = (r, c) => flxSemObrig(r) ? false : FLX_OBRIG_DOC.includes(c) || (!flxLeve(r) && FLX_BASE.includes(c));
+const flxDocObrig = (r, c) => flxSemObrig(r) || flxOpc(r, c) ? false : FLX_OBRIG_DOC.includes(c) || (!flxLeve(r) && FLX_BASE.includes(c));
 const flxCardDeDoc = t => { if (!(t && t.doc && t.origem && /^(guia|doc):/.test(t.origem))) return false; const r = flxProjetoDe(t); return flxDocObrig(r, t.doc); };
 function flxPendenciaDoc(r, t){
   const c = t.doc, f = guiaForm(c), n = f ? f.n : c;
   if (c === "FORM01") return flxConcl(r, c) ? "" : "carregue a solicitação (FORM01)";
   const d = flxDoc(r, c);
-  if (d && d.na && !flxDocTrava(c)) return "";
+  if (d && d.na && (!flxDocTrava(c) || flxOpc(r, c))) return "";
   if (!d || !d.ok) return `conclua o documento "${n}"`;
   const temPdf = (t.anexos || []).some(a => a.flx === c) || !!(d.pdf && d.pdf.nome && !d.pdf.pendente) || !!d.evid;
   if (flxAssinavel(c)) {
@@ -10831,7 +10834,8 @@ function flxDocHtml(r, f){
     if (edit && st.k !== "pmo" && st.k !== "ok" && st.k !== "na") acoes += spLigado() ? ` <button type="button" class="btn sm primary" data-pa-abrir="evid:${f.c}" title="Escolha o PDF no SharePoint">Anexar PDF final</button>` : ` <label class="btn sm primary flx-file">Anexar PDF final<input type="file" accept="application/pdf,.pdf" data-flx-evid="${f.c}" hidden></label>`;
   }
   if (edit && st.k === "ok" && !f.ext && fluxoAtivo(r)) acoes += spLigado() ? ` <button type="button" class="btn sm" data-pa-abrir="aprov:${f.c}" title="Escolha a evidência no SharePoint">Anexar evidência de aprovação</button>` : ` <label class="btn sm flx-file" title="Aprovação feita fora do portal (e-mail, Teams): guarde a evidência">Anexar evidência de aprovação<input type="file" data-flx-aprov="${f.c}" hidden></label>`;
-  if (fluxoAtivo(r) && edit && st.k !== "bloq" && st.k !== "ok" && st.k !== "na" && st.k !== "pmo" && !f.ext && !FLX_BASE.includes(f.c) && !FLX_OBRIG_DOC.includes(f.c)) acoes += ` <button class="btn sm" data-flx="na" data-cod="${f.c}">Não se aplica</button>`;
+  if (fluxoAtivo(r) && edit && st.k !== "bloq" && st.k !== "ok" && st.k !== "na" && st.k !== "pmo" && !f.ext && !FLX_BASE.includes(f.c) && (!FLX_OBRIG_DOC.includes(f.c) || flxOpc(r, f.c))) acoes += ` <button class="btn sm" data-flx="na" data-cod="${f.c}">Não se aplica</button>`;
+  if (fluxoAtivo(r) && edit && FLX_OPCIONAVEL.includes(f.c) && st.k !== "ok" && st.k !== "na") acoes += flxOpc(r, f.c) ? ` <button class="btn sm" data-flx="opc" data-cod="${f.c}" title="Voltar a exigir este documento">Tornar obrigatório</button>` : ` <button class="btn sm" data-flx="opc" data-cod="${f.c}" title="Projeto em que a passagem para sustentação não se aplica">Tornar opcional</button>`;
   if (st.k === "na") acoes = edit ? `<button class="btn sm" data-flx="na-desfazer" data-cod="${f.c}">Voltar a usar</button>` : "";
   const card = flxCardDoc(r, f.c);
   const evid = card ? card.anexos.filter(a => a.flx === f.c) : [];
@@ -10851,7 +10855,7 @@ function flxDocHtml(r, f){
   return `
     <div class="flx-doc st-${st.k}">
       <span class="gd-code">${esc(f.c)}</span>
-      <div class="flx-dm"><b>${esc(f.n)}${(FLX_BASE.includes(f.c) || FLX_OBRIG_DOC.includes(f.c)) && fluxoAtivo(r) ? ` <span class="flx-badge disp" style="margin-left:6px">Obrigatório</span>` : ""}</b><small>${esc(f.d)}</small>${info.length ? `<small class="flx-info">${info.join(" · ")}</small>` : ""}${refTxt}</div>
+      <div class="flx-dm"><b>${esc(f.n)}${(FLX_BASE.includes(f.c) || FLX_OBRIG_DOC.includes(f.c)) && fluxoAtivo(r) ? (flxOpc(r, f.c) ? ` <span class="flx-badge" style="margin-left:6px;background:var(--surface2);color:var(--muted);border:1px solid var(--line2)">Opcional neste projeto</span>` : ` <span class="flx-badge disp" style="margin-left:6px">Obrigatório</span>`) : ""}</b><small>${esc(f.d)}</small>${info.length ? `<small class="flx-info">${info.join(" · ")}</small>` : ""}${refTxt}</div>
       <span class="flx-badge ${bk}">${st.k === "bloq" ? "🔒 " : ""}${esc(bt)}</span>
       <div class="flx-da">${acoes}</div>
     </div>`;
@@ -12002,6 +12006,17 @@ document.addEventListener("click", async e => {
     if (location.hash === "#/gestao/" + r.ID) route(); else location.hash = "#/gestao/" + r.ID;
     return;
   }
+  if (ac === "opc") {
+    const cod = b.dataset.cod;
+    if (!podeEditar() || !FLX_OPCIONAVEL.includes(cod) || !fluxoAtivo(r)) return;
+    const f = guiaForm(cod), opc = flxOpc(r, cod);
+    if (!confirm(opc ? `Voltar a exigir "${f ? f.n : cod}" neste projeto?` : `Tornar "${f ? f.n : cod}" opcional neste projeto?\n\nO card deixa de ser obrigatório e o documento poderá ser marcado como "não se aplica".`)) return;
+    const l = Array.isArray(r.fluxo.opc) ? r.fluxo.opc.slice() : [];
+    r.fluxo.opc = opc ? l.filter(x => x !== cod) : l.concat(cod);
+    r.tarefas.forEach(x => { if (x.doc === cod && x.origem && /^(guia|doc):/.test(x.origem)) x.obrig = flxDocObrig(r, cod); });
+    registrar(r, `Documento ${cod} (${f ? f.n : cod}) ${opc ? "voltou a ser obrigatório" : "passou a ser opcional neste projeto"}`);
+    salvar(); route(); return;
+  }
   if (ac === "na-desfazer") {
     if (!podeEditar()) return;
     const cod = b.dataset.cod, f = guiaForm(cod);
@@ -12013,7 +12028,7 @@ document.addEventListener("click", async e => {
     salvar(); route(); return;
   }
   if (ac === "na") {
-    if (!podeEditar() || FLX_OBRIG_DOC.includes(b.dataset.cod)) return;
+    if (!podeEditar() || (FLX_OBRIG_DOC.includes(b.dataset.cod) && !flxOpc(r, b.dataset.cod))) return;
     const cod = b.dataset.cod, f = guiaForm(cod);
     const j = prompt(`Por que "${f ? f.n : cod}" não se aplica a este projeto?\n\nA justificativa fica registrada.`);
     if (!j || !j.trim()) return;
