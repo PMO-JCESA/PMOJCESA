@@ -496,6 +496,9 @@ body.ro .tcm-btn.so-leitura{display:none}
 .g-lab small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .g-lab[data-tid],.g-lab[data-href]{cursor:pointer}
 .g-lab[data-tid]:hover b,.g-lab[data-href]:hover b{color:var(--hi);text-decoration:underline}
+.g-tog{border:1px solid var(--line2);background:var(--surface2);color:var(--hi);border-radius:6px;font-size:11px;font-weight:800;padding:0 7px;margin-right:6px;cursor:pointer;line-height:18px}.g-tog:hover{background:var(--hi);color:#fff}
+.g-lab.g-ativ{padding-left:40px;min-height:34px}.g-lab.g-ativ b{font-weight:500;font-size:12px}.g-lab.g-ativ{cursor:pointer}.g-at-ic{color:var(--hi);font-weight:800}
+.g-track.g-ativ{min-height:34px}.g-track.g-ativ .g-bar{height:9px;opacity:.85}
 .g-lab.g-grp{background:var(--surface2)}
 .g-lab.g-grp b{font-weight:800;color:var(--hi)}
 .g-track{grid-column:2;position:relative;border-bottom:1px solid var(--line);min-height:44px;z-index:1}
@@ -4192,7 +4195,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797082575"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797083114"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4808,8 +4811,8 @@ function ganttHtml(linhas, opts = {}){
     return `<span class="g-nodate" style="left:10px" ${l.attrs || ""}>sem datas${l.attrs && l.attrs.includes("data-tid") ? " · clique para definir" : ""}</span>`;
   };
   const corpo = linhas.map((l, i) => `
-    <div class="g-lab g-sticky ${l.tipo === "grupo" ? "g-grp" : ""}" style="grid-row:${i + 2}" ${l.attrs || ""}><b>${l.num ? `<span class="tc-num">${esc(l.num)}</span> ` : ""}${esc(l.label)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ""}</div>
-    <div class="g-track ${l.tipo === "grupo" ? "g-grp" : ""}" style="grid-row:${i + 2}">${barra(l)}</div>`).join("");
+    <div class="g-lab g-sticky ${l.tipo === "grupo" ? "g-grp" : ""} ${l.tipo === "ativ" ? "g-ativ" : ""}" style="grid-row:${i + 2}" ${l.attrs || ""}><b>${l.tog ? `<button type="button" class="g-tog" data-gtog="${esc(l.tog.tid)}" aria-expanded="${l.tog.aberto}" title="${l.tog.aberto ? "Recolher" : "Expandir"} as micro atividades">${l.tog.aberto ? "▾" : "▸"} ${l.tog.n}</button>` : ""}${l.tipo === "ativ" ? `<span class="g-at-ic">${l.feito ? "✓" : "○"}</span> ` : ""}${l.num ? `<span class="tc-num">${esc(l.num)}</span> ` : ""}${esc(l.label)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ""}</div>
+    <div class="g-track ${l.tipo === "grupo" ? "g-grp" : ""} ${l.tipo === "ativ" ? "g-ativ" : ""}" style="grid-row:${i + 2}">${barra(l)}</div>`).join("");
   return `<div class="gantt-wrap"><div class="gantt" style="grid-template-columns:${opts.labW || 280}px ${W}px">
     <div class="g-corner g-sticky">${esc(opts.titulo || "")}</div>
     <div class="g-scale">${meses.map(m => `<div class="g-mes" style="left:${m.x}px;width:${m.w}px">${m.txt}</div>`).join("")}</div>
@@ -6601,7 +6604,8 @@ function renderGestaoProjeto(id){
       const nSeq = t => parseInt(String(t.numero || "").split(".")[1], 10) || 9999;
       ts.slice().sort((a,b) => nSeq(a) - nSeq(b) || (a.inicio || a.fimPrevisto || "9999").localeCompare(b.inicio || b.fimPrevisto || "9999")).forEach(t => {
         const ef = efetivo(t);
-        linhas.push({tipo: "item", num: t.numero, label: t.nome, sub: `${bucketNome(ef)}${t.responsavel ? " · " + nomeDe(t.responsavel) : ""}`, ini: t.inicio, fim: t.fimPrevisto, prog: progTarefa(t), cor: BUCKET_COR[ef], attrs: `data-tid="${esc(t.id)}"`});
+        linhas.push({tipo: "item", num: t.numero, label: t.nome, sub: `${bucketNome(ef)}${t.responsavel ? " · " + nomeDe(t.responsavel) : ""}`, ini: t.inicio, fim: t.fimPrevisto, prog: progTarefa(t), cor: BUCKET_COR[ef], attrs: `data-tid="${esc(t.id)}"`, tog: (t.atividades || []).length ? {tid: t.id, n: t.atividades.length, aberto: ganttAbertos.has(t.id)} : null});
+        if (ganttAbertos.has(t.id)) (t.atividades || []).forEach(at => linhas.push({tipo: "ativ", label: at.texto, feito: !!at.feito, sub: at.feito ? "Feita" : "Pendente", ini: t.inicio, fim: t.fimPrevisto, prog: at.feito ? 100 : 0, cor: at.feito ? "var(--teal-l)" : "var(--muted)", attrs: `data-ptid="${esc(t.id)}"`}));
       });
     });
     corpo = `<div class="card" style="padding:16px">
@@ -6627,6 +6631,7 @@ function renderGestaoProjeto(id){
    Linha cheia: depende do card inteiro. Tracejada: depende de uma atividade (do outro card, ou cadastrada numa atividade deste card).
    Vermelha: pendente. Azul: cumprida. Vai do fim do card predecessor até o início do card que espera. */
 let ganttDepsOn = true;
+const ganttAbertos = new Set();   /* cards do Gantt com as micro atividades expandidas */
 function ligacoesDep(r){
   const mapa = new Map();
   const add = (de, para, tipo, cumprida) => {
@@ -6731,6 +6736,10 @@ $("v-gestao-projeto").addEventListener("click", e => {
   }
   const pv = e.target.closest("[data-pvisao]");
   if (pv) { pVisao = pv.dataset.pvisao; novoForm = null; renderGestaoProjeto(currentProjId()); return; }
+  const gtg = e.target.closest("[data-gtog]");
+  if (gtg) { const k = gtg.dataset.gtog; ganttAbertos.has(k) ? ganttAbertos.delete(k) : ganttAbertos.add(k); renderGestaoProjeto(currentProjId()); return; }
+  const gpt = e.target.closest("[data-ptid]");
+  if (gpt) { openDrawer(currentProjId(), gpt.dataset.ptid); return; }
   const gt = e.target.closest("[data-tid]:not(.tcard)");
   if (gt) { openDrawer(currentProjId(), gt.dataset.tid); return; }
   const tog = e.target.closest("[data-toggle-fase]");
