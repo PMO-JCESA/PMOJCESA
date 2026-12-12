@@ -4244,7 +4244,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797089634"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797089782"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -5862,7 +5862,7 @@ function gpHeroHtml(r, p){
       <div class="gp-fases">${fases}</div>
       <div class="gp-acts">
         ${ed ? `<button type="button" class="btn primary" data-gp-nova="${esc(fi < 0 ? FASES_MACRO[0].key : fk)}">+ Nova tarefa</button>
-        <button type="button" class="btn" data-gran-abrir="${esc(r.ID)}" title="Criar cards a partir das reuniões do Granola">Reuniões (Granola)</button>
+        <button type="button" class="btn" data-gran-abrir="${esc(r.ID)}" title="Criar cards a partir de reuniões do Granola ou de uma ata em arquivo">Reuniões e atas</button>
         <button type="button" class="btn" data-gp-escrever>Escrever para a equipe</button>` : ""}
         <button type="button" class="btn" data-pvisao="docs">Documentos da fase</button>
         <button type="button" class="btn" data-pvisao="report">Gerar status report</button>
@@ -9561,7 +9561,7 @@ function granPrazo(texto){
 const granMinha = it => { const eu = flxEmailEu(); return !!eu && (it.email === eu || it.part.toLowerCase().includes(eu)); };
 async function granAbrir(pid){
   gran.pid = pid; gran.sel = null;
-  flxModal(`<div class="gran"><h3 style="margin:0">Reuniões do Granola</h3><p class="note">Lendo as reuniões…</p></div>`);
+  flxModal(`<div class="gran"><h3 style="margin:0">Reuniões e atas</h3><p class="note">Lendo as reuniões…</p></div>`);
   const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(980px,100%)";
   await granCarregar(true);
   granLista();
@@ -9573,7 +9573,7 @@ function granLista(){
   const vazio = !gran.itens.length
     ? `<div class="gran-vazio"><b>Nenhuma reunião chegou do Granola ainda.</b><br>O jeito mais rápido: no Granola, abra a reunião, clique nos três pontos (…) › <b>Copy text</b> (ou selecione tudo e copie) e aqui clique em <b>Colar notas do Granola</b>.<br>Também dá para mandar as notas por e-mail para <b>projetos@jcesa.com.br</b>: elas aparecem aqui em até 1 minuto.</div>`
     : `<p class="note">Nenhuma reunião com esses filtros.${gran.todas ? "" : " Marque <b>Mostrar de todo o time</b> para ver as reuniões dos outros."}</p>`;
-  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Reuniões do Granola</h3><p class="note" style="margin:2px 0 0">Escolha a reunião para criar cards no projeto <b>#${esc(r.ID)} ${esc(r["Título"])}</b>.</p></div><span style="display:flex;gap:6px"><button type="button" class="btn sm primary" data-gran="colar">Colar notas do Granola</button><button type="button" class="btn sm primary" data-gran="ata" title="Subir a ata da reunião em PDF, Word ou texto">Subir ata</button><button type="button" class="btn sm" data-gran="recarregar">Atualizar</button></span></div>
+  flxModal(`<div class="gran"><div class="gran-h"><div><h3 style="margin:0">Reuniões e atas</h3><p class="note" style="margin:2px 0 0">Escolha a reunião para criar cards no projeto <b>#${esc(r.ID)} ${esc(r["Título"])}</b>.</p></div><span style="display:flex;gap:6px"><button type="button" class="btn sm primary" data-gran="colar">Colar notas do Granola</button><button type="button" class="btn sm primary" data-gran="ata" title="Subir a ata da reunião em PDF, Word ou texto">Subir ata</button><button type="button" class="btn sm" data-gran="recarregar">Atualizar</button></span></div>
     ${gran.erro ? `<p class="lg-erro">${esc(gran.erro)}</p>` : ""}
     <div class="gran-fil"><input type="search" data-gran-busca placeholder="Buscar reunião, pessoa…" value="${esc(gran.busca)}"><label><input type="checkbox" data-gran-f="todas" ${gran.todas ? "checked" : ""}> Mostrar de todo o time</label><label><input type="checkbox" data-gran-f="usadas" ${gran.usadas ? "checked" : ""}> Mostrar as já usadas</label></div>
     <div class="gran-lst">${lst.length ? lst.map(it => `<div class="gran-it" role="button" tabindex="0" data-gran-usar="${esc(it.spId)}"><span class="gran-dt">${esc(it.data ? dataBR(String(it.data).slice(0, 10)) : "—")}</span><span class="gran-tt"><b>${esc(it.titulo)}</b><small>${esc([it.criador || it.email, it.part ? it.part.split(/[,;\n]/).filter(Boolean).length + " participante(s)" : ""].filter(Boolean).join(" · "))}</small></span>${it.status ? `<span class="gran-st usada" title="${esc(it.por ? "por " + it.por : "")}">Usada${it.projetos ? " em #" + esc(it.projetos.split(",").join(", #")) : ""}</span>` : `<span class="gran-st nova">Nova</span>`}${perfil() === "admin" ? `<button type="button" class="gran-del" data-gran-del="${esc(it.spId)}" title="Excluir esta reunião">Excluir</button>` : ""}</div>`).join("") : vazio}</div>
