@@ -4232,7 +4232,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797088033"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797088460"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -5350,7 +5350,7 @@ function novaTarefaFormHtml(f){
       <div class="nt-head"><b>Nova tarefa em ${esc(f.nome)} · ${esc(bk.nome)}</b><span class="note" style="margin:0">A tarefa entra na coluna ${esc(bk.nome)}. Atividades, anexos e comunicação já podem ser lançados aqui.</span></div>
       <div class="nt-r1">
         <div class="fld"><label>Nome da tarefa *</label><input type="text" name="nome" placeholder="O que precisa ser feito?" required></div>
-        <div class="fld"><label>Responsável</label>${acPessoaHtml(`name="responsavel"`, "")}</div>
+        <div class="fld"><label>Responsável *</label>${acPessoaHtml(`name="responsavel"`, "")}</div>
         <div class="fld"><label>Apoio</label>
           ${acHtml("apoio-nt", {placeholder: "Digite para adicionar apoio…"})}
           <div data-nt-apchips>${ntApoioHtml()}</div></div>
@@ -5358,8 +5358,8 @@ function novaTarefaFormHtml(f){
         <div class="fld"><label>Andamento</label><select name="andamento" data-nt-and>${ANDAMENTOS.map(a => `<option ${a === andPadrao ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
       </div>
       <div class="nt-r2">
-        <div class="fld"><label>Início</label><input type="date" name="inicio" value="${hojeISO()}"></div>
-        <div class="fld"><label>Fim previsto</label><input type="date" name="fimPrevisto"></div>
+        <div class="fld"><label>Início *</label><input type="date" name="inicio" value="${hojeISO()}" required></div>
+        <div class="fld"><label>Fim previsto *</label><input type="date" name="fimPrevisto" required></div>
         <div class="fld"><label>Fim real</label><input type="text" class="ro" readonly data-nt-fimreal value="${esc(ntFimRealTxt(andPadrao))}"></div>
         <div class="fld nt-desc"><label>Descrição da tarefa</label><textarea name="descricao" rows="2" placeholder="Detalhes, critério de aceite, observações…"></textarea></div>
       </div>
@@ -6827,7 +6827,10 @@ $("v-gestao-projeto").addEventListener("submit", e => {
   if (!nome) { toast("Informe o nome da tarefa."); return; }
   const inicio = parseData(fd.get("inicio")), fim = parseData(fd.get("fimPrevisto"));
   if (toDate(inicio) && toDate(fim) && toDate(fim) < toDate(inicio)) { toast("O fim previsto não pode ser antes do início."); return; }
-  const resp = String(fd.get("responsavel") || "");
+  const resp = String(fd.get("responsavel") || "").trim();
+  if (!resp) { toast("Informe o responsável da tarefa."); const c = form.querySelector('[name="responsavel"]'); const vis = c && (c.closest(".fld").querySelector(".ac-in") || c); if (vis) vis.focus(); return; }
+  if (!toDate(inicio)) { toast("Informe a data de início."); const c = form.querySelector('[name="inicio"]'); if (c) c.focus(); return; }
+  if (!toDate(fim)) { toast("Informe a data de fim previsto."); const c = form.querySelector('[name="fimPrevisto"]'); if (c) c.focus(); return; }
   const apoio = novoForm.apoio.filter(x => x !== resp);
   const novaT = normalizarTarefa({
     fase: form.dataset.nt, nome, bucket: novoForm.bucket, responsavel: resp, apoio, prioridade: fd.get("prioridade"),
@@ -13239,6 +13242,8 @@ function renderDrawer(){
 
 /* Campos com alteração imediata */
 function applyField(t, f, v){
+  const OBR = {responsavel: "o responsável", inicio: "a data de início", fimPrevisto: "a data de fim"};
+  if (OBR[f] && !String(v || "").trim()) { toast(`O card precisa ter ${OBR[f]}. Escolha um valor em vez de apagar.`); setTimeout(() => { if (drawerCtx) renderDrawer(); }, 0); return false; }
   switch (f) {
     case "nome": t.nome = v.trim() || "Sem nome"; break;
     case "fase": if (t.fase !== v) { const rf = achar(drawerCtx.pid); t.fase = v; t.numero = proximoNumeroCard(rf, v, t); } break;
