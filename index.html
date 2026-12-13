@@ -2493,7 +2493,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v80 · 28/11/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v81 · 12/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -4148,15 +4148,6 @@ function renderPerfil(){
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Salvar senha padrão</button>${senhas.gpPadrao ? `<button class="btn" type="button" data-padrao-inicial>Voltar à senha inicial</button>` : ""}</div>
         </form>
       </div>
-      <div class="card">
-        <h3>Senha dos responsáveis de tarefa</h3>
-        <p class="note">Senha única para quem entra como Usuário (pessoas incluídas na equipe de um projeto ou indicadas como responsável ou apoio de um card). Hoje: ${senhas.respPadrao ? "personalizada" : "a senha inicial do sistema"}.</p>
-        <form id="pfResp" class="fgrid" autocomplete="off" style="grid-template-columns:1fr">
-          <div class="fld"><label>Nova senha (mínimo 6 caracteres)</label><input type="password" name="nova"></div>
-          <div class="fld"><label>Confirmar</label><input type="password" name="conf"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Salvar senha</button>${senhas.respPadrao ? `<button class="btn" type="button" data-resp-inicial>Voltar à senha inicial</button>` : ""}</div>
-        </form>
-      </div>
       <div class="card" style="grid-column:1/-1">
         <h3>Senhas individuais dos gerentes</h3>
         <p class="note">Cada gerente entra com o e-mail do Cadastro de pessoas. No primeiro acesso com a senha padrão, o portal pede para ele criar uma senha própria; depois ele troca quando quiser em Perfil. Você pode definir uma nova senha para qualquer gerente aqui.</p>
@@ -4244,7 +4235,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797120214"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797123081"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
