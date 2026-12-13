@@ -4235,7 +4235,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797126160"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797126508"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -13355,11 +13355,13 @@ function applyField(t, f, v){
     case "descricao": t.descricao = v; break;
     case "inicio": {
       const nova = parseData(v);
+      if (toDate(nova) && (toDate(nova).getFullYear() < 2000 || toDate(nova).getFullYear() > 2100)) { toast("Ano inválido. Confira a data."); setTimeout(() => { if (drawerCtx) renderDrawer(); }, 0); return false; }
       if (toDate(nova) && toDate(t.fimPrevisto) && toDate(nova) > toDate(t.fimPrevisto)) { toast("O início não pode ser depois do fim previsto."); return false; }
       t.inicio = nova; break;
     }
     case "fimPrevisto": {
       const nova = parseData(v);
+      if (toDate(nova) && (toDate(nova).getFullYear() < 2000 || toDate(nova).getFullYear() > 2100)) { toast("Ano inválido. Confira a data."); setTimeout(() => { if (drawerCtx) renderDrawer(); }, 0); return false; }
       if (toDate(nova) && toDate(t.inicio) && toDate(nova) < toDate(t.inicio)) { toast("O fim previsto não pode ser antes do início."); return false; }
       t.fimPrevisto = nova; break;
     }
@@ -13408,8 +13410,19 @@ $("drawer").addEventListener("change", async e => {
     return;
   }
   if (!el.dataset.f || el.dataset.f === "nova-ativ" || el.dataset.f === "novo-com") return;
+  /* data digitada à mão: o navegador avisa a cada dígito do ano; só grava quando a pessoa sai do campo */
+  if (el.type === "date") return; /* grava no focusout (abaixo) */
   if (applyField(t, el.dataset.f, el.value)) depoisAlterar();
 });
+$("drawer").addEventListener("focusout", e => {
+  const el = e.target; if (!drawerCtx || !el || el.type !== "date" || !el.dataset.f) return;
+  const r = achar(drawerCtx.pid), t = acharTarefa(r, drawerCtx.tid);
+  if (!t || !podeEditarTarefa(t)) return;
+  const atual = el.dataset.f === "inicio" ? t.inicio : el.dataset.f === "fimPrevisto" ? t.fimPrevisto : null;
+  if (atual === null || (el.value || "") === (/^\d{4}-\d{2}-\d{2}$/.test(atual) ? atual : "")) return;
+  if (applyField(t, el.dataset.f, el.value)) depoisAlterar();
+});
+$("drawer").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.type === "date" && e.target.dataset.f) { e.preventDefault(); e.target.blur(); } });
 
 $("drawer").addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("cmt-box")) drwCmtAberto = e.target.open; }, true);
 $("drawer").addEventListener("click", e => {
