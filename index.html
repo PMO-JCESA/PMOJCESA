@@ -4235,7 +4235,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797124515"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797126160"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4842,7 +4842,8 @@ function ganttHtml(linhas, opts = {}){
   for (let d = new Date(min); d <= max; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
     const prox = new Date(d.getFullYear(), d.getMonth() + 1, 1);
     const w = xd(prox) - xd(d);
-    meses.push({x: xd(d), w, txt: w >= 54 ? `${MES_ABR[d.getMonth()]}/${String(d.getFullYear()).slice(2)}` : w >= 28 ? MES_ABR[d.getMonth()] : MES_ABR[d.getMonth()].charAt(0).toUpperCase()});
+    const comAno = `${MES_ABR[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`, poeAno = d.getMonth() === 0 || !meses.length;
+    meses.push({x: xd(d), w, txt: w >= 38 || (poeAno && w >= 22) ? comAno : w >= 22 ? MES_ABR[d.getMonth()] : poeAno ? String(d.getFullYear()).slice(2) : MES_ABR[d.getMonth()].charAt(0).toUpperCase()});
   }
   const barra = l => {
     const a = l._ini, b = l._fim, cor = l.cor || "var(--teal-l)";
@@ -6633,6 +6634,21 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-sd-tid]"); if (!b) return;
   const id = currentProjId(); if (id) openDrawer(id, b.dataset.sdTid);
 });
+/* Gantt do projeto: abre já mostrando hoje; avisa cards com datas muito fora do período do projeto (esticam a escala) */
+let ganttHojePid = "";
+function ganttIrHoje(){
+  const gw = document.querySelector("#v-gestao-projeto .gantt-wrap"), h = gw && gw.querySelector(".g-hoje");
+  if (gw && h) gw.scrollLeft = Math.max(0, parseInt(h.style.left, 10) - 240);
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-g-hoje]")) ganttIrHoje(); });
+function ganttForaHtml(r){
+  const ini = toDate(r.Inicio), fim = toDate(r.Fim); if (!ini || !fim) return "";
+  const lim0 = new Date(ini.getTime() - 60 * 864e5), lim1 = new Date(fim.getTime() + 60 * 864e5);
+  const fora = r.tarefas.filter(t => efetivo(t) !== "cancelado" && [t.inicio, t.fimPrevisto].map(toDate).some(d => d && (d < lim0 || d > lim1)));
+  if (!fora.length) return "";
+  return `<details class="sd-ban"><summary><b>${fora.length} card${fora.length > 1 ? "s têm" : " tem"} datas muito fora do período do projeto (${dataBR(r.Inicio)} a ${dataBR(r.Fim)}).</b> Isso estica o Gantt. Confira se o ano está certo.</summary>
+    <div class="sd-l">${fora.map(t => `<button type="button" class="sd-i" data-sd-tid="${esc(t.id)}"><b>${esc((t.numero ? t.numero + " " : "") + t.nome)}</b><span>${esc(dataBR(t.inicio) || "sem início")} a ${esc(dataBR(t.fimPrevisto) || "sem fim")}</span></button>`).join("")}</div></details>`;
+}
 function renderGestaoProjeto(id){
   const r = achar(id);
   if (r && podeEditar() && flxAutoIni(r)) salvar();
@@ -6675,6 +6691,8 @@ function renderGestaoProjeto(id){
       <div class="g-topo">${legenda(BUCKETS.map(b => [BUCKET_COR[b.key], b.nome]))}
         <div class="leg g-leg-dep"><span><i class="ld"></i>Depende do card</span><span><i class="ld at"></i>Depende de atividade</span><span><i class="ld pend"></i>Pendente</span>
           <label class="g-dep-tg"><input type="checkbox" data-gdeps ${ganttDepsOn ? "checked" : ""}> Mostrar dependências</label></div></div>
+      ${ganttForaHtml(r)}
+      <div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button type="button" class="btn sm" data-g-hoje>Ir para hoje</button></div>
       ${ganttHtml(linhas, {titulo: "Fase / tarefa", labW: 300, largura: 900})}
       ${r.tarefas.length ? `<p class="note" style="margin:10px 0 0">Clique numa tarefa para editar datas, responsável e atividades. A barra vai do início ao fim previsto.</p>` : `<p class="note" style="margin:10px 0 0">Nenhuma tarefa cadastrada ainda. Crie tarefas no Backlog pela visão Kanban.</p>`}
     </div>`;
@@ -6685,7 +6703,9 @@ function renderGestaoProjeto(id){
     <div class="crumb">${isConcluido(r) ? `<a href="#/concluidos">Projetos concluídos</a>` : `<a href="#/gestao">Catálogo de projetos</a>`} / ${esc(r["Título"])}</div>
     ${gpHeroHtml(r, p)}
     <div class="gp-lay">${gpNavHtml(r)}<div class="gp-main" id="gpMain">${semDadosBanner(r)}${corpo}</div></div>`;
+  if (pVisao !== "gantt") ganttHojePid = "";
   if (pVisao === "gantt") {
+    if (ganttHojePid !== r.ID) { ganttHojePid = r.ID; requestAnimationFrame(ganttIrHoje); }
     requestAnimationFrame(() => desenharDepsGantt(r));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => desenharDepsGantt(r));
   }
