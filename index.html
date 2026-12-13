@@ -4235,7 +4235,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797124172"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797124515"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4503,7 +4503,8 @@ const fasesFechadas = new Set(), fasesVaziasAbertas = new Set();
 let rotaMantemY = false, rotaHashAtual = "", rotaYForcado = null;
 function route(){
   if (!sessao) { try { fcpOcultar(); } catch (e) {} mostrarLogin(); return; }
-  const manter = rotaMantemY; rotaMantemY = false;
+  /* a mesma tela redesenhada (salvar, filtrar, abrir/fechar painel) mantém a rolagem; só uma tela diferente começa no topo */
+  const manter = rotaMantemY || (rotaHashAtual !== "" && rotaHashAtual === location.hash); rotaMantemY = false;
   const yAnt = manter && rotaYForcado != null ? rotaYForcado : window.scrollY; rotaYForcado = null;
   /* mantém a altura da página durante o redesenho: sem isso a rolagem vai ao topo por um instante */
   if (manter) document.documentElement.style.minHeight = Math.max(document.documentElement.scrollHeight, yAnt + window.innerHeight) + "px";
