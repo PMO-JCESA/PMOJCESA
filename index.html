@@ -4235,7 +4235,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797123563"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797124172"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4500,10 +4500,13 @@ $("v-emails").addEventListener("change", e => {
 
 /* ================= ROTEADOR ================= */
 const fasesFechadas = new Set(), fasesVaziasAbertas = new Set();
-let rotaMantemY = false, rotaHashAtual = "";
+let rotaMantemY = false, rotaHashAtual = "", rotaYForcado = null;
 function route(){
   if (!sessao) { try { fcpOcultar(); } catch (e) {} mostrarLogin(); return; }
-  const yAnt = window.scrollY, manter = rotaMantemY; rotaMantemY = false;
+  const manter = rotaMantemY; rotaMantemY = false;
+  const yAnt = manter && rotaYForcado != null ? rotaYForcado : window.scrollY; rotaYForcado = null;
+  /* mantém a altura da página durante o redesenho: sem isso a rolagem vai ao topo por um instante */
+  if (manter) document.documentElement.style.minHeight = Math.max(document.documentElement.scrollHeight, yAnt + window.innerHeight) + "px";
   const hashAnt = rotaHashAtual; rotaHashAtual = location.hash;
   { const hh = location.hash.replace(/^#\/?/, "").split("/"), vAtivo = document.querySelector(".view.active");
     if (hh[0] === "guia" && hh[1] === "form") {
@@ -4551,6 +4554,7 @@ function route(){
   else if (view === "emails") renderEmails();
   $("v-" + view).classList.add("active");
   window.scrollTo(0, manter ? yAnt : 0);
+  if (manter) { document.documentElement.style.minHeight = ""; requestAnimationFrame(() => { if (Math.abs(window.scrollY - yAnt) > 2) window.scrollTo(0, yAnt); }); }
   homeAjustar();
   try { fcpSync(view, id); } catch (e) { console.error(e); }
   if (view === "gestao-projeto" && idTarefa && acharTarefa(achar(id), idTarefa)) openDrawer(id, idTarefa);
@@ -10432,7 +10436,7 @@ function flxVoltaPara(pid){
   const o = flxOrigem && String(flxOrigem.pid) === String(pid) ? flxOrigem : null;
   if (!o) { pVisao = "docs"; return "#/gestao/" + pid; }
   if (o.pVisao) pVisao = o.pVisao;
-  rotaMantemY = true;
+  rotaMantemY = true; rotaYForcado = o.y || 0;
   setTimeout(() => {
     window.scrollTo(0, o.y || 0);
     if (o.tid) { try { const tp = o.tpid || pid, r = achar(tp); if (r && acharTarefa(r, o.tid)) { openDrawer(tp, o.tid); setTimeout(() => drwRestaurar(o.rasc), 30); } } catch (e) {} }
@@ -13694,6 +13698,7 @@ function tcmRender(){
       ${adm ? `<button class="it" data-tcm-a="dup"><span class="lb">${TCM_ICO.copia}Copiar card…</span><span>›</span></button>` : ""}
       <button class="it" data-tcm-a="link"><span class="lb">${TCM_ICO.link}Copiar link da tarefa</span></button>
       ${edT ? `<button class="it" data-tcm-a="mover"><span class="lb">${TCM_ICO.mover}Mover tarefa</span><span>›</span></button>` : ""}
+      ${edT ? `<button class="it" data-tcm-a="fase"><span class="lb">${TCM_ICO.mover}Alterar fase (raia)</span><span>›</span></button>` : ""}
       ${adm ? `<div class="sep"></div><button class="it perigo" data-tcm-a="excluir"><span class="lb">${TCM_ICO.excluir}Excluir</span></button>` : ""}`;
   } else if (tcm.painel === "dup") {
     const esc0 = dupEscolha();
@@ -13715,6 +13720,11 @@ function tcmRender(){
       const atual = ef === b.key || (ef === "atraso" && false);
       const motivo = atual ? "" : motivoBloqueioArraste(t, b.key);
       return `<button class="it" data-tcm-mv="${b.key}" ${atual || motivo ? "disabled" : ""} ${motivo ? `title="${esc(motivo)}"` : ""}><span class="lb">${esc(b.nome)}</span><span>${atual ? "atual" : ""}</span></button>${motivo ? `<div class="why">${esc(motivo)}</div>` : ""}`;
+    }).join("");
+  } else if (tcm.painel === "fase") {
+    el.innerHTML = `<div class="tph"><button data-tcm-a="voltar" title="Voltar">‹</button>Alterar fase</div>` + FASES_MACRO.map(f => {
+      const atual = t.fase === f.key;
+      return `<button class="it" data-tcm-fs="${esc(f.key)}" ${atual ? "disabled" : ""}><span class="lb">${esc(f.nome)}</span><span>${atual ? "atual" : ""}</span></button>`;
     }).join("");
   } else if (tcm.painel === "prio") {
     el.innerHTML = `<div class="tph"><button data-tcm-a="voltar" title="Voltar">‹</button>Prioridade</div>` + PRIORIDADES.map(p =>
@@ -13794,10 +13804,22 @@ document.addEventListener("click", e => {
   if (!menu) { if (tcm) tcmFechar(); return; }
   const mv = e.target.closest("[data-tcm-mv]");
   const pr = e.target.closest("[data-tcm-pr]");
+  const fs = e.target.closest("[data-tcm-fs]");
   const a = e.target.closest("[data-tcm-a]");
   const {r, t} = tcmTarefa();
   if (!tcm || !r || !t) return;
   if (mv) { if (mv.disabled) return; if (!podeEditarTarefa(t)) { bloqueado(); return; } const d = mv.dataset.tcmMv; tcmFechar(); tcmMover(r, t, d); return; }
+  if (fs) {
+    if (fs.disabled) return;
+    if (!podeEditarTarefa(t)) { bloqueado(); return; }
+    const nova = fs.dataset.tcmFs, f = FASES_MACRO.find(x => x.key === nova); if (!f) return;
+    const ant = FASES_MACRO.find(x => x.key === t.fase);
+    t.fase = nova; t.numero = proximoNumeroCard(r, nova, t);
+    registrar(r, `Tarefa "${t.nome}": fase alterada de ${ant ? ant.nome : t.fase} para ${f.nome}`);
+    salvar(); tcmFechar(); renderGestaoProjeto(r.ID);
+    toast(`"${t.nome}" foi para a fase ${f.nome}.`);
+    return;
+  }
   if (pr) {
     if (pr.disabled) return;
     if (!podeEditarTarefa(t)) { bloqueado(); return; }
@@ -13823,6 +13845,7 @@ document.addEventListener("click", e => {
   else if (act === "abrir") { const pid = tcm.pid, tid = tcm.tid; tcmFechar(); openDrawer(pid, tid); }
   else if (act === "dup") { if (!podeEditar()) { bloqueado(); return; } tcm.painel = "dup"; tcmRender(); }
   else if (act === "mover") { tcm.painel = "mover"; tcmRender(); }
+  else if (act === "fase") { if (!podeEditarTarefa(t)) { bloqueado(); return; } tcm.painel = "fase"; tcmRender(); }
   else if (act === "resp") { if (!podeEditar()) { bloqueado(); return; } tcm.painel = "resp"; tcmRender(); }
   else if (act === "dup-ok") { if (!podeEditar()) { bloqueado(); return; } tcmDuplicar(r, t); }
   else if (act === "excluir") {
