@@ -4235,7 +4235,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797123081"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797123563"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -13319,7 +13319,7 @@ function renderDrawer(){
 /* Campos com alteração imediata */
 function applyField(t, f, v){
   const OBR = {responsavel: "o responsável", inicio: "a data de início", fimPrevisto: "a data de fim"};
-  if (OBR[f] && t.bucket !== "backlog" && !String(v || "").trim()) { toast(`O card precisa ter ${OBR[f]}. Escolha um valor em vez de apagar.`); setTimeout(() => { if (drawerCtx) renderDrawer(); }, 0); return false; }
+  if (OBR[f] && t.bucket === "concluido" && !String(v || "").trim()) { toast(`Card concluído precisa ter ${OBR[f]}.`); setTimeout(() => { if (drawerCtx) renderDrawer(); }, 0); return false; }
   switch (f) {
     case "nome": t.nome = v.trim() || "Sem nome"; break;
     case "fase": if (t.fase !== v) { const rf = achar(drawerCtx.pid); t.fase = v; t.numero = proximoNumeroCard(rf, v, t); } break;
@@ -13340,6 +13340,8 @@ function applyField(t, f, v){
     }
     default: return false;
   }
+  /* apagou responsável ou datas de um card em execução: ele volta para o Backlog */
+  if (OBR[f] && t.bucket === "execucao" && faltaDadosCard(t).length) { setBucket(t, "backlog"); toast(`Sem ${OBR[f]} o card volta para o Backlog.`); }
   return true;
 }
 function depoisAlterar(){
