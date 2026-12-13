@@ -4244,7 +4244,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797090904"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797120214"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -6871,6 +6871,7 @@ $("v-gestao-projeto").addEventListener("submit", e => {
   });
   if (novaT.bucket === "concluido" || novaT.andamento === "Concluído") { novaT.bucket = "concluido"; novaT.andamento = "Concluído"; novaT.fimReal = hojeISO(); }
   else if (novaT.bucket === "cancelado") novaT.fimReal = "";
+  if (novaT.bucket !== "backlog" && novaT.bucket !== "cancelado" && faltaDadosCard(novaT).length) { toast(`Para criar o card fora do Backlog (Em execução ou Concluído), preencha ${faltaDadosCard(novaT).join(", ")}. Sem isso só cabe no Backlog ou Cancelado.`); return; }
   novaT.numero = proximoNumeroCard(r, novaT.fase);
   novaT.atividades.forEach(a => a.dependencias.forEach(d => { if (d.tarefa === "__self__") d.tarefa = novaT.id; }));
   r.tarefas.push(novaT);
