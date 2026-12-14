@@ -1108,6 +1108,12 @@ body:not(.ro) .sr-wrap .sr-f[data-sr-edit]:hover,body:not(.ro) .sr-wrap .sr-av[d
 .dem-linha.on td{background:color-mix(in srgb,var(--teal) 18%,transparent)}
 .dem-det{margin-top:14px}
 .dem-ind{margin:14px 0}
+.as-p{font-size:12.5px;margin:3px 0;line-height:1.35}.as-p small{display:block;margin-left:16px;font-size:11.5px}
+.as-p.ok{color:#1F8A4C}.as-p.rep{color:#ED174F}.as-p.pend{color:var(--hi)}
+.flx-badge.as-rep{background:#ED174F!important;color:#fff!important;border-color:#ED174F!important}.flx-badge.as-and{background:color-mix(in srgb,#E0A33A 25%,transparent)!important;color:var(--hi)!important}
+.as-tr-rep td{background:color-mix(in srgb,#ED174F 7%,transparent)}
+.as-btn-rep{color:#ED174F!important;border-color:#ED174F!important}.as-btn-rep:hover{background:#ED174F!important;color:#fff!important}
+.as-btn-rep-ok{background:#ED174F!important;border-color:#ED174F!important}
 .cam-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
 .cam-flt select,.cam-flt input{font:inherit;font-size:12.5px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface3);color:var(--hi)}
 .cam-flt input{min-width:180px}
@@ -15092,7 +15098,12 @@ function flxAssinMesclar(r, srv){
       const lp = la.partes.find(p => em(p.email) === em(sp.email));
       if (lp && !lp.em) { ["em", "por", "ver", "leituraEm", "metodo", "protocolo"].forEach(k => { if (sp[k] !== undefined) lp[k] = sp[k]; }); mud = true; }
     });
-    if (la.estado !== "completa" && la.partes.length && la.partes.every(p => p.em)) { la.estado = "completa"; la.completaEm = sa.completaEm || new Date().toISOString(); mud = true; }
+    if (sa.estado === "reprovada" && la.estado !== "reprovada") {
+      la.estado = "reprovada"; la.reprovada = sa.reprovada;
+      (sa.partes || []).forEach(sp => { if (!sp.recusa) return; const lp = la.partes.find(p => em(p.email) === em(sp.email)); if (lp) lp.recusa = sp.recusa; });
+      mud = true; return;
+    }
+    if (la.estado !== "completa" && la.estado !== "reprovada" && la.partes.length && la.partes.every(p => p.em)) { la.estado = "completa"; la.completaEm = sa.completaEm || new Date().toISOString(); mud = true; }
     ["pdfFinal", "pdfFinalPend"].forEach(k => { if (sa[k] && !la[k]) { la[k] = sa[k]; mud = true; } });
   });
   if (mud && Array.isArray(srv.historico) && Array.isArray(r.historico)) {
@@ -16164,6 +16175,7 @@ const flxEhAssinanteDe = (r, email) => !!email && fluxoAtivo(r) && FLX_ASSINAVEI
 function flxAssinInfo(a){
   if (!a || a.estado === "sem") return "Sem assinatura eletrônica";
   const {t, f} = flxAssinConta(a);
+  if (a.estado === "reprovada") return `Reprovado por ${(a.reprovada && a.reprovada.por) || "um signatário"}`;
   return a.estado === "completa" ? `Assinado por todos (${t})` : `Aguardando assinatura (${f}/${t})`;
 }
 async function flxSha(txt){
@@ -16310,7 +16322,7 @@ async function flxAssinLeitor(r, cod, buf, soLer){
     <div class="as-rd" id="asRd"><p class="note" style="padding:14px">Carregando o documento…</p></div>
     ${soLer ? `<div class="flx-acts"><button class="btn primary" data-as="cancelar-ass">Fechar</button></div>` : `<p class="note" id="asRdSt" style="margin:8px 0 4px">Você assina como <b>${esc(p.papel || "responsável")}</b>. Role até o final do documento para liberar a assinatura.</p>
     <label class="flx-ckl" style="margin:4px 0 8px"><input type="checkbox" data-as-li disabled> Li o documento por inteiro e concordo com o seu conteúdo</label>
-    <div class="flx-acts" style="margin:0"><button class="btn" data-as="cancelar-ass">Cancelar</button><button class="btn primary" data-as="codigo" disabled>Continuar: receber código por e-mail</button></div>`}`);
+    <div class="flx-acts" style="margin:0"><button class="btn as-btn-rep" data-as="reprovar" title="Não concordo com o documento">Reprovar documento</button><button class="btn" data-as="cancelar-ass">Cancelar</button><button class="btn primary" data-as="codigo" disabled>Continuar: receber código por e-mail</button></div>`}`);
   const box = $("asRd"), st = $("asRdSt"), pgEl = $("asRdPg"), zEl = $("asRdZ");
   let zoom = 1, cvs = [];
   const aplicarZoom = () => { cvs.forEach(c => { c.style.width = (zoom * 100) + "%"; }); zEl.textContent = Math.round(zoom * 100) + "%"; };
@@ -16473,6 +16485,29 @@ document.addEventListener("click", async e => {
   if (ac === "editar") { flxEditarDoc(r, cod); return; }
   if (ac === "enviar") { if (!c) return; flxAssinAcaoSig = {pid: r.ID, cod}; flxEnviar(c.fr, {t: "sigpedir"}); return; }
   if (ac === "assinar") { flxAssinIniciar(r, cod); return; }
+  if (ac === "reprovar") {
+    const a = flxAssinDe(r, cod); if (!flxAssinMinha(a)) { toast("Você não tem assinatura pendente neste documento."); return; }
+    flxModal(`<h3>Reprovar documento</h3><p class="note">Explique o que precisa mudar. O gerente do projeto recebe o motivo por e-mail, o pedido de assinatura é encerrado e ele precisa corrigir e enviar de novo.</p>
+      <textarea data-as-motivo rows="4" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit" placeholder="Motivo da reprovação (obrigatório)"></textarea>
+      <div class="flx-acts"><button class="btn" data-as="cancelar-ass">Cancelar</button><button class="btn primary as-btn-rep-ok" data-as="reprovar-ok">Reprovar</button></div>`);
+    setTimeout(() => { const t = document.querySelector("[data-as-motivo]"); if (t) t.focus(); }, 50);
+    return;
+  }
+  if (ac === "reprovar-ok") {
+    const motivo = String((document.querySelector("[data-as-motivo]") || {}).value || "").trim();
+    if (motivo.length < 5) { toast("Escreva o motivo da reprovação."); return; }
+    const a = flxAssinDe(r, cod), p = flxAssinMinha(a); if (!p) { toast("Você não tem assinatura pendente neste documento."); flxFechar(); return; }
+    const agora = new Date().toISOString();
+    p.recusa = {em: agora, motivo};
+    a.estado = "reprovada"; a.reprovada = {em: agora, por: p.nome, email: p.email, motivo};
+    registrar(r, `Documento ${cod} reprovado por ${p.nome}: ${motivo}`);
+    salvar(); flxFechar(); try { flxFbarRefresh(); } catch (e) {}
+    toast("Documento reprovado. O gerente do projeto foi avisado.");
+    const f = guiaForm(cod);
+    if (a.criadoEmail) flxMailGraph([{email: a.criadoEmail, nome: a.criadoPor}], `Documento reprovado: ${f ? f.n : cod} · ${r["Título"]}`, `Olá, ${a.criadoPor || ""}.\n\n${p.nome} reprovou o documento "${f ? f.n : cod}" do projeto "${r["Título"]}" (#${r.ID}).\n\nMotivo: ${motivo}\n\nO pedido de assinatura foi encerrado. Corrija o documento no Portal PMO e envie de novo para assinatura.`).catch(e => console.warn("aviso de reprovação:", e.message || e));
+    if ($("v-assinaturas") && $("v-assinaturas").classList.contains("active")) renderAssinaturas();
+    return;
+  }
   if (ac === "reenviar" && flxCodigoAtual && Date.now() - flxCodigoAtual.envio < 30000) { toast("Aguarde alguns segundos para pedir outro código."); return; }
   if (ac === "codigo" || ac === "reenviar") { await flxAssinCodigo(); return; }
   if (ac === "validar") { await flxAssinValidar(); return; }
@@ -16564,8 +16599,15 @@ function renderAssinaturas(){
   let geral = "";
   if (perfil() === "admin" || perfil() === "gp") {
     const todos = [];
-    rows.forEach(r => { if (!fluxoAtivo(r) || (perfil() === "gp" && !projAcesso(r))) return; FLX_ASSINAVEIS.forEach(cod => { const a = flxAssinDe(r, cod); if (a && (a.estado === "pendente" || (a.estado === "completa" && !a.pdfFinal))) todos.push({r, cod, a}); }); });
-    geral = `<div class="card"><h3 style="margin:0 0 4px">Acompanhamento dos termos em assinatura</h3><p class="note" style="margin:0 0 8px">${perfil() === "admin" ? "Todos os projetos." : "Seus projetos."} Quando todos assinam, o PDF assinado é salvo na pasta pelo gerente.</p>${todos.length ? `<div class="as-tbw"><table class="as-tb"><thead><tr><th>Projeto</th><th>Documento</th><th>Situação</th><th>Pedido</th><th></th></tr></thead><tbody>${todos.map(x => { const f = guiaForm(x.cod), ok = x.a.estado === "completa"; return `<tr><td><b>${esc(x.r["Título"])}</b><br><small>#${esc(x.r.ID)}</small></td><td>${esc(x.cod)} ${esc(f ? f.n : "")}</td><td>${ok ? `<span class="flx-badge ok">Todos assinaram</span><br><small>Falta salvar o PDF na pasta</small>` : `Faltam:${x.a.partes.filter(p => !p.em).map(p => `<br>${esc(p.nome)} <small style="color:${p.email ? "var(--muted,#9aa3b8)" : "#FF7A9A"}">${p.email ? esc(p.email) : "sem e-mail"}</small>`).join("")}`}</td><td>${esc(dataBR((x.a.criadoEm || "").slice(0, 10)))}</td><td class="r">${ok ? `<a class="btn sm primary" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Salvar PDF assinado</a>` : `<button type="button" class="btn sm" data-as-abrir="${esc(x.r.ID)}|${x.cod}" data-sol="1" title="Ver o PDF com a marca d'água">Ver PDF</button>`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Nenhum termo em assinatura.</p>`}</div>`;
+    rows.forEach(r => { if (!fluxoAtivo(r) || (perfil() === "gp" && !projAcesso(r))) return; FLX_ASSINAVEIS.forEach(cod => { const a = flxAssinDe(r, cod); if (a && (a.estado === "pendente" || a.estado === "reprovada" || (a.estado === "completa" && !a.pdfFinal))) todos.push({r, cod, a}); }); });
+    geral = `<div class="card"><h3 style="margin:0 0 4px">Acompanhamento dos termos em assinatura</h3><p class="note" style="margin:0 0 8px">${perfil() === "admin" ? "Todos os projetos." : "Seus projetos."} Quando todos assinam, o PDF assinado é salvo na pasta pelo gerente.</p>${todos.length ? `<div class="as-tbw"><table class="as-tb"><thead><tr><th>Projeto</th><th>Documento</th><th>Situação</th><th>Pedido</th><th></th></tr></thead><tbody>${todos.map(x => { const f = guiaForm(x.cod), ok = x.a.estado === "completa", rep = x.a.estado === "reprovada", {t: nt, f: nf} = flxAssinConta(x.a);
+      const cd = typeof flxCardDoc === "function" ? flxCardDoc(x.r, x.cod) : null, cardCanc = cd && efetivo(cd) === "cancelado";
+      const badge = rep ? `<span class="flx-badge as-rep">Reprovado</span>` : ok ? `<span class="flx-badge ok">Todos assinaram</span>` : `<span class="flx-badge as-and">Aguardando · ${nf} de ${nt} assinaram</span>`;
+      const pessoas = x.a.partes.map(p => p.recusa ? `<div class="as-p rep">✕ <b>${esc(p.nome)}</b> reprovou em ${esc(dataBR(String(p.recusa.em).slice(0, 10)))}${p.recusa.motivo ? `<small>Motivo: ${esc(p.recusa.motivo)}</small>` : ""}</div>`
+        : p.em ? `<div class="as-p ok">✓ <b>${esc(p.nome)}</b> assinou em ${esc(dataBR(String(p.em).slice(0, 10)))}</div>`
+        : `<div class="as-p pend">○ <b>${esc(p.nome)}</b> ${rep ? "não assinou (pedido encerrado)" : "aguardando"} <small style="color:${p.email ? "var(--muted,#9aa3b8)" : "#FF7A9A"}">${p.email ? esc(p.email) : "sem e-mail"}</small></div>`).join("");
+      const extra = ok ? `<small>Falta salvar o PDF na pasta</small>` : rep ? `<small>Corrija o documento e envie de novo para assinatura.</small>` : "";
+      return `<tr class="${rep ? "as-tr-rep" : ""}"><td><b>${esc(x.r["Título"])}</b><br><small>#${esc(x.r.ID)}</small></td><td>${esc(x.cod)} ${esc(f ? f.n : "")}${cardCanc ? `<br><span class="flx-badge">Card cancelado no Kanban</span>` : ""}</td><td>${badge}${pessoas}${extra}</td><td>${esc(dataBR((x.a.criadoEm || "").slice(0, 10)))}</td><td class="r">${ok ? `<a class="btn sm primary" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Salvar PDF assinado</a>` : `<button type="button" class="btn sm" data-as-abrir="${esc(x.r.ID)}|${x.cod}" data-sol="1" title="Ver o PDF com a marca d'água">Ver PDF</button>${rep ? `<br><a class="btn sm" style="margin-top:4px" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Abrir documento</a>` : ""}`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Nenhum termo em assinatura.</p>`}</div>`;
   }
   v.innerHTML = `<div class="page-h"><div><span class="eyebrow">Assinatura de termos</span><h1>Termos para assinar</h1><p>${eu ? `Conectado como ${esc(eu)}.` : "Entre com um e-mail para ver as suas pendências."} Você precisa ler o documento até o fim antes de assinar; a assinatura é confirmada com um código enviado ao seu e-mail.</p></div></div>
     <div class="vg-kpis"><div class="vg-kpi ${pend.length ? "ra" : "ok"}"><span>Pendentes</span><b>${pend.length}</b><small>termo(s) aguardando a sua assinatura</small></div><div class="vg-kpi"><span>Assinados</span><b>${feitos.length}</b><small>por você</small></div></div>
