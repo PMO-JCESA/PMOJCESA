@@ -2587,8 +2587,8 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
       <span class="note" id="demFCont" style="margin:0"></span>
       <label class="dem-tg"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas</label>
       <div class="dem-vis"><button type="button" class="btn sm" data-dem-vis="classif">Classificação</button><button type="button" class="btn sm on" data-dem-vis="kanban">Kanban</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div></div>
-    <div id="demTabela"></div>
     <div id="demInd"></div>
+    <div id="demTabela"></div>
     <div class="dem-ov" id="demOv" hidden></div>
     <div id="demDetalhe"></div>
   </section>
@@ -4235,7 +4235,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797245900"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797247900"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };

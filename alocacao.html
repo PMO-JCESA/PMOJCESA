@@ -331,6 +331,8 @@ const semChave=w=>`${ANO}-${SEMANAS[w].n}`;
 const sem={};SEMANAS.forEach((s,w)=>{sem[w]=PL.sem[semChave(w)]=PL.sem[semChave(w)]||{};});
 const CFG=Object.assign({ativo:true,dia:1,hora:"08:00",assunto:"Placar de alocação · Semana {sem}",livre:60,sobre:100},PL.cfg||{});PL.cfg=CFG;
 const CUR=Math.max(0,SEMANAS.findIndex(s=>BOOT.hoje>=s.ini&&BOOT.hoje<=isoAdd(s.ini,6)));
+/* o disparo de sexta envia o placar da semana SEGUINTE */
+const ALVO=Math.min(SEMANAS.length-1,CUR+1);
 const S={nivel:"semana",w:CUR,m:HOJE.getMonth(),aba:"placar",edit:null,draft:null};
 let plTimer=0;
 function plSalvar(){
@@ -365,7 +367,7 @@ function wsVizinho(d){
   return null;
 }
 function rotulo(){
-  if(S.nivel==="semana")return semLabel(S.w)+(S.w===CUR?"  (semana do próximo disparo)":"");
+  if(S.nivel==="semana")return semLabel(S.w)+(S.w===proxAlvo()?"  (semana do próximo disparo)":"");
   if(S.nivel==="mes"){const l=mesSems(S.m);return `${MESES[S.m]} de ${ANO} · ${l.length} semanas (${SEMANAS[l[0]].n} a ${SEMANAS[l[l.length-1]].n})`;}
   return `Ano de ${ANO} · ${SEMANAS.length} semanas`;
 }
@@ -377,9 +379,11 @@ const DIAS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feir
 const agora=()=>API&&API.agora?API.agora():new Date();
 /* data/hora do disparo desta semana e do próximo */
 function disparoDaSemana(w){const d=new Date(SEMANAS[w].ini+"T00:00:00");d.setDate(d.getDate()+((CFG.dia+6)%7));const [h,mi]=(CFG.hora||"08:00").split(":");d.setHours(+h||0,+mi||0,0,0);return d;}
+/* disparo da semana w (sexta) envia a semana w+1 */
+function proxAlvo(){const n=agora();return PL.enviados[semChave(ALVO)]||disparoDaSemana(CUR)<n?Math.min(SEMANAS.length-1,ALVO+1):ALVO;}
 function proxDisparo(){
-  const n=agora();let w=CUR;if(PL.enviados[semChave(CUR)]||disparoDaSemana(CUR)<n)w=Math.min(SEMANAS.length-1,CUR+1);
-  const d=disparoDaSemana(w);return `${DIAS[d.getDay()]}, ${fmtD(d)} às ${CFG.hora}`+(PL.enviados[semChave(CUR)]?` · semana ${SEMANAS[CUR].n} enviada em ${PL.enviados[semChave(CUR)]}`:"");
+  const a=proxAlvo(),d=disparoDaSemana(Math.max(0,a-1));
+  return `${DIAS[d.getDay()]}, ${fmtD(d)} às ${CFG.hora} (semana ${SEMANAS[a].n})`+(PL.enviados[semChave(ALVO)]?` · semana ${SEMANAS[ALVO].n} enviada em ${PL.enviados[semChave(ALVO)]}`:"");
 }
 
 /* ---------------- barra empilhada ---------------- */
@@ -1200,10 +1204,10 @@ document.addEventListener("input",e=>{if(e.target.id==="fBusca"){F.busca=e.targe
 /* disparo automático: o portal abre esta página escondida (?auto=1) quando um administrador entra */
 if(QS.has("auto")&&!SO_LEITURA){
   (async()=>{
-    const due=CFG.ativo&&PESSOAS.length&&!PL.enviados[semChave(CUR)]&&agora()>=disparoDaSemana(CUR);
+    const due=CFG.ativo&&PESSOAS.length&&ALVO>CUR&&!PL.enviados[semChave(ALVO)]&&agora()>=disparoDaSemana(CUR);
     if(!due){API&&API.autoFim&&API.autoFim(null);return;}
-    const r=await plEnviar(CUR,false);
-    API&&API.autoFim&&API.autoFim({semana:SEMANAS[CUR].n,ok:r.ok,erro:r.erro,erros:r.erros});
+    const r=await plEnviar(ALVO,false);
+    API&&API.autoFim&&API.autoFim({semana:SEMANAS[ALVO].n,ok:r.ok,erro:r.erro,erros:r.erros});
   })();
 }
 if(!API)$("protoAviso").hidden=false,$("protoAviso").textContent="Abra esta página pelo Portal PMO (menu Alocação): sozinha ela não tem os dados do time.";
