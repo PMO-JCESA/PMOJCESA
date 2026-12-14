@@ -312,8 +312,8 @@ const ATIV_TIME=["gpmo","gsust","sust","ferias","aus"];
 function selAtiv(k,d){
   const op=x=>`<option value="${x}" ${x===k?"selected":""}>${esc(PROJ[x].n)}</option>`;
   const livre=x=>x===k||!(x in d);
-  const at=ATIV_TIME.filter(livre),pj=Object.keys(PROJ).filter(x=>!ATIV_TIME.includes(x)&&livre(x));
-  return `${at.length?`<optgroup label="Atividades do time">${at.map(op).join("")}</optgroup>`:""}${pj.length?`<optgroup label="Projetos">${pj.map(op).join("")}</optgroup>`:""}`;
+  const at=ATIV_TIME.filter(livre),todos=Object.keys(PROJ).filter(x=>!ATIV_TIME.includes(x)&&livre(x)),pg=todos.filter(x=>/^pprog-/.test(x)),pj=todos.filter(x=>!/^pprog-/.test(x));
+  return `${at.length?`<optgroup label="Atividades do time">${at.map(op).join("")}</optgroup>`:""}${pg.length?`<optgroup label="Programas">${pg.map(op).join("")}</optgroup>`:""}${pj.length?`<optgroup label="Projetos">${pj.map(op).join("")}</optgroup>`:""}`;
 }
 Object.entries(PL.projNomes).forEach(([k,n],i)=>{if(!PROJ[k])PROJ[k]={n:n+" (encerrado)",c:"#77777A",d:"Projeto que saiu da gestão"};});
 const PESSOAS_TODAS=BOOT.time.map((p,i)=>({id:p.email,nome:p.nome,papel:p.papel||"Usuário",cap:+PL.cap[p.email]||40,cor:CORES[i%CORES.length]}));

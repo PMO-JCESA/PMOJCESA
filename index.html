@@ -4235,7 +4235,7 @@ $("v-perfil").addEventListener("click", e => {
    PMO-Projetos/portal_alocacao_placar.json e PMO-Projetos/portal_alocacao_fte.json. */
 const ALOC_ARQ = {placar: "PMO-Projetos/portal_alocacao_placar.json", fte: "PMO-Projetos/portal_alocacao_fte.json"};
 const ALOC_KEY = "portal_pmo_alocacao";
-const ALOC_VER = "1797126508"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
+const ALOC_VER = "1797245900"; /* muda a cada publicação: obriga o navegador a buscar o alocacao.html novo */
 let alocDados = (() => { const j = lerJSON(ALOC_KEY); return j && typeof j === "object" ? j : {}; })();
 let alocLido = false, alocAutoFeito = false;
 const alocEhTI = dep => { const d = semAcento(String(dep || "").trim()); return /tecnolog/.test(d) || d === "ti"; };
@@ -4292,6 +4292,9 @@ async function alocBaixar(abas, nome){ const wb = await alocWorkbook(abas); wind
 window.ALOC_API = {
   dados: () => {
     const proj = rows.filter(r => !isConcluido(r)).map(r => ({id: r.ID, nome: r["Título"], sub: r["Responsável TI"] || ""}));
+    /* programas também aparecem para alocar horas (chave estável pelo nome do programa) */
+    const progs = [...new Set([...(cadastros.programas || []).map(x => String(x.nome || "").trim()), ...rows.filter(r => !isConcluido(r)).map(r => String(r["Nome do Programa"] || "").trim())].filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    progs.forEach(n => proj.push({id: "prog-" + semAcento(n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), nome: "Programa: " + n, sub: "Programa"}));
     const tarefas = [];
     rows.filter(r => !isConcluido(r)).forEach(r => r.tarefas.forEach(t => {
       const ef = efetivo(t); if (ef === "concluido" || ef === "cancelado") return;
