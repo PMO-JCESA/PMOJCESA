@@ -2525,7 +2525,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v83 · 17/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v84 · 17/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -7919,7 +7919,7 @@ async function demCarregar(){
   const id = await demObterListaId();
   await demCarregarColunas();
   const itens = await gxTodos(`/sites/${spSt.siteId}/lists/${id}/items?$expand=fields&$top=200`);
-  demItens = itens.map(it => ({id: String(it.id), criado: it.createdDateTime, alterado: it.lastModifiedDateTime || "", web: demLinkItem(it.webUrl, it.id), campos: it.fields || {}}));
+  demItens = itens.map(it => ({id: String(it.id), criado: it.createdDateTime, criadoPor: (it.createdBy && it.createdBy.user && (it.createdBy.user.displayName || it.createdBy.user.email)) || "", alterado: it.lastModifiedDateTime || "", web: demLinkItem(it.webUrl, it.id), campos: it.fields || {}}));
   await demCfgCarregar();
 }
 /* O webUrl que o Graph devolve para item de lista termina em "<ID>_.000" e o navegador baixa um arquivo vazio.
@@ -9534,6 +9534,7 @@ function demRenderClassif(){
     ${nFil ? `<button type="button" class="btn sm" data-cf-clr>Limpar filtros</button>` : ""}<span class="note" style="margin:0">${abertasF.length} de ${abertas.length} demandas</span></div>`;
   const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
     return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
+      <td class="cam-solic">${esc(demAbertaPor(it)) || "<span class=\"note\" style=\"margin:0\">—</span>"}</td>
       <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td>${demProtoChip(it)}</td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
       <td>${perfil() !== "admin" ? (k ? camChip(k.c, k.em) : "—") : ""}<div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${k && k.c === c ? "Clique de novo para tirar a camada" : CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
   const lane = c => { const its = abertasF.filter(it => (demCamDe(it) || {}).c === c && !demBk(it)).sort((a, b) => demNota(b).pts - demNota(a).pts);
@@ -9548,7 +9549,7 @@ function demRenderClassif(){
     return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span><span class="cam-px">${demProtoChip(it)}</span>${demVincHtml(it)}
       <span class="cam-ca">${chip ? demCamCardHtml(it) : ""}<button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button>${cls && perfil() === "admin" ? `<span class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</span>` : ""}</span></div>`; };
   $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
-      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Nota</th><th>Análise</th><th>Protótipo</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
+      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Aberta por</th><th>Nota</th><th>Análise</th><th>Protótipo</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
     <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
     ${barra}
     <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}${laneBk()}</div>
@@ -14741,6 +14742,7 @@ function npEquipeInicial(){ const eu = (perfil() === "gp" && sessao.email) ? ses
 const ABERTURA_DESDE = new Date("2026-12-10T00:00:00-03:00");
 const demAprovadaNova = it => { const d = demDesde(it); return demStatus(it) === "Aprovado" && !!d && d >= ABERTURA_DESDE; };
 let npDemanda = null; /* demanda aprovada que originou o cadastro em aberto */
+const demAbertaPor = it => demCampoLivre(it, ["Solicitante", "NomeSolicitante", "Nome do solicitante", "Nome", "Requester"]) || (it && it.criadoPor) || "";
 const demCampoLivre = (it, nomes) => { const c = (it && it.campos) || {}; const k = Object.keys(c).find(x => nomes.some(n => semAcento(x) === semAcento(n))); return k ? demTxt(c[k]) : ""; };
 function npAbrirDaDemanda(it){
   npDemanda = it;
@@ -16339,12 +16341,40 @@ async function flxAssinNotificar(r, cod, partes){
     const enc = t => encodeURIComponent(String(t).replace(/\n/g, "\r\n"));
     const a = document.createElement("a"); a.href = `mailto:${partes.map(p => p.email).join(";")}?subject=${enc(assunto)}&body=${enc(texto({nome: "responsável", papel: "responsável", email: partes.map(p => p.email).join(", ")}))}`;
     document.body.appendChild(a); a.click(); a.remove();
+    const agora0 = new Date().toISOString();
+    partes.forEach(p => { p.envio = {em: agora0, por: autor || "", via: "rascunho", ok: false}; });
+    try { registrar(r, `Pedido de assinatura ${cod}: abri o rascunho de e-mail para ${partes.map(p => p.nome).join(", ")} (envio não confirmado)`); salvar(); } catch (e) {}
     return {enviados: 0, falhas: [], mailto: true};
   }
   const falhas = []; let enviados = 0;
-  for (const p of partes) { try { await flxMailGraph([{email: p.email, nome: p.nome}], assunto, texto(p)); enviados++; } catch (e) { falhas.push(p.nome + ": " + (e.message || e)); } }
+  for (const p of partes) {
+    const agora = new Date().toISOString();
+    try { await flxMailGraph([{email: p.email, nome: p.nome}], assunto, texto(p)); enviados++; p.envio = {em: agora, por: autor || "", via: "outlook", ok: true}; }
+    catch (e) { falhas.push(p.nome + ": " + (e.message || e)); p.envio = {em: agora, por: autor || "", via: "outlook", ok: false, erro: String(e.message || e).slice(0, 200)}; }
+  }
+  try {
+    const okN = partes.filter(p => p.envio && p.envio.ok).map(p => p.nome), erN = partes.filter(p => p.envio && !p.envio.ok).map(p => p.nome);
+    registrar(r, `Pedido de assinatura ${cod}: e-mail enviado pelo Outlook para ${okN.join(", ") || "ninguém"}` + (erN.length ? `; NÃO enviado para ${erN.join(", ")}` : ""));
+    salvar();
+  } catch (e) {}
   return {enviados, falhas, mailto: false};
 }
+/* situação do envio do e-mail de assinatura de cada signatário (para o acompanhamento) */
+function flxEnvioTxt(p){
+  const e = p && p.envio, dh = t => { try { return new Date(t).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); } catch (x) { return ""; } };
+  if (!e) return `<span class="as-env" style="color:#9aa3b8">✉ envio não registrado</span>`;
+  if (e.ok) return `<span class="as-env" style="color:#3DDC97">✉ e-mail enviado em ${esc(dh(e.em))}${e.por ? " por " + esc(e.por) : ""}</span>`;
+  if (e.via === "rascunho") return `<span class="as-env" style="color:#FFB020">✉ rascunho aberto em ${esc(dh(e.em))}; envio não confirmado</span>`;
+  return `<span class="as-env" style="color:#FF7A9A">✉ NÃO enviado (${esc(dh(e.em))})${e.erro ? ": " + esc(e.erro) : ""}</span>`;
+}
+async function flxAssinReenviarPend(pid, cod){
+  const r = rows.find(x => String(x.ID) === String(pid)), a = r && flxAssinDe(r, cod); if (!a) return;
+  const pend = a.partes.filter(p => !p.em && !p.recusa && p.email);
+  if (!pend.length) { toast("Não há signatário pendente com e-mail."); return; }
+  if (!confirm("Reenviar o e-mail de assinatura para " + pend.map(p => p.nome).join(", ") + "?")) return;
+  const res = await flxAssinNotificar(r, cod, pend); flxAssinResultadoToast(res, pend.length); route();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-as-reenv]"); if (!b) return; const [pid, cod] = b.dataset.asReenv.split("|"); flxAssinReenviarPend(pid, cod); });
 function flxAssinResultadoToast(res, n){
   if (res.mailto) toast("Abri o e-mail com os destinatários. Confira e envie pelo seu programa de e-mail.");
   else if (res.falhas.length) toast(`${res.enviados} e-mail(s) enviado(s); ${res.falhas.length} com erro: ${res.falhas[0]}`);
@@ -16737,9 +16767,9 @@ function renderAssinaturas(){
       const badge = rep ? `<span class="flx-badge as-rep">Reprovado</span>` : ok ? `<span class="flx-badge ok">Todos assinaram</span>` : `<span class="flx-badge as-and">Aguardando · ${nf} de ${nt} assinaram</span>`;
       const pessoas = x.a.partes.map(p => p.recusa ? `<div class="as-p rep">✕ <b>${esc(p.nome)}</b> reprovou em ${esc(dataBR(String(p.recusa.em).slice(0, 10)))}${p.recusa.motivo ? `<small>Motivo: ${esc(p.recusa.motivo)}</small>` : ""}</div>`
         : p.em ? `<div class="as-p ok">✓ <b>${esc(p.nome)}</b> assinou em ${esc(dataBR(String(p.em).slice(0, 10)))}</div>`
-        : `<div class="as-p pend">○ <b>${esc(p.nome)}</b> ${rep ? "não assinou (pedido encerrado)" : "aguardando"} <small style="color:${p.email ? "var(--muted,#9aa3b8)" : "#FF7A9A"}">${p.email ? esc(p.email) : "sem e-mail"}</small></div>`).join("");
+        : `<div class="as-p pend">○ <b>${esc(p.nome)}</b> ${rep ? "não assinou (pedido encerrado)" : "aguardando"} <small style="color:${p.email ? "var(--muted,#9aa3b8)" : "#FF7A9A"}">${p.email ? esc(p.email) : "sem e-mail"}</small><br><small>${flxEnvioTxt(p)}</small></div>`).join("");
       const extra = ok ? `<small>Falta salvar o PDF na pasta</small>` : rep ? `<small>Corrija o documento e envie de novo para assinatura.</small>` : "";
-      return `<tr class="${rep ? "as-tr-rep" : ""}"><td><b>${esc(x.r["Título"])}</b><br><small>#${esc(x.r.ID)}</small></td><td>${esc(x.cod)} ${esc(f ? f.n : "")}${cardCanc ? `<br><span class="flx-badge">Card cancelado no Kanban</span>` : ""}</td><td>${badge}${pessoas}${extra}</td><td>${esc(dataBR((x.a.criadoEm || "").slice(0, 10)))}</td><td class="r">${ok ? `<a class="btn sm primary" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Salvar PDF assinado</a>` : `<button type="button" class="btn sm" data-as-abrir="${esc(x.r.ID)}|${x.cod}" data-sol="1" title="Ver o PDF com a marca d'água">Ver PDF</button>${rep ? `<br><a class="btn sm" style="margin-top:4px" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Abrir documento</a>` : ""}`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Nenhum termo em assinatura.</p>`}</div>`;
+      return `<tr class="${rep ? "as-tr-rep" : ""}"><td><b>${esc(x.r["Título"])}</b><br><small>#${esc(x.r.ID)}</small></td><td>${esc(x.cod)} ${esc(f ? f.n : "")}${cardCanc ? `<br><span class="flx-badge">Card cancelado no Kanban</span>` : ""}</td><td>${badge}${pessoas}${extra}</td><td>${esc(dataBR((x.a.criadoEm || "").slice(0, 10)))}</td><td class="r">${ok ? `<a class="btn sm primary" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Salvar PDF assinado</a>` : `<button type="button" class="btn sm" data-as-abrir="${esc(x.r.ID)}|${x.cod}" data-sol="1" title="Ver o PDF com a marca d'água">Ver PDF</button>${rep ? "" : `<br><button type="button" class="btn sm" style="margin-top:4px" data-as-reenv="${esc(x.r.ID)}|${x.cod}" title="Envia o e-mail de assinatura de novo para quem ainda não assinou">Reenviar e-mail</button>`}${rep ? `<br><a class="btn sm" style="margin-top:4px" href="#/guia/form/${x.cod}/${esc(x.r.ID)}">Abrir documento</a>` : ""}`}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="note">Nenhum termo em assinatura.</p>`}</div>`;
   }
   v.innerHTML = `<div class="page-h"><div><span class="eyebrow">Assinatura de termos</span><h1>Termos para assinar</h1><p>${eu ? `Conectado como ${esc(eu)}.` : "Entre com um e-mail para ver as suas pendências."} Você precisa ler o documento até o fim antes de assinar; a assinatura é confirmada com um código enviado ao seu e-mail.</p></div></div>
     <div class="vg-kpis"><div class="vg-kpi ${pend.length ? "ra" : "ok"}"><span>Pendentes</span><b>${pend.length}</b><small>termo(s) aguardando a sua assinatura</small></div><div class="vg-kpi"><span>Assinados</span><b>${feitos.length}</b><small>por você</small></div></div>
