@@ -2436,6 +2436,49 @@ main{max-width:none}
 .gran-cfg{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}.gran-cfg label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600}.gran-cfg select{padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}.gran-cfg .gran-ck{flex-direction:row;align-items:center;font-weight:500;font-size:13px}
 .gran-tb{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:8px}.gran-tb input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px}.gran-tb select,.gran-tb input[type=date]{width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px}
 .gran-del{font:inherit;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid #FFD5D2;background:#FFECEB;color:#C9372C;cursor:pointer}.gran-del:hover{background:#C9372C;border-color:#C9372C;color:#fff}
+
+/* ===== Quadro de demandas (v86): colunas por etapa, cards na cor do programa ===== */
+.qd-leg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12px}
+.qd-leg .lbl{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:11px;color:var(--muted);margin-right:4px}
+.qd-pchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:2px solid var(--pc);background:transparent;color:var(--hi);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.qd-pchip i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
+.qd-pchip:hover,.qd-pchip.on{background:var(--pc);color:#fff}.qd-pchip.on i,.qd-pchip:hover i{background:#fff}
+.qd-main{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding:2px 2px 12px}
+.qd-col{flex:0 0 250px;min-width:250px;border-radius:14px;background:color-mix(in srgb,var(--gc) 12%,var(--surface2));border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);overflow:hidden}
+.qd-ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:var(--gc);color:#fff;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.qd-ch small{background:rgba(255,255,255,.28);border-radius:999px;padding:1px 9px;font-size:12px}
+.qd-cb{padding:9px;display:flex;flex-direction:column;gap:9px;min-height:120px;max-height:74vh;overflow:auto}
+.qd-vazio{font-size:12px;color:var(--muted);text-align:center;padding:18px 6px}
+.qd-grupo{flex:0 0 auto;border-radius:16px;border:2px solid #1F7A47;background:color-mix(in srgb,#1F7A47 7%,var(--surface2));overflow:hidden}
+.qd-gh{background:#1F7A47;color:#fff;text-align:center;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px;padding:6px}
+.qd-grupo .qd-main{padding:9px}
+.qd-card{--pc:#8A94A6;position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 11px 10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:var(--surface3);cursor:pointer;font-size:12px;color:var(--hi);text-align:left}
+.qd-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:12px 0 0 12px;background:var(--pc)}
+.qd-card.col{background:color-mix(in srgb,var(--pc) 30%,var(--surface3));border:2px solid var(--pc)}
+.qd-card:hover{border-color:var(--pc);box-shadow:0 3px 12px color-mix(in srgb,var(--pc) 40%,transparent)}
+.qd-card.on{outline:2px solid var(--pc)}
+.qd-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qd-id{font-weight:800;color:var(--muted)}
+.qd-prog{color:#fff;font-weight:800;font-size:10.5px;padding:2px 8px;border-radius:999px;max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qd-sc{margin-left:auto;font-size:10.5px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.qd-sc b{font-size:13px}
+.qd-sc.a{color:#B42318;background:rgba(229,72,77,.14)}.qd-sc.m{color:#9A6200;background:rgba(224,138,0,.16)}.qd-sc.b{color:#1F7A47;background:rgba(47,163,107,.14)}.qd-sc.n{color:#6B7280;background:rgba(107,114,128,.12)}
+.qd-t{font-weight:700;font-size:13.5px;line-height:1.3;color:var(--hi)}
+.qd-l{display:flex;gap:6px;align-items:baseline;line-height:1.3}.qd-l span{flex:0 0 90px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.qd-l b{font-weight:700;min-width:0}
+.qd-bar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}.qd-bar span{display:block;height:100%;background:var(--pc)}
+.qd-tags{display:flex;flex-wrap:wrap;gap:5px}
+.qd-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(127,127,127,.18);color:var(--hi)}
+.qd-tag.w{background:#E08A00;color:#fff}.qd-tag.r{background:#D92D20;color:#fff}.qd-tag.ok{background:#2FA36B;color:#fff}
+.qd-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.qd-b{font:inherit;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:8px;border:2px solid var(--pc);background:transparent;color:var(--hi);cursor:pointer;text-decoration:none}
+.qd-b:hover{background:var(--pc);color:#fff}a.qd-b,a.qd-b:hover{color:var(--hi)}.qd-b.p,a.qd-b.p,a.qd-b.p:hover{background:var(--pc);color:#fff}.qd-b.p:hover{filter:brightness(.88)}
+.qd-aba{margin:6px 0 0;border-radius:14px;border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);background:color-mix(in srgb,var(--ac) 9%,var(--surface2));overflow:hidden}
+.qd-aba-h{display:flex;width:100%;align-items:center;gap:10px;padding:10px 14px;border:0;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--hi);font:inherit;font-weight:800;cursor:pointer;text-align:left}
+.qd-aba-h:hover{background:color-mix(in srgb,var(--ac) 42%,transparent)}
+.qd-aba-h small{font-weight:600;color:var(--muted)}.qd-aba-h .qd-n{background:var(--ac);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px}.qd-aba-h .tg{margin-left:auto;font-size:12px}
+.qd-aba .qd-main{padding:10px}
+.qd-aba .qd-col{background:color-mix(in srgb,var(--gc) 8%,var(--surface2));border-color:color-mix(in srgb,var(--gc) 30%,transparent)}
+.qd-aba .qd-ch{background:color-mix(in srgb,var(--gc) 70%,#fff)}
 body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.dem-ro #v-demandas .dkb-vinc.vazio{display:none!important}
 
 /* ===== cabeçalhos compactos (todas as telas): mesma informação, menos altura ===== */
@@ -2525,7 +2568,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v84 · 17/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v86 · 21/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -2618,7 +2661,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
       <button type="button" class="btn sm" id="demFLimpar">Limpar filtros</button>
       <span class="note" id="demFCont" style="margin:0"></span>
       <label class="dem-tg"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas</label>
-      <div class="dem-vis"><button type="button" class="btn sm" data-dem-vis="classif">Classificação</button><button type="button" class="btn sm on" data-dem-vis="kanban">Kanban</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div></div>
+      <div class="dem-vis"><button type="button" class="btn sm" data-dem-vis="classif">Classificação</button><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro (Kanban)</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div></div>
     <div id="demInd"></div>
     <div id="demTabela"></div>
     <div class="dem-ov" id="demOv" hidden></div>
@@ -8363,10 +8406,10 @@ function demJustificativa(it, curta){
   if (d != null && !curta) p.push(`${d} ${d === 1 ? "dia" : "dias"} em "${st || "—"}"${demAtrasado(it) ? " (atrasada)" : ""}.`);
   return p.join(" ");
 }
-function demFiltrados(){
+function demFiltrados(todas){
   const q = demNorm(demBusca);
   return demItens.filter(it => {
-    if (!demFEnc && demFinal(it) && demStatus(it) !== "Reprovado") return false;
+    if (!todas && !demFEnc && demFinal(it) && demStatus(it) !== "Reprovado") return false;
     const cat = demCategoria(it).nome, setor = demSetorTxt(it);
     if (demFCat && cat !== demFCat) return false;
     if (demFSetor && (demSetorDe(it) || SETOR_NC) !== demFSetor) return false;
@@ -8425,7 +8468,7 @@ function demVincHtml(it){
   const r = demProjDe(it);
   if (!r) {
     const m = demMan[demIdDe(it)];
-    if (m && (m.gp || m.av != null)) {
+    if (m && (m.gp || m.av != null || m.prog || m.fase)) {
       const pc = m.av == null || m.av === "" ? null : Math.max(0, Math.min(100, Math.round(+m.av)));
       return `<span class="dkb-vinc man" title="Informado manualmente pelo PMO (sem projeto vinculado)">
         <span class="dkb-vp"><b>Acompanhamento manual</b>${perfil() === "admin" ? `<i role="button" tabindex="0" data-dem-vinc="${esc(it.id)}" title="Editar, vincular projeto ou limpar">✎</i>` : ""}</span>
@@ -8454,6 +8497,8 @@ function demVincModal(it){
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
       <label style="flex:2;min-width:180px"><small class="note">GP responsável</small><input type="text" id="demManGp" list="demManGpL" value="${esc((demMan[demIdDe(it)] || {}).gp || "")}" placeholder="Nome do gerente" style="width:100%"></label>
       <label style="flex:1;min-width:110px"><small class="note">Avanço (%)</small><input type="number" id="demManAv" min="0" max="100" step="1" value="${esc((demMan[demIdDe(it)] || {}).av ?? "")}" placeholder="0 a 100" style="width:100%"></label>
+      <label style="flex:2;min-width:160px"><small class="note">Programa (define a cor do card)</small><select id="demManProg" style="width:100%"><option value="">— sem programa —</option>${(cadastros.programas || []).map(p => `<option value="${esc(p.nome)}" ${(demMan[demIdDe(it)] || {}).prog === p.nome ? "selected" : ""}>${esc(p.nome)}</option>`).join("")}</select></label>
+      <label style="flex:1;min-width:140px"><small class="note">Fase</small><select id="demManFase" style="width:100%">${[["", "— Planejamento —"], ["execucao", "Execução"], ["homologacao", "Homologação"], ["encerramento", "Encerramento"], ["concluido", "Concluído"]].map(([v, t]) => `<option value="${v}" ${(demMan[demIdDe(it)] || {}).fase === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
       <button type="button" class="btn primary" data-dem-man="salvar">Salvar</button>
       ${demMan[demIdDe(it)] ? `<button type="button" class="btn" data-dem-man="limpar">Limpar</button>` : ""}
     </div>
@@ -8479,14 +8524,15 @@ document.addEventListener("click", e => {
   if (mn && demVincIt) {
     if (perfil() !== "admin") return;
     const it = demVincIt, id = demIdDe(it);
-    let gp = "", av = null;
+    let gp = "", av = null, prog = "", fase = "";
     if (mn.dataset.demMan === "salvar") {
       gp = String(($("demManGp") || {}).value || "").trim(); const a = String(($("demManAv") || {}).value || "").trim();
       av = a === "" ? null : +a;
       if (av != null && (!isFinite(av) || av < 0 || av > 100)) { toast("Avanço deve ser um número de 0 a 100."); return; }
-      if (!gp && av == null) { toast("Informe o GP ou o avanço."); return; }
+      prog = String(($("demManProg") || {}).value || ""); fase = String(($("demManFase") || {}).value || "");
+      if (!gp && av == null && !prog && !fase) { toast("Informe o GP, o avanço, o programa ou a fase."); return; }
     }
-    demCfgSalvar(() => { if (mn.dataset.demMan === "limpar") delete demMan[id]; else demMan[id] = {gp, av, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}; })
+    demCfgSalvar(() => { if (mn.dataset.demMan === "limpar") delete demMan[id]; else demMan[id] = {gp, av, prog, fase, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}; })
       .then(onde => { demVincIt = null; flxFechar(); demRender(); toast((mn.dataset.demMan === "limpar" ? "Dados manuais removidos" : "GP e avanço salvos") + (onde === "sp" ? " (valem para todos)." : " (só neste navegador; conecte ao SharePoint para valer para todos).")); })
       .catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
     return;
@@ -8494,20 +8540,107 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-dem-abrir]") && demVincIt) { const it = demVincIt; demVincIt = null; npAbrirDaDemanda(it); return; }
   if (e.target.closest("[data-dem-vx]")) { demVincIt = null; flxFechar(); }
 });
-function demRenderKanban(lista){
-  const abertos = DEM_STATUS.filter(x => !DEM_FINAIS.includes(x));
-  const extras = [...new Set(lista.map(demStatus))].filter(x => x && !DEM_STATUS.includes(x));
-  let cols = abertos.concat(extras).map(stt => ({nome: stt, itens: lista.filter(it => demStatus(it) === stt)}));
-  /* Reprovados sempre têm coluna própria; as demais encerradas só com "Mostrar encerradas" */
-  cols.push({nome: "Reprovado", itens: lista.filter(it => demStatus(it) === "Reprovado"), fixa: true});
-  if (demFEnc) cols.push({nome: "Outras encerradas", itens: lista.filter(it => demFinal(it) && demStatus(it) !== "Reprovado")});
-  const semSt = lista.filter(it => !demStatus(it));
-  if (semSt.length) cols.unshift({nome: "Sem status", itens: semSt});
-  const vazias = cols.filter(c => !c.itens.length && !c.fixa);
-  if (!demFVazias) cols = cols.filter(c => c.itens.length || c.fixa);
-  return `<div class="dkb">${cols.map(c => `<div class="dkb-col"><div class="dkb-h"><span><i class="dem-dot" style="background:${demCorStatus(c.nome)}"></i>${esc(c.nome)}</span><small>${c.itens.length}</small></div>${c.itens.sort(demOrdKb).map(demCardHtml).join("") || `<p class="note" style="margin:4px">Nenhuma.</p>`}</div>`).join("")}</div>
-    ${vazias.length ? `<p class="note" style="margin:4px 2px 0">${demFVazias ? "" : `Sem demandas em: ${vazias.map(c => esc(c.nome)).join(", ")}. `}<a href="#" class="pf-link" data-dem-vazias>${demFVazias ? "Ocultar colunas vazias" : "Mostrar colunas vazias"}</a></p>` : ""}`;
+/* ===== Quadro de demandas (v86) ===== */
+const QD_ABAS_KEY = "portal_pmo_dem_quadro_abas";
+let qdAbas = (() => { try { return JSON.parse(localStorage.getItem(QD_ABAS_KEY) || "{}") || {}; } catch (e) { return {}; } })();
+let qdFProg = "";
+const QD_FASES = [{k: "iniciacao", nome: "Planejamento"}, {k: "execucao", nome: "Execução"}, {k: "homologacao", nome: "Homologação"}, {k: "encerramento", nome: "Encerramento"}];
+const QD_FASE_NOME = {iniciacao: "Planejamento", execucao: "Execução", homologacao: "Homologação", encerramento: "Encerramento", concluido: "Concluído"};
+const QD_OCULTAS = ["Bloqueado (Pendente Usuário)", "Aguardando análise", "Repriorizado", "Reprovado", "Cancelada"];
+const PROG_PALETA = ["#1F6FEB", "#E5484D", "#2FA36B", "#E08A00", "#8E4EC6", "#0E9AA7", "#D6409F", "#5B6B8C", "#A0522D", "#3E63DD"];
+const PROG_PADRAO = [[/\bcsc\b|compartilhad/, "#1F6FEB"], [/supply|suprimento|cadeia|logist/, "#E5484D"], [/controlad|financ|fiscal|contab/, "#2FA36B"], [/comerc|vend|e-?commerce|marketing/, "#E08A00"], [/dados|data|\bbi\b|analytic/, "#8E4EC6"], [/infra|seguran|\bti\b/, "#0E9AA7"], [/rh\b|pessoas|people/, "#D6409F"]];
+function progCor(nome){
+  const n = String(nome || "").trim(); if (!n) return "";
+  const p = (cadastros.programas || []).find(x => semAcento(x.nome) === semAcento(n));
+  if (p && p.cor) return p.cor;
+  const k = semAcento(n), h = PROG_PADRAO.find(x => x[0].test(k));
+  if (h) return h[1];
+  let t = 0; for (const ch of k) t = (t * 31 + ch.charCodeAt(0)) >>> 0;
+  return PROG_PALETA[t % PROG_PALETA.length];
 }
+function demQdInfo(it){
+  const st = demStatus(it), id = demIdDe(it), man = demMan[id] || {};
+  const aprov = DEM_VINC_ST.includes(st), proj = aprov ? demProjDe(it) : null;
+  const o = {it, st, id, proj, man, aprov, prog: "", cor: "", gp: "", macro: "", aba: "main", col: ""};
+  if (aprov) {
+    o.prog = String((proj ? proj["Nome do Programa"] : man.prog) || "").trim();
+    o.cor = o.prog ? progCor(o.prog) : "#2FA36B";
+    o.gp = String((proj ? proj["Responsável TI"] : man.gp) || "").trim();
+    o.macro = proj ? (isConcluido(proj) ? "concluido" : faseMacro(proj.Fase)) : (man.fase || "iniciacao");
+    if (o.macro === "concluido") { o.aba = "conc"; o.col = o.prog || "Sem programa"; } else o.col = o.macro;
+  } else if (st === "Pré escopo (Em Análise)") o.col = "pre";
+  else if (st === "Backlog") o.col = "backlog";
+  else { o.aba = "ocultos"; o.col = QD_OCULTAS.includes(st) ? st : "Outros"; }
+  return o;
+}
+function demQdCard(o){
+  const it = o.it, c = it.campos, n = demNota(it), f = demFaixaIt(it), adm = perfil() === "admin", proj = o.proj;
+  const tags = [];
+  if (demAtrasado(it)) tags.push(`<span class="qd-tag r">atrasada</span>`);
+  if (demPendenteFluxo(it)) tags.push(`<span class="qd-tag w" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>`);
+  if (o.aprov && !proj) tags.push(`<span class="qd-tag w" title="Aprovada, mas ainda sem projeto no portal">sem projeto vinculado</span>`);
+  if (proj) { const sl = statusLabel(proj.Status); tags.push(`<span class="qd-tag ${/atras/i.test(sl) ? "r" : /alert|paral/i.test(sl) ? "w" : /linha|conclu/i.test(sl) ? "ok" : ""}">${esc(sl || "—")}</span>`); }
+  if (!o.aprov && !n.ia && demQualidade(it, n).conf === "baixa") tags.push(`<span class="qd-tag w" title="Respostas genéricas ou sem quantificação">dados fracos</span>`);
+  let fase, resp, av = null;
+  if (o.aprov) {
+    fase = proj ? esc(proj.Fase || "—") : esc(QD_FASE_NOME[o.macro] || "—") + ` <small class="note" style="margin:0">(informada)</small>`;
+    resp = o.gp ? esc(o.gp) : `<span class="note" style="margin:0">GP não definido</span>`;
+    av = proj ? progProjeto(proj) : (o.man.av == null || o.man.av === "" ? null : +o.man.av);
+  } else {
+    const d = demDias(it);
+    fase = esc(o.st || "Sem status") + (d == null ? "" : ` · ${d}d`);
+    resp = esc(demAbertaPor(it) || "—");
+  }
+  const respRot = o.aprov ? "Responsável" : "Aberta por";
+  const acts = o.aprov
+    ? (proj ? `<a class="qd-b p" href="#/gestao/${esc(proj.ID)}" data-qd-gestao="${esc(proj.ID)}" title="Abrir a gestão do projeto">Gestão ↗</a>` : "")
+      + (adm ? `<button type="button" class="qd-b${proj ? "" : " p"}" data-dem-vinc="${esc(it.id)}">${proj ? "Editar vínculo" : "Vincular projeto"}</button>` : "")
+    : "";
+  return `<div class="qd-card${o.aprov ? " col" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1">
+    <div class="qd-top"><span class="qd-id">#${esc(o.id)}</span>${o.aprov ? `<span class="qd-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="qd-id">${esc(demCategoria(it).nome)}</span>`}
+      <span class="qd-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b> ${n.pts ? DEM_FAIXA_TXT[f] : "s/ nota"}</span></div>
+    <div class="qd-t">${esc(demTxt(c.Title) || "—")}</div>
+    <div class="qd-l"><span>Fase</span><b>${fase}</b></div>
+    <div class="qd-l"><span>${respRot}</span><b>${resp}</b></div>
+    ${av == null ? "" : `<div class="qd-bar" title="Avanço ${Math.round(av)}%"><span style="width:${Math.max(0, Math.min(100, Math.round(av)))}%"></span></div>`}
+    ${!o.aprov && demCamCardHtml(it) ? `<div>${demCamCardHtml(it)}</div>` : ""}
+    ${tags.length ? `<div class="qd-tags">${tags.join("")}</div>` : ""}
+    ${acts ? `<div class="qd-acts">${acts}</div>` : ""}
+  </div>`;
+}
+function demQdCol(nome, cor, os){
+  os = os.slice().sort((a, b) => { if (a.aprov && b.aprov && a.prog !== b.prog) return a.prog.localeCompare(b.prog, "pt-BR"); return demOrdKb(a.it, b.it); });
+  return `<div class="qd-col" style="--gc:${cor}"><div class="qd-ch"><span>${esc(nome)}</span><small>${os.length}</small></div><div class="qd-cb">${os.map(demQdCard).join("") || `<div class="qd-vazio">Nenhuma demanda</div>`}</div></div>`;
+}
+function demRenderKanban(lista){
+  let os = lista.map(demQdInfo);
+  const progs = [...new Set(os.filter(o => o.aprov).map(o => o.prog || "Sem programa"))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  if (qdFProg && !progs.includes(qdFProg)) qdFProg = "";
+  if (qdFProg) os = os.filter(o => !o.aprov || (o.prog || "Sem programa") === qdFProg);
+  const por = (aba, col) => os.filter(o => o.aba === aba && o.col === col);
+  const leg = progs.length ? `<div class="qd-leg"><span class="lbl">Programas</span>${progs.map(p => `<button type="button" class="qd-pchip${qdFProg === p ? " on" : ""}" style="--pc:${progCor(p === "Sem programa" ? "" : p) || "#2FA36B"}" data-qd-prog="${esc(p)}" title="Filtrar por este programa"><i></i>${esc(p)}</button>`).join("")}${qdFProg ? `<button type="button" class="qd-b" style="--pc:#6B7280" data-qd-prog="">Limpar</button>` : ""}</div>` : "";
+  const main = `<div class="qd-main">${demQdCol("Pré-escopo (análise)", "#6B7280", por("main", "pre"))}${demQdCol("Backlog", "#D6409F", por("main", "backlog"))}
+    <div class="qd-grupo"><div class="qd-gh">Aprovado</div><div class="qd-main">${QD_FASES.map(f => demQdCol(f.nome, "#2E8B57", por("main", f.k))).join("")}</div></div></div>`;
+  const oc = os.filter(o => o.aba === "ocultos"), cn = os.filter(o => o.aba === "conc");
+  const ocCols = QD_OCULTAS.concat(oc.some(o => o.col === "Outros") ? ["Outros"] : []);
+  const aba = (k, titulo, sub, n, cor, corpo) => `<div class="qd-aba" style="--ac:${cor}"><button type="button" class="qd-aba-h" data-qd-aba="${k}" aria-expanded="${!!qdAbas[k]}"><span>${titulo}</span><span class="qd-n">${n}</span><small>${sub}</small><span class="tg">${qdAbas[k] ? "Ocultar ▴" : "Mostrar ▾"}</span></button>${qdAbas[k] ? corpo : ""}</div>`;
+  const abaOc = aba("ocultos", "Ocultos", "bloqueadas, aguardando análise, repriorizadas, reprovadas e canceladas", oc.length, "#7C8BA3",
+    `<div class="qd-main">${ocCols.map(c => demQdCol(c, "#7C8BA3", oc.filter(o => o.col === c))).join("")}</div>`);
+  const pc = [...new Set(cn.map(o => o.col))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const abaCn = aba("conc", "Concluídos", "projetos encerrados, agrupados por programa", cn.length, "#4FA3B8",
+    `<div class="qd-main">${pc.map(c => demQdCol(c, progCor(c === "Sem programa" ? "" : c) || "#4FA3B8", cn.filter(o => o.col === c))).join("") || `<div class="qd-vazio">Nenhum projeto concluído.</div>`}</div>`);
+  return leg + main + abaOc + abaCn;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-qd-aba]");
+  if (a) { qdAbas[a.dataset.qdAba] = !qdAbas[a.dataset.qdAba]; try { localStorage.setItem(QD_ABAS_KEY, JSON.stringify(qdAbas)); } catch (er) {} demRenderTabela(); return; }
+  const p = e.target.closest("[data-qd-prog]");
+  if (p) { qdFProg = qdFProg === p.dataset.qdProg ? "" : p.dataset.qdProg; demRenderTabela(); }
+});
+$("demTabela").addEventListener("click", e => {
+  const g = e.target.closest("[data-qd-gestao]");
+  if (g) { e.preventDefault(); e.stopImmediatePropagation(); pVisao = "kanban"; location.hash = "#/gestao/" + g.dataset.qdGestao; }
+}, true);
 function demRenderPrio(){
   const box = $("demPrio"); if (!box) return;
   if (perfil() !== "admin" || !spLigado() || !demItens.length) { box.innerHTML = ""; return; }
@@ -9929,7 +10062,7 @@ function demRenderTabela(){
   if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
   if (demVis === "classif") return demRenderClassif();
-  if (demVis === "kanban") { const l = demFiltrados(); $("demTabela").innerHTML = demCamAvisoHtml() + `<div class="kb-ord"><span class="lbl">Ordenar os cards por</span><div class="seg"><button type="button" data-kb-ord="nota" class="${demKbOrd === "nota" ? "on" : ""}">Nota</button><button type="button" data-kb-ord="camada" class="${demKbOrd === "camada" ? "on" : ""}">Camada (C1 → C4)</button></div></div>` + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); return; }
+  if (demVis === "kanban") { const l = demFiltrados(true).filter(it => demFEnc || demStatus(it) !== "Cancelada"); $("demTabela").innerHTML = demCamAvisoHtml() + `<div class="kb-ord"><span class="lbl">Ordenar os cards por</span><div class="seg"><button type="button" data-kb-ord="nota" class="${demKbOrd === "nota" ? "on" : ""}">Nota</button><button type="button" data-kb-ord="camada" class="${demKbOrd === "camada" ? "on" : ""}">Camada (C1 → C4)</button></div></div>` + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); return; }
   return demRenderLista();
 }
 function demRenderLista(){
@@ -10011,8 +10144,8 @@ function demRenderDetalhe(){
     <form id="demForm" class="dem-form" novalidate>
       <div class="dem-campo"><span class="dem-rot">Status atual</span><span class="dem-atual"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${dias != null ? ` · ${dias} ${dias === 1 ? "dia" : "dias"}` : ""}</span></div>
       <label>Novo status<select name="Status" data-orig="${esc(st)}">${optsSt}</select></label>
-      <label class="w">Justificativa da decisão <span class="dem-req">mínimo 5 caracteres para mudar o status</span><textarea name="justificativa" rows="3" data-orig="${esc(just)}">${esc(just)}</textarea></label>
-      ${temOrient ? `<label class="w">Orientação ao solicitante <span class="dem-req">mínimo 5 caracteres para mudar o status · vai no e-mail ao solicitante</span><textarea name="orientacao" rows="2" data-orig="${esc(orient)}">${esc(orient)}</textarea></label>` : ""}
+      <label class="w">Justificativa da decisão <span class="dem-req">mínimo 5 caracteres para mudar o status</span><textarea name="justificativa" rows="3" data-orig="${esc(just)}">${esc(just)}</textarea><small class="dem-cont" data-cont="justificativa"></small></label>
+      ${temOrient ? `<label class="w">Orientação ao solicitante <span class="dem-req">mínimo 5 caracteres para mudar o status · vai no e-mail ao solicitante</span><textarea name="orientacao" rows="2" data-orig="${esc(orient)}">${esc(orient)}</textarea><small class="dem-cont" data-cont="orientacao"></small></label>` : ""}
       ${infoHtml}
       <div class="dem-acoes"><span class="dem-dica" id="demDica"></span><button type="submit" class="btn primary">Registrar decisão</button></div>
     </form></section>` : `<p class="note" style="margin:8px 0">Consulta: só o PMO decide e classifica as demandas.</p>`}
@@ -10021,7 +10154,19 @@ function demRenderDetalhe(){
   </div>`;
   demDicas();
 }
+const DEM_MAX = 255; /* as colunas Justificativa e Orientação da lista são texto de linha única: máximo de 255 caracteres */
+function demContadores(){
+  const f = $("demForm"); if (!f) return;
+  ["justificativa", "orientacao"].forEach(n => {
+    const el = f.elements[n], c = f.querySelector(`[data-cont="${n}"]`); if (!el || !c) return;
+    const t = el.value.length, ex = t > DEM_MAX;
+    c.textContent = `${t}/${DEM_MAX} caracteres` + (ex ? ` · passou ${t - DEM_MAX}: reduza o texto` : "");
+    c.style.cssText = `display:block;margin-top:2px;font-weight:${ex ? 700 : 400};color:${ex ? "#ED174F" : "#7D879C"}`;
+    el.classList.toggle("inval", ex);
+  });
+}
 function demDicas(){
+  demContadores();
   const f = $("demForm");
   const it = demItens.find(x => x.id === demSel);
   if (!f || !it) return;
@@ -10065,6 +10210,8 @@ async function demSalvar(alt){
     if (f) { f.elements.justificativa.classList.toggle("inval", faltaJ); if (f.elements.orientacao) f.elements.orientacao.classList.toggle("inval", faltaO); }
     if (faltaJ || faltaO) { toast(DEM_MSG_RL01); return; }
   }
+  { const longos = [["Justificativa da decisão", alt.just], ["Orientação ao solicitante", alt.orient]].filter(([, v]) => v !== undefined && v.trim().length > DEM_MAX);
+    if (longos.length) { demContadores(); toast(longos.map(([n, v]) => `${n} tem ${v.trim().length} caracteres; o limite da lista é ${DEM_MAX}. Reduza em ${v.trim().length - DEM_MAX}.`).join(" ")); return; } }
   const mud = {};
   if (alt.status !== demStatus(it)) mud.status = alt.status;
   ["just", "orient"].forEach(k => { if (alt[k] !== undefined && alt[k].trim() !== demTxt(demValor(it, k)).trim()) mud[k] = alt[k].trim(); });
@@ -10100,7 +10247,7 @@ async function demSalvar(alt){
   }
 }
 $("demDetalhe").addEventListener("change", e => { if (e.target.name === "Status" || e.target.name === "info") demDicas(); });
-$("demDetalhe").addEventListener("input", e => { if (e.target.classList && e.target.classList.contains("inval")) e.target.classList.remove("inval"); });
+$("demDetalhe").addEventListener("input", e => { if (e.target.name === "justificativa" || e.target.name === "orientacao") { demContadores(); return; } if (e.target.classList && e.target.classList.contains("inval")) e.target.classList.remove("inval"); });
 $("demDetalhe").addEventListener("submit", e => {
   if (e.target.id !== "demForm") return;
   e.preventDefault();
@@ -14134,7 +14281,7 @@ async function progSpCarregar(){
   try {
     const j = await gx("GET", `/sites/${spSt.siteId}/drive/root:/${PROG_ARQ}:/content`);
     if (j && Array.isArray(j.programas)) {
-      j.programas.forEach(x => { const a = cadastros.programas.find(y => semAcento(y.nome) === semAcento(x.nome)); if (!a) cadastros.programas.push({id: x.id || uid(), nome: x.nome, descricao: x.descricao || ""}); else if (!a.descricao && x.descricao) a.descricao = x.descricao; });
+      j.programas.forEach(x => { const a = cadastros.programas.find(y => semAcento(y.nome) === semAcento(x.nome)); if (!a) cadastros.programas.push({id: x.id || uid(), nome: x.nome, descricao: x.descricao || "", cor: x.cor || ""}); else { if (!a.descricao && x.descricao) a.descricao = x.descricao; if (!a.cor && x.cor) a.cor = x.cor; } });
       if (Array.isArray(j.excluidos)) cadastros.programas = cadastros.programas.filter(x => !j.excluidos.includes(semAcento(x.nome)) || progProjetos(x.nome).length);
       cadastros.programas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
       salvarLocal();
@@ -14164,12 +14311,13 @@ function renderProgramas(){
       </form>
       <div class="wrap" style="margin-top:14px">
         <table class="editgrid cad-tb prog-tb">
-          <thead><tr><th>Programa</th><th>Descrição</th><th>Projetos vinculados</th><th></th></tr></thead>
+          <thead><tr><th>Programa</th><th>Cor no quadro</th><th>Descrição</th><th>Projetos vinculados</th><th></th></tr></thead>
           <tbody>${lista.map(x => { const ps = progProjetos(x.nome); return `<tr data-prog-id="${esc(x.id)}">
             <td><input class="wide" data-prog="nome" value="${esc(x.nome)}"></td>
+            <td><input type="color" data-prog="cor" value="${esc(progCor(x.nome))}" title="Cor dos cards deste programa no quadro de demandas" style="width:54px;height:30px;padding:0;border:none;background:none;cursor:pointer"></td>
             <td><input class="wide" data-prog="descricao" value="${esc(x.descricao || "")}" placeholder="—"></td>
             <td class="prog-ps">${ps.length ? ps.map(r => `<a class="tag" href="#/projeto/${esc(r.ID)}">#${esc(r.ID)} ${esc(r["Título"])}</a>`).join("") : `<span class="note" style="margin:0">nenhum</span>`}</td>
-            <td><button class="del" title="Excluir" data-prog-del="${esc(x.id)}">✕</button></td></tr>`; }).join("") || `<tr><td colspan="4" class="empty">Nenhum programa cadastrado.</td></tr>`}</tbody>
+            <td><button class="del" title="Excluir" data-prog-del="${esc(x.id)}">✕</button></td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">Nenhum programa cadastrado.</td></tr>`}</tbody>
         </table>
       </div>
     </div>`;
@@ -14200,7 +14348,8 @@ $("baseCad").addEventListener("change", e => {
       const antes = x.nome; let n = 0;
       rows.forEach(r => { if (String(r["Nome do Programa"] || "").trim() === antes) { r["Nome do Programa"] = v; n++; } });
       x.nome = v; salvar(); progSpSalvar(); toast(n ? `Salvo. Atualizado em ${n} projeto(s).` : "Salvo.");
-    } else { x.descricao = v; salvar(); progSpSalvar(); toast("Salvo."); }
+    } else if (pr.dataset.prog === "cor") { x.cor = v; salvar(); progSpSalvar(); toast("Cor salva."); if (typeof demRenderTabela === "function" && $("demTabela")) demRenderTabela(); }
+    else { x.descricao = v; salvar(); progSpSalvar(); toast("Salvo."); }
   }
 }, true);
 $("baseCad").addEventListener("click", e => {
