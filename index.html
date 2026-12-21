@@ -2568,7 +2568,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v90 · 21/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v92 · 21/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -10071,12 +10071,14 @@ function demRenderTabela(){
 function demRenderLista(){
   const lista = demFiltrados().sort(demOrdenar);
   $("demTabela").innerHTML = lista.length
-    ? `<div class="tbl-wrap dl-wrap"><table class="dir-tb dl-tb"><colgroup><col style="width:52px"><col><col style="width:64px"><col style="width:22%"><col style="width:130px"><col style="width:185px"><col style="width:160px"><col style="width:92px"><col style="width:56px"></colgroup>
-      <thead><tr><th>ID</th><th>Título</th><th>Pontos</th><th>Critérios</th><th>Categoria</th><th>Status</th><th>Setor</th><th>Criada em</th><th>PDF</th></tr></thead><tbody>${lista.map(it => {
+    ? `<div class="tbl-wrap dl-wrap"><table class="dir-tb dl-tb"><colgroup><col style="width:52px"><col><col style="width:64px"><col style="width:22%"><col style="width:130px"><col style="width:185px"><col style="width:170px"><col style="width:96px"><col style="width:160px"><col style="width:92px"><col style="width:56px"></colgroup>
+      <thead><tr><th>ID</th><th>Título</th><th>Pontos</th><th>Critérios</th><th>Categoria</th><th>Status</th><th>Programa</th><th>Camada</th><th>Setor</th><th>Criada em</th><th>PDF</th></tr></thead><tbody>${lista.map(it => {
         const c = it.campos, pdf = demUrl(demValor(it, "pdf")), st = demStatus(it), dias = demDias(it), atr = demAtrasado(it), tipo = demTxt(demValor(it, "tipo"));
         return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td class="dl-tit">${esc(demTxt(c.Title) || "—")}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips dl-chips">${demCritTags(demNota(it), 2)}</span></td>`
           + `<td>${esc(demCategoria(it).nome)}${tipo ? `<small class="dl-sub">${esc(tipo)}</small>` : ""}</td>`
           + `<td><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${demPendenteFluxo(it) ? `<span class="dem-tag" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>` : ""}<small class="dl-sub">${dias == null ? "" : "há " + dias + (dias === 1 ? " dia" : " dias") + " no status"}${atr ? ` <span class="dem-tag atr">atrasado</span>` : ""}</small></td>`
+          + (() => { const o = demPqInfo(it); return `<td>${o.aprov ? `<span class="pq-prog" style="background:${o.cor};display:inline-block;max-width:100%" title="${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : "—"}</td>`; })()
+          + (() => { const k = demCamDe(it); return `<td>${k ? camChip(k.c, k.em, `title="Camada ${k.c} · ${CAM_TXT[k.c]} · classificada em ${demDataBR(k.em)}"`) : (demCamCardHtml(it) || "—")}</td>`; })()
           + `<td>${esc(demSetorTxt(it) || "—")}</td><td style="white-space:nowrap!important">${demDataBR(it.criado)}</td>`
           + `<td>${pdf ? `<a class="pf-link" href="${esc(pdf)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir o PDF da solicitação">PDF ↗</a>` : "—"}</td></tr>`;
       }).join("")}</tbody></table></div>`
