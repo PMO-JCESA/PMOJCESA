@@ -2568,7 +2568,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v89 · 21/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v90 · 21/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8547,24 +8547,27 @@ let pqFProg = "";
 const PQ_FASES = [{k: "iniciacao", nome: "Planejamento"}, {k: "execucao", nome: "Execução"}, {k: "homologacao", nome: "Homologação"}, {k: "encerramento", nome: "Encerramento"}];
 const PQ_FASE_NOME = {iniciacao: "Planejamento", execucao: "Execução", homologacao: "Homologação", encerramento: "Encerramento", concluido: "Concluído"};
 const PQ_OCULTAS = ["Bloqueado (Pendente Usuário)", "Aguardando análise", "Repriorizado", "Reprovado", "Cancelada"];
-const PROG_PALETA = ["#1F6FEB", "#E5484D", "#2FA36B", "#E08A00", "#8E4EC6", "#0E9AA7", "#D6409F", "#5B6B8C", "#A0522D", "#3E63DD"];
-const PROG_PADRAO = [[/\bcsc\b|compartilhad/, "#1F6FEB"], [/supply|suprimento|cadeia|logist/, "#E5484D"], [/controlad|financ|fiscal|contab/, "#2FA36B"], [/comerc|vend|e-?commerce|marketing/, "#E08A00"], [/dados|data|\bbi\b|analytic/, "#8E4EC6"], [/infra|seguran|\bti\b/, "#0E9AA7"], [/rh\b|pessoas|people/, "#D6409F"]];
-function progCor(nome){
-  const n = String(nome || "").trim(); if (!n) return "";
-  const p = (cadastros.programas || []).find(x => semAcento(x.nome) === semAcento(n));
-  if (p && p.cor) return p.cor;
-  const k = semAcento(n), h = PROG_PADRAO.find(x => x[0].test(k));
-  if (h) return h[1];
-  let t = 0; for (const ch of k) t = (t * 31 + ch.charCodeAt(0)) >>> 0;
-  return PROG_PALETA[t % PROG_PALETA.length];
+const PROG_PALETA = ["#2FA36B", "#E08A00", "#8E4EC6", "#0E9AA7", "#D6409F", "#A0522D", "#7A8B1F", "#5B6B8C", "#1F6FEB", "#E5484D"];
+const PROG_PADRAO = [[/\bcsc\b|compartilhad/, "#1F6FEB"], [/supply|suprimento|cadeia/, "#E5484D"]];
+const PQ_SEM_PROG = "#6B7280";
+/* cada programa recebe uma cor diferente: a escolhida em Base › Programas; senão CSC azul, Supply Chain vermelho; os demais pegam a próxima cor livre */
+function progCoresAuto(){
+  const nomes = [...new Set([...(cadastros.programas || []).map(x => String(x.nome || "").trim()), ...rows.map(r => String(r["Nome do Programa"] || "").trim())].filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const mapa = {}, usadas = new Set();
+  const por = (n, c) => { mapa[n] = c; usadas.add(c.toLowerCase()); };
+  nomes.forEach(n => { const p = (cadastros.programas || []).find(x => String(x.nome || "").trim() === n); if (p && p.cor) por(n, p.cor); });
+  nomes.forEach(n => { if (mapa[n]) return; const h = PROG_PADRAO.find(x => x[0].test(semAcento(n))); if (h && !usadas.has(h[1].toLowerCase())) por(n, h[1]); });
+  nomes.forEach(n => { if (mapa[n]) return; por(n, PROG_PALETA.find(c => !usadas.has(c.toLowerCase())) || PROG_PALETA[usadas.size % PROG_PALETA.length]); });
+  return mapa;
 }
+function progCor(nome){ const n = String(nome || "").trim(); return n ? (progCoresAuto()[n] || PQ_SEM_PROG) : ""; }
 function demPqInfo(it){
   const st = demStatus(it), id = demIdDe(it), man = demMan[id] || {};
   const aprov = DEM_VINC_ST.includes(st), proj = aprov ? demProjDe(it) : null;
   const o = {it, st, id, proj, man, aprov, prog: "", cor: "", gp: "", macro: "", aba: "main", col: ""};
   if (aprov) {
     o.prog = String((proj ? proj["Nome do Programa"] : man.prog) || "").trim();
-    o.cor = o.prog ? progCor(o.prog) : "#2FA36B";
+    o.cor = o.prog ? progCor(o.prog) : PQ_SEM_PROG;
     o.gp = String((proj ? proj["Responsável TI"] : man.gp) || "").trim();
     o.macro = proj ? (isConcluido(proj) ? "concluido" : faseMacro(proj.Fase)) : (man.fase || "iniciacao");
     if (o.macro === "concluido") { o.aba = "conc"; o.col = o.prog || "Sem programa"; } else o.col = o.macro;
@@ -8618,7 +8621,7 @@ function demRenderKanban(lista){
   if (pqFProg && !progs.includes(pqFProg)) pqFProg = "";
   if (pqFProg) os = os.filter(o => !o.aprov || (o.prog || "Sem programa") === pqFProg);
   const por = (aba, col) => os.filter(o => o.aba === aba && o.col === col);
-  const leg = progs.length ? `<div class="pq-leg"><span class="lbl">Programas</span>${progs.map(p => `<button type="button" class="pq-pchip${pqFProg === p ? " on" : ""}" style="--pc:${progCor(p === "Sem programa" ? "" : p) || "#2FA36B"}" data-pq-prog="${esc(p)}" title="Filtrar por este programa"><i></i>${esc(p)}</button>`).join("")}${pqFProg ? `<button type="button" class="pq-b" style="--pc:#6B7280" data-pq-prog="">Limpar</button>` : ""}</div>` : "";
+  const leg = progs.length ? `<div class="pq-leg"><span class="lbl">Programas</span>${progs.map(p => `<button type="button" class="pq-pchip${pqFProg === p ? " on" : ""}" style="--pc:${progCor(p === "Sem programa" ? "" : p) || PQ_SEM_PROG}" data-pq-prog="${esc(p)}" title="Filtrar por este programa"><i></i>${esc(p)}</button>`).join("")}${pqFProg ? `<button type="button" class="pq-b" style="--pc:#6B7280" data-pq-prog="">Limpar</button>` : ""}</div>` : "";
   const main = `<div class="pq-main">${demPqCol("Pré-escopo (análise)", "#6B7280", por("main", "pre"))}${demPqCol("Backlog", "#F2B705", por("main", "backlog"))}
     <div class="pq-grupo"><div class="pq-gh">Aprovado</div><div class="pq-main">${PQ_FASES.map(f => demPqCol(f.nome, "#2E8B57", por("main", f.k))).join("")}</div></div></div>`;
   const oc = os.filter(o => o.aba === "ocultos"), cn = os.filter(o => o.aba === "conc");
@@ -8628,7 +8631,7 @@ function demRenderKanban(lista){
     `<div class="pq-main">${ocCols.map(c => demPqCol(c, "#7C8BA3", oc.filter(o => o.col === c))).join("")}</div>`);
   const pc = [...new Set(cn.map(o => o.col))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const abaCn = aba("conc", "Concluídos", "projetos encerrados, agrupados por programa", cn.length, "#4FA3B8",
-    `<div class="pq-main">${pc.map(c => demPqCol(c, progCor(c === "Sem programa" ? "" : c) || "#4FA3B8", cn.filter(o => o.col === c))).join("") || `<div class="pq-vazio">Nenhum projeto concluído.</div>`}</div>`);
+    `<div class="pq-main">${pc.map(c => demPqCol(c, progCor(c === "Sem programa" ? "" : c) || PQ_SEM_PROG, cn.filter(o => o.col === c))).join("") || `<div class="pq-vazio">Nenhum projeto concluído.</div>`}</div>`);
   return leg + main + abaOc + abaCn;
 }
 document.addEventListener("click", e => {
