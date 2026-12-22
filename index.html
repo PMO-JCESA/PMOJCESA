@@ -2571,7 +2571,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v95 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v97 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8604,7 +8604,7 @@ function demPqCard(o){
     : "";
   return `<div class="pq-card${o.aprov ? " col" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1">
     <div class="pq-top"><span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-id">${esc(demCategoria(it).nome)}</span>`}
-      <span class="pq-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b> ${n.pts ? DEM_FAIXA_TXT[f] : "s/ nota"}</span></div>
+      <span class="pq-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b> ${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "s/ nota"}</span></div>
     <div class="pq-t" title="${esc(demTxt(c.Title) || "")}">${esc(demTxt(c.Title) || "—")}</div>
     <div class="pq-l"><span>Fase</span><b>${fase}</b></div>
     <div class="pq-l"><span>${respRot}</span><b>${resp}</b></div>
@@ -10251,8 +10251,24 @@ async function demSalvar(alt){
     if (mud.status === "Aprovado" && perfil() === "admin") { const it2 = demItens.find(x => String(x.id) === String(it.id)) || it; if (!demProjDe(it2)) setTimeout(() => npAbrirDaDemanda(it2), 300); }
     if (muda) { setTimeout(() => demAtualizar(false), 20000); setTimeout(() => demAtualizar(false), 60000); }
   } catch (e) {
-    toast("A lista recusou a alteração: " + (e.message || e));
+    /* às vezes o SharePoint grava mas demora a responder: confere antes de acusar erro */
+    let gravou = false;
+    try { await demCarregar(); const n = demItens.find(x => String(x.id) === String(it.id)); gravou = !!n && (!mud.status || demStatus(n) === mud.status); } catch (e2) {}
+    if (gravou) { toast(`Decisão registrada na demanda #${num}. O SharePoint demorou a responder, mas a alteração foi gravada.`); demRender(); return; }
+    toast(demErroTxt(e, mud, (sessao && (sessao.email || sessao.nome)) || ""));
   }
+}
+function demErroTxt(e, mud, conta){
+  const st = e && e.status, m = String((e && e.message) || e || "");
+  const det = m.replace(/^\d{3}\s*/, "").slice(0, 220);
+  if (st === 401) return "Sua sessão da Microsoft expirou. Saia e entre de novo no portal e repita o registro.";
+  if (st === 403) return `Sem permissão: a conta ${conta || "logada"} não pode editar esta demanda no SharePoint. Entre com uma conta que tenha permissão de edição na lista ${DEM_LISTA}. Detalhe: ${det}`;
+  if (st === 404) return "Esta demanda não foi encontrada na lista (pode ter sido excluída). Use Atualizar agora e confira.";
+  if (st === 409 || st === 412 || st === 423) return `A demanda estava sendo alterada por outro processo (fluxo do Power Automate). Aguarde um minuto, clique em Atualizar agora e confira o status antes de repetir. Detalhe: ${det}`;
+  if (st === 400 && /valid|rule|regra/i.test(m)) return `A regra de validação da lista recusou o registro: ${det}`;
+  if (st === 400) return `A lista recusou o valor enviado${mud && mud.status ? " (status \"" + mud.status + "\")" : ""}. Confira se esse status existe nas opções da coluna Status. Detalhe: ${det}`;
+  if (e && e.rede) return "Sem conexão com a Microsoft. Confira a internet e tente de novo.";
+  return `Não consegui registrar${st ? " (erro " + st + ")" : ""}: ${det || "sem detalhe do SharePoint"}`;
 }
 $("demDetalhe").addEventListener("change", e => { if (e.target.name === "Status" || e.target.name === "info") demDicas(); });
 $("demDetalhe").addEventListener("input", e => { if (e.target.name === "justificativa" || e.target.name === "orientacao") { demContadores(); return; } if (e.target.classList && e.target.classList.contains("inval")) e.target.classList.remove("inval"); });
