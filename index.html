@@ -2571,7 +2571,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v94 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v95 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -3756,7 +3756,7 @@ function setBucket(t, b){
 }
 function setAndamento(t, a){
   if (a === "Concluído" && !flxPodeConcluir(t)) { toast(flxMsgTrava(t)); return; }
-  if (a === "Concluído") { const f = faltaDadosCard(t); if (f.length) { toast(`Preencha ${f.join(", ")} antes de concluir o card.`); return; } }
+  
   t.andamento = a;
   if (a === "Concluído") setBucket(t, "concluido");
   else if (t.bucket === "concluido") setBucket(t, bucketPorDatas(t));
@@ -3768,7 +3768,7 @@ const bucketPorDatas = t => { if (depPendentes(t).length || faltaDadosCard(t).le
 /* Dados obrigatórios do card: no Backlog podem faltar; para sair do Backlog (ou editar fora dele) precisam estar preenchidos */
 const faltaDadosCard = t => [!t.responsavel ? "responsável" : "", !toDate(t.inicio) ? "data de início" : "", !toDate(t.fimPrevisto) ? "data de fim" : ""].filter(Boolean);
 function motivoBloqueioArraste(t, destino){
-  if (destino !== "cancelado") { const f = faltaDadosCard(t); if (f.length) return `Preencha ${f.join(", ")} antes de movimentar este card. Sem esses dados ele só pode ser movido para Cancelado.`; }
+  if (destino !== "cancelado" && destino !== "concluido") { const f = faltaDadosCard(t); if (f.length) return `Preencha ${f.join(", ")} antes de movimentar este card. Sem esses dados ele só pode ser movido para Cancelado.`; }
   if (destino === "concluido" && !flxPodeConcluir(t)) return flxMsgTrava(t);
   if (destino === "concluido" || destino === "cancelado") return "";
   if (destino === "execucao") {
@@ -11365,7 +11365,7 @@ function flxDrawerHtml(r, t){
       <p class="note" style="margin:6px 0">${ok ? "O PDF e as evidências ficam anexados a este card." : "Este card só pode ser concluído depois que o documento for concluído."}${evid.length ? " " + evid.length + " arquivo(s) de evidência." : ""}</p>
       ${f.ext ? flxSolicBtn(r, true) : `<a class="btn sm ${ok ? "" : "primary"}" href="#/guia/form/${f.c}/${esc(r.ID)}">${ok ? "Ver documento" : "Abrir documento"}</a>`}` : ""}
     ${vinc}
-    ${t.obrig ? `<p class="note" style="margin:8px 0 0">Card obrigatório do guia: pode ser editado ou cancelado, mas não excluído.</p>` : ""}
+    
   </div>`;
 }
 
@@ -13629,9 +13629,9 @@ $("drawer").addEventListener("click", e => {
   const t = acharTarefa(r, drawerCtx.tid);
   if (!t) return;
   const act = btn.dataset.act;
-  if (act === "excluir" && t.obrig) { toast("Card obrigatório do guia: não pode ser excluído. Cancele-o se não for usar."); return; }
+  
   if (!podeEditarTarefa(t) || (!podeEditar() && (act === "excluir" || act === "rm-apoio"))) { bloqueado(); return; }
-  if (act === "concluir") { if (faltaDadosCard(t).length) { toast(`Preencha ${faltaDadosCard(t).join(", ")} antes de concluir o card.`); return; } setAndamento(t, "Concluído"); toast("Tarefa concluída · fim real registrado"); }
+  if (act === "concluir") { setAndamento(t, "Concluído"); toast("Tarefa concluída · fim real registrado"); }
   else if (act === "cancelar") { setBucket(t, "cancelado"); toast("Tarefa cancelada"); }
   else if (act === "reabrir") { const b = bucketPorDatas(t); setBucket(t, b); toast(`Tarefa reaberta em ${bucketNome(b)}`); }
   else if (act === "excluir") {
@@ -14081,7 +14081,7 @@ document.addEventListener("click", e => {
   else if (act === "dup-ok") { if (!podeEditar()) { bloqueado(); return; } tcmDuplicar(r, t); }
   else if (act === "excluir") {
     if (!podeEditar()) { bloqueado(); return; }
-    if (t.obrig) { toast("Card obrigatório do guia: não pode ser excluído."); return; }
+    
     if (!confirm(`Excluir a tarefa "${t.nome}"?`)) return;
     tcmFechar();
     r.tarefas = r.tarefas.filter(x => x.id !== t.id);
