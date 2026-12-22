@@ -2474,7 +2474,7 @@ main{max-width:none}
 .ven-t{font:inherit;font-size:12px;font-weight:600;line-height:1.4;padding:1px 8px;border-radius:5px;border:1px solid #D11A2A;background:var(--surface);color:#B3121F;cursor:pointer}
 .ven-t:hover,.ven-t.on{background:#D11A2A;color:#fff}button.ven-t.on:hover{background:#9B0F1B}
 .ven-t.so{display:inline-flex;align-items:center;gap:5px}.ven-t.so i{width:8px;height:8px;border-radius:50%;border:2px solid currentColor}
-button.ven-b{padding:0;border:0;cursor:pointer}button.ven-b:hover{background:#7A0A14}
+button.ven-b{padding:0;border:0;cursor:pointer;position:relative}button.ven-b::after{content:"";position:absolute;inset:-11px}button.ven-b:hover{background:#7A0A14}
 .ven-f{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid #D11A2A;background:var(--surface);color:var(--hi);cursor:pointer}
 .ven-f:hover,.ven-f.on{background:#D11A2A;color:#fff}
 .pq-top{display:flex;align-items:center;gap:8px}
@@ -2602,7 +2602,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v102 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v103 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8201,14 +8201,34 @@ let demIas = (() => { try { return JSON.parse(localStorage.getItem(DEM_IA_CACHE)
 const DEM_VEN_KEY = "portal_pmo_demandas_ventura";
 let demVen = (() => { try { return JSON.parse(localStorage.getItem(DEM_VEN_KEY) || "{}") || {}; } catch (e) { return {}; } })(), demFVen = false;
 const demEhVen = it => !!demVen[demIdDe(it)];
+/* A última escolha do usuário manda: fica por cima do que vier do SharePoint enquanto grava e por 2 min depois (leitura atrasada) */
+const demVenPend = {};
+let demVenRodando = false, demVenSujo = false;
+function demVenAplicar(){
+  Object.entries(demVenPend).forEach(([id, p]) => { if (Date.now() > p.ate) { delete demVenPend[id]; return; } if (p.v) demVen[id] = p.v; else delete demVen[id]; });
+  try { localStorage.setItem(DEM_VEN_KEY, JSON.stringify(demVen)); } catch (e) {}
+}
 async function demVenTrocar(it){
   if (perfil() !== "admin") return;
-  const id = demIdDe(it), antes = demVen[id], liga = !antes, novo = {em: new Date().toISOString(), por: (sessao && sessao.nome) || ""};
-  const por = () => { if (liga) demVen[id] = novo; else delete demVen[id]; try { localStorage.setItem(DEM_VEN_KEY, JSON.stringify(demVen)); } catch (e) {} };
-  por(); demRenderTabela(); demGravando++;
-  try { const onde = await demCfgSalvar(por); toast(`Demanda #${id} ${liga ? "marcada como Ventura" : "sem a marca Ventura"}${onde === "sp" ? "." : " (só neste navegador; conecte ao SharePoint para valer para todos)."}`); }
-  catch (e) { if (antes) demVen[id] = antes; else delete demVen[id]; try { localStorage.setItem(DEM_VEN_KEY, JSON.stringify(demVen)); } catch (er) {} toast("Não consegui gravar a marca Ventura: " + (e.message || e)); }
-  finally { demGravando--; demRenderTabela(); }
+  const id = demIdDe(it), liga = !demVen[id], p0 = demVenPend[id];
+  demVenPend[id] = {v: liga ? {em: new Date().toISOString(), por: (sessao && sessao.nome) || ""} : null, ate: Infinity, antes: p0 && p0.ate === Infinity ? p0.antes : demVen[id] || null};
+  demVenAplicar(); demRenderTabela(); demVenSujo = true;
+  if (demVenRodando) return;
+  demVenRodando = true; demGravando++;
+  try {
+    let onde = "";
+    while (demVenSujo) {
+      demVenSujo = false;
+      const foi = Object.entries(demVenPend).filter(([, p]) => p.ate === Infinity);
+      onde = await demCfgSalvar(demVenAplicar);
+      foi.forEach(([k, p]) => { if (demVenPend[k] === p) p.ate = Date.now() + 120000; });
+    }
+    toast(`Marca Ventura gravada${onde === "sp" ? "." : " só neste navegador; conecte ao SharePoint para valer para todos."}`);
+  } catch (e) {
+    Object.entries(demVenPend).forEach(([k, p]) => { if (p.ate === Infinity) { if (p.antes) demVen[k] = p.antes; else delete demVen[k]; delete demVenPend[k]; } });
+    try { localStorage.setItem(DEM_VEN_KEY, JSON.stringify(demVen)); } catch (er) {}
+    toast("Não consegui gravar a marca Ventura: " + (e.message || e));
+  } finally { demVenRodando = false; demVenSujo = false; demGravando--; demRenderTabela(); }
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ven]"); if (!b) return;
@@ -8219,14 +8239,14 @@ document.addEventListener("click", e => { if (e.target.closest("#demFVen")) { de
 async function demCfgCarregar(){
   if (!spLigado() || !spSt.siteId) return;
   let j = null;
-  try { j = await gx("GET", `/sites/${spSt.siteId}/drive/root:/${DEM_CFG_ARQ}:/content`); }
+  try { j = await gx("GET", `/sites/${spSt.siteId}/drive/root:/${DEM_CFG_ARQ}:/content`, undefined, {cache: "no-store"}); }
   catch (e) { if (e.status !== 404) console.warn("config demandas:", e.message); return; }
   if (!j || typeof j !== "object") return;
   try {
     if (Array.isArray(j.criterios) && j.criterios.length) localStorage.setItem(DEM_CRIT_KEY, JSON.stringify(j.criterios));
     if (j.faixas) localStorage.setItem(DEM_FAIXA_KEY, JSON.stringify(j.faixas));
     if (j.reclass && typeof j.reclass === "object") { demRecs = j.reclass; localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); }
-    demVen = j.ventura && typeof j.ventura === "object" ? j.ventura : {}; localStorage.setItem(DEM_VEN_KEY, JSON.stringify(demVen));
+    demVen = j.ventura && typeof j.ventura === "object" ? j.ventura : {}; demVenAplicar();
     if (j.manual && typeof j.manual === "object") { demMan = j.manual; localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); }
     if (j.camada && typeof j.camada === "object") { demCam = j.camada; localStorage.setItem(DEM_CAM_KEY, JSON.stringify(demCam)); }
     if (j.setor && typeof j.setor === "object") { demSet = j.setor; localStorage.setItem(DEM_SET_KEY, JSON.stringify(demSet)); }
@@ -8237,7 +8257,10 @@ async function demCfgCarregar(){
   demCache2.clear();
 }
 /* grava o arquivo; antes relê o que está no SharePoint para não apagar o que outro PMO salvou */
-async function demCfgSalvar(alterar){
+let demCfgFila = Promise.resolve();
+/* uma gravação de ajustes por vez: duas ao mesmo tempo apagavam uma a outra */
+function demCfgSalvar(alterar){ const p = demCfgFila.then(() => demCfgSalvarJa(alterar)); demCfgFila = p.catch(() => {}); return p; }
+async function demCfgSalvarJa(alterar){
   if (spLigado() && spSt.siteId) { try { await demCfgCarregar(); } catch (e) {} }
   alterar();
   try { localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); localStorage.setItem(DEM_IA_CACHE, JSON.stringify(demIas)); } catch (e) {}
@@ -8643,7 +8666,7 @@ function demPqCard(o){
     meta = linha("Solicitante:", esc(demAbertaPor(it) || "—")) + (d == null ? "" : linha("", d === 0 ? "Chegou hoje nesta etapa" : `Há ${d} ${d === 1 ? "dia" : "dias"} nesta etapa`, true));
   }
   const ven = demEhVen(it), venCor = ven && (o.col === "pre" || o.col === "backlog"), venTag = o.col === "pre" || o.col === "backlog";
-  const venHtml = !venTag ? (adm && !ven ? `<button type="button" class="ven-t so" data-ven="${esc(it.id)}" title="Marcar como Ventura (só a bolinha vermelha, sem mudar a cor do card)"><i></i>Ventura</button>` : "") : adm ? `<button type="button" class="ven-t${ven ? " on" : ""}" data-ven="${esc(it.id)}" aria-pressed="${ven}" title="${ven ? "Tirar a marca Ventura" : "Marcar como Ventura"}">Ventura</button>` : ven ? `<span class="ven-t on">Ventura</span>` : "";
+  const venHtml = !venTag ? (adm ? `<button type="button" class="ven-t so" data-ven="${esc(it.id)}" aria-pressed="${ven}" title="${ven ? "Tirar a marca Ventura" : "Marcar como Ventura (só a bolinha vermelha, sem mudar a cor do card)"}">${ven ? "Tirar Ventura ✕" : "<i></i>Ventura"}</button>` : "") : adm ? `<button type="button" class="ven-t${ven ? " on" : ""}" data-ven="${esc(it.id)}" aria-pressed="${ven}" title="${ven ? "Tirar a marca Ventura" : "Marcar como Ventura"}">Ventura${ven ? " ✕" : ""}</button>` : ven ? `<span class="ven-t on">Ventura</span>` : "";
   const cam = o.aprov ? "" : demCamCardHtml(it), pct = av == null ? 0 : Math.max(0, Math.min(100, Math.round(av)));
   const acts = (proj ? `<a class="pq-b p" href="#/gestao/${esc(proj.ID)}" data-pq-gestao="${esc(proj.ID)}" title="Abrir a gestão do projeto">Abrir</a>` : "")
     + (adm && o.aprov ? `<button type="button" class="pq-b${proj ? "" : " p"}" data-dem-vinc="${esc(it.id)}" title="${proj ? "Trocar ou desfazer o vínculo com o projeto" : "Vincular a um projeto ou informar GP, programa e avanço"}">${proj ? "Vínculo" : "Vincular projeto"}</button>` : "")
@@ -15349,7 +15372,7 @@ async function gx(metodo, caminho, corpo, opts = {}){
     try {
       const headers = Object.assign({Authorization: "Bearer " + tk}, (corpo !== undefined && !opts.bruto) ? {"Content-Type": "application/json"} : {}, opts.headers || {});
       resp = await fetch(caminho.startsWith("http") ? caminho : GRAPH + caminho, {
-        method: metodo, headers,
+        method: metodo, headers, cache: opts.cache || "default",
         body: corpo === undefined ? undefined : (opts.bruto ? corpo : JSON.stringify(corpo))
       });
     } catch (e) {
