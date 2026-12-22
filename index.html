@@ -2480,6 +2480,8 @@ main{max-width:none}
 .pq-aba-h:hover{background:color-mix(in srgb,var(--ac) 42%,transparent)}
 .pq-aba-h small{font-weight:600;color:var(--muted)}.pq-aba-h .pq-n{background:var(--ac);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px}.pq-aba-h .tg{margin-left:auto;font-size:12px}
 .pq-aba .pq-main{padding:10px}
+.pq-card[draggable=true]{cursor:grab}.pq-card.arr{opacity:.4}.pq-col.alvo{outline:3px dashed var(--gc);outline-offset:2px;background:color-mix(in srgb,var(--gc) 26%,var(--surface2))}
+.pq-mv label{display:block;font-weight:700;font-size:12px;margin:10px 0 4px}.pq-mv textarea{width:100%;min-height:64px;box-sizing:border-box}.pq-mv small{color:var(--muted)}
 .pq-aba .pq-col{background:color-mix(in srgb,var(--gc) 8%,var(--surface2));border-color:color-mix(in srgb,var(--gc) 30%,transparent)}
 .pq-aba .pq-ch{background:color-mix(in srgb,var(--gc) 70%,#fff)}
 body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.dem-ro #v-demandas .dkb-vinc.vazio{display:none!important}
@@ -2571,7 +2573,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v97 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v98 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8602,7 +8604,7 @@ function demPqCard(o){
     ? (proj ? `<a class="pq-b p" href="#/gestao/${esc(proj.ID)}" data-pq-gestao="${esc(proj.ID)}" title="Abrir a gestão do projeto">Gestão ↗</a>` : "")
       + (adm ? `<button type="button" class="pq-b${proj ? "" : " p"}" data-dem-vinc="${esc(it.id)}">${proj ? "Editar vínculo" : "Vincular projeto"}</button>` : "")
     : "";
-  return `<div class="pq-card${o.aprov ? " col" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1">
+  return `<div class="pq-card${o.aprov ? " col" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
     <div class="pq-top"><span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-id">${esc(demCategoria(it).nome)}</span>`}
       <span class="pq-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b> ${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "s/ nota"}</span></div>
     <div class="pq-t" title="${esc(demTxt(c.Title) || "")}">${esc(demTxt(c.Title) || "—")}</div>
@@ -8614,9 +8616,9 @@ function demPqCard(o){
     ${acts ? `<div class="pq-acts">${acts}</div>` : ""}
   </div>`;
 }
-function demPqCol(nome, cor, os){
+function demPqCol(nome, cor, os, chave){
   os = os.slice().sort((a, b) => { if (a.aprov && b.aprov && a.prog !== b.prog) return a.prog.localeCompare(b.prog, "pt-BR"); return demOrdKb(a.it, b.it); });
-  return `<div class="pq-col" style="--gc:${cor}"><div class="pq-ch"${cor === "#F2B705" ? ` style="color:#3B2A00"` : ""}><span>${esc(nome)}</span><small>${os.length}</small></div><div class="pq-cb">${os.map(demPqCard).join("") || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div>`;
+  return `<div class="pq-col" style="--gc:${cor}"${chave ? ` data-pq-drop="${esc(chave)}"` : ""}><div class="pq-ch"${cor === "#F2B705" ? ` style="color:#3B2A00"` : ""}><span>${esc(nome)}</span><small>${os.length}</small></div><div class="pq-cb">${os.map(demPqCard).join("") || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div>`;
 }
 function demRenderKanban(lista){
   let os = lista.map(demPqInfo);
@@ -8625,13 +8627,13 @@ function demRenderKanban(lista){
   if (pqFProg) os = os.filter(o => !o.aprov || (o.prog || "Sem programa") === pqFProg);
   const por = (aba, col) => os.filter(o => o.aba === aba && o.col === col);
   const leg = progs.length ? `<div class="pq-leg"><span class="lbl">Programas</span>${progs.map(p => `<button type="button" class="pq-pchip${pqFProg === p ? " on" : ""}" style="--pc:${progCor(p === "Sem programa" ? "" : p) || PQ_SEM_PROG}" data-pq-prog="${esc(p)}" title="Filtrar por este programa"><i></i>${esc(p)}</button>`).join("")}${pqFProg ? `<button type="button" class="pq-b" style="--pc:#6B7280" data-pq-prog="">Limpar</button>` : ""}</div>` : "";
-  const main = `<div class="pq-main">${demPqCol("Pré-escopo (análise)", "#6B7280", por("main", "pre"))}${demPqCol("Backlog", "#F2B705", por("main", "backlog"))}
-    <div class="pq-grupo"><div class="pq-gh">Aprovado</div><div class="pq-main">${PQ_FASES.map(f => demPqCol(f.nome, "#2E8B57", por("main", f.k))).join("")}</div></div></div>`;
+  const main = `<div class="pq-main">${demPqCol("Pré-escopo (análise)", "#6B7280", por("main", "pre"), "main|pre")}${demPqCol("Backlog", "#F2B705", por("main", "backlog"), "main|backlog")}
+    <div class="pq-grupo"><div class="pq-gh">Aprovado</div><div class="pq-main">${PQ_FASES.map(f => demPqCol(f.nome, "#2E8B57", por("main", f.k), "main|" + f.k)).join("")}</div></div></div>`;
   const oc = os.filter(o => o.aba === "ocultos"), cn = os.filter(o => o.aba === "conc");
   const ocCols = PQ_OCULTAS.concat(oc.some(o => o.col === "Outros") ? ["Outros"] : []);
   const aba = (k, titulo, sub, n, cor, corpo) => `<div class="pq-aba" style="--ac:${cor}"><button type="button" class="pq-aba-h" data-pq-aba="${k}" aria-expanded="${!!pqAbas[k]}"><span>${titulo}</span><span class="pq-n">${n}</span><small>${sub}</small><span class="tg">${pqAbas[k] ? "Ocultar ▴" : "Mostrar ▾"}</span></button>${pqAbas[k] ? corpo : ""}</div>`;
   const abaOc = aba("ocultos", "Ocultos", "bloqueadas, aguardando análise, repriorizadas, reprovadas e canceladas", oc.length, "#7C8BA3",
-    `<div class="pq-main">${ocCols.map(c => demPqCol(c, "#7C8BA3", oc.filter(o => o.col === c))).join("")}</div>`);
+    `<div class="pq-main">${ocCols.map(c => demPqCol(c, "#7C8BA3", oc.filter(o => o.col === c), "ocultos|" + c)).join("")}</div>`);
   const pc = [...new Set(cn.map(o => o.col))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const abaCn = aba("conc", "Concluídos", "projetos encerrados, agrupados por programa", cn.length, "#4FA3B8",
     `<div class="pq-main">${pc.map(c => demPqCol(c, progCor(c === "Sem programa" ? "" : c) || PQ_SEM_PROG, cn.filter(o => o.col === c))).join("") || `<div class="pq-vazio">Nenhum projeto concluído.</div>`}</div>`);
@@ -8643,6 +8645,60 @@ document.addEventListener("click", e => {
   const p = e.target.closest("[data-pq-prog]");
   if (p) { pqFProg = pqFProg === p.dataset.pqProg ? "" : p.dataset.pqProg; demRenderTabela(); }
 });
+/* ===== Arrastar cards entre colunas (salva no SharePoint) ===== */
+const PQ_FASE_DET = {iniciacao: "1.0 Planejamento", execucao: "2.0 Execução", homologacao: "3.0 Homologação (UAT)", encerramento: "5.0 Pós-Implementação"};
+let pqArr = null, pqMv = null;
+function pqDestino(chave, o){
+  const [aba, col] = chave.split("|");
+  if (aba === "ocultos") return {status: col === "Outros" ? "" : col};
+  if (col === "pre") return {status: "Pré escopo (Em Análise)"};
+  if (col === "backlog") return {status: "Backlog"};
+  return {status: o.aprov ? o.st : "Aprovado", fase: col};
+}
+async function pqMover(it, chave){
+  if (perfil() !== "admin") return;
+  const o = demPqInfo(it), d = pqDestino(chave, o);
+  if (!d.status) return;
+  const id = demIdDe(it);
+  if (d.status === o.st) {
+    if (!d.fase || d.fase === o.macro) return;
+    if (o.proj) {
+      if (!confirm(`Mover "${demTxt(it.campos.Title)}" para a fase ${QD_FASE_NOME_PQ(d.fase)}? A fase do projeto #${o.proj.ID} passa para "${PQ_FASE_DET[d.fase]}".`)) return;
+      if (mudarCampoProjeto(o.proj, "Fase", PQ_FASE_DET[d.fase])) { toast(`Projeto #${o.proj.ID} movido para ${PQ_FASE_DET[d.fase]}.`); demRenderTabela(); }
+      return;
+    }
+    try { await demCfgSalvar(() => { demMan[id] = Object.assign({}, demMan[id] || {}, {fase: d.fase, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}); }); toast(`Demanda #${id} movida para ${QD_FASE_NOME_PQ(d.fase)}.`); demRenderTabela(); }
+    catch (e) { toast(demErroTxt(e, {}, (sessao && (sessao.email || sessao.nome)) || "")); }
+    return;
+  }
+  pqMv = {it, d, o};
+  const temOrient = demExiste(it, "orient") || !demColunas.length;
+  flxModal(`<div class="pq-mv"><h3>Mover demanda #${esc(id)} para ${esc(d.status)}</h3>
+    <p class="note" style="margin:0 0 6px">${esc(demTxt(it.campos.Title) || "")}<br>De <b>${esc(o.st || "—")}</b> para <b>${esc(d.status)}</b>. Mudar o status exige justificativa${temOrient ? " e orientação ao solicitante" : ""} (mínimo 5 caracteres; o solicitante recebe e-mail).</p>
+    <label>Justificativa da decisão <small>(até ${DEM_MAX} caracteres)</small></label><textarea id="pqMvJust" maxlength="${DEM_MAX}"></textarea>
+    ${temOrient ? `<label>Orientação ao solicitante <small>(até ${DEM_MAX} caracteres)</small></label><textarea id="pqMvOri" maxlength="${DEM_MAX}"></textarea>` : ""}
+    <div class="flx-acts"><button class="btn primary" data-pq-mv="ok">Registrar</button><button class="btn" data-pq-mv="x">Cancelar</button></div></div>`);
+  setTimeout(() => { const t = $("pqMvJust"); if (t) t.focus(); }, 40);
+}
+const QD_FASE_NOME_PQ = k => PQ_FASE_NOME[k] || k;
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-pq-mv]"); if (!b) return;
+  if (b.dataset.pqMv === "x") { pqMv = null; flxFechar(); return; }
+  if (!pqMv || b.dataset.pqMv !== "ok") return;
+  const {it, d, o} = pqMv, just = ($("pqMvJust") || {}).value || "", ori = $("pqMvOri") ? $("pqMvOri").value : undefined;
+  if (!demOk(just) || (ori !== undefined && !demOk(ori))) { toast(DEM_MSG_RL01); return; }
+  pqMv = null; flxFechar();
+  demSel = it.id;
+  if (d.fase && !o.proj) { try { await demCfgSalvar(() => { demMan[demIdDe(it)] = Object.assign({}, demMan[demIdDe(it)] || {}, {fase: d.fase}); }); } catch (er) {} }
+  await demSalvar({status: d.status, just: just.trim(), orient: ori === undefined ? undefined : ori.trim(), semConfirma: true});
+});
+(() => {
+  const t = $("demTabela");
+  t.addEventListener("dragstart", e => { const c = e.target.closest("[data-pq-arr]"); if (!c) return; pqArr = c.dataset.pqArr; c.classList.add("arr"); try { e.dataTransfer.setData("text/plain", pqArr); e.dataTransfer.effectAllowed = "move"; } catch (er) {} });
+  t.addEventListener("dragend", () => { pqArr = null; t.querySelectorAll(".arr,.alvo").forEach(x => x.classList.remove("arr", "alvo")); });
+  t.addEventListener("dragover", e => { const c = e.target.closest("[data-pq-drop]"); if (!c || !pqArr) return; e.preventDefault(); t.querySelectorAll(".alvo").forEach(x => { if (x !== c) x.classList.remove("alvo"); }); c.classList.add("alvo"); });
+  t.addEventListener("drop", e => { const c = e.target.closest("[data-pq-drop]"); if (!c || !pqArr) return; e.preventDefault(); const id = pqArr, ch = c.dataset.pqDrop; pqArr = null; t.querySelectorAll(".arr,.alvo").forEach(x => x.classList.remove("arr", "alvo")); const it = demItens.find(x => String(x.id) === String(id)); if (it) pqMover(it, ch); });
+})();
 $("demTabela").addEventListener("click", e => {
   const g = e.target.closest("[data-pq-gestao]");
   if (g) { e.preventDefault(); e.stopImmediatePropagation(); pVisao = "kanban"; location.hash = "#/gestao/" + g.dataset.pqGestao; }
@@ -10241,7 +10297,7 @@ async function demSalvar(alt){
   const num = it.campos.ID || it.id;
   const linhas = Object.entries(mud).map(([k, v]) => k === "status" ? `Status: ${demStatus(it) || "—"} → ${v}` : `${DEM_ROTULOS[k]}: ${Array.isArray(v) ? (v.join(", ") || "(nenhuma)") : (v || "(vazio)")}`);
   const rodape = muda ? "O Fluxo 2 enviará o e-mail ao solicitante e registrará a decisão no histórico." : "O status não muda: nenhum e-mail será enviado.";
-  if (!confirm(`Registrar decisão na demanda #${num}?\n\n${linhas.join("\n")}\n\n${rodape}`)) return;
+  if (!alt.semConfirma && !confirm(`Registrar decisão na demanda #${num}?\n\n${linhas.join("\n")}\n\n${rodape}`)) return;
   try {
     await gx("PATCH", `/sites/${spSt.siteId}/lists/${demListaId}/items/${it.id}/fields`, corpo);
     toast(muda ? `Decisão registrada na demanda #${num}. O Fluxo 2 vai enviar o e-mail ao solicitante.` : `Demanda #${num} atualizada.`);
