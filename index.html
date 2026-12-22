@@ -2447,7 +2447,10 @@ main{max-width:none}
 .pq-col{flex:0 0 275px;min-width:275px;border-radius:14px;background:color-mix(in srgb,var(--gc) 12%,var(--surface2));border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);overflow:hidden}
 .pq-ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:var(--gc);color:#fff;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .pq-ch small{background:rgba(255,255,255,.28);border-radius:999px;padding:1px 9px;font-size:12px}
-.pq-cb{padding:9px;display:flex;flex-direction:column;gap:9px;min-height:120px;max-height:74vh;overflow:auto}
+.pq-cb{padding:9px;display:flex;flex-direction:column;align-items:stretch;gap:9px;min-height:120px;max-height:74vh;overflow-x:hidden;overflow-y:auto;box-sizing:border-box}
+.pq-card,.pq-card *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}.pq-card{width:100%;max-width:100%;overflow:hidden}
+.pq-tag{white-space:normal}.pq-l .note,.pq-l small{display:inline;white-space:normal}
+.pq-card .cam-chip{white-space:nowrap}
 .pq-vazio{font-size:12px;color:var(--muted);text-align:center;padding:18px 6px}
 .pq-grupo{flex:0 0 auto;border-radius:16px;border:2px solid #1F7A47;background:color-mix(in srgb,#1F7A47 7%,var(--surface2));overflow:hidden}
 .pq-gh{background:#1F7A47;color:#fff;text-align:center;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px;padding:6px}
@@ -2464,7 +2467,7 @@ main{max-width:none}
 .pq-sc b{font-size:13px}
 .pq-sc.a{color:#B42318;background:rgba(229,72,77,.14)}.pq-sc.m{color:#9A6200;background:rgba(224,138,0,.16)}.pq-sc.b{color:#1F7A47;background:rgba(47,163,107,.14)}.pq-sc.n{color:#6B7280;background:rgba(107,114,128,.12)}
 .pq-t{font-weight:700;font-size:13.5px;line-height:1.3;color:var(--hi);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pq-l{display:flex;gap:6px;align-items:baseline;line-height:1.3}.pq-l span{flex:0 0 82px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.pq-l b{font-weight:700;min-width:0}
+.pq-l{display:flex;gap:6px;align-items:baseline;line-height:1.3}.pq-l span{flex:0 0 94px;white-space:nowrap;overflow-wrap:normal!important;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.pq-l b{font-weight:700;min-width:0}
 .pq-bar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}.pq-bar span{display:block;height:100%;background:var(--pc)}
 .pq-tags{display:flex;flex-wrap:wrap;gap:5px}
 .pq-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(127,127,127,.18);color:var(--hi)}
@@ -2568,7 +2571,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v92 · 21/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v93 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -10812,6 +10815,7 @@ function flxPendenciaDoc(r, t){
   return temPdf ? "" : `salve o PDF de "${n}" ou anexe a evidência`;
 }
 function flxPodeConcluir(t){
+  return true; /* v93: card de documento não bloqueia mais a conclusão; as assinaturas e o PDF seguem aparecendo como acompanhamento */
   if (!flxCardDeDoc(t)) return true;
   const r = flxProjetoDe(t);
   if (!fluxoAtivo(r)) return true;
