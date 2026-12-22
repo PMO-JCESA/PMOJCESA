@@ -2437,53 +2437,74 @@ main{max-width:none}
 .gran-tb{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:8px}.gran-tb input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px}.gran-tb select,.gran-tb input[type=date]{width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px}
 .gran-del{font:inherit;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid #FFD5D2;background:#FFECEB;color:#C9372C;cursor:pointer}.gran-del:hover{background:#C9372C;border-color:#C9372C;color:#fff}
 
-/* ===== Quadro de demandas (v86): colunas por etapa, cards na cor do programa ===== */
-.pq-leg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12px}
-.pq-leg .lbl{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:11px;color:var(--muted);margin-right:4px}
-.pq-pchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:2px solid var(--pc);background:transparent;color:var(--hi);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.pq-pchip i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
-.pq-pchip:hover,.pq-pchip.on{background:var(--pc);color:#fff}.pq-pchip.on i,.pq-pchip:hover i{background:#fff}
-.pq-main{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding:2px 2px 12px}
-.pq-col{flex:0 0 275px;min-width:275px;border-radius:14px;background:color-mix(in srgb,var(--gc) 12%,var(--surface2));border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);overflow:hidden}
-.pq-ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:var(--gc);color:#fff;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
-.pq-ch small{background:rgba(255,255,255,.28);border-radius:999px;padding:1px 9px;font-size:12px}
-.pq-cb{padding:9px;display:flex;flex-direction:column;align-items:stretch;gap:9px;min-height:120px;max-height:74vh;overflow-x:hidden;overflow-y:auto;box-sizing:border-box}
-.pq-card,.pq-card *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}.pq-card{width:100%;max-width:100%;overflow:hidden}
-.pq-tag{white-space:normal}.pq-l .note,.pq-l small{display:inline;white-space:normal}
-.pq-card .cam-chip{white-space:nowrap}
-.pq-vazio{font-size:12px;color:var(--muted);text-align:center;padding:18px 6px}
-.pq-grupo{flex:0 0 auto;border-radius:16px;border:2px solid #1F7A47;background:color-mix(in srgb,#1F7A47 7%,var(--surface2));overflow:hidden}
-.pq-gh{background:#1F7A47;color:#fff;text-align:center;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px;padding:6px}
-.pq-grupo .pq-main{padding:9px}
-.pq-card{--pc:#8A94A6;flex:0 0 auto;position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 11px 10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:var(--surface3);cursor:pointer;font-size:12px;color:var(--hi);text-align:left}
-.pq-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:12px 0 0 12px;background:var(--pc)}
-.pq-card.col{background:color-mix(in srgb,var(--pc) 30%,var(--surface3));border:2px solid var(--pc)}
-.pq-card:hover{border-color:var(--pc);box-shadow:0 3px 12px color-mix(in srgb,var(--pc) 40%,transparent)}
-.pq-card.on{outline:2px solid var(--pc)}
-.pq-top{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
-.pq-id{font-weight:800;color:var(--muted);flex:0 0 auto;white-space:nowrap}
-.pq-prog{color:#fff;font-weight:800;font-size:10.5px;padding:2px 8px;border-radius:999px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pq-sc{margin-left:auto;flex:0 0 auto;white-space:nowrap;font-size:10.5px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
-.pq-sc b{font-size:13px}
-.pq-sc.a{color:#B42318;background:rgba(229,72,77,.14)}.pq-sc.m{color:#9A6200;background:rgba(224,138,0,.16)}.pq-sc.b{color:#1F7A47;background:rgba(47,163,107,.14)}.pq-sc.n{color:#6B7280;background:rgba(107,114,128,.12)}
-.pq-t{font-weight:700;font-size:13.5px;line-height:1.3;color:var(--hi);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.pq-l{display:flex;gap:6px;align-items:baseline;line-height:1.3}.pq-l span{flex:0 0 94px;white-space:nowrap;overflow-wrap:normal!important;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.pq-l b{font-weight:700;min-width:0}
-.pq-bar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}.pq-bar span{display:block;height:100%;background:var(--pc)}
-.pq-tags{display:flex;flex-wrap:wrap;gap:5px}
-.pq-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(127,127,127,.18);color:var(--hi)}
-.pq-tag.w{background:#E08A00;color:#fff}.pq-tag.r{background:#D92D20;color:#fff}.pq-tag.ok{background:#2FA36B;color:#fff}
-.pq-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
-.pq-b{font:inherit;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:8px;border:2px solid var(--pc);background:transparent;color:var(--hi);cursor:pointer;text-decoration:none}
-.pq-b:hover{background:var(--pc);color:#fff}a.pq-b,a.pq-b:hover{color:var(--hi)}.pq-b.p,a.pq-b.p,a.pq-b.p:hover{background:var(--pc);color:#fff}.pq-b.p:hover{filter:brightness(.88)}
-.pq-aba{margin:6px 0 0;border-radius:14px;border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);background:color-mix(in srgb,var(--ac) 9%,var(--surface2));overflow:hidden}
-.pq-aba-h{display:flex;width:100%;align-items:center;gap:10px;padding:10px 14px;border:0;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--hi);font:inherit;font-weight:800;cursor:pointer;text-align:left}
-.pq-aba-h:hover{background:color-mix(in srgb,var(--ac) 42%,transparent)}
-.pq-aba-h small{font-weight:600;color:var(--muted)}.pq-aba-h .pq-n{background:var(--ac);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px}.pq-aba-h .tg{margin-left:auto;font-size:12px}
-.pq-aba .pq-main{padding:10px}
-.pq-card[draggable=true]{cursor:grab}.pq-card.arr{opacity:.4}.pq-col.alvo{outline:3px dashed var(--gc);outline-offset:2px;background:color-mix(in srgb,var(--gc) 26%,var(--surface2))}
-.pq-mv label{display:block;font-weight:700;font-size:12px;margin:10px 0 4px}.pq-mv textarea{width:100%;min-height:64px;box-sizing:border-box}.pq-mv small{color:var(--muted)}
-.pq-aba .pq-col{background:color-mix(in srgb,var(--gc) 8%,var(--surface2));border-color:color-mix(in srgb,var(--gc) 30%,transparent)}
-.pq-aba .pq-ch{background:color-mix(in srgb,var(--gc) 70%,#fff)}
+/* ===== Cabeçalho compacto das demandas (v99) ===== */
+.dem-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
+.dem-cab h1{margin:0;font-size:22px;line-height:1.2}
+#demResumo{display:contents}#demResumo>.dem-aviso,#demResumo>.card{order:9;flex:1 0 100%;margin:0}
+.dem-kpis{display:flex;flex-wrap:wrap;gap:6px}
+.dem-kpi{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;background:var(--kc);color:#fff;font-size:13px;font-weight:500;cursor:default}.dem-kpi b{font-size:17px;font-weight:700;line-height:1.2}
+.dem-cab-a{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#demPrio{display:flex;gap:6px}.dem-cab-a .note{margin:0;font-size:12px}
+#v-demandas .dem-tb{padding:8px 10px;gap:8px;margin:0 0 8px}#v-demandas .dem-tb #demBusca{flex:1 1 180px;max-width:300px;min-width:150px}#v-demandas .dem-tb select{max-width:190px;padding:7px 8px}
+#v-demandas .dem-ind{margin:0 0 8px}#v-demandas .dem-ind>summary{padding:4px 2px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0}
+/* ===== Quadro de demandas (v99) ===== */
+#demTabela .kb-ord{display:inline-flex;vertical-align:middle;margin:0 20px 12px 0;font-size:13px}
+.pq-leg{display:inline-flex;vertical-align:middle;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:13px}
+.pq-leg .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.pq-pchip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--hi);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.pq-pchip i{width:10px;height:10px;border-radius:3px;background:var(--pc)}
+.pq-pchip:hover,.pq-pchip.on{background:var(--pc);border-color:var(--pc);color:#fff}.pq-pchip.on i,.pq-pchip:hover i{background:#fff}
+.pq-main{display:flex;gap:12px;align-items:stretch;overflow-x:auto;padding:0 0 12px;scrollbar-width:thin}
+.pq-col{flex:1 1 0;min-width:248px;display:flex;flex-direction:column;border-radius:10px;background:color-mix(in srgb,var(--gc) 13%,var(--surface));overflow:hidden}
+.pq-ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--gc);color:var(--gt,#fff);font-size:14.5px;font-weight:600;line-height:1.3}
+.pq-ch small{font-size:13px;font-weight:600;background:rgba(255,255,255,.26);border-radius:6px;padding:1px 8px}
+.pq-cb{flex:1;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:130px;max-height:calc(100vh - 190px);overflow-x:hidden;overflow-y:auto;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gc) 55%,transparent) transparent}
+.pq-vazio{font-size:13px;color:var(--muted);text-align:center;padding:26px 8px}
+.pq-grupo{flex:4 1 0;min-width:1028px;display:flex;flex-direction:column}
+.pq-grupo .pq-main{flex:1;padding:0;overflow:visible}
+.pq-gh{font-size:14.5px;font-weight:600;color:#fff;background:#17603A;border-radius:10px 10px 0 0;padding:6px 14px}
+.pq-grupo .pq-col{border-radius:0 0 10px 10px}
+.pq-card{--pc:#8A94A6;flex:0 0 auto;width:100%;display:flex;flex-direction:column;gap:9px;padding:12px 12px 11px 13px;border-radius:8px;border:1px solid var(--line2);border-left:5px solid var(--pc);background:var(--surface);color:var(--hi);font-size:13px;line-height:1.4;text-align:left;cursor:pointer;transition:box-shadow .12s,border-color .12s}
+.pq-card,.pq-card *{box-sizing:border-box;min-width:0}
+.pq-card.cor{background:color-mix(in srgb,var(--pc) 13%,var(--surface));border-color:color-mix(in srgb,var(--pc) 50%,transparent);border-left-color:var(--pc)}
+.pq-card:hover{border-color:var(--pc);box-shadow:0 4px 14px rgba(9,30,66,.18)}
+.pq-card.on{box-shadow:0 0 0 2px var(--pc)}
+.pq-card[draggable=true]{cursor:grab}.pq-card[draggable=true]:active{cursor:grabbing}.pq-card.arr{opacity:.35}
+.pq-top{display:flex;align-items:center;gap:8px}
+.pq-id{flex:0 0 auto;font-weight:600;color:var(--muted)}
+.pq-cat{flex:1 1 auto;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pq-prog{flex:0 1 auto;color:#fff;font-weight:600;font-size:12px;line-height:1.4;padding:2px 8px;border-radius:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pq-sc{flex:0 0 auto;margin-left:auto;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.4;padding:2px 8px;border-radius:5px;color:#fff;background:#6B7280}
+.pq-sc.a{background:#C4320A}.pq-sc.m{background:#A15C07}.pq-sc.b{background:#1F7A47}
+.pq-t{font-weight:600;font-size:15px;line-height:1.35;color:var(--hi);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pq-meta{display:flex;flex-direction:column;gap:3px}
+.pq-meta div{display:flex;gap:6px}.pq-meta .r{flex:0 0 auto;color:var(--muted)}.pq-meta .v{font-weight:500;overflow-wrap:anywhere}.pq-meta .v.f{color:var(--muted);font-weight:400}
+.pq-av{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.pq-bar{flex:1;height:6px;border-radius:3px;background:rgba(100,116,139,.28);overflow:hidden}.pq-bar span{display:block;height:100%;background:var(--pc)}
+.pq-tags{display:flex;flex-wrap:wrap;gap:6px}
+.pq-tag{font-size:12px;font-weight:600;line-height:1.4;padding:2px 8px;border-radius:5px;background:#5B6B8C;color:#fff}
+.pq-tag.w{background:#FBD38D;color:#5F3A00}.pq-tag.r{background:#C62828;color:#fff}.pq-tag.ok{background:#1F7A47;color:#fff}
+.pq-acts{display:flex;gap:6px;align-items:center;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--pc) 28%,transparent)}
+.pq-b{flex:0 0 auto;font:inherit;font-size:13px;font-weight:600;line-height:1.3;padding:5px 10px;border-radius:6px;border:1px solid var(--line2);background:var(--surface);color:var(--hi);cursor:pointer;text-decoration:none;white-space:nowrap}
+.pq-b:hover,a.pq-b:hover{background:#0B5CD7;border-color:#0B5CD7;color:#fff;text-decoration:none}
+.pq-b.p,a.pq-b.p{background:#0B5CD7;border-color:#0B5CD7;color:#fff}.pq-b.p:hover,a.pq-b.p:hover{background:#08429C;border-color:#08429C}
+.pq-b.mv{margin-left:auto}
+.pq-col.alvo,.pq-zona.alvo{outline:3px solid var(--gc);outline-offset:-3px;background:color-mix(in srgb,var(--gc) 34%,var(--surface))}
+.pq-faixa{display:none;position:fixed;z-index:250;left:50%;bottom:16px;transform:translateX(-50%);gap:8px;padding:10px;border-radius:12px;background:#0C1B38;box-shadow:0 14px 40px rgba(9,30,66,.45)}
+#demTabela.arrastando .pq-faixa{display:flex}
+.pq-zona{--gc:#5B6B8C;min-width:140px;text-align:center;padding:16px 14px;border-radius:8px;background:#22365F;color:#fff;font-size:14px;font-weight:600}
+.pq-zona.alvo{background:#0B5CD7;outline-color:#fff}
+.pq-menu{position:fixed;z-index:300;min-width:220px;max-height:80vh;overflow:auto;background:var(--surface);border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 32px rgba(9,30,66,.3);padding:6px}
+.pq-menu b{display:block;font-size:12px;font-weight:600;color:var(--muted);padding:7px 10px 3px}
+.pq-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--hi);cursor:pointer}
+.pq-menu button:hover{background:#0B5CD7;color:#fff}.pq-menu button:disabled{opacity:.45;cursor:default;background:transparent;color:var(--hi)}
+.pq-aba{margin:10px 0 0;border-radius:10px;background:color-mix(in srgb,var(--ac) 15%,var(--surface));overflow:hidden}
+.pq-aba-h{display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;border:0;background:color-mix(in srgb,var(--ac) 30%,var(--surface));color:var(--hi);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:left}
+.pq-aba-h:hover{background:color-mix(in srgb,var(--ac) 52%,var(--surface))}
+.pq-aba-h small{font-size:13px;font-weight:400;color:var(--hi)}.pq-aba-h .pq-n{background:var(--ac);color:#fff;border-radius:6px;padding:1px 9px;font-size:13px}.pq-aba-h .tg{margin-left:auto;font-size:13px}
+.pq-aba .pq-main{padding:12px}
+.pq-aba .pq-cb{max-height:60vh}.pq-grupo .pq-cb{max-height:calc(100vh - 223px)}
+.pq-mv label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}.pq-mv textarea{width:100%;min-height:76px;box-sizing:border-box;font-size:14px}.pq-mv small{color:var(--muted);font-weight:400}
+.pq-erro{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#C62828;color:#fff;font-size:13.5px}
 body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.dem-ro #v-demandas .dkb-vinc.vazio{display:none!important}
 
 /* ===== cabeçalhos compactos (todas as telas): mesma informação, menos altura ===== */
@@ -2573,7 +2594,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v98 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v99 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -2652,21 +2673,18 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
   <!-- DEMANDAS (admin) -->
   <section id="v-gerentes" class="view"></section>
   <section id="v-demandas" class="view">
-    <div class="page-h"><div><span class="eyebrow">Gestão de demandas</span><h1>Demandas</h1><p>Solicitações da lista SolicitacoesPMO do SharePoint. A tela atualiza sozinha a cada 3 minutos.</p></div>
-      <div class="acts"><span class="note" id="demStatus" style="margin:0"></span><button class="btn" id="demAtualizar">Atualizar agora</button></div></div>
-    <div id="demResumo"></div>
-    <div id="demPrio"></div>
-    <div class="dcats" id="demCats"></div>
+    <div class="dem-cab"><h1>Demandas</h1><div id="demResumo"></div>
+      <div class="dem-cab-a"><div id="demPrio"></div><button class="btn" id="demAtualizar" title="A tela também atualiza sozinha a cada 3 minutos">Atualizar</button><span class="note" id="demStatus"></span></div></div>
     <div class="toolbar dem-tb"><input type="search" id="demBusca" placeholder="Buscar por título, setor, status, tipo ou categoria…" aria-label="Buscar demandas">
-      <select id="demFSetor" aria-label="Filtrar por setor" style="max-width:240px"><option value="">Todos os setores</option></select><button type="button" class="btn sm" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial">Ajustar setores</button>
+      <span id="demCats"></span><select id="demFSetor" aria-label="Filtrar por setor"><option value="">Todos os setores</option></select>
       <details class="dem-ms" id="demFStatusBox"><summary id="demFStatusTxt">Status</summary><div class="dem-ms-b"><div class="dem-ms-q"><button type="button" class="btn sm" data-dem-st="todos">Marcar todos</button><button type="button" class="btn sm" data-dem-st="nenhum">Desmarcar todos</button></div><div id="demFStatusList"></div></div></details>
       <select id="demFFaixa" aria-label="Filtrar por faixa de prioridade"><option value="">Todas as faixas</option><option value="a">Alta</option><option value="m">Média</option><option value="b">Baixa</option><option value="n">Sem critério</option></select>
       <select id="demFTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option></select>
       <label class="dem-tg"><input type="checkbox" id="demFAtr"> Só atrasadas</label>
-      <button type="button" class="btn sm" id="demFLimpar">Limpar filtros</button>
+      <button type="button" class="btn sm" id="demFLimpar">Limpar</button>
       <span class="note" id="demFCont" style="margin:0"></span>
-      <label class="dem-tg"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas</label>
-      <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro (Kanban)</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div></div>
+      <details class="dem-ms"><summary>Mais</summary><div class="dem-ms-b"><label title="No quadro elas já aparecem na aba Ocultos"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas na lista</label><button type="button" class="btn sm" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial" style="margin-top:8px">Ajustar setores</button></div></details>
+      <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div></div>
     <div id="demInd"></div>
     <div id="demTabela"></div>
     <div class="dem-ov" id="demOv" hidden></div>
@@ -5063,10 +5081,10 @@ function alinharConclusao(r, stAntes, faseAntes){
 }
 /* Projetos que já estavam com fase 6.0 Concluído mas outro status */
 const incoerentesConclusao = () => rows.filter(r => fase6(r.Fase) && !st5(r.Status));
-function mudarCampoProjeto(r, campo, novo){
+function mudarCampoProjeto(r, campo, novo, jaConfirmou){
   const antes = r[campo] || "";
   if (antes === novo) return false;
-  if ((campo === "Status" && st5(novo)) || (campo === "Fase" && fase6(novo))) { const m = flxTrancaEncerrar(r); if (m) { toast(m); return false; } }
+  if ((campo === "Status" && st5(novo)) || (campo === "Fase" && fase6(novo))) { if (!jaConfirmou && flxTermoPend(r) && !dlgNativo.confirm(FLX_AVISO_ENC)) return false; }
   r[campo] = novo;
   if (autor) r["Modificado por"] = autor;
   registrar(r, `Alterou ${campo}: ${antes || "vazio"} → ${novo}`);
@@ -7074,7 +7092,7 @@ $("v-gestao-projeto").addEventListener("change", e => {
   if (r && mudarCampoProjeto(r, "Fase", sel.value)) {
     toast(`Fase alterada para ${sel.value} (${faseNome(faseMacro(sel.value))})`);
     renderGestaoProjeto(r.ID);
-  }
+  } else if (r) sel.value = r.Fase || "";
 });
 $("v-gestao-projeto").addEventListener("dragstart", e => {
   const card = e.target.closest(".tcard");
@@ -8004,7 +8022,7 @@ async function demAtualizar(manual){
     await demCarregar();
     demAvisaNovas();
     demRender();
-    if (st) st.textContent = "Atualizado às " + demHora() + " · atualização automática a cada 3 min";
+    if (st) st.textContent = "Atualizado às " + demHora();
   } catch (e) {
     if (st) st.textContent = "Não foi possível atualizar: " + (e.message || e);
   }
@@ -8147,13 +8165,7 @@ function demRender(){
   const temPrio = demItens.some(it => demTxt(demValor(it, "prio")));
   resumo.innerHTML = `
     ${pend ? `<div class="dem-aviso"><b>${pend} decisão(ões) com e-mail pendente.</b> O Status ainda é diferente do Status notificado: o Fluxo 2 não terminou de registrar. Se continuar assim por mais de alguns minutos, confira se o fluxo está ligado.</div>` : ""}
-    <div class="dir-kpis">
-      ${kc("Demandas", total, "cadastradas na lista", "var(--teal)")}
-      ${kc("Aguardam o PMO", acao, "pré escopo, aguardando análise ou repriorizado", "var(--st1)")}
-      ${kc("Bloqueadas", bloq, "aguardam o complemento do solicitante", "var(--st2)")}
-      ${kc("Em atraso", atraso, "mais de 5 dias em análise ou 30 em backlog", "var(--st3)")}
-      ${kc("Encerradas", encerr, encDet, "var(--st4)")}
-    </div>
+    <div class="dem-kpis">${[["Demandas", total, "Cadastradas na lista", "#2B7A8C"], ["Aguardam o PMO", acao, "Pré-escopo, aguardando análise ou repriorizado", "#0B5CD7"], ["Bloqueadas", bloq, "Aguardam o complemento do solicitante", "#A15C07"], ["Em atraso", atraso, "Mais de 5 dias em análise ou 30 em backlog", "#C62828"], ["Encerradas", encerr, encDet, "#56657F"]].map(([n, v, t, c]) => `<span class="dem-kpi" style="--kc:${c}" title="${esc(t)}"><b>${v}</b>${n}</span>`).join("")}</div>
     `;
   demIndRender();
   demRenderPrio();
@@ -8426,6 +8438,7 @@ function demFiltrados(todas){
     return true;
   });
 }
+document.addEventListener("change", e => { if (e.target.id === "demFCatSel") { demFCat = e.target.value; demRenderTabela(); } });
 function demPreencherFiltros(){
   const setCont = {}; demItens.forEach(it => { const k = demSetorDe(it) || SETOR_NC; setCont[k] = (setCont[k] || 0) + 1; });
   const fs = $("demFSetor");
@@ -8444,7 +8457,7 @@ function demPreencherFiltros(){
   base.forEach(it => { const c = demCategoria(it).nome; cont[c] = (cont[c] || 0) + 1; });
   const cs = Object.keys(cont).sort((a, b) => DEM_CAT_NOMES.indexOf(a) - DEM_CAT_NOMES.indexOf(b));
   const bx = $("demCats");
-  if (bx) bx.innerHTML = `<button type="button" class="dcat${demFCat ? "" : " on"}" data-dem-cat="">Todas <b>${base.length}</b></button>` + cs.map(c => `<button type="button" class="dcat${demFCat === c ? " on" : ""}" data-dem-cat="${esc(c)}">${esc(c)} <b>${cont[c]}</b></button>`).join("");
+  if (bx) bx.innerHTML = `<select id="demFCatSel" aria-label="Filtrar por categoria"><option value="">Todas as categorias (${base.length})</option>${cs.map(c => `<option value="${esc(c)}" ${demFCat === c ? "selected" : ""}>${esc(c)} (${cont[c]})</option>`).join("")}</select>`;
 }
 function demCritTags(n, max){
   return n.itens.slice(0, max || 3).map(x => `<span class="dkb-crit${x.fonte === "texto" ? " tx" : ""}" title="${x.fonte === "ia" ? "Avaliado pelo Claude: " + demNotaTxt(x.pts) + " de " + x.peso : x.fonte === "campo" ? "Benefício estratégico informado" : "Citado no texto da solicitação (meio peso)"}">${esc(x.nome)}${x.fonte === "ia" && x.pts < x.peso ? " ½" : ""}</span>`).join("") + (n.itens.length > (max || 3) ? `<span class="dkb-crit tx">+${n.itens.length - (max || 3)}</span>` : "");
@@ -8584,41 +8597,37 @@ function demPqInfo(it){
 function demPqCard(o){
   const it = o.it, c = it.campos, n = demNota(it), f = demFaixaIt(it), adm = perfil() === "admin", proj = o.proj;
   const tags = [];
-  if (demAtrasado(it)) tags.push(`<span class="pq-tag r">atrasada</span>`);
-  if (demPendenteFluxo(it)) tags.push(`<span class="pq-tag w" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>`);
-  if (o.aprov && !proj) tags.push(`<span class="pq-tag w" title="Aprovada, mas ainda sem projeto no portal">sem projeto vinculado</span>`);
+  if (demAtrasado(it)) tags.push(`<span class="pq-tag r">Atrasada</span>`);
+  if (demPendenteFluxo(it)) tags.push(`<span class="pq-tag w" title="O Fluxo 2 ainda não registrou esta decisão">E-mail pendente</span>`);
+  if (o.aprov && !proj) tags.push(`<span class="pq-tag w" title="Aprovada, mas ainda sem projeto no portal">Sem projeto</span>`);
   if (proj) { const sl = statusLabel(proj.Status); tags.push(`<span class="pq-tag ${/atras/i.test(sl) ? "r" : /alert|paral/i.test(sl) ? "w" : /linha|conclu/i.test(sl) ? "ok" : ""}">${esc(sl || "—")}</span>`); }
-  if (!o.aprov && !n.ia && demQualidade(it, n).conf === "baixa") tags.push(`<span class="pq-tag w" title="Respostas genéricas ou sem quantificação">dados fracos</span>`);
-  let fase, resp, av = null;
+  if (!o.aprov && !n.ia && demQualidade(it, n).conf === "baixa") tags.push(`<span class="pq-tag w" title="Respostas genéricas ou sem quantificação">Dados fracos</span>`);
+  const linha = (r, v, fraco) => `<div>${r ? `<span class="r">${r}</span>` : ""}<span class="v${fraco ? " f" : ""}">${v}</span></div>`;
+  let meta, av = null;
   if (o.aprov) {
-    fase = proj ? esc(proj.Fase || "—") : esc(PQ_FASE_NOME[o.macro] || "—") + ` <small class="note" style="margin:0">(informada)</small>`;
-    resp = o.gp ? esc(o.gp) : `<span class="note" style="margin:0">GP não definido</span>`;
+    meta = linha("GP:", esc(o.gp || "não definido"), !o.gp) + linha("Fase:", esc(proj ? proj.Fase || "—" : PQ_FASE_NOME[o.macro] || "—"));
     av = proj ? progProjeto(proj) : (o.man.av == null || o.man.av === "" ? null : +o.man.av);
   } else {
     const d = demDias(it);
-    fase = esc(({"Pré escopo (Em Análise)": "Pré-escopo", "Bloqueado (Pendente Usuário)": "Bloqueado"})[o.st] || o.st || "Sem status") + (d == null ? "" : ` · ${d}d`);
-    resp = esc(demAbertaPor(it) || "—");
+    meta = linha("Solicitante:", esc(demAbertaPor(it) || "—")) + (d == null ? "" : linha("", d === 0 ? "Chegou hoje nesta etapa" : `Há ${d} ${d === 1 ? "dia" : "dias"} nesta etapa`, true));
   }
-  const respRot = o.aprov ? "Responsável" : "Aberta por";
-  const acts = o.aprov
-    ? (proj ? `<a class="pq-b p" href="#/gestao/${esc(proj.ID)}" data-pq-gestao="${esc(proj.ID)}" title="Abrir a gestão do projeto">Gestão ↗</a>` : "")
-      + (adm ? `<button type="button" class="pq-b${proj ? "" : " p"}" data-dem-vinc="${esc(it.id)}">${proj ? "Editar vínculo" : "Vincular projeto"}</button>` : "")
-    : "";
-  return `<div class="pq-card${o.aprov ? " col" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
-    <div class="pq-top"><span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-id">${esc(demCategoria(it).nome)}</span>`}
-      <span class="pq-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b> ${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "s/ nota"}</span></div>
+  const cam = o.aprov ? "" : demCamCardHtml(it), pct = av == null ? 0 : Math.max(0, Math.min(100, Math.round(av)));
+  const acts = (proj ? `<a class="pq-b p" href="#/gestao/${esc(proj.ID)}" data-pq-gestao="${esc(proj.ID)}" title="Abrir a gestão do projeto">Abrir</a>` : "")
+    + (adm && o.aprov ? `<button type="button" class="pq-b${proj ? "" : " p"}" data-dem-vinc="${esc(it.id)}" title="${proj ? "Trocar ou desfazer o vínculo com o projeto" : "Vincular a um projeto ou informar GP, programa e avanço"}">${proj ? "Vínculo" : "Vincular projeto"}</button>` : "")
+    + (adm ? `<button type="button" class="pq-b mv" data-pq-menu="${esc(it.id)}" aria-haspopup="menu">Mover ▾</button>` : "");
+  return `<div class="pq-card${o.aprov ? " cor" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
+    <div class="pq-top"><span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-cat">${esc(demCategoria(it).nome)}</span>`}
+      <span class="pq-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}">${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span></div>
     <div class="pq-t" title="${esc(demTxt(c.Title) || "")}">${esc(demTxt(c.Title) || "—")}</div>
-    <div class="pq-l"><span>Fase</span><b>${fase}</b></div>
-    <div class="pq-l"><span>${respRot}</span><b>${resp}</b></div>
-    ${av == null ? "" : `<div class="pq-bar" title="Avanço ${Math.round(av)}%"><span style="width:${Math.max(0, Math.min(100, Math.round(av)))}%"></span></div>`}
-    ${!o.aprov && demCamCardHtml(it) ? `<div>${demCamCardHtml(it)}</div>` : ""}
-    ${tags.length ? `<div class="pq-tags">${tags.join("")}</div>` : ""}
+    <div class="pq-meta">${meta}</div>
+    ${av == null ? "" : `<div class="pq-av"><div class="pq-bar"><span style="width:${pct}%"></span></div>${pct}%</div>`}
+    ${tags.length || cam ? `<div class="pq-tags">${cam}${tags.join("")}</div>` : ""}
     ${acts ? `<div class="pq-acts">${acts}</div>` : ""}
   </div>`;
 }
 function demPqCol(nome, cor, os, chave){
   os = os.slice().sort((a, b) => { if (a.aprov && b.aprov && a.prog !== b.prog) return a.prog.localeCompare(b.prog, "pt-BR"); return demOrdKb(a.it, b.it); });
-  return `<div class="pq-col" style="--gc:${cor}"${chave ? ` data-pq-drop="${esc(chave)}"` : ""}><div class="pq-ch"${cor === "#F2B705" ? ` style="color:#3B2A00"` : ""}><span>${esc(nome)}</span><small>${os.length}</small></div><div class="pq-cb">${os.map(demPqCard).join("") || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div>`;
+  return `<div class="pq-col" style="--gc:${cor}"${chave ? ` data-pq-drop="${esc(chave)}"` : ""}><div class="pq-ch"${cor === "#F2B705" ? ` style="--gt:#3B2A00"` : ""}><span>${esc(nome)}</span><small>${os.length}</small></div><div class="pq-cb">${os.map(demPqCard).join("") || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div>`;
 }
 function demRenderKanban(lista){
   let os = lista.map(demPqInfo);
@@ -8627,17 +8636,18 @@ function demRenderKanban(lista){
   if (pqFProg) os = os.filter(o => !o.aprov || (o.prog || "Sem programa") === pqFProg);
   const por = (aba, col) => os.filter(o => o.aba === aba && o.col === col);
   const leg = progs.length ? `<div class="pq-leg"><span class="lbl">Programas</span>${progs.map(p => `<button type="button" class="pq-pchip${pqFProg === p ? " on" : ""}" style="--pc:${progCor(p === "Sem programa" ? "" : p) || PQ_SEM_PROG}" data-pq-prog="${esc(p)}" title="Filtrar por este programa"><i></i>${esc(p)}</button>`).join("")}${pqFProg ? `<button type="button" class="pq-b" style="--pc:#6B7280" data-pq-prog="">Limpar</button>` : ""}</div>` : "";
-  const main = `<div class="pq-main">${demPqCol("Pré-escopo (análise)", "#6B7280", por("main", "pre"), "main|pre")}${demPqCol("Backlog", "#F2B705", por("main", "backlog"), "main|backlog")}
-    <div class="pq-grupo"><div class="pq-gh">Aprovado</div><div class="pq-main">${PQ_FASES.map(f => demPqCol(f.nome, "#2E8B57", por("main", f.k), "main|" + f.k)).join("")}</div></div></div>`;
+  const main = `<div class="pq-main">${demPqCol("Pré-escopo", "#56657F", por("main", "pre"), "main|pre")}${demPqCol("Backlog", "#F2B705", por("main", "backlog"), "main|backlog")}
+    <div class="pq-grupo"><div class="pq-gh">Aprovado</div><div class="pq-main">${PQ_FASES.map(f => demPqCol(f.nome, "#2A7F50", por("main", f.k), "main|" + f.k)).join("")}</div></div></div>`;
   const oc = os.filter(o => o.aba === "ocultos"), cn = os.filter(o => o.aba === "conc");
   const ocCols = PQ_OCULTAS.concat(oc.some(o => o.col === "Outros") ? ["Outros"] : []);
   const aba = (k, titulo, sub, n, cor, corpo) => `<div class="pq-aba" style="--ac:${cor}"><button type="button" class="pq-aba-h" data-pq-aba="${k}" aria-expanded="${!!pqAbas[k]}"><span>${titulo}</span><span class="pq-n">${n}</span><small>${sub}</small><span class="tg">${pqAbas[k] ? "Ocultar ▴" : "Mostrar ▾"}</span></button>${pqAbas[k] ? corpo : ""}</div>`;
   const abaOc = aba("ocultos", "Ocultos", "bloqueadas, aguardando análise, repriorizadas, reprovadas e canceladas", oc.length, "#7C8BA3",
-    `<div class="pq-main">${ocCols.map(c => demPqCol(c, "#7C8BA3", oc.filter(o => o.col === c), "ocultos|" + c)).join("")}</div>`);
+    `<div class="pq-main">${ocCols.map(c => demPqCol(c.replace(" (Pendente Usuário)", ""), "#6B7B95", oc.filter(o => o.col === c), "ocultos|" + c)).join("")}</div>`);
   const pc = [...new Set(cn.map(o => o.col))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const abaCn = aba("conc", "Concluídos", "projetos encerrados, agrupados por programa", cn.length, "#4FA3B8",
     `<div class="pq-main">${pc.map(c => demPqCol(c, progCor(c === "Sem programa" ? "" : c) || PQ_SEM_PROG, cn.filter(o => o.col === c))).join("") || `<div class="pq-vazio">Nenhum projeto concluído.</div>`}</div>`);
-  return leg + main + abaOc + abaCn;
+  const faixa = perfil() === "admin" ? `<div class="pq-faixa">${PQ_OCULTAS.map(c => `<div class="pq-zona" data-pq-drop="ocultos|${esc(c)}">${esc(c.replace(" (Pendente Usuário)", ""))}</div>`).join("")}<div class="pq-zona" data-pq-drop="main|concluido">Concluído</div></div>` : "";
+  return leg + main + abaOc + abaCn + faixa;
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-pq-aba]");
@@ -8646,8 +8656,36 @@ document.addEventListener("click", e => {
   if (p) { pqFProg = pqFProg === p.dataset.pqProg ? "" : p.dataset.pqProg; demRenderTabela(); }
 });
 /* ===== Arrastar cards entre colunas (salva no SharePoint) ===== */
-const PQ_FASE_DET = {iniciacao: "1.0 Planejamento", execucao: "2.0 Execução", homologacao: "3.0 Homologação (UAT)", encerramento: "5.0 Pós-Implementação"};
-let pqArr = null, pqMv = null;
+const PQ_FASE_DET = {iniciacao: "1.0 Planejamento", execucao: "2.0 Execução", homologacao: "3.0 Homologação (UAT)", encerramento: "5.0 Pós-Implementação", concluido: "6.0 Concluído"};
+let pqArr = null, pqMv = null, pqErro = "";
+/* guarda e devolve a rolagem das colunas ao redesenhar o quadro */
+function pqRolagem(pos){
+  const t = $("demTabela"), m = t.querySelector(".pq-main");
+  const cs = [...t.querySelectorAll(".pq-col[data-pq-drop]")];
+  if (!pos) return {x: m ? m.scrollLeft : 0, y: Object.fromEntries(cs.map(c => [c.dataset.pqDrop, c.querySelector(".pq-cb").scrollTop]))};
+  if (m) m.scrollLeft = pos.x;
+  cs.forEach(c => { const y = pos.y[c.dataset.pqDrop]; if (y) c.querySelector(".pq-cb").scrollTop = y; });
+}
+function pqMenu(el, it){
+  document.querySelectorAll(".pq-menu").forEach(x => x.remove());
+  const o = demPqInfo(it), atual = o.aba === "main" ? "main|" + o.col : o.aba === "conc" ? "main|concluido" : "ocultos|" + o.col;
+  const b = (ch, n) => `<button type="button" data-pq-ir="${esc(ch)}" data-pq-id="${esc(it.id)}"${ch === atual ? " disabled" : ""}>${esc(n)}</button>`;
+  const p = document.createElement("div"); p.className = "pq-menu";
+  p.innerHTML = b("main|pre", "Pré-escopo") + b("main|backlog", "Backlog") + `<b>Aprovado</b>` + PQ_FASES.map(f => b("main|" + f.k, f.nome)).join("") + (o.aprov ? b("main|concluido", "Concluído") : "")
+    + `<b>Fora do quadro</b>` + PQ_OCULTAS.map(c => b("ocultos|" + c, c.replace(" (Pendente Usuário)", ""))).join("");
+  document.body.appendChild(p);
+  const z = uiZ(), r = el.getBoundingClientRect(), h = p.getBoundingClientRect();
+  p.style.left = Math.max(8, Math.min(innerWidth - h.width - 8, r.right - h.width)) / z + "px";
+  p.style.top = Math.max(8, r.bottom + 4 + h.height > innerHeight ? Math.min(r.top - h.height - 4, innerHeight - h.height - 8) : r.bottom + 4) / z + "px";
+}
+document.addEventListener("click", e => {
+  const ir = e.target.closest("[data-pq-ir]"), m = e.target.closest("[data-pq-menu]");
+  if (m) { e.preventDefault(); e.stopPropagation(); const ja = m.dataset.aberto; document.querySelectorAll("[data-aberto]").forEach(x => delete x.dataset.aberto); if (ja && document.querySelector(".pq-menu")) { document.querySelectorAll(".pq-menu").forEach(x => x.remove()); return; } m.dataset.aberto = "1"; const it = demItens.find(x => String(x.id) === m.dataset.pqMenu); if (it) pqMenu(m, it); return; }
+  if (ir) { e.stopPropagation(); const it = demItens.find(x => String(x.id) === ir.dataset.pqId); document.querySelectorAll(".pq-menu").forEach(x => x.remove()); if (it) pqMover(it, ir.dataset.pqIr); return; }
+  document.querySelectorAll(".pq-menu").forEach(x => x.remove());
+}, true);
+document.addEventListener("scroll", e => { if (!(e.target.closest && e.target.closest(".pq-menu"))) document.querySelectorAll(".pq-menu").forEach(x => x.remove()); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".pq-menu").forEach(x => x.remove()); });
 function pqDestino(chave, o){
   const [aba, col] = chave.split("|");
   if (aba === "ocultos") return {status: col === "Outros" ? "" : col};
@@ -8659,12 +8697,13 @@ async function pqMover(it, chave){
   if (perfil() !== "admin") return;
   const o = demPqInfo(it), d = pqDestino(chave, o);
   if (!d.status) return;
+  if (d.fase === "concluido" && !o.aprov) { toast("Só uma demanda aprovada pode ir para Concluído. Aprove primeiro."); return; }
   const id = demIdDe(it);
   if (d.status === o.st) {
     if (!d.fase || d.fase === o.macro) return;
     if (o.proj) {
-      if (!confirm(`Mover "${demTxt(it.campos.Title)}" para a fase ${QD_FASE_NOME_PQ(d.fase)}? A fase do projeto #${o.proj.ID} passa para "${PQ_FASE_DET[d.fase]}".`)) return;
-      if (mudarCampoProjeto(o.proj, "Fase", PQ_FASE_DET[d.fase])) { toast(`Projeto #${o.proj.ID} movido para ${PQ_FASE_DET[d.fase]}.`); demRenderTabela(); }
+      if (!(await dlgConfirm(`Mover para ${QD_FASE_NOME_PQ(d.fase)}?\n\nA fase do projeto #${o.proj.ID} (${o.proj["Título"] || demTxt(it.campos.Title)}) passa para "${PQ_FASE_DET[d.fase]}".${d.fase === "concluido" && flxTermoPend(o.proj) ? " " + FLX_AVISO_ENC : ""}`, {ok: d.fase === "concluido" ? "Encerrar projeto" : "Mover", perigo: false}))) return;
+      if (mudarCampoProjeto(o.proj, "Fase", PQ_FASE_DET[d.fase], true)) { toast(`Projeto #${o.proj.ID} movido para ${PQ_FASE_DET[d.fase]}.`); demRenderTabela(); }
       return;
     }
     try { await demCfgSalvar(() => { demMan[id] = Object.assign({}, demMan[id] || {}, {fase: d.fase, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}); }); toast(`Demanda #${id} movida para ${QD_FASE_NOME_PQ(d.fase)}.`); demRenderTabela(); }
@@ -8687,17 +8726,25 @@ document.addEventListener("click", async e => {
   if (!pqMv || b.dataset.pqMv !== "ok") return;
   const {it, d, o} = pqMv, just = ($("pqMvJust") || {}).value || "", ori = $("pqMvOri") ? $("pqMvOri").value : undefined;
   if (!demOk(just) || (ori !== undefined && !demOk(ori))) { toast(DEM_MSG_RL01); return; }
-  pqMv = null; flxFechar();
-  demSel = it.id;
-  if (d.fase && !o.proj) { try { await demCfgSalvar(() => { demMan[demIdDe(it)] = Object.assign({}, demMan[demIdDe(it)] || {}, {fase: d.fase}); }); } catch (er) {} }
-  await demSalvar({status: d.status, just: just.trim(), orient: ori === undefined ? undefined : ori.trim(), semConfirma: true});
+  const erro = m => { let x = document.querySelector(".pq-erro"); if (!m) { if (x) x.remove(); return; } if (!x) { x = document.createElement("div"); x.className = "pq-erro"; b.closest(".flx-acts").before(x); } x.textContent = m; };
+  erro(""); pqErro = ""; b.disabled = true; b.textContent = "Gravando…";
+  const antes = demSel; demSel = it.id;
+  const pr = demSalvar({status: d.status, just: just.trim(), orient: ori === undefined ? undefined : ori.trim(), semConfirma: true});
+  demSel = antes === it.id ? null : antes;
+  const ok = await pr;
+  if (ok) {
+    pqMv = null; flxFechar();
+    if (d.fase && !o.proj) { try { await demCfgSalvar(() => { demMan[demIdDe(it)] = Object.assign({}, demMan[demIdDe(it)] || {}, {fase: d.fase}); }); demRenderTabela(); } catch (er) { toast("Status gravado, mas a fase não: " + (er.message || er)); } }
+  } else { b.disabled = false; b.textContent = "Registrar"; erro(pqErro || "Não foi gravado. Confira os campos e tente de novo."); }
 });
 (() => {
   const t = $("demTabela");
-  t.addEventListener("dragstart", e => { const c = e.target.closest("[data-pq-arr]"); if (!c) return; pqArr = c.dataset.pqArr; c.classList.add("arr"); try { e.dataTransfer.setData("text/plain", pqArr); e.dataTransfer.effectAllowed = "move"; } catch (er) {} });
-  t.addEventListener("dragend", () => { pqArr = null; t.querySelectorAll(".arr,.alvo").forEach(x => x.classList.remove("arr", "alvo")); });
+  t.addEventListener("dragstart", e => { const c = e.target.closest("[data-pq-arr]"); if (!c) return; pqArr = c.dataset.pqArr; setTimeout(() => { c.classList.add("arr"); t.classList.add("arrastando"); }, 0); try { e.dataTransfer.setData("text/plain", pqArr); e.dataTransfer.effectAllowed = "move"; } catch (er) {} });
+  t.addEventListener("dragend", () => { pqArr = null; t.classList.remove("arrastando"); t.querySelectorAll(".arr,.alvo").forEach(x => x.classList.remove("arr", "alvo")); });
+  /* perto da borda, o quadro rola sozinho */
+  t.addEventListener("dragover", e => { if (!pqArr) return; const m = e.target.closest(".pq-main"), q = t.querySelector(".pq-main"), cb = e.target.closest(".pq-cb"); if (m && q) { const r = q.getBoundingClientRect(); if (e.clientX > r.right - 70) q.scrollLeft += 18; else if (e.clientX < r.left + 70) q.scrollLeft -= 18; } if (cb) { const r = cb.getBoundingClientRect(); if (e.clientY > r.bottom - 45) cb.scrollTop += 12; else if (e.clientY < r.top + 45) cb.scrollTop -= 12; } });
   t.addEventListener("dragover", e => { const c = e.target.closest("[data-pq-drop]"); if (!c || !pqArr) return; e.preventDefault(); t.querySelectorAll(".alvo").forEach(x => { if (x !== c) x.classList.remove("alvo"); }); c.classList.add("alvo"); });
-  t.addEventListener("drop", e => { const c = e.target.closest("[data-pq-drop]"); if (!c || !pqArr) return; e.preventDefault(); const id = pqArr, ch = c.dataset.pqDrop; pqArr = null; t.querySelectorAll(".arr,.alvo").forEach(x => x.classList.remove("arr", "alvo")); const it = demItens.find(x => String(x.id) === String(id)); if (it) pqMover(it, ch); });
+  t.addEventListener("drop", e => { const c = e.target.closest("[data-pq-drop]"); if (!c || !pqArr) return; e.preventDefault(); const id = pqArr, ch = c.dataset.pqDrop; pqArr = null; t.classList.remove("arrastando"); t.querySelectorAll(".arr,.alvo").forEach(x => x.classList.remove("arr", "alvo")); const it = demItens.find(x => String(x.id) === String(id)); if (it) pqMover(it, ch); });
 })();
 $("demTabela").addEventListener("click", e => {
   const g = e.target.closest("[data-pq-gestao]");
@@ -8708,11 +8755,7 @@ function demRenderPrio(){
   if (perfil() !== "admin" || !spLigado() || !demItens.length) { box.innerHTML = ""; return; }
   const top = demItens.filter(it => DEM_PRIO_STATUS.includes(demStatus(it)) && demNota(it).pts > 0).sort(demOrdenar).slice(0, 5);
   const crit = demCriterios().filter(c => c.ativo !== false && +c.peso > 0).sort((a, b) => b.peso - a.peso);
-  box.innerHTML = `<section class="dpr">
-    <div class="dpr-h"><div><h3>Priorização</h3><p>Pontos pelos critérios: ${crit.map(c => `${esc(c.nome)} <b>${c.peso}</b>`).join(" · ")}</p></div>
-      <div class="dpr-acts"><button type="button" class="btn" id="demQuad">Quadrante de priorização</button><button type="button" class="btn" id="demCrit">Critérios de priorização</button><button type="button" class="btn primary" id="demAnalisar">Analisar priorização</button></div></div>
-
-  </section>`;
+  box.innerHTML = `<button type="button" class="btn" id="demQuad" title="Quadrante de priorização">Quadrante</button><button type="button" class="btn" id="demCrit" title="Pontos pelos critérios: ${esc(crit.map(c => c.nome + " " + c.peso).join(" · "))}">Critérios</button><button type="button" class="btn primary" id="demAnalisar">Analisar priorização</button>`;
 }
 function demAnaliseHtml(){
   const abertas = demItens.filter(it => !demFinal(it));
@@ -10120,11 +10163,11 @@ document.addEventListener("click", e => {
 
 function demRenderTabela(){
   demPreencherFiltros();
-  const nF = demFiltrados().length, cF = $("demFCont");
+  const nF = demFiltrados(demVis === "kanban").length, cF = $("demFCont");
   if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
   if (demVis === "classif") return demRenderClassif();
-  if (demVis === "kanban") { const l = demFiltrados(true).filter(it => demFEnc || demStatus(it) !== "Cancelada"); $("demTabela").innerHTML = `<div class="kb-ord"><span class="lbl">Ordenar os cards por</span><div class="seg"><button type="button" data-kb-ord="nota" class="${demKbOrd === "nota" ? "on" : ""}">Nota</button><button type="button" data-kb-ord="camada" class="${demKbOrd === "camada" ? "on" : ""}">Camada (C1 → C4)</button></div></div>` + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); return; }
+  if (demVis === "kanban") { const pos = pqRolagem(); const l = demFiltrados(true); /* canceladas sempre entram: ficam na aba Ocultos */ $("demTabela").innerHTML = `<div class="kb-ord"><span class="lbl">Ordenar os cards por</span><div class="seg"><button type="button" data-kb-ord="nota" class="${demKbOrd === "nota" ? "on" : ""}">Nota</button><button type="button" data-kb-ord="camada" class="${demKbOrd === "camada" ? "on" : ""}">Camada (C1 → C4)</button></div></div>` + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); pqRolagem(pos); return; }
   return demRenderLista();
 }
 function demRenderLista(){
@@ -10306,12 +10349,14 @@ async function demSalvar(alt){
     /* aprovada: abre o cadastro do projeto (só neste status; nenhum outro dispara a abertura) */
     if (mud.status === "Aprovado" && perfil() === "admin") { const it2 = demItens.find(x => String(x.id) === String(it.id)) || it; if (!demProjDe(it2)) setTimeout(() => npAbrirDaDemanda(it2), 300); }
     if (muda) { setTimeout(() => demAtualizar(false), 20000); setTimeout(() => demAtualizar(false), 60000); }
+    return true;
   } catch (e) {
     /* às vezes o SharePoint grava mas demora a responder: confere antes de acusar erro */
     let gravou = false;
     try { await demCarregar(); const n = demItens.find(x => String(x.id) === String(it.id)); gravou = !!n && (!mud.status || demStatus(n) === mud.status); } catch (e2) {}
-    if (gravou) { toast(`Decisão registrada na demanda #${num}. O SharePoint demorou a responder, mas a alteração foi gravada.`); demRender(); return; }
-    toast(demErroTxt(e, mud, (sessao && (sessao.email || sessao.nome)) || ""));
+    if (gravou) { toast(`Decisão registrada na demanda #${num}. O SharePoint demorou a responder, mas a alteração foi gravada.`); demRender(); return true; }
+    pqErro = demErroTxt(e, mud, (sessao && (sessao.email || sessao.nome)) || ""); toast(pqErro);
+    return false;
   }
 }
 function demErroTxt(e, mud, conta){
@@ -10430,15 +10475,15 @@ const GUIA_DOCS_ATIVOS = ["FORM01", "FORM07", "FORM11", "FORM12", "FORM13", "FOR
   const F = c => { for (const s of GUIA_D) { const f = s.forms.find(x => x.c === c); if (f) return f; } return null; };
   const f07 = F("FORM07"), f01 = F("FORM01");
   if (f01) { f01.n = "Termo de Abertura (TAP)"; f01.d = "A solicitação aprovada em Demandas. Na abertura do projeto ela é vinculada automaticamente na Gestão, com o PDF salvo em 01. Iniciação."; f01.w = "Na aprovação da demanda (automático)."; }
-  if (f07) { f07.n = "Requisitos e Regras de Negócio"; f07.d = "Requisitos funcionais, não funcionais e regras de negócio. Pode ser gerado a partir do protótipo (artefato do Claude ou HTML). Assinam o Owner e o GP. Obrigatório."; f07.w = "Logo após a abertura do projeto."; }
+  if (f07) { f07.n = "Requisitos e Regras de Negócio"; f07.d = "Requisitos funcionais, não funcionais e regras de negócio. Pode ser gerado a partir do protótipo (artefato do Claude ou HTML). Assinam o Owner e o GP."; f07.w = "Logo após a abertura do projeto."; }
   const ini = GUIA_D.find(s => s.k === "ini"), pla = GUIA_D.find(s => s.k === "pla"), exe = GUIA_D.find(s => s.k === "exe"), hom = GUIA_D.find(s => s.k === "hom"), enc = GUIA_D.find(s => s.k === "enc");
   const pasta = ini.acts.find(a => a.lk) || {};
   Object.assign(ini, {sub: "Demanda aprovada vira projeto", entra: "Demanda aprovada em Demandas", sai: "Requisitos e regras de negócio assinados (Owner e GP)",
-    desc: "Fase curta. A demanda aprovada vira projeto, a pasta é criada e a TAP já chega vinculada na Gestão. O único documento obrigatório é o de Requisitos e Regras de Negócio: se a demanda já tem protótipo (artefato do Claude ou HTML), o GP sobe o arquivo, o portal gera o rascunho e o GP só refina e envia para o Owner e o GP assinarem.",
+    desc: "Fase curta. A demanda aprovada vira projeto, a pasta é criada e a TAP já chega vinculada na Gestão. O documento principal é o de Requisitos e Regras de Negócio: se a demanda já tem protótipo (artefato do Claude ou HTML), o GP sobe o arquivo, o portal gera o rascunho e o GP só refina e envia para o Owner e o GP assinarem.",
     acts: [
       {t: "Receber a demanda aprovada (TAP)", d: "Ao aprovar a demanda, o projeto é aberto e a solicitação (TAP) é vinculada na Gestão, com o PDF salvo em 01. Iniciação › Solicitação - TAP.", r: "PMO", f: "FORM01"},
       Object.assign({}, pasta, {t: "Criar a Pasta do Projeto", d: "Criada automaticamente na abertura do projeto (cópia da PASTA BASE, numerada e travada no projeto).", r: "Portal (automático)", f: ""}),
-      {t: "Levantar Requisitos e Regras de Negócio", d: "Suba o protótipo (artefato do Claude ou HTML): o portal gera o rascunho dos requisitos, das regras de negócio e dos critérios de aceite. O GP refina e envia para assinatura do Owner (área de negócio) e do GP. Obrigatório.", r: "GP, Owner", f: "FORM07"}],
+      {t: "Levantar Requisitos e Regras de Negócio", d: "Suba o protótipo (artefato do Claude ou HTML): o portal gera o rascunho dos requisitos, das regras de negócio e dos critérios de aceite. O GP refina e envia para assinatura do Owner (área de negócio) e do GP.", r: "GP, Owner", f: "FORM07"}],
     forms: [f01, f07].filter(Boolean)});
   Object.assign(pla, {sub: "Do requisito ao backlog", entra: "Requisitos assinados", sai: "Backlog e cronograma no Kanban",
     desc: "Sem documentos. Os requisitos viram cards (por história, por requisito ou nenhum), o GP monta o cronograma na Gestão (Kanban e Gantt) e define a equipe de cada card.",
@@ -10462,11 +10507,11 @@ const GUIA_DOCS_ATIVOS = ["FORM01", "FORM07", "FORM11", "FORM12", "FORM13", "FOR
       {t: "Implantar em produção", d: "Publicar a solução e acompanhar os primeiros dias de uso.", r: "TI, GP", f: "", kid: 3}],
     forms: [F("FORM12"), F("FORM13")].filter(Boolean)});
   Object.assign(enc, {sub: "Passagem e encerramento", entra: "Solução em produção", sai: "Projeto encerrado e arquivado",
-    desc: "Dois documentos obrigatórios: o Termo de Passagem para Sustentação e o Termo de Encerramento do Projeto.",
+    desc: "Dois documentos: o Termo de Passagem para Sustentação e o Termo de Encerramento do Projeto.",
     acts: [
       {t: "Ajustes Pós Go-Live", d: "Suporte imediato e estabilização da solução.", r: "Equipe, GP", f: ""},
-      {t: "Passagem para Sustentação", d: "Treinamentos, documentação e acessos entregues à sustentação, com evidências. Obrigatório.", r: "GP, Sustentação", f: "FORM18"},
-      {t: "Termo de Encerramento", d: "Confirma a entrega do escopo e encerra o projeto. Obrigatório.", r: "GP, Sponsor", f: "FORM20"}],
+      {t: "Passagem para Sustentação", d: "Treinamentos, documentação e acessos entregues à sustentação, com evidências.", r: "GP, Sustentação", f: "FORM18"},
+      {t: "Termo de Encerramento", d: "Confirma a entrega do escopo e encerra o projeto.", r: "GP, Sponsor", f: "FORM20"}],
     forms: [F("FORM18"), F("FORM20")].filter(Boolean)});
   /* Iniciação e Planejamento viram uma fase só */
   Object.assign(ini, {n: "Iniciação e Planejamento", sub: "Da demanda aprovada ao backlog", sai: "Requisitos assinados, backlog e cronograma no Kanban",
@@ -10531,7 +10576,7 @@ function flxNovoFluxo(r){
   /* projeto já em andamento: não cria "Receber a demanda (TAP)" nem "Criar a Pasta" (a pasta e a solicitação já existem) */
   if (!jaNovo) { const n0 = r.tarefas.length; r.tarefas = r.tarefas.filter(x => ids0.has(x.id) || !["guia:ini:0", "guia:ini:1"].includes(x.origem)); criados -= n0 - r.tarefas.length; }
   r.tarefas.forEach(x => { if (x.origem && /^(guia|doc):/.test(x.origem)) x.obrig = !!x.doc && flxDocObrig(r, x.doc); });
-  registrar(r, `Projeto colocado no novo fluxo: ${removidos} card(s) antigos sem uso retirados e ${criados} card(s) do novo fluxo criados. Obrigatórios: Requisitos e Regras de Negócio, Termo de Passagem e Termo de Encerramento.`);
+  registrar(r, `Projeto colocado no novo fluxo: ${removidos} card(s) antigos sem uso retirados e ${criados} card(s) do novo fluxo criados. Nenhum documento é obrigatório.`);
   return {removidos, criados};
 }
 const flxForaNovo = () => rows.filter(r => !isConcluido(r) && !(r.fluxo && r.fluxo.v2)).sort((a, b) => (parseInt(a.ID, 10) || 0) - (parseInt(b.ID, 10) || 0));
@@ -10543,7 +10588,7 @@ function guiaLoteCard(){
   const n = flxForaNovo().length;
   if (!n) return "";
   return `<div class="card gd-entrada" style="margin-bottom:12px"><span class="gd-entrada-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></span>
-    <div><b>${n} projeto(s) em andamento ainda no fluxo antigo</b><small>Coloque no novo fluxo dinâmico: saem os documentos que não são mais usados e ficam obrigatórios só Requisitos, Passagem e Encerramento.</small></div>
+    <div><b>${n} projeto(s) em andamento ainda no fluxo antigo</b><small>Coloque no novo fluxo dinâmico: saem os documentos que não são mais usados. Nenhum documento é obrigatório.</small></div>
     <div class="gd-entrada-acts"><button type="button" class="btn sm primary" data-guia-lote="abrir">Colocar no novo fluxo</button></div></div>`;
 }
 function flxNovoFluxoConfirmar(ids){
@@ -10560,7 +10605,7 @@ function guiaLoteAbrir(){
     <div class="dlg-h"><h3 class="dlg-t">Colocar projetos em andamento no novo fluxo</h3></div>
     <div class="dlg-b" style="white-space:normal">
       <p style="margin:0 0 6px">No novo fluxo a documentação não trava o projeto. Para cada projeto marcado:</p>
-      <ul style="margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.6"><li>saem os cards de documentos e etapas antigas que <b>nunca foram mexidos</b> (o que tem anexo, comentário, atividade feita ou está concluído fica);</li><li>entram os cards que faltam do novo fluxo (Requisitos, Mudanças, Testes, Aceite, Passagem, Encerramento);</li><li>obrigatórios: <b>Requisitos e Regras de Negócio</b>, <b>Termo de Passagem</b> e <b>Termo de Encerramento</b>. Projeto marcado "sem obrigatoriedade" continua assim.</li></ul>
+      <ul style="margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.6"><li>saem os cards de documentos e etapas antigas que <b>nunca foram mexidos</b> (o que tem anexo, comentário, atividade feita ou está concluído fica);</li><li>entram os cards que faltam do novo fluxo (Requisitos, Mudanças, Testes, Aceite, Passagem, Encerramento);</li><li>nenhum documento é obrigatório.</li></ul>
       <div style="display:flex;gap:8px;margin:0 0 8px"><button type="button" class="btn sm" data-lote-todos="1">Marcar todos</button><button type="button" class="btn sm" data-lote-todos="0">Desmarcar todos</button></div>
       <div style="max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px">${lista.map(r => `<label style="display:flex;gap:10px;align-items:center;padding:7px 9px;border-radius:6px;cursor:pointer"><input type="checkbox" data-lote-id="${esc(r.ID)}" checked><span style="flex:1"><b>#${esc(r.ID)} ${esc(r["Título"])}</b><br><small class="note" style="margin:0">${esc(r["Responsável TI"] || "sem GP")} · ${esc(faseNome(faseMacro(r.Fase)))}${r.fluxo && r.fluxo.leve === "nenhuma" ? " · sem obrigatoriedade (mantida)" : ""}${fluxoAtivo(r) ? "" : " · sem fluxo guiado"}</small></span></label>`).join("")}</div>
     </div>
@@ -10581,7 +10626,7 @@ function guiaLoteAbrir(){
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-flx-novo]"); if (!b) return;
   const r = achar(b.dataset.flxNovo); if (!r || !podeEditar()) return;
-  if (!(await dlgConfirm(`Colocar "${r["Título"]}" no novo fluxo? Saem os cards antigos de documentos que nunca foram mexidos e ficam obrigatórios só Requisitos, Passagem e Encerramento.`, {ok: "Colocar no novo fluxo"}))) return;
+  if (!(await dlgConfirm(`Colocar "${r["Título"]}" no novo fluxo? Saem os cards antigos de documentos que nunca foram mexidos. Nenhum documento é obrigatório.`, {ok: "Colocar no novo fluxo"}))) return;
   flxNovoFluxoConfirmar([r.ID]);
 });
 document.addEventListener("click", e => { const b = e.target.closest("[data-guia-lote]"); if (b) guiaLoteAbrir(); });
@@ -10762,9 +10807,9 @@ $("v-guia").addEventListener("input", e => {
 const FLX_PDF_MAX = 1.5 * 1024 * 1024;
 const FLX_BASE = ["FORM07"]; /* único documento obrigatório da abertura: Requisitos e Regras de Negócio */
 /* Documentos obrigatórios (além de Escopo e Requisitos, em FLX_BASE): Termo de Passagem para Sustentação e Termo de Encerramento. Não podem ser marcados como não se aplica nem excluídos. Os demais podem ser marcados como "não se aplica". */
-const FLX_OBRIG_DOC = ["FORM18", "FORM20"];
+const FLX_OBRIG_DOC = [];
 const FLX_EXCLUIDOS = ["FORM02", "FORM03", "FORM04", "FORM05", "FORM06", "FORM08", "FORM09", "FORM10", "FORM11A", "FORM14", "FORM15", "FORM16", "FORM17", "FORM19"];
-const flxDocTrava = c => c === "FORM01" || FLX_BASE.includes(c) || FLX_OBRIG_DOC.includes(c);
+const flxDocTrava = c => false;
 /* PLACEHOLDER: documentos que só o PMO edita (o GP apenas consulta). A matriz real ainda será definida. */
 const FLX_SO_PMO = []; /* nenhum documento é exclusivo do PMO: o GP do projeto edita todos (FORM04 e FORM20 inclusive) */
 const FLX_ETAPA_FASE = {ini: "iniciacao", pla: "planejamento", exe: "execucao", hom: "homologacao", enc: "encerramento"};
@@ -10849,13 +10894,12 @@ function flxCardAvulso(r, cod){
   return flxNovoCard(r, fase, "Documento: " + (f ? f.n : cod), {doc: cod, origem: "doc:" + cod, obrig: true});
 }
 /* Trava de encerramento: o Termo de Encerramento (FORM20) precisa estar salvo e o card dele encerrado */
-function flxTrancaEncerrar(r){
-  if (!fluxoAtivo(r)) return "";
-  const d = flxDoc(r, "FORM20"), t = flxCardDoc(r, "FORM20");
-  const pdf = t && t.anexos.some(a => a.flx === "FORM20");
-  if (!d || !d.ok || !pdf) return "Não é possível encerrar o projeto: salve o Termo de Encerramento do Projeto (FORM20) com o PDF anexado ao card.";
-  if (!t || t.bucket !== "concluido") return "Não é possível encerrar o projeto: o card do Termo de Encerramento precisa estar encerrado.";
-  return "";
+/* Documento nunca trava o encerramento (regra do PMO, dez/2026): só avisa quando o Termo de Encerramento (FORM20) não está finalizado */
+const FLX_AVISO_ENC = "Quer encerrar sem o Termo de Encerramento estar finalizado?";
+function flxTermoPend(r){
+  if (!fluxoAtivo(r) || isConcluido(r) || fase6(r.Fase)) return false;
+  const d = flxDoc(r, "FORM20");
+  return !(d && (d.ok || d.na));
 }
 const flxPendVinc = r => r.tarefas.filter(t => t.origem && t.origem.startsWith("guia:") && !t.vinc && t.bucket !== "concluido" && t.bucket !== "cancelado");
 function flxCardDoc(r, cod){ return r.tarefas.find(x => x.doc === cod) || null; }
@@ -10865,9 +10909,9 @@ function flxProjetoDe(t){ return rows.find(x => x.tarefas.includes(t)); }
 /* Projeto com regras reduzidas (já estava em andamento): só Passagem para Sustentação e Encerramento são obrigatórios */
 const flxLeve = r => !!(r && r.fluxo && r.fluxo.leve);
 /* Passagem para Sustentação pode ser marcada como opcional por projeto (r.fluxo.opc) */
-const FLX_OPCIONAVEL = ["FORM18"];
+const FLX_OPCIONAVEL = [];
 const flxOpc = (r, c) => !!(r && r.fluxo && Array.isArray(r.fluxo.opc) && r.fluxo.opc.includes(c));
-const flxSemObrig = r => !!(r && r.fluxo && r.fluxo.leve === "nenhuma");
+const flxSemObrig = r => true; /* regra do PMO (dez/2026): nenhum documento é obrigatório, em nenhum projeto */
 const flxDocObrig = (r, c) => flxSemObrig(r) || flxOpc(r, c) ? false : FLX_OBRIG_DOC.includes(c) || (!flxLeve(r) && FLX_BASE.includes(c));
 const flxCardDeDoc = t => { if (!(t && t.doc && t.origem && /^(guia|doc):/.test(t.origem))) return false; const r = flxProjetoDe(t); return flxDocObrig(r, t.doc); };
 function flxPendenciaDoc(r, t){
@@ -11314,7 +11358,7 @@ function flxDocHtml(r, f){
     if (edit && st.k !== "pmo" && st.k !== "ok" && st.k !== "na") acoes += spLigado() ? ` <button type="button" class="btn sm primary" data-pa-abrir="evid:${f.c}" title="Escolha o PDF no SharePoint">Anexar PDF final</button>` : ` <label class="btn sm primary flx-file">Anexar PDF final<input type="file" accept="application/pdf,.pdf" data-flx-evid="${f.c}" hidden></label>`;
   }
   if (edit && st.k === "ok" && !f.ext && fluxoAtivo(r)) acoes += spLigado() ? ` <button type="button" class="btn sm" data-pa-abrir="aprov:${f.c}" title="Escolha a evidência no SharePoint">Anexar evidência de aprovação</button>` : ` <label class="btn sm flx-file" title="Aprovação feita fora do portal (e-mail, Teams): guarde a evidência">Anexar evidência de aprovação<input type="file" data-flx-aprov="${f.c}" hidden></label>`;
-  if (fluxoAtivo(r) && edit && st.k !== "bloq" && st.k !== "ok" && st.k !== "na" && st.k !== "pmo" && !f.ext && !FLX_BASE.includes(f.c) && (!FLX_OBRIG_DOC.includes(f.c) || flxOpc(r, f.c))) acoes += ` <button class="btn sm" data-flx="na" data-cod="${f.c}">Não se aplica</button>`;
+  if (fluxoAtivo(r) && edit && st.k !== "bloq" && st.k !== "ok" && st.k !== "na" && st.k !== "pmo" && !f.ext) acoes += ` <button class="btn sm" data-flx="na" data-cod="${f.c}">Não se aplica</button>`;
   if (fluxoAtivo(r) && edit && FLX_OPCIONAVEL.includes(f.c) && st.k !== "ok" && st.k !== "na") acoes += flxOpc(r, f.c) ? ` <button class="btn sm" data-flx="opc" data-cod="${f.c}" title="Voltar a exigir este documento">Tornar obrigatório</button>` : ` <button class="btn sm" data-flx="opc" data-cod="${f.c}" title="Projeto em que a passagem para sustentação não se aplica">Tornar opcional</button>`;
   if (st.k === "na") acoes = edit ? `<button class="btn sm" data-flx="na-desfazer" data-cod="${f.c}">Voltar a usar</button>` : "";
   const card = flxCardDoc(r, f.c);
@@ -11335,7 +11379,7 @@ function flxDocHtml(r, f){
   return `
     <div class="flx-doc st-${st.k}">
       <span class="gd-code">${esc(f.c)}</span>
-      <div class="flx-dm"><b>${esc(f.n)}${(FLX_BASE.includes(f.c) || FLX_OBRIG_DOC.includes(f.c)) && fluxoAtivo(r) ? (flxOpc(r, f.c) ? ` <span class="flx-badge" style="margin-left:6px;background:var(--surface2);color:var(--muted);border:1px solid var(--line2)">Opcional neste projeto</span>` : ` <span class="flx-badge disp" style="margin-left:6px">Obrigatório</span>`) : ""}</b><small>${esc(f.d)}</small>${info.length ? `<small class="flx-info">${info.join(" · ")}</small>` : ""}${refTxt}</div>
+      <div class="flx-dm"><b>${esc(f.n)}${false ? (flxOpc(r, f.c) ? ` <span class="flx-badge" style="margin-left:6px;background:var(--surface2);color:var(--muted);border:1px solid var(--line2)">Opcional neste projeto</span>` : ` <span class="flx-badge disp" style="margin-left:6px">Obrigatório</span>`) : ""}</b><small>${esc(f.d)}</small>${info.length ? `<small class="flx-info">${info.join(" · ")}</small>` : ""}${refTxt}</div>
       <span class="flx-badge ${bk}">${st.k === "bloq" ? "🔒 " : ""}${esc(bt)}</span>
       <div class="flx-da">${acoes}</div>
     </div>`;
@@ -11360,11 +11404,9 @@ function flxGuiaFaseHtml(r, fase, semDocs){
     <h5 style="margin:10px 0 4px">Etapas do processo</h5><ol>${lin}</ol></div>`;
 }
 function flxDocsHtml(r){
-  const nv = flxSemObrig(r) ? "nenhuma" : flxLeve(r) ? "reduzida" : "completa";
-  const novoBtn = !isConcluido(r) && podeEditar() && !(r.fluxo && r.fluxo.v2) ? `<div class="card flx-banner"><div><b>Este projeto ainda está no fluxo antigo</b><span class="note" style="margin:2px 0 0;display:block">No novo fluxo, a documentação não trava o projeto: obrigatórios só Requisitos, Passagem e Encerramento.</span></div><button class="btn primary" data-flx-novo="${esc(r.ID)}">Colocar no novo fluxo</button></div>` : "";
-  const regras = novoBtn + (fluxoAtivo(r) && perfil() === "admin" ? `<div class="card flx-banner"><div><b>Regras de formalização: ${({completa: "completas", reduzida: "reduzidas", nenhuma: "sem obrigatoriedade"})[nv]}</b><span class="note" style="margin:2px 0 0;display:block">${({completa: "Obrigatórios: Requisitos e Regras de Negócio, Termo de Passagem para Sustentação e Termo de Encerramento (só concluem com o documento, o PDF e as assinaturas). Os demais documentos são opcionais.", reduzida: "Projeto já em andamento: só o Termo de Passagem para Sustentação e o Termo de Encerramento são obrigatórios.", nenhuma: "Nenhum documento é obrigatório neste projeto: todos os cards podem ser concluídos ou excluídos normalmente."})[nv]}</span></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${nv !== "completa" ? `<button class="btn" data-flx="leve" data-nivel="completa">Regras completas</button>` : ""}${nv !== "reduzida" ? `<button class="btn" data-flx="leve" data-nivel="reduzida">Só Passagem e Encerramento</button>` : ""}${nv !== "nenhuma" ? `<button class="btn" data-flx="leve" data-nivel="nenhuma">Sem obrigatoriedade</button>` : ""}</div></div>` : "");
-  const aviso = regras + (fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si e os cards de documento passam a ser obrigatórios.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`);
+  const novoBtn = !isConcluido(r) && podeEditar() && !(r.fluxo && r.fluxo.v2) ? `<div class="card flx-banner"><div><b>Este projeto ainda está no fluxo antigo</b><span class="note" style="margin:2px 0 0;display:block">No novo fluxo, a documentação não trava o projeto: nenhum documento é obrigatório.</span></div><button class="btn primary" data-flx-novo="${esc(r.ID)}">Colocar no novo fluxo</button></div>` : "";
+  const regras = novoBtn;
+  const aviso = regras + (fluxoAtivo(r) || perfil() !== "admin" ? "" : `<div class="card flx-banner"><div><b>Fluxo guiado não ativado neste projeto</b><span class="note" style="margin:2px 0 0;display:block">Todos os documentos estão liberados e abrem como formulários independentes. Com o fluxo guiado, os documentos se leem entre si. Nenhum documento é obrigatório.</span></div>${perfil() === "admin" ? `<button class="btn primary" data-flx="ativar">Ativar fluxo guiado</button>` : ""}</div>`);
   const secoes = flxListaDocs(r).map(({s, fase, docs}) => {
     const lib = flxFaseLib(r, fase);
     return `<section class="card flx-sec ${lib ? "" : "lock"}"><div class="flx-sh"><h4>${esc(s.n)}</h4>${lib ? "" : `<span class="flx-badge bloq">🔒 Fase bloqueada</span>`}${flxGuiaLink({key: fase})}</div>
@@ -11389,7 +11431,7 @@ function flxBannerKanban(r){
   if (fluxoAtivo(r) && flxReqOk(r)) {
     return "";
   }
-  if (!fluxoAtivo(r) || flxLeve(r)) return "";
+  return "";
   return `<div class="card flx-banner"><div><b>Falta o documento de Requisitos e Regras de Negócio${r.fluxo.solic ? "" : " (e vincular a TAP)"}</b>
     <span class="note" style="margin:2px 0 0;display:block">As fases estão liberadas. Os cards de documento são obrigatórios: só concluem com o documento, o PDF e as assinaturas.${perfil() === "admin" ? " Projeto que já estava em andamento? Reduza as regras: ficam obrigatórios só a Passagem para Sustentação e o Encerramento." : ""}</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${perfil() === "admin" ? `<button class="btn" data-flx="leve">Reduzir regras</button>` : ""}<button class="btn primary" data-flx="ir-docs">Abrir documentos</button></div></div>`;
@@ -11410,7 +11452,6 @@ function flxBadgeCard(t){
     const ok = !fluxoAtivo(r) || flxConcl(r, t.doc);
     b.push(`<span class="tag flx-tag ${ok ? "ok" : "pend"}" title="Documento ${esc(t.doc)}">${esc(t.doc)}${ok ? " ✓" : ""}</span>`);
   }
-  if (t.obrig) b.push(`<span class="tag flx-tag ob" title="Ação obrigatória do guia">Obrigatório</span>`);
   if (t.origem && t.origem.startsWith("req:")) b.push(`<span class="tag flx-tag rq">${esc(t.origem.slice(4))}</span>`);
   if (t.origem && t.origem.startsWith("hist:")) b.push(`<span class="tag flx-tag rq">História</span>`);
   return b.join("");
@@ -14736,8 +14777,7 @@ $("corpoBase").addEventListener("change", e => {
   if (DATE_COLS.includes(c)) { v = parseData(v); t.value = v; }
   const antesVal = rows[i][c];
   if (((c === "Status" && st5(v)) || (c === "Fase" && fase6(v))) && antesVal !== v) {
-    const m = flxTrancaEncerrar(rows[i]);
-    if (m) { t.value = antesVal; toast(m); return; }
+    if (flxTermoPend(rows[i]) && !dlgNativo.confirm(FLX_AVISO_ENC)) { t.value = antesVal; return; }
   }
   const stAntesB = rows[i].Status, faseAntesB = rows[i].Fase;
   rows[i][c] = v;
@@ -14760,8 +14800,6 @@ $("corpoBase").addEventListener("change", e => {
 $("avisoConc").addEventListener("click", e => {
   if (!e.target.closest("[data-corrigir-conc]")) return;
   const lst = incoerentesConclusao();
-  const bloq = lst.filter(r => flxTrancaEncerrar(r));
-  if (bloq.length) { toast(`${bloq.length} projeto(s) não podem ser concluídos: falta o Termo de Encerramento salvo e o card encerrado.`); return; }
   if (!lst.length || !confirm(`Mudar o status de ${lst.length} projeto(s) para 5.Concluído? O gerente de cada um recebe o aviso de mudança de status.`)) return;
   lst.forEach(r => { const a = r.Status; r.Status = "5.Concluído"; registrar(r, `Alterou Status: ${a} → 5.Concluído (fase 6.0 Concluído)`); notificarStatusProjeto(r, a, r.Status); });
   salvar();
