@@ -2473,6 +2473,8 @@ main{max-width:none}
 .ven-b{flex:0 0 auto;display:inline-block;width:12px;height:12px;border-radius:50%;background:#E11D2E;box-shadow:0 0 0 2px #fff,0 0 0 3px #A30F1C;margin:0 3px;vertical-align:-1px}
 .ven-t{font:inherit;font-size:12px;font-weight:600;line-height:1.4;padding:1px 8px;border-radius:5px;border:1px solid #D11A2A;background:var(--surface);color:#B3121F;cursor:pointer}
 .ven-t:hover,.ven-t.on{background:#D11A2A;color:#fff}button.ven-t.on:hover{background:#9B0F1B}
+.ven-t.so{display:inline-flex;align-items:center;gap:5px}.ven-t.so i{width:8px;height:8px;border-radius:50%;border:2px solid currentColor}
+button.ven-b{padding:0;border:0;cursor:pointer}button.ven-b:hover{background:#7A0A14}
 .ven-f{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid #D11A2A;background:var(--surface);color:var(--hi);cursor:pointer}
 .ven-f:hover,.ven-f.on{background:#D11A2A;color:#fff}
 .pq-top{display:flex;align-items:center;gap:8px}
@@ -2600,7 +2602,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v101 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v102 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8641,13 +8643,13 @@ function demPqCard(o){
     meta = linha("Solicitante:", esc(demAbertaPor(it) || "—")) + (d == null ? "" : linha("", d === 0 ? "Chegou hoje nesta etapa" : `Há ${d} ${d === 1 ? "dia" : "dias"} nesta etapa`, true));
   }
   const ven = demEhVen(it), venCor = ven && (o.col === "pre" || o.col === "backlog"), venTag = o.col === "pre" || o.col === "backlog";
-  const venHtml = !venTag ? "" : adm ? `<button type="button" class="ven-t${ven ? " on" : ""}" data-ven="${esc(it.id)}" aria-pressed="${ven}" title="${ven ? "Tirar a marca Ventura" : "Marcar como Ventura"}">Ventura</button>` : ven ? `<span class="ven-t on">Ventura</span>` : "";
+  const venHtml = !venTag ? (adm && !ven ? `<button type="button" class="ven-t so" data-ven="${esc(it.id)}" title="Marcar como Ventura (só a bolinha vermelha, sem mudar a cor do card)"><i></i>Ventura</button>` : "") : adm ? `<button type="button" class="ven-t${ven ? " on" : ""}" data-ven="${esc(it.id)}" aria-pressed="${ven}" title="${ven ? "Tirar a marca Ventura" : "Marcar como Ventura"}">Ventura</button>` : ven ? `<span class="ven-t on">Ventura</span>` : "";
   const cam = o.aprov ? "" : demCamCardHtml(it), pct = av == null ? 0 : Math.max(0, Math.min(100, Math.round(av)));
   const acts = (proj ? `<a class="pq-b p" href="#/gestao/${esc(proj.ID)}" data-pq-gestao="${esc(proj.ID)}" title="Abrir a gestão do projeto">Abrir</a>` : "")
     + (adm && o.aprov ? `<button type="button" class="pq-b${proj ? "" : " p"}" data-dem-vinc="${esc(it.id)}" title="${proj ? "Trocar ou desfazer o vínculo com o projeto" : "Vincular a um projeto ou informar GP, programa e avanço"}">${proj ? "Vínculo" : "Vincular projeto"}</button>` : "")
     + (adm ? `<button type="button" class="pq-b mv" data-pq-menu="${esc(it.id)}" aria-haspopup="menu">Mover ▾</button>` : "");
   return `<div class="pq-card${o.aprov ? " cor" : ""}${venCor ? " ven" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
-    <div class="pq-top">${ven && !venTag ? `<i class="ven-b" title="Ventura"></i>` : ""}<span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-cat">${esc(demCategoria(it).nome)}</span>`}
+    <div class="pq-top">${ven && !venTag ? (adm ? `<button type="button" class="ven-b" data-ven="${esc(it.id)}" title="Ventura (clique para tirar)" aria-label="Ventura: clique para tirar"></button>` : `<i class="ven-b" title="Ventura"></i>`) : ""}<span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-cat">${esc(demCategoria(it).nome)}</span>`}
       <span class="pq-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}">${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span></div>
     <div class="pq-t" title="${esc(demTxt(c.Title) || "")}">${esc(demTxt(c.Title) || "—")}</div>
     <div class="pq-meta">${meta}</div>
