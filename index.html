@@ -2594,7 +2594,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v99 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v100 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8011,6 +8011,7 @@ function demEditando(){
   return false;
 }
 async function demAtualizar(manual){
+  if (demGravando) return;
   if (!manual && demEditando()) { const st0 = $("demStatus"); if (st0) st0.textContent = "Atualização automática adiada: edição em andamento."; return; }
   if ((perfil() !== "admin" && perfil() !== "gp") || !spLigado()) { demRender(); return; }
   const st = $("demStatus");
@@ -8706,11 +8707,15 @@ async function pqMover(it, chave){
       if (mudarCampoProjeto(o.proj, "Fase", PQ_FASE_DET[d.fase], true)) { toast(`Projeto #${o.proj.ID} movido para ${PQ_FASE_DET[d.fase]}.`); demRenderTabela(); }
       return;
     }
-    try { await demCfgSalvar(() => { demMan[id] = Object.assign({}, demMan[id] || {}, {fase: d.fase, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}); }); toast(`Demanda #${id} movida para ${QD_FASE_NOME_PQ(d.fase)}.`); demRenderTabela(); }
-    catch (e) { toast(demErroTxt(e, {}, (sessao && (sessao.email || sessao.nome)) || "")); }
+    const man0 = demMan[id], novo = Object.assign({}, man0 || {}, {fase: d.fase, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""});
+    demMan[id] = novo; demRenderTabela();
+    demGravando++;
+    try { await demCfgSalvar(() => { demMan[id] = Object.assign({}, demMan[id] || {}, novo); }); toast(`Demanda #${id} movida para ${QD_FASE_NOME_PQ(d.fase)}.`); }
+    catch (e) { if (man0) demMan[id] = man0; else delete demMan[id]; demRenderTabela(); toast(demErroTxt(e, {}, (sessao && (sessao.email || sessao.nome)) || "")); }
+    finally { demGravando--; }
     return;
   }
-  pqMv = {it, d, o};
+  pqMv = {it, d, o, chave};
   const temOrient = demExiste(it, "orient") || !demColunas.length;
   flxModal(`<div class="pq-mv"><h3>Mover demanda #${esc(id)} para ${esc(d.status)}</h3>
     <p class="note" style="margin:0 0 6px">${esc(demTxt(it.campos.Title) || "")}<br>De <b>${esc(o.st || "—")}</b> para <b>${esc(d.status)}</b>. Mudar o status exige justificativa${temOrient ? " e orientação ao solicitante" : ""} (mínimo 5 caracteres; o solicitante recebe e-mail).</p>
@@ -8724,18 +8729,26 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-pq-mv]"); if (!b) return;
   if (b.dataset.pqMv === "x") { pqMv = null; flxFechar(); return; }
   if (!pqMv || b.dataset.pqMv !== "ok") return;
-  const {it, d, o} = pqMv, just = ($("pqMvJust") || {}).value || "", ori = $("pqMvOri") ? $("pqMvOri").value : undefined;
+  const {it, d, o, chave: pqChave} = pqMv, just = ($("pqMvJust") || {}).value || "", ori = $("pqMvOri") ? $("pqMvOri").value : undefined;
   if (!demOk(just) || (ori !== undefined && !demOk(ori))) { toast(DEM_MSG_RL01); return; }
-  const erro = m => { let x = document.querySelector(".pq-erro"); if (!m) { if (x) x.remove(); return; } if (!x) { x = document.createElement("div"); x.className = "pq-erro"; b.closest(".flx-acts").before(x); } x.textContent = m; };
-  erro(""); pqErro = ""; b.disabled = true; b.textContent = "Gravando…";
+  const id = demIdDe(it), manAntes = demMan[id], comFase = d.fase && !o.proj;
+  pqErro = ""; pqMv = null; flxFechar();
+  if (comFase) demMan[id] = Object.assign({}, demMan[id] || {}, {fase: d.fase});
   const antes = demSel; demSel = it.id;
-  const pr = demSalvar({status: d.status, just: just.trim(), orient: ori === undefined ? undefined : ori.trim(), semConfirma: true});
-  demSel = antes === it.id ? null : antes;
+  const pr = demSalvar({status: d.status, just: just.trim(), orient: ori === undefined ? undefined : ori.trim(), semConfirma: true, otimista: true});
+  demSel = antes === it.id ? null : antes; demRenderDetalhe();
   const ok = await pr;
   if (ok) {
-    pqMv = null; flxFechar();
-    if (d.fase && !o.proj) { try { await demCfgSalvar(() => { demMan[demIdDe(it)] = Object.assign({}, demMan[demIdDe(it)] || {}, {fase: d.fase}); }); demRenderTabela(); } catch (er) { toast("Status gravado, mas a fase não: " + (er.message || er)); } }
-  } else { b.disabled = false; b.textContent = "Registrar"; erro(pqErro || "Não foi gravado. Confira os campos e tente de novo."); }
+    if (comFase) { try { await demCfgSalvar(() => { demMan[id] = Object.assign({}, demMan[id] || {}, {fase: d.fase}); }); } catch (er) { toast("Status gravado, mas a fase não: " + (er.message || er)); } demRenderTabela(); }
+    return;
+  }
+  if (comFase) { if (manAntes) demMan[id] = manAntes; else delete demMan[id]; demRenderTabela(); }
+  const m = $("flxModal"), it2 = demItens.find(x => String(x.id) === String(it.id));
+  if (it2 && !(m && !m.hidden)) {
+    pqMover(it2, pqChave);
+    if ($("pqMvJust")) $("pqMvJust").value = just; if ($("pqMvOri")) $("pqMvOri").value = ori || "";
+    const ac = document.querySelector(".pq-mv .flx-acts"); if (ac) { const x = document.createElement("div"); x.className = "pq-erro"; x.textContent = pqErro || "Não foi gravado. Confira os campos e tente de novo."; ac.before(x); }
+  }
 });
 (() => {
   const t = $("demTabela");
@@ -10305,6 +10318,25 @@ function demLerForm(){
   return r;
 }
 const DEM_ROTULOS = {status: "Status", just: "Justificativa da decisão", orient: "Orientação ao solicitante", info: "Informações pendentes"};
+/* Grava os campos da demanda. Se o SharePoint responder "ocupado", confere se já gravou antes de repetir. */
+let demGravando = 0;
+window.addEventListener("beforeunload", e => { if (demGravando) { e.preventDefault(); e.returnValue = ""; } });
+async function demGravarItem(id, corpo, status){
+  const url = `/sites/${spSt.siteId}/lists/${demListaId}/items/${id}`;
+  let erro = null;
+  demGravando++;
+  try {
+    for (const espera of [0, 1500, 4000, 8000]) {
+      if (espera) {
+        await spEspera(espera);
+        if (status) try { const j = await gx("GET", url + "?$expand=fields", undefined, {tentativas: 1}); if (j && j.fields && String(j.fields[demNomeInterno("status")] || "") === status) return j.fields; } catch (e) {}
+      }
+      try { return await gx("PATCH", url + "/fields", corpo, {tentativas: 1}); }
+      catch (e) { erro = e; if (!e.ocupado && !e.rede && !(e.status >= 500)) throw e; }
+    }
+    throw erro;
+  } finally { demGravando--; }
+}
 async function demSalvar(alt){
   if (perfil() !== "admin") return;
   const it = demItens.find(x => x.id === demSel);
@@ -10338,13 +10370,16 @@ async function demSalvar(alt){
     corpo[nome] = Array.isArray(v) ? v : (v === "" ? null : v);
   }
   const num = it.campos.ID || it.id;
+  const corpoCampos = Object.fromEntries(Object.entries(corpo).filter(([k]) => !k.includes("@"))), camposAntes = Object.assign({}, it.campos);
   const linhas = Object.entries(mud).map(([k, v]) => k === "status" ? `Status: ${demStatus(it) || "—"} → ${v}` : `${DEM_ROTULOS[k]}: ${Array.isArray(v) ? (v.join(", ") || "(nenhuma)") : (v || "(vazio)")}`);
   const rodape = muda ? "O Fluxo 2 enviará o e-mail ao solicitante e registrará a decisão no histórico." : "O status não muda: nenhum e-mail será enviado.";
   if (!alt.semConfirma && !confirm(`Registrar decisão na demanda #${num}?\n\n${linhas.join("\n")}\n\n${rodape}`)) return;
   try {
-    await gx("PATCH", `/sites/${spSt.siteId}/lists/${demListaId}/items/${it.id}/fields`, corpo);
-    toast(muda ? `Decisão registrada na demanda #${num}. O Fluxo 2 vai enviar o e-mail ao solicitante.` : `Demanda #${num} atualizada.`);
-    await demCarregar();
+    if (alt.otimista) { Object.assign(it.campos, corpoCampos); demRender(); toast(`Demanda #${num} movida. Gravando no SharePoint…`); }
+    const novo = await demGravarItem(it.id, corpo, mud.status);
+    const at = demItens.find(x => String(x.id) === String(it.id)) || it;
+    Object.assign(at.campos, corpoCampos, novo && typeof novo === "object" ? Object.fromEntries(Object.entries(novo).filter(([k]) => !k.includes("@"))) : {});
+    toast(muda ? `Decisão gravada na demanda #${num}. O solicitante recebe o e-mail pelo Fluxo 2.` : `Demanda #${num} atualizada.`);
     demRender();
     /* aprovada: abre o cadastro do projeto (só neste status; nenhum outro dispara a abertura) */
     if (mud.status === "Aprovado" && perfil() === "admin") { const it2 = demItens.find(x => String(x.id) === String(it.id)) || it; if (!demProjDe(it2)) setTimeout(() => npAbrirDaDemanda(it2), 300); }
@@ -10352,9 +10387,11 @@ async function demSalvar(alt){
     return true;
   } catch (e) {
     /* às vezes o SharePoint grava mas demora a responder: confere antes de acusar erro */
+    if (alt.otimista) it.campos = camposAntes; /* desfaz a mudança local antes de conferir no SharePoint */
     let gravou = false;
     try { await demCarregar(); const n = demItens.find(x => String(x.id) === String(it.id)); gravou = !!n && (!mud.status || demStatus(n) === mud.status); } catch (e2) {}
     if (gravou) { toast(`Decisão registrada na demanda #${num}. O SharePoint demorou a responder, mas a alteração foi gravada.`); demRender(); return true; }
+    if (alt.otimista) demRender();
     pqErro = demErroTxt(e, mud, (sessao && (sessao.email || sessao.nome)) || ""); toast(pqErro);
     return false;
   }
@@ -10362,6 +10399,7 @@ async function demSalvar(alt){
 function demErroTxt(e, mud, conta){
   const st = e && e.status, m = String((e && e.message) || e || "");
   const det = m.replace(/^\d{3}\s*/, "").slice(0, 220);
+  if (e && e.ocupado) return `O SharePoint não aceitou a gravação depois de 4 tentativas${e.codigo ? " (código " + e.codigo + ")" : ""}. Nada foi alterado. Tente de novo em alguns minutos.`;
   if (st === 401) return "Sua sessão da Microsoft expirou. Saia e entre de novo no portal e repita o registro.";
   if (st === 403) return `Sem permissão: a conta ${conta || "logada"} não pode editar esta demanda no SharePoint. Entre com uma conta que tenha permissão de edição na lista ${DEM_LISTA}. Detalhe: ${det}`;
   if (st === 404) return "Esta demanda não foi encontrada na lista (pode ter sido excluída). Use Atualizar agora e confira.";
@@ -15271,7 +15309,8 @@ async function spEntrar(dica){
 /* ---------- Chamadas ao Microsoft Graph ---------- */
 async function gx(metodo, caminho, corpo, opts = {}){
   const tk = await spToken();
-  for (let i = 0; i < 5; i++) {
+  let ultimo = 0;
+  for (let i = 0; i < (opts.tentativas || 5); i++) {
     let resp;
     try {
       const headers = Object.assign({Authorization: "Bearer " + tk}, (corpo !== undefined && !opts.bruto) ? {"Content-Type": "application/json"} : {}, opts.headers || {});
@@ -15284,6 +15323,8 @@ async function gx(metodo, caminho, corpo, opts = {}){
       throw Object.assign(new Error("sem conexão com a Microsoft (" + e.message + ")"), {rede: true});
     }
     if (resp.status === 429 || resp.status === 503 || resp.status === 504) {
+      ultimo = resp.status;
+      if (i + 1 >= (opts.tentativas || 5)) break;
       await spEspera(Math.min(30, +(resp.headers.get("Retry-After") || 2 ** i)) * 1000);
       continue;
     }
@@ -15295,7 +15336,7 @@ async function gx(metodo, caminho, corpo, opts = {}){
     }
     return j;
   }
-  throw new Error("o SharePoint está ocupado; tente de novo em alguns minutos");
+  throw Object.assign(new Error("o SharePoint está ocupado; tente de novo em alguns minutos" + (ultimo ? " (código " + ultimo + ")" : "")), {ocupado: true, codigo: ultimo});
 }
 async function gxTodos(caminho){
   const out = [];
