@@ -2462,6 +2462,7 @@ main{max-width:none}
 .pq-grupo{flex:4 1 0;min-width:1028px;display:flex;flex-direction:column}
 .pq-grupo .pq-main{flex:1;padding:0;overflow:visible}
 .pq-gh{font-size:14.5px;font-weight:600;color:#fff;background:#17603A;border-radius:10px 10px 0 0;padding:6px 14px}
+.pq-gh small{margin-left:10px;font-size:13px;font-weight:600;background:rgba(255,255,255,.26);border-radius:6px;padding:1px 8px}
 .pq-grupo .pq-col{border-radius:0 0 10px 10px}
 .pq-card{--pc:#8A94A6;flex:0 0 auto;width:100%;display:flex;flex-direction:column;gap:9px;padding:12px 12px 11px 13px;border-radius:8px;border:1px solid var(--line2);border-left:5px solid var(--pc);background:var(--surface);color:var(--hi);font-size:13px;line-height:1.4;text-align:left;cursor:pointer;transition:box-shadow .12s,border-color .12s}
 .pq-card,.pq-card *{box-sizing:border-box;min-width:0}
@@ -2602,7 +2603,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v103 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v104 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8693,7 +8694,7 @@ function demRenderKanban(lista){
   const por = (aba, col) => os.filter(o => o.aba === aba && o.col === col);
   const leg = progs.length ? `<div class="pq-leg"><span class="lbl">Programas</span>${progs.map(p => `<button type="button" class="pq-pchip${pqFProg === p ? " on" : ""}" style="--pc:${progCor(p === "Sem programa" ? "" : p) || PQ_SEM_PROG}" data-pq-prog="${esc(p)}" title="Filtrar por este programa"><i></i>${esc(p)}</button>`).join("")}${pqFProg ? `<button type="button" class="pq-b" style="--pc:#6B7280" data-pq-prog="">Limpar</button>` : ""}</div>` : "";
   const main = `<div class="pq-main">${demPqCol("Pré-escopo", "#56657F", por("main", "pre"), "main|pre")}${demPqCol("Backlog", "#F2B705", por("main", "backlog"), "main|backlog")}
-    <div class="pq-grupo"><div class="pq-gh">Aprovado</div><div class="pq-main">${PQ_FASES.map(f => demPqCol(f.nome, "#2A7F50", por("main", f.k), "main|" + f.k)).join("")}</div></div></div>`;
+    <div class="pq-grupo"><div class="pq-gh">Aprovado<small title="Soma de Planejamento, Execução, Homologação e Encerramento">${PQ_FASES.reduce((t, f) => t + por("main", f.k).length, 0)}</small></div><div class="pq-main">${PQ_FASES.map(f => demPqCol(f.nome, "#2A7F50", por("main", f.k), "main|" + f.k)).join("")}</div></div></div>`;
   const oc = os.filter(o => o.aba === "ocultos"), cn = os.filter(o => o.aba === "conc");
   const ocCols = PQ_OCULTAS.concat(oc.some(o => o.col === "Outros") ? ["Outros"] : []);
   const aba = (k, titulo, sub, n, cor, corpo) => `<div class="pq-aba" style="--ac:${cor}"><button type="button" class="pq-aba-h" data-pq-aba="${k}" aria-expanded="${!!pqAbas[k]}"><span>${titulo}</span><span class="pq-n">${n}</span><small>${sub}</small><span class="tg">${pqAbas[k] ? "Ocultar ▴" : "Mostrar ▾"}</span></button>${pqAbas[k] ? corpo : ""}</div>`;
