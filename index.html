@@ -2571,7 +2571,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v93 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v94 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -10068,7 +10068,7 @@ function demRenderTabela(){
   if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
   if (demVis === "classif") return demRenderClassif();
-  if (demVis === "kanban") { const l = demFiltrados(true).filter(it => demFEnc || demStatus(it) !== "Cancelada"); $("demTabela").innerHTML = demCamAvisoHtml() + `<div class="kb-ord"><span class="lbl">Ordenar os cards por</span><div class="seg"><button type="button" data-kb-ord="nota" class="${demKbOrd === "nota" ? "on" : ""}">Nota</button><button type="button" data-kb-ord="camada" class="${demKbOrd === "camada" ? "on" : ""}">Camada (C1 → C4)</button></div></div>` + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); return; }
+  if (demVis === "kanban") { const l = demFiltrados(true).filter(it => demFEnc || demStatus(it) !== "Cancelada"); $("demTabela").innerHTML = `<div class="kb-ord"><span class="lbl">Ordenar os cards por</span><div class="seg"><button type="button" data-kb-ord="nota" class="${demKbOrd === "nota" ? "on" : ""}">Nota</button><button type="button" data-kb-ord="camada" class="${demKbOrd === "camada" ? "on" : ""}">Camada (C1 → C4)</button></div></div>` + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); return; }
   return demRenderLista();
 }
 function demRenderLista(){
