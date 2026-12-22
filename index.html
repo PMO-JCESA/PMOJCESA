@@ -2469,6 +2469,12 @@ main{max-width:none}
 .pq-card:hover{border-color:var(--pc);box-shadow:0 4px 14px rgba(9,30,66,.18)}
 .pq-card.on{box-shadow:0 0 0 2px var(--pc)}
 .pq-card[draggable=true]{cursor:grab}.pq-card[draggable=true]:active{cursor:grabbing}.pq-card.arr{opacity:.35}
+.pq-card.ven{--pc:#D11A2A;background:color-mix(in srgb,#E11D2E 27%,var(--surface));border-color:#D11A2A}
+.ven-b{flex:0 0 auto;display:inline-block;width:12px;height:12px;border-radius:50%;background:#E11D2E;box-shadow:0 0 0 2px #fff,0 0 0 3px #A30F1C;margin:0 3px;vertical-align:-1px}
+.ven-t{font:inherit;font-size:12px;font-weight:600;line-height:1.4;padding:1px 8px;border-radius:5px;border:1px solid #D11A2A;background:var(--surface);color:#B3121F;cursor:pointer}
+.ven-t:hover,.ven-t.on{background:#D11A2A;color:#fff}button.ven-t.on:hover{background:#9B0F1B}
+.ven-f{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid #D11A2A;background:var(--surface);color:var(--hi);cursor:pointer}
+.ven-f:hover,.ven-f.on{background:#D11A2A;color:#fff}
 .pq-top{display:flex;align-items:center;gap:8px}
 .pq-id{flex:0 0 auto;font-weight:600;color:var(--muted)}
 .pq-cat{flex:1 1 auto;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2594,7 +2600,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v100 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v101 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -2681,6 +2687,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
       <select id="demFFaixa" aria-label="Filtrar por faixa de prioridade"><option value="">Todas as faixas</option><option value="a">Alta</option><option value="m">Média</option><option value="b">Baixa</option><option value="n">Sem critério</option></select>
       <select id="demFTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option></select>
       <label class="dem-tg"><input type="checkbox" id="demFAtr"> Só atrasadas</label>
+      <button type="button" class="ven-f" id="demFVen" aria-pressed="false" title="Mostrar só as demandas Ventura"><i class="ven-b"></i>Ventura <b id="demFVenN"></b></button>
       <button type="button" class="btn sm" id="demFLimpar">Limpar</button>
       <span class="note" id="demFCont" style="margin:0"></span>
       <details class="dem-ms"><summary>Mais</summary><div class="dem-ms-b"><label title="No quadro elas já aparecem na aba Ocultos"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas na lista</label><button type="button" class="btn sm" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial" style="margin-top:8px">Ajustar setores</button></div></details>
@@ -8188,6 +8195,25 @@ const DEM_IA_CACHE = "portal_pmo_ia_demandas", DEM_IA_KEY = "portal_pmo_claude_a
 const DEM_MAN_KEY = "portal_pmo_demandas_manual";
 let demMan = (() => { try { return JSON.parse(localStorage.getItem(DEM_MAN_KEY) || "{}") || {}; } catch (e) { return {}; } })(); /* GP e avanço informados à mão, por demanda, sem projeto vinculado */
 let demIas = (() => { try { return JSON.parse(localStorage.getItem(DEM_IA_CACHE) || "{}") || {}; } catch (e) { return {}; } })();
+/* Marca "Ventura" por demanda: vale para todos (arquivo de ajustes do SharePoint) */
+const DEM_VEN_KEY = "portal_pmo_demandas_ventura";
+let demVen = (() => { try { return JSON.parse(localStorage.getItem(DEM_VEN_KEY) || "{}") || {}; } catch (e) { return {}; } })(), demFVen = false;
+const demEhVen = it => !!demVen[demIdDe(it)];
+async function demVenTrocar(it){
+  if (perfil() !== "admin") return;
+  const id = demIdDe(it), antes = demVen[id], liga = !antes, novo = {em: new Date().toISOString(), por: (sessao && sessao.nome) || ""};
+  const por = () => { if (liga) demVen[id] = novo; else delete demVen[id]; try { localStorage.setItem(DEM_VEN_KEY, JSON.stringify(demVen)); } catch (e) {} };
+  por(); demRenderTabela(); demGravando++;
+  try { const onde = await demCfgSalvar(por); toast(`Demanda #${id} ${liga ? "marcada como Ventura" : "sem a marca Ventura"}${onde === "sp" ? "." : " (só neste navegador; conecte ao SharePoint para valer para todos)."}`); }
+  catch (e) { if (antes) demVen[id] = antes; else delete demVen[id]; try { localStorage.setItem(DEM_VEN_KEY, JSON.stringify(demVen)); } catch (er) {} toast("Não consegui gravar a marca Ventura: " + (e.message || e)); }
+  finally { demGravando--; demRenderTabela(); }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ven]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); document.querySelectorAll(".pq-menu").forEach(x => x.remove());
+  const it = demItens.find(x => String(x.id) === b.dataset.ven); if (it) demVenTrocar(it);
+}, true);
+document.addEventListener("click", e => { if (e.target.closest("#demFVen")) { demFVen = !demFVen; demRenderTabela(); } });
 async function demCfgCarregar(){
   if (!spLigado() || !spSt.siteId) return;
   let j = null;
@@ -8198,6 +8224,7 @@ async function demCfgCarregar(){
     if (Array.isArray(j.criterios) && j.criterios.length) localStorage.setItem(DEM_CRIT_KEY, JSON.stringify(j.criterios));
     if (j.faixas) localStorage.setItem(DEM_FAIXA_KEY, JSON.stringify(j.faixas));
     if (j.reclass && typeof j.reclass === "object") { demRecs = j.reclass; localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); }
+    demVen = j.ventura && typeof j.ventura === "object" ? j.ventura : {}; localStorage.setItem(DEM_VEN_KEY, JSON.stringify(demVen));
     if (j.manual && typeof j.manual === "object") { demMan = j.manual; localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); }
     if (j.camada && typeof j.camada === "object") { demCam = j.camada; localStorage.setItem(DEM_CAM_KEY, JSON.stringify(demCam)); }
     if (j.setor && typeof j.setor === "object") { demSet = j.setor; localStorage.setItem(DEM_SET_KEY, JSON.stringify(demSet)); }
@@ -8214,7 +8241,7 @@ async function demCfgSalvar(alterar){
   try { localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); localStorage.setItem(DEM_IA_CACHE, JSON.stringify(demIas)); } catch (e) {}
   demCache2.clear();
   if (!spLigado() || !spSt.siteId) return "local";
-  const corpo = {atualizado_em: new Date().toISOString(), criterios: demCriterios(), faixas: demFaixaLim(), reclass: demRecs, ia: demIas, esforco: demEsfCfg(), manual: demMan, camada: demCam, setor: demSet};
+  const corpo = {atualizado_em: new Date().toISOString(), criterios: demCriterios(), faixas: demFaixaLim(), reclass: demRecs, ia: demIas, esforco: demEsfCfg(), manual: demMan, camada: demCam, setor: demSet, ventura: demVen};
   await gx("PUT", `/sites/${spSt.siteId}/drive/root:/${DEM_CFG_ARQ}:/content?@microsoft.graph.conflictBehavior=replace`, new Blob([JSON.stringify(corpo, null, 1)], {type: "application/json"}), {bruto: true, headers: {"Content-Type": "application/json"}});
   return "sp";
 }
@@ -8435,6 +8462,7 @@ function demFiltrados(todas){
     if (demFFaixa && demFaixa(demNota(it).pts) !== demFFaixa) return false;
     if (demFTipo && demTxt(demValor(it, "tipo")) !== demFTipo) return false;
     if (demFAtr && !demAtrasado(it)) return false;
+    if (demFVen && !demEhVen(it)) return false;
     if (q && !demNorm([it.campos.Title, setor, demStatus(it), demValor(it, "tipo"), cat, "#" + (it.campos.ID || it.id)].map(demTxt).join(" ")).includes(q)) return false;
     return true;
   });
@@ -8612,17 +8640,19 @@ function demPqCard(o){
     const d = demDias(it);
     meta = linha("Solicitante:", esc(demAbertaPor(it) || "—")) + (d == null ? "" : linha("", d === 0 ? "Chegou hoje nesta etapa" : `Há ${d} ${d === 1 ? "dia" : "dias"} nesta etapa`, true));
   }
+  const ven = demEhVen(it), venCor = ven && (o.col === "pre" || o.col === "backlog"), venTag = o.col === "pre" || o.col === "backlog";
+  const venHtml = !venTag ? "" : adm ? `<button type="button" class="ven-t${ven ? " on" : ""}" data-ven="${esc(it.id)}" aria-pressed="${ven}" title="${ven ? "Tirar a marca Ventura" : "Marcar como Ventura"}">Ventura</button>` : ven ? `<span class="ven-t on">Ventura</span>` : "";
   const cam = o.aprov ? "" : demCamCardHtml(it), pct = av == null ? 0 : Math.max(0, Math.min(100, Math.round(av)));
   const acts = (proj ? `<a class="pq-b p" href="#/gestao/${esc(proj.ID)}" data-pq-gestao="${esc(proj.ID)}" title="Abrir a gestão do projeto">Abrir</a>` : "")
     + (adm && o.aprov ? `<button type="button" class="pq-b${proj ? "" : " p"}" data-dem-vinc="${esc(it.id)}" title="${proj ? "Trocar ou desfazer o vínculo com o projeto" : "Vincular a um projeto ou informar GP, programa e avanço"}">${proj ? "Vínculo" : "Vincular projeto"}</button>` : "")
     + (adm ? `<button type="button" class="pq-b mv" data-pq-menu="${esc(it.id)}" aria-haspopup="menu">Mover ▾</button>` : "");
-  return `<div class="pq-card${o.aprov ? " cor" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
-    <div class="pq-top"><span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-cat">${esc(demCategoria(it).nome)}</span>`}
+  return `<div class="pq-card${o.aprov ? " cor" : ""}${venCor ? " ven" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
+    <div class="pq-top">${ven && !venTag ? `<i class="ven-b" title="Ventura"></i>` : ""}<span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-cat">${esc(demCategoria(it).nome)}</span>`}
       <span class="pq-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}">${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span></div>
     <div class="pq-t" title="${esc(demTxt(c.Title) || "")}">${esc(demTxt(c.Title) || "—")}</div>
     <div class="pq-meta">${meta}</div>
     ${av == null ? "" : `<div class="pq-av"><div class="pq-bar"><span style="width:${pct}%"></span></div>${pct}%</div>`}
-    ${tags.length || cam ? `<div class="pq-tags">${cam}${tags.join("")}</div>` : ""}
+    ${tags.length || cam || venHtml ? `<div class="pq-tags">${venHtml}${cam}${tags.join("")}</div>` : ""}
     ${acts ? `<div class="pq-acts">${acts}</div>` : ""}
   </div>`;
 }
@@ -8673,7 +8703,8 @@ function pqMenu(el, it){
   const b = (ch, n) => `<button type="button" data-pq-ir="${esc(ch)}" data-pq-id="${esc(it.id)}"${ch === atual ? " disabled" : ""}>${esc(n)}</button>`;
   const p = document.createElement("div"); p.className = "pq-menu";
   p.innerHTML = b("main|pre", "Pré-escopo") + b("main|backlog", "Backlog") + `<b>Aprovado</b>` + PQ_FASES.map(f => b("main|" + f.k, f.nome)).join("") + (o.aprov ? b("main|concluido", "Concluído") : "")
-    + `<b>Fora do quadro</b>` + PQ_OCULTAS.map(c => b("ocultos|" + c, c.replace(" (Pendente Usuário)", ""))).join("");
+    + `<b>Fora do quadro</b>` + PQ_OCULTAS.map(c => b("ocultos|" + c, c.replace(" (Pendente Usuário)", ""))).join("")
+    + `<b>Marcação</b><button type="button" data-ven="${esc(it.id)}">${demEhVen(it) ? "Tirar Ventura" : "Marcar Ventura"}</button>`;
   document.body.appendChild(p);
   const z = uiZ(), r = el.getBoundingClientRect(), h = p.getBoundingClientRect();
   p.style.left = Math.max(8, Math.min(innerWidth - h.width - 8, r.right - h.width)) / z + "px";
@@ -10177,6 +10208,7 @@ document.addEventListener("click", e => {
 function demRenderTabela(){
   demPreencherFiltros();
   const nF = demFiltrados(demVis === "kanban").length, cF = $("demFCont");
+  { const v = $("demFVen"); if (v) { v.classList.toggle("on", demFVen); v.setAttribute("aria-pressed", demFVen); $("demFVenN").textContent = demItens.filter(demEhVen).length; } }
   if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
   if (demVis === "classif") return demRenderClassif();
@@ -10189,7 +10221,7 @@ function demRenderLista(){
     ? `<div class="tbl-wrap dl-wrap"><table class="dir-tb dl-tb"><colgroup><col style="width:52px"><col><col style="width:64px"><col style="width:22%"><col style="width:130px"><col style="width:185px"><col style="width:170px"><col style="width:96px"><col style="width:160px"><col style="width:92px"><col style="width:56px"></colgroup>
       <thead><tr><th>ID</th><th>Título</th><th>Pontos</th><th>Critérios</th><th>Categoria</th><th>Status</th><th>Programa</th><th>Camada</th><th>Setor</th><th>Criada em</th><th>PDF</th></tr></thead><tbody>${lista.map(it => {
         const c = it.campos, pdf = demUrl(demValor(it, "pdf")), st = demStatus(it), dias = demDias(it), atr = demAtrasado(it), tipo = demTxt(demValor(it, "tipo"));
-        return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td class="dl-tit">${esc(demTxt(c.Title) || "—")}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips dl-chips">${demCritTags(demNota(it), 2)}</span></td>`
+        return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td class="dl-tit">${demEhVen(it) ? `<i class="ven-b" title="Ventura"></i> ` : ""}${esc(demTxt(c.Title) || "—")}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips dl-chips">${demCritTags(demNota(it), 2)}</span></td>`
           + `<td>${esc(demCategoria(it).nome)}${tipo ? `<small class="dl-sub">${esc(tipo)}</small>` : ""}</td>`
           + `<td><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${demPendenteFluxo(it) ? `<span class="dem-tag" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>` : ""}<small class="dl-sub">${dias == null ? "" : "há " + dias + (dias === 1 ? " dia" : " dias") + " no status"}${atr ? ` <span class="dem-tag atr">atrasado</span>` : ""}</small></td>`
           + (() => { const o = demPqInfo(it); return `<td>${o.aprov ? `<span class="pq-prog" style="background:${o.cor};display:inline-block;max-width:100%" title="${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : "—"}</td>`; })()
@@ -10441,7 +10473,7 @@ $("demFFaixa").addEventListener("change", e => { demFFaixa = e.target.value; dem
 $("demFTipo").addEventListener("change", e => { demFTipo = e.target.value; demRenderTabela(); });
 $("demFAtr").addEventListener("change", e => { demFAtr = e.target.checked; demRenderTabela(); });
 $("demFLimpar").addEventListener("click", () => {
-  demFStOff = new Set(); demFFaixa = demFTipo = demFSetor = demFCat = ""; demFAtr = demFEnc = false; demBusca = "";
+  demFStOff = new Set(); demFFaixa = demFTipo = demFSetor = demFCat = ""; demFAtr = demFEnc = demFVen = false; demBusca = "";
   $("demBusca").value = ""; $("demFAtr").checked = false; $("demFEnc").checked = false; $("demFSetor").value = "";
   demRenderTabela();
 });
