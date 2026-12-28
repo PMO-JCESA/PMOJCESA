@@ -2533,10 +2533,11 @@ body:has(#v-demandas.active) .topbar{margin:-14px 0 2px;padding-bottom:0;border-
 .az-ph{display:flex;align-items:baseline;gap:10px;padding:9px 14px;background:var(--gc);color:var(--gt,#fff)}.az-ph b{font-size:16px;font-weight:700}.az-ph span{font-size:16px;font-weight:700}.az-ph small{margin-left:auto;font-size:13px;font-weight:500;text-align:right}
 .az-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:10px;align-items:stretch;align-content:start;max-height:46vh;min-height:110px;overflow-y:auto;scrollbar-width:thin}
 .az-pg>.pq-vazio{grid-column:1/-1}
-.az{border:1px solid var(--line2);border-radius:10px;background:var(--surface2);overflow:auto;max-height:calc(100vh / var(--z,1) - 70px);scrollbar-width:thin}
+.az-apr{border-radius:10px 10px 0 0}
+.az{border:1px solid #17603A;border-top:0;border-radius:0 0 10px 10px;background:var(--surface2);overflow:auto;max-height:calc(100vh / var(--z,1) - 70px);scrollbar-width:thin}
 .az-g{display:grid;grid-template-columns:repeat(6,minmax(204px,1fr));gap:0 8px;min-width:1264px;padding:0 8px 8px}
-.az-h{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 10px;margin:0 -4px;background:var(--surface2);border-bottom:3px solid #17603A;color:var(--hi);font-size:14.5px;font-weight:600}
-.az-h small{font-size:14.5px;font-weight:700;color:#17603A}:root:not(.claro) .az-h small{color:#5CC98F}
+.az-h{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 10px;margin:0 -4px;background:#2A7F50;color:#fff;font-size:14.5px;font-weight:600}.az-h:first-child{margin-left:-8px;padding-left:14px}.az-h:nth-child(6){margin-right:-8px;padding-right:14px}
+.az-h small{font-size:13px;font-weight:600;background:rgba(255,255,255,.26);border-radius:6px;padding:1px 8px}
 .az-fx{grid-column:1/6;display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:6px 10px;border:0;border-radius:6px;background:color-mix(in srgb,#0B5CD7 17%,var(--surface));color:var(--hi);font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
 .az-fx:hover{background:#0B5CD7;color:#fff}.az-fx small{font-size:13px;font-weight:500}
 .az-c{display:flex;flex-direction:column;gap:8px;padding:8px;margin-top:6px;border-radius:6px;min-height:58px;background:color-mix(in srgb,#5B6B8C 11%,var(--surface))}
@@ -2653,7 +2654,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v107 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v108 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8842,7 +8843,8 @@ function demRenderKanban(lista){
   const topo = `<div class="az-topo" style="grid-template-columns:minmax(260px,${nPre > 3 ? Math.max(1, Math.min(2, nPre / Math.max(1, nBk) * 2)).toFixed(2) : 1}fr) minmax(0,${nPre > 3 ? 2 : 3.6}fr)">${painel("pre", "Pré-escopo", "#56657F", "Nenhuma demanda para analisar")}${painel("backlog", "Backlog", "#F2B705", "Backlog vazio")}</div>`;
   const ap = os.filter(o => o.aba === "main" && o.aprov), naCol = k => ap.filter(o => o.col === k), pend = ap.filter(o => o.col !== "prod");
   const fxs = (pend.some(o => !o.fx) ? [0] : []).concat([1, 2, 3, 4, 5]);
-  const main = topo + `<div class="az" data-rol="az"><div class="az-g">${AZ_COLS.map(([k, n], i) => `<div class="az-h" style="grid-column:${i + 1};grid-row:1"><span>${n}</span><small>${naCol(k).length}</small></div>`).join("")}`
+  const nProd = naCol("prod").length;
+  const main = topo + `<div class="az-p az-apr" style="--gc:#17603A"><div class="az-ph"><b>Aprovados</b><span>${ap.length}</span><small>${ap.length - nProd} em andamento · ${nProd} em produção</small></div></div><div class="az" data-rol="az"><div class="az-g">${AZ_COLS.map(([k, n], i) => `<div class="az-h" style="grid-column:${i + 1};grid-row:1"><span>${n}</span><small>${naCol(k).length}</small></div>`).join("")}`
     + fxs.map((f, i) => { const l = pend.filter(o => o.fx === f), fe = !!pqAbas["fx" + f]; return `<button type="button" class="az-fx" style="grid-row:${2 + i * 2}" data-pq-aba="fx${f}" aria-expanded="${!fe}">${fe ? "▸" : "▾"} ${f ? "Prioridade " + f : "A organizar"} <small>${l.length}${f ? "" : " · arraste para a prioridade e a coluna certas"}</small></button>` + (fe ? "" : AZ_COLS.slice(0, 5).map(([k], c) => `<div class="az-c" style="grid-column:${c + 1};grid-row:${3 + i * 2}" data-pq-drop="az|${k}|${f}"${f ? "" : ` data-rol="org${k}"`}>${cards(l.filter(o => o.col === k))}</div>`).join("")); }).join("")
     + `<div class="az-prod" style="grid-row:2/${2 + fxs.length * 2}" data-pq-drop="az|prod|"><div data-rol="prod">${cards(naCol("prod")) || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div></div></div>`;
   const oc = os.filter(o => o.aba === "ocultos");
