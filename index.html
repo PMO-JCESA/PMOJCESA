@@ -2654,7 +2654,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v108 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v109 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8763,6 +8763,8 @@ let pqAbas = (() => { try { return JSON.parse(localStorage.getItem(PQ_ABAS_KEY) 
 let pqFProg = "";
 const PQ_FASES = [{k: "iniciacao", nome: "Planejamento"}, {k: "execucao", nome: "Execução"}, {k: "homologacao", nome: "Homologação"}, {k: "encerramento", nome: "Encerramento"}];
 const AZ_COLS = [["jce", "Pendente JCE"], ["tec", "Pendências técnicas"], ["pronta", "Pronta para fazer"], ["dev", "Em desenvolvimento"], ["homol", "Em homologação"], ["prod", "Em produção"]], AZ_NOME = Object.fromEntries(AZ_COLS);
+/* posição inicial copiada do quadro M360 em 28/12/2026 (demanda: [coluna, prioridade]); vale até alguém mover o card */
+const AZ_INI = {63: ["dev", 1], 69: ["dev", 1], 71: ["dev", 1], 46: ["tec", 2], 68: ["tec", 2], 87: ["tec", 2], 72: ["jce", 3], 45: ["tec", 3], 55: ["jce", 5], 75: ["tec", 5], 76: ["tec", 5], 79: ["prod", 1], 80: ["prod", 2], 85: ["prod", 1], 92: ["prod", 2]};
 /* enquanto ninguém organiza o card, a coluna vem da fase do projeto e ele fica na faixa "A organizar" */
 const AZ_DA_FASE = {iniciacao: "jce", execucao: "dev", homologacao: "homol", encerramento: "prod", concluido: "prod"};
 const PQ_FASE_NOME = {iniciacao: "Planejamento", execucao: "Execução", homologacao: "Homologação", encerramento: "Encerramento", concluido: "Concluído"};
@@ -8790,7 +8792,7 @@ function demPqInfo(it){
     o.cor = o.prog ? progCor(o.prog) : PQ_SEM_PROG;
     o.gp = String((proj ? proj["Responsável TI"] : man.gp) || "").trim();
     o.macro = proj ? (isConcluido(proj) ? "concluido" : faseMacro(proj.Fase)) : (man.fase || "iniciacao");
-    const az = (demEtq.az || {})[id];
+    const ini = AZ_INI[id], az = (demEtq.az || {})[id] || (ini ? {c: ini[0], f: ini[1]} : null);
     o.conc = o.macro === "concluido";
     o.col = o.conc ? "prod" : az && AZ_NOME[az.c] ? az.c : AZ_DA_FASE[o.macro] || "jce";
     o.fx = az && +az.f >= 1 && +az.f <= 5 ? +az.f : 0;
