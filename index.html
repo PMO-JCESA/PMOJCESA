@@ -2653,7 +2653,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v106 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v107 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -2752,7 +2752,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
           <button type="button" class="btn" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial">Ajustar setores</button>
           <button type="button" class="btn" id="demAtualizar" title="A tela também atualiza sozinha a cada 3 minutos">Atualizar</button><span class="note" id="demStatus" style="margin:0"></span></div></details></div></div>
     <div id="demTabela"></div>
-    <div id="demInd" style="margin-top:12px"></div>
+    <div id="demInd" hidden></div>
     <div class="dem-ov" id="demOv" hidden></div>
     <div id="demDetalhe"></div>
   </section>
@@ -8184,6 +8184,7 @@ function demIndBarras(dim){
 }
 function demIndRender(){
   const el = $("demInd"); if (!el) return;
+  el.innerHTML = ""; return; /* indicadores analíticos fora da tela (v107) */
   const ativos = DEM_IND_DIMS.filter(([d]) => demIndSel[d].size);
   const sub = demItens.filter(it => demIndPassa(it, ""));
   const total = demItens.length, n = sub.length;
@@ -8975,10 +8976,7 @@ $("demTabela").addEventListener("click", e => {
 }, true);
 function demRenderPrio(){
   const box = $("demPrio"); if (!box) return;
-  if (perfil() !== "admin" || !spLigado() || !demItens.length) { box.innerHTML = ""; return; }
-  const top = demItens.filter(it => DEM_PRIO_STATUS.includes(demStatus(it)) && demNota(it).pts > 0).sort(demOrdenar).slice(0, 5);
-  const crit = demCriterios().filter(c => c.ativo !== false && +c.peso > 0).sort((a, b) => b.peso - a.peso);
-  box.innerHTML = `<button type="button" class="btn" id="demQuad" title="Quadrante de priorização">Quadrante</button><button type="button" class="btn" id="demCrit" title="Pontos pelos critérios: ${esc(crit.map(c => c.nome + " " + c.peso).join(" · "))}">Critérios</button><button type="button" class="btn primary" id="demAnalisar">Analisar priorização</button>`;
+  box.innerHTML = ""; /* Quadrante, Critérios e Analisar priorização saíram da tela (v107); as notas seguem os critérios já salvos */
 }
 function demAnaliseHtml(){
   const abertas = demItens.filter(it => !demFinal(it));
@@ -9882,7 +9880,6 @@ function demPrioSecHtml(it){
       <label>Categoria<select name="cat"><option value="__auto" ${cat.auto ? "selected" : ""}>Automática (${esc(demCatAuto(it))})</option>${[...new Set(DEM_CAT_NOMES.concat(cat.auto ? [] : [cat.nome]))].map(o => `<option ${!cat.auto && o === cat.nome ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>
       <button type="submit" class="btn">Salvar categoria</button>
     </form>
-    ${perfil() === "admin" ? demQdFormHtml(it) : ""}
     ${perfil() === "admin" ? demRecFormHtml(it) : ""}
     ${hist.length ? `<div class="dem-rhist"><h5>Histórico de reclassificações</h5>${hist.map(h => `<p>${esc(h)}</p>`).join("")}</div>` : ""}</section>`;
 }
