@@ -2531,15 +2531,18 @@ body:has(#v-demandas.active) .topbar{margin:-14px 0 2px;padding-bottom:0;border-
 .az-topo{display:grid;gap:12px;margin:0 0 14px}
 .az-p{--gc:#56657F;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--gc) 13%,var(--surface));min-width:0}
 .az-ph{display:flex;align-items:baseline;gap:10px;padding:9px 14px;background:var(--gc);color:var(--gt,#fff)}.az-ph b{font-size:16px;font-weight:700}.az-ph span{font-size:16px;font-weight:700}.az-ph small{margin-left:auto;font-size:13px;font-weight:500;text-align:right}
+button.az-ph{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}button.az-ph:hover{background:color-mix(in srgb,var(--gc) 82%,#000)}button.az-ph:focus-visible{outline:3px solid #0B5CD7;outline-offset:-3px}
+.az-ph .tg{align-self:center;font-size:13px;font-weight:600;padding:2px 10px;border-radius:6px;background:rgba(255,255,255,.26);white-space:nowrap}
+.az-topo.so .az-pg{max-height:calc(100vh / var(--z,1) - 265px)}.az-p.fe{align-self:start}.az-topo .az-ph b{white-space:nowrap}.az-apr.fe{border-radius:10px;margin-bottom:12px}
 .az-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:10px;align-items:stretch;align-content:start;max-height:46vh;min-height:110px;overflow-y:auto;scrollbar-width:thin}
 .az-pg>.pq-vazio{grid-column:1/-1}
-.az-apr{border-radius:10px 10px 0 0}
+.az-apr{border-radius:10px 10px 0 0;border:1px solid #17603A;border-bottom:0}.az-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:13px}.az-leg>span{color:var(--muted);margin-right:4px}.az-leg small{font-size:12px;opacity:.8}
 .az{border:1px solid #17603A;border-top:0;border-radius:0 0 10px 10px;background:var(--surface2);overflow:auto;max-height:calc(100vh / var(--z,1) - 70px);scrollbar-width:thin}
 .az-g{display:grid;grid-template-columns:repeat(6,minmax(204px,1fr));gap:0 8px;min-width:1264px;padding:0 8px 8px}
 .az-h{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 10px;margin:0 -4px;background:#2A7F50;color:#fff;font-size:14.5px;font-weight:600}.az-h:first-child{margin-left:-8px;padding-left:14px}.az-h:nth-child(6){margin-right:-8px;padding-right:14px}
 .az-h small{font-size:13px;font-weight:600;background:rgba(255,255,255,.26);border-radius:6px;padding:1px 8px}
 .az-fx{grid-column:1/6;display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:6px 10px;border:0;border-radius:6px;background:color-mix(in srgb,#0B5CD7 17%,var(--surface));color:var(--hi);font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
-.az-fx:hover{background:#0B5CD7;color:#fff}.az-fx small{font-size:13px;font-weight:500}
+.az-fx:hover{background:#0B5CD7;color:#fff}.az-fx small{font-size:13px;font-weight:500}.az-fx .q{margin-left:auto;min-width:30px;text-align:center;padding:1px 9px;border-radius:6px;background:#17603A;color:#fff;font-size:14px;font-weight:700}
 .az-c{display:flex;flex-direction:column;gap:8px;padding:8px;margin-top:6px;border-radius:6px;min-height:58px;background:color-mix(in srgb,#5B6B8C 11%,var(--surface))}
 .az-c[data-rol]{max-height:330px;overflow-y:auto;scrollbar-width:thin}
 .az-prod{grid-column:6;position:relative;margin-top:8px;border-radius:6px;min-height:300px;background:color-mix(in srgb,#17603A 14%,var(--surface))}.az-prod>div{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;scrollbar-width:thin}
@@ -2654,7 +2657,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v109 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v111 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -2749,7 +2752,6 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
       <div class="dm-dir"><span class="note" id="demFCont"></span>
         <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div>
         <details class="dem-ms" id="demMais"><summary>Mais</summary><div class="dem-ms-b"><div id="demPrio"></div>
-          <button type="button" class="btn" id="demOrd"></button>
           <button type="button" class="btn" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial">Ajustar setores</button>
           <button type="button" class="btn" id="demAtualizar" title="A tela também atualiza sozinha a cada 3 minutos">Atualizar</button><span class="note" id="demStatus" style="margin:0"></span></div></details></div></div>
     <div id="demTabela"></div>
@@ -8285,7 +8287,7 @@ document.addEventListener("click", e => {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-etq-filtro]");
   if (b) { const n = b.dataset.etqFiltro; if (n === "Ventura") demFVen = !demFVen; else if (demFTags.has(n)) demFTags.delete(n); else demFTags.add(n); demRenderTabela(); return; }
-  if (e.target.closest("#demOrd")) { demKbOrd = demKbOrd === "camada" ? "nota" : "camada"; try { localStorage.setItem("portal_pmo_dem_kb_ord", demKbOrd); } catch (er) {} demRenderTabela(); return; }
+  const pg = e.target.closest("[data-pq-prog]"); if (pg) { pqFProg = pqFProg === pg.dataset.pqProg ? "" : pg.dataset.pqProg; demRenderTabela(); return; }
   document.querySelectorAll("#demFiltros[open],#demMais[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
 });
 document.addEventListener("change", e => { if (e.target.id === "demFProg") { pqFProg = e.target.value; demRenderTabela(); } });
@@ -8378,7 +8380,6 @@ function etqFiltroPintar(){
   if (l.dataset.h !== h) { const k = document.activeElement && l.contains(document.activeElement) ? document.activeElement.dataset.etqFiltro : ""; l.innerHTML = h; l.dataset.h = h; if (k) { const c = [...l.querySelectorAll("button")].find(x => x.dataset.etqFiltro === k); if (c) c.focus(); } }
   const nf = [demFCat, demFSetor, pqFProg, demFFaixa, demFTipo, demFStOff.size, demFAtr, demFEnc].filter(Boolean).length;
   $("demFiltrosTxt").textContent = nf ? `Filtros (${nf})` : "Filtros";
-  $("demOrd").textContent = `Ordenar por ${demKbOrd === "camada" ? "nota" : "camada"}`;
 }
 async function demCfgCarregar(){
   if (!spLigado() || !spSt.siteId) return;
@@ -8586,7 +8587,7 @@ function demCatAuto(it){
 }
 function demCategoria(it){ const m = ((demRec(it) || {}).cat || demTxt(demValor(it, "cat"))).trim(); return m ? {nome: m, auto: false} : {nome: demCatAuto(it), auto: true}; }
 /* Ordem dos cards no Kanban: pela nota (padrão) ou pela camada (C1 → C4, sem camada por último; empate pela nota) */
-let demKbOrd = (() => { try { return localStorage.getItem("portal_pmo_dem_kb_ord") || "nota"; } catch (e) { return "nota"; } })();
+let demKbOrd = "nota";
 function demOrdKb(a, b){
   if (demKbOrd === "camada") { const ca = (demCamDe(a) || {}).c || 9, cb = (demCamDe(b) || {}).c || 9; if (ca !== cb) return ca - cb; }
   return demOrdenar(a, b);
@@ -8760,6 +8761,7 @@ document.addEventListener("click", e => {
 /* ===== Quadro de demandas (v86) ===== */
 const PQ_ABAS_KEY = "portal_pmo_dem_quadro_abas";
 let pqAbas = (() => { try { return JSON.parse(localStorage.getItem(PQ_ABAS_KEY) || "{}") || {}; } catch (e) { return {}; } })();
+if (pqAbas.fe_apr === undefined) pqAbas.fe_apr = true; /* ao entrar, o foco é Pré-escopo e Backlog */
 let pqFProg = "";
 const PQ_FASES = [{k: "iniciacao", nome: "Planejamento"}, {k: "execucao", nome: "Execução"}, {k: "homologacao", nome: "Homologação"}, {k: "encerramento", nome: "Encerramento"}];
 const AZ_COLS = [["jce", "Pendente JCE"], ["tec", "Pendências técnicas"], ["pronta", "Pronta para fazer"], ["dev", "Em desenvolvimento"], ["homol", "Em homologação"], ["prod", "Em produção"]], AZ_NOME = Object.fromEntries(AZ_COLS);
@@ -8811,7 +8813,7 @@ function demPqCard(o){
     else corpo += l("GP", "não definido");
     if (proj) { const sl = statusLabel(proj.Status) || "—", dc = /atras/i.test(sl) ? "#C62828" : /alert|paral/i.test(sl) ? "#D98200" : /linha|conclu/i.test(sl) ? "#1F7A47" : "#8A94A6"; corpo += `<div class="az-l"><i class="az-dot" style="--dc:${dc}"></i><span class="v" title="Projeto: ${esc(sl)} · fase ${esc(proj.Fase || "—")} · ${Math.round(progProjeto(proj) || 0)}%">${esc(sl)} · ${esc(proj.Fase || "—")}</span></div>`; }
     corpo += l("Demandante", demSetorTxt(it) || demAbertaPor(it) || "—", dem);
-    if (o.prog) corpo += l("Programa", o.prog);
+    corpo += `<div class="az-l"><span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span></div>`;
   } else {
     const d = demDias(it);
     corpo = l("", dem) + (d == null ? "" : l("", (d === 0 ? "Chegou hoje" : `Há ${d} ${d === 1 ? "dia" : "dias"} nesta etapa`) + (demAtrasado(it) ? " · atrasada" : "")));
@@ -8829,25 +8831,29 @@ function demPqCol(nome, cor, os, chave){
   return `<div class="pq-col" style="--gc:${cor}"${chave ? ` data-pq-drop="${esc(chave)}"` : ""}><div class="pq-ch"${cor === "#F2B705" ? ` style="--gt:#3B2A00"` : ""}><span>${esc(nome)}</span><small>${os.length}</small></div><div class="pq-cb">${os.map(demPqCard).join("") || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div>`;
 }
 function demRenderKanban(lista){
-  let os = lista.map(demPqInfo);
+  let os = lista.map(demPqInfo); const osTodos = os;
   const progs = [...new Set(os.filter(o => o.aprov).map(o => o.prog || "Sem programa"))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   if (pqFProg && !progs.includes(pqFProg)) pqFProg = "";
   if (pqFProg) os = os.filter(o => !o.aprov || (o.prog || "Sem programa") === pqFProg);
   const por = (aba, col) => os.filter(o => o.aba === aba && o.col === col);
   const fp = $("demFProg"); if (fp) fp.innerHTML = `<option value="">Todos os programas</option>` + progs.map(p => `<option${p === pqFProg ? " selected" : ""}>${esc(p)}</option>`).join("");
   const ord = l => l.slice().sort((a, b) => demOrdKb(a.it, b.it)), cards = l => ord(l).map(demPqCard).join("");
+  /* cada faixa pode ser recolhida; a escolha fica guardada neste navegador */
+  const fec = k => !!pqAbas["fe_" + k], cab = (k, nome, n, txt) => `<button type="button" class="az-ph" data-pq-aba="fe_${k}" aria-expanded="${!fec(k)}" title="${fec(k) ? "Mostrar" : "Ocultar"} ${nome}"><b>${nome}</b><span>${n}</span><i class="tg" style="font-style:normal">${fec(k) ? "Mostrar ▾" : "Ocultar ▴"}</i><small>${txt}</small></button>`;
   const painel = (k, nome, cor, vazio) => {
     const l = por("main", k), q = f => l.filter(o => demFaixaIt(o.it) === f).length, ds = l.map(o => demDias(o.it)).filter(d => d != null), mx = ds.length ? Math.max(...ds) : null;
     const res = [["a", "alta"], ["m", "média"], ["b", "baixa"], ["n", "sem nota"]].map(([f, t]) => q(f) ? `${q(f)} ${t}` : "").filter(Boolean).join(" · ") + (mx == null ? "" : ` · mais antiga há ${mx} ${mx === 1 ? "dia" : "dias"}`);
-    return `<section class="az-p" style="--gc:${cor}${cor === "#F2B705" ? ";--gt:#3B2A00" : ""}" data-pq-drop="main|${k}"><div class="az-ph"><b>${nome}</b><span>${l.length}</span><small>${l.length ? res : ""}</small></div><div class="az-pg" data-rol="${k}">${cards(l) || `<div class="pq-vazio">${vazio}</div>`}</div></section>`;
+    const fe = fec(k);
+    return `<section class="az-p${fe ? " fe" : ""}" style="--gc:${cor}${cor === "#F2B705" ? ";--gt:#3B2A00" : ""}" data-pq-drop="main|${k}">${cab(k, nome, l.length, l.length && !(fe && !(fec("pre") && fec("backlog"))) ? res : "")}${fe ? "" : `<div class="az-pg" data-rol="${k}">${cards(l) || `<div class="pq-vazio">${vazio}</div>`}</div>`}</section>`;
   };
   const nPre = por("main", "pre").length, nBk = por("main", "backlog").length;
-  const topo = `<div class="az-topo" style="grid-template-columns:minmax(260px,${nPre > 3 ? Math.max(1, Math.min(2, nPre / Math.max(1, nBk) * 2)).toFixed(2) : 1}fr) minmax(0,${nPre > 3 ? 2 : 3.6}fr)">${painel("pre", "Pré-escopo", "#56657F", "Nenhuma demanda para analisar")}${painel("backlog", "Backlog", "#F2B705", "Backlog vazio")}</div>`;
+  const topo = `<div class="az-topo${fec("apr") ? " so" : ""}" style="grid-template-columns:${fec("pre") && fec("backlog") ? "1fr 1fr" : fec("pre") ? "max-content minmax(0,1fr)" : fec("backlog") ? "minmax(0,1fr) max-content" : `minmax(260px,${nPre > 3 ? Math.max(1, Math.min(2, nPre / Math.max(1, nBk) * 2)).toFixed(2) : 1}fr) minmax(0,${nPre > 3 ? 2 : 3.6}fr)`}">${painel("pre", "Pré-escopo", "#56657F", "Nenhuma demanda para analisar")}${painel("backlog", "Backlog", "#F2B705", "Backlog vazio")}</div>`;
   const ap = os.filter(o => o.aba === "main" && o.aprov), naCol = k => ap.filter(o => o.col === k), pend = ap.filter(o => o.col !== "prod");
   const fxs = (pend.some(o => !o.fx) ? [0] : []).concat([1, 2, 3, 4, 5]);
-  const nProd = naCol("prod").length;
-  const main = topo + `<div class="az-p az-apr" style="--gc:#17603A"><div class="az-ph"><b>Aprovados</b><span>${ap.length}</span><small>${ap.length - nProd} em andamento · ${nProd} em produção</small></div></div><div class="az" data-rol="az"><div class="az-g">${AZ_COLS.map(([k, n], i) => `<div class="az-h" style="grid-column:${i + 1};grid-row:1"><span>${n}</span><small>${naCol(k).length}</small></div>`).join("")}`
-    + fxs.map((f, i) => { const l = pend.filter(o => o.fx === f), fe = !!pqAbas["fx" + f]; return `<button type="button" class="az-fx" style="grid-row:${2 + i * 2}" data-pq-aba="fx${f}" aria-expanded="${!fe}">${fe ? "▸" : "▾"} ${f ? "Prioridade " + f : "A organizar"} <small>${l.length}${f ? "" : " · arraste para a prioridade e a coluna certas"}</small></button>` + (fe ? "" : AZ_COLS.slice(0, 5).map(([k], c) => `<div class="az-c" style="grid-column:${c + 1};grid-row:${3 + i * 2}" data-pq-drop="az|${k}|${f}"${f ? "" : ` data-rol="org${k}"`}>${cards(l.filter(o => o.col === k))}</div>`).join("")); }).join("")
+  const nProd = naCol("prod").length, qtd = p => osTodos.filter(o => o.aprov && o.aba === "main" && (o.prog || "Sem programa") === p).length;
+  const leg = progs.length && !fec("apr") ? `<div class="az-leg" role="group" aria-label="Filtrar por programa"><span>Programas</span>${progs.map(p => `<button type="button" class="pq-pchip${pqFProg === p ? " on" : ""}" aria-pressed="${pqFProg === p}" style="--pc:${progCor(p === "Sem programa" ? "" : p) || PQ_SEM_PROG}" data-pq-prog="${esc(p)}" title="Mostrar só este programa"><i></i>${esc(p)} <small>${qtd(p)}</small></button>`).join("")}</div>` : "";
+  const main = topo + `<div class="az-p az-apr${fec("apr") ? " fe" : ""}" style="--gc:#17603A">${cab("apr", "Aprovados", ap.length, `${ap.length - nProd} em andamento · ${nProd} em produção`)}${leg}</div><div class="az" data-rol="az"${fec("apr") ? " hidden" : ""}><div class="az-g">${AZ_COLS.map(([k, n], i) => `<div class="az-h" style="grid-column:${i + 1};grid-row:1"><span>${n}</span><small>${naCol(k).length}</small></div>`).join("")}`
+    + fxs.map((f, i) => { const l = pend.filter(o => o.fx === f), fe = !!pqAbas["fx" + f]; return `<button type="button" class="az-fx" style="grid-row:${2 + i * 2}" data-pq-aba="fx${f}" aria-expanded="${!fe}">${fe ? "▸" : "▾"} ${f ? "Prioridade " + f : "A organizar <small>arraste para a prioridade e a coluna certas</small>"}<b class="q" title="${l.length} ${l.length === 1 ? "demanda" : "demandas"}">${l.length}</b></button>` + (fe ? "" : AZ_COLS.slice(0, 5).map(([k], c) => `<div class="az-c" style="grid-column:${c + 1};grid-row:${3 + i * 2}" data-pq-drop="az|${k}|${f}"${f ? "" : ` data-rol="org${k}"`}>${cards(l.filter(o => o.col === k))}</div>`).join("")); }).join("")
     + `<div class="az-prod" style="grid-row:2/${2 + fxs.length * 2}" data-pq-drop="az|prod|"><div data-rol="prod">${cards(naCol("prod")) || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div></div></div>`;
   const oc = os.filter(o => o.aba === "ocultos");
   const ocCols = PQ_OCULTAS.concat(oc.some(o => o.col === "Outros") ? ["Outros"] : []);
@@ -8859,7 +8865,7 @@ function demRenderKanban(lista){
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-pq-aba]");
-  if (a) { pqAbas[a.dataset.pqAba] = !pqAbas[a.dataset.pqAba]; try { localStorage.setItem(PQ_ABAS_KEY, JSON.stringify(pqAbas)); } catch (er) {} demRenderTabela(); return; }
+  if (a) { const k = a.dataset.pqAba; pqAbas[k] = !pqAbas[k]; if ((k === "fe_pre" || k === "fe_backlog") && !pqAbas[k]) { pqAbas.fe_apr = true; pqAbas.ocultos = false; } /* expandir a análise deixa só ela na tela */ try { localStorage.setItem(PQ_ABAS_KEY, JSON.stringify(pqAbas)); } catch (er) {} demRenderTabela(); return; }
 });
 /* ===== Arrastar cards entre colunas (salva no SharePoint) ===== */
 const PQ_FASE_DET = {iniciacao: "1.0 Planejamento", execucao: "2.0 Execução", homologacao: "3.0 Homologação (UAT)", encerramento: "5.0 Pós-Implementação", concluido: "6.0 Concluído"};
@@ -9901,6 +9907,7 @@ const demCamDe = it => demCam[demIdDe(it)] || null;
 const demPre = it => /^pr[eé] escopo/i.test(demStatus(it));
 const camChip = (c, em, extra) => `<span class="cam-chip" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" ${extra || ""}>C${c}${em ? `<small>${demDataBR(em).slice(0, 5)}</small>` : ""}</span>`;
 function demCamCardHtml(it){
+  return ""; /* camada (C1 a C4) fora da tela desde a v111; a classificação já feita continua guardada */
   if (!CAM_ST.includes(demStatus(it))) return "";
   const k = demCamDe(it), adm = perfil() === "admin";
   if (k) return camChip(k.c, k.em, `title="Camada ${k.c} · ${CAM_TXT[k.c]} · classificada em ${demDataBR(k.em)}${k.por ? " por " + esc(k.por) : ""}${adm ? " (clique para alterar)" : ""}" data-cam-pop="${esc(demIdDe(it))}"`);
@@ -9920,10 +9927,7 @@ function demCamPop(el, id){
   const r = el.getBoundingClientRect(); p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 4) + "px"; p.style.left = Math.min(innerWidth - p.offsetWidth - 8, r.left) + "px";
 }
 function demCamFormHtml(it){
-  if (!CAM_ST.includes(demStatus(it))) return "";
-  const id = demIdDe(it), k = demCam[id];
-  return `<div class="cam-form"><h5 style="display:flex;justify-content:space-between;align-items:center">Camada de prioridade<button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}">Análise da solicitação</button></h5><div class="cam-btns">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><b>C${c}</b><small>${CAM_TXT[c]}</small></button>`).join("")}${k ? `<button type="button" class="btn sm" data-cam-set="0" data-cam-id="${esc(id)}">Remover</button>` : ""}</div>
-    <p class="note" style="margin:6px 0 0">${k ? `Classificada como <b>C${k.c}</b> em ${demDataBR(k.em)}${k.por ? " por " + esc(k.por) : ""}.` : "Ainda sem camada."}</p></div>`;
+  return `<div style="margin:0 0 12px"><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}">Análise da solicitação</button></div>`;
 }
 /* Visão "Classificação": fila do pré escopo pela nota + quadro das camadas, com atalho para cada card */
 /* Protótipo: vem da resposta do solicitante no PDF da solicitação ("Você já tem algum protótipo desenvolvido?"). O PDF é lido em segundo plano e o resultado fica guardado neste navegador. */
@@ -10367,7 +10371,7 @@ function demResumoHtml(it, c, ex, pdfTxt, pdfErro, det){
   return `<h3 style="margin:0 0 2px">${esc(titulo)}</h3>
     <p class="note" style="margin:0 0 10px">Solicitação #${esc(demIdDe(it))} · ${esc([c.tipo || demTxt(demValor(it, "tipo")), c.departamento || demSetorTxt(it), c.solicitante || demTxt(it.campos.Solicitante)].filter(Boolean).join(" · "))} · ${esc(demStatus(it))} · recebida em ${demDataBR(it.criado)}</p>
     <div class="rs-top"><span class="dkb-sc ${demFaixaIt(it)}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[demFaixaIt(it)]}</small></span>
-      <span>${demCritTags(n, 6) || `<span class="note" style="margin:0">sem critério identificado</span>`}<br><small class="note" style="margin:4px 0 0;display:block">Confiabilidade da nota: <b>${esc(q.conf)}</b>${k ? ` · Camada atual: <b>C${k.c}</b> (${demDataBR(k.em)})` : ""}</small></span></div>
+      <span>${demCritTags(n, 6) || `<span class="note" style="margin:0">sem critério identificado</span>`}<br><small class="note" style="margin:4px 0 0;display:block">Confiabilidade da nota: <b>${esc(q.conf)}</b></small></span></div>
     <h5 class="rs-h">Resumo</h5><ul class="rs-ul">${resumo || "<li>O formulário não trouxe texto para resumir.</li>"}</ul>
     <div class="rs-kv">${[["Protótipo", ex.prototipo], ["Forma de descrição", ex.forma], ["Prazo / urgência", ex.urgencia], ["Custo citado", ex.custo]].filter(([, v]) => v).map(([l, v]) => `<span><small>${l}</small><b>${esc(v)}</b></span>`).join("")}
       ${nums.length ? `<span><small>Números citados</small><b>${nums.map(esc).join(" · ")}</b></span>` : `<span><small>Números citados</small><b class="warn" style="font-weight:600">nenhum: o ganho não está quantificado</b></span>`}</div>
@@ -10376,7 +10380,7 @@ function demResumoHtml(it, c, ex, pdfTxt, pdfErro, det){
     <h5 class="rs-h">Respostas completas</h5>${secoes || `<p class="note">Nenhuma resposta identificada.</p>`}
     <p class="note" style="margin:8px 0 0">Fonte: ${esc(fonte)}.</p>
     <div class="flx-acts">${pdf ? `<a class="btn" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir o PDF</a>` : ""}<button type="button" class="btn" data-dem-ir="${esc(it.id)}" data-fecha-modal>Abrir o card</button>
-      ${perfil() === "admin" && CAM_ST.includes(demStatus(it)) ? `<span class="cam-btns sm" style="margin-left:auto">${[1, 2, 3, 4].map(cc => `<button type="button" class="cam-b${k && k.c === cc ? " on" : ""}" data-cam-set="${cc}" data-cam-id="${esc(demIdDe(it))}" data-fecha-modal style="--cc:${CAM_COR[cc][0]};--cb:${CAM_COR[cc][1]}" title="${CAM_TXT[cc]}"><b>C${cc}</b></button>`).join("")}</span>` : ""}
+      ${false ? `<span class="cam-btns sm" style="margin-left:auto">${[1, 2, 3, 4].map(cc => `<button type="button" class="cam-b${k && k.c === cc ? " on" : ""}" data-cam-set="${cc}" data-cam-id="${esc(demIdDe(it))}" data-fecha-modal style="--cc:${CAM_COR[cc][0]};--cb:${CAM_COR[cc][1]}" title="${CAM_TXT[cc]}"><b>C${cc}</b></button>`).join("")}</span>` : ""}
       <button type="button" class="btn primary" data-flx="fechar">Fechar</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -10398,14 +10402,13 @@ function demRenderTabela(){
 function demRenderLista(){
   const lista = demFiltrados().sort(demOrdenar);
   $("demTabela").innerHTML = lista.length
-    ? `<div class="tbl-wrap dl-wrap"><table class="dir-tb dl-tb"><colgroup><col style="width:52px"><col><col style="width:64px"><col style="width:22%"><col style="width:130px"><col style="width:185px"><col style="width:170px"><col style="width:96px"><col style="width:160px"><col style="width:92px"><col style="width:56px"></colgroup>
-      <thead><tr><th>ID</th><th>Título</th><th>Pontos</th><th>Critérios</th><th>Categoria</th><th>Status</th><th>Programa</th><th>Camada</th><th>Setor</th><th>Criada em</th><th>PDF</th></tr></thead><tbody>${lista.map(it => {
+    ? `<div class="tbl-wrap dl-wrap"><table class="dir-tb dl-tb"><colgroup><col style="width:52px"><col><col style="width:64px"><col style="width:22%"><col style="width:130px"><col style="width:185px"><col style="width:170px"><col style="width:160px"><col style="width:92px"><col style="width:56px"></colgroup>
+      <thead><tr><th>ID</th><th>Título</th><th>Pontos</th><th>Critérios</th><th>Categoria</th><th>Status</th><th>Programa</th><th>Setor</th><th>Criada em</th><th>PDF</th></tr></thead><tbody>${lista.map(it => {
         const c = it.campos, pdf = demUrl(demValor(it, "pdf")), st = demStatus(it), dias = demDias(it), atr = demAtrasado(it), tipo = demTxt(demValor(it, "tipo"));
         return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td class="dl-tit">${esc(demTxt(c.Title) || "—")}${etqHtml(it) ? `<div class="pq-tags" style="margin-top:4px">${etqHtml(it)}</div>` : ""}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips dl-chips">${demCritTags(demNota(it), 2)}</span></td>`
           + `<td>${esc(demCategoria(it).nome)}${tipo ? `<small class="dl-sub">${esc(tipo)}</small>` : ""}</td>`
           + `<td><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${demPendenteFluxo(it) ? `<span class="dem-tag" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>` : ""}<small class="dl-sub">${dias == null ? "" : "há " + dias + (dias === 1 ? " dia" : " dias") + " no status"}${atr ? ` <span class="dem-tag atr">atrasado</span>` : ""}</small></td>`
           + (() => { const o = demPqInfo(it); return `<td>${o.aprov ? `<span class="pq-prog" style="background:${o.cor};display:inline-block;max-width:100%" title="${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : "—"}</td>`; })()
-          + (() => { const k = demCamDe(it); return `<td>${k ? camChip(k.c, k.em, `title="Camada ${k.c} · ${CAM_TXT[k.c]} · classificada em ${demDataBR(k.em)}"`) : (demCamCardHtml(it) || "—")}</td>`; })()
           + `<td>${esc(demSetorTxt(it) || "—")}</td><td style="white-space:nowrap!important">${demDataBR(it.criado)}</td>`
           + `<td>${pdf ? `<a class="pf-link" href="${esc(pdf)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir o PDF da solicitação">PDF ↗</a>` : "—"}</td></tr>`;
       }).join("")}</tbody></table></div>`
