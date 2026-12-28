@@ -2502,6 +2502,56 @@ button.ven-b{padding:0;border:0;cursor:pointer;position:relative}button.ven-b::a
 #demTabela.arrastando .pq-faixa{display:flex}
 .pq-zona{--gc:#5B6B8C;min-width:140px;text-align:center;padding:16px 14px;border-radius:8px;background:#22365F;color:#fff;font-size:14px;font-weight:600}
 .pq-zona.alvo{background:#0B5CD7;outline-color:#fff}
+.etq{display:inline-flex;align-items:center;font-size:12px;font-weight:600;line-height:1.4;padding:2px 8px;border-radius:5px;background:var(--ec,#5B6B8C);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etq-add{font:inherit;font-size:12px;font-weight:600;line-height:1.4;padding:1px 8px;border-radius:5px;border:1px solid var(--line2);background:var(--surface);color:var(--hi);cursor:pointer}
+.etq-add:hover,.etq-add[aria-expanded=true]{background:#0B5CD7;border-color:#0B5CD7;color:#fff}
+.etq-menu{position:fixed;z-index:300;width:270px;max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 32px rgba(9,30,66,.3);padding:8px}
+.etq-menu>b{display:block;font-size:13px;font-weight:600;color:var(--hi);padding:4px 6px 6px}
+.etq-l{display:flex;align-items:center;gap:4px}
+.etq-l label{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:6px;cursor:pointer}.etq-l label:hover{background:rgba(11,92,215,.16)}
+.etq-l input{width:17px;height:17px;flex:0 0 auto;margin:0}
+.etq-x{flex:0 0 auto;width:30px;height:30px;font:inherit;font-size:14px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}.etq-x:hover{background:#C62828;color:#fff}
+.etq-n{display:flex;gap:6px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}.etq-n input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--line2);border-radius:7px;background:var(--surface);color:var(--hi)}
+/* ===== Quadro no formato do Azure (v106) ===== */
+.etq{background:transparent;color:var(--hi);border:1px solid var(--line2);font-weight:500;padding:1px 8px}
+body:has(#v-demandas.active) .topbar{margin:-14px 0 2px;padding-bottom:0;border-bottom:0;zoom:.8}
+#v-demandas .dm-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.dm-cab h1{margin:0 6px 0 0;font-size:20px;line-height:1.2}
+#v-demandas .dm-cab #demBusca{flex:0 1 240px;min-width:150px;padding:7px 11px;font-size:13px}
+.dm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.dm-tag{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;padding:6px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--hi);cursor:pointer}
+.dm-tag small{font-size:12px;font-weight:500;color:var(--muted)}
+.dm-tag:hover,.dm-tag[aria-pressed=true]{background:#0B5CD7;border-color:#0B5CD7;color:#fff}.dm-tag:hover small,.dm-tag[aria-pressed=true] small{color:#fff}
+.dm-dir{margin-left:auto;display:flex;align-items:center;gap:8px}.dm-dir .note{margin:0;font-size:12px}
+#v-demandas .dm-cab .dem-ms>summary{padding:6px 12px;font-weight:600;background:var(--surface);border-color:var(--line2)}#v-demandas .dm-cab .dem-ms>summary:hover{background:#0B5CD7;border-color:#0B5CD7;color:#fff}
+#demFiltros>.dem-ms-b{width:300px;max-height:70vh;display:grid;gap:8px;z-index:60}#demFiltros select{width:100%;max-width:none;font:inherit;font-size:13px;padding:7px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--hi)}
+#demFiltros .dem-ms .dem-ms-b{position:static;box-shadow:none;max-height:none;min-width:0;margin-top:6px}
+#demMais>.dem-ms-b{left:auto;right:0;display:grid;gap:8px;z-index:60}#demMais #demPrio{display:grid;gap:8px}#demMais .btn{width:100%;justify-content:center}
+#demResumo .dem-aviso{padding:5px 11px;font-size:12.5px;margin:0;flex:0 0 auto}
+.az-topo{display:grid;gap:12px;margin:0 0 14px}
+.az-p{--gc:#56657F;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--gc) 13%,var(--surface));min-width:0}
+.az-ph{display:flex;align-items:baseline;gap:10px;padding:9px 14px;background:var(--gc);color:var(--gt,#fff)}.az-ph b{font-size:16px;font-weight:700}.az-ph span{font-size:16px;font-weight:700}.az-ph small{margin-left:auto;font-size:13px;font-weight:500;text-align:right}
+.az-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:10px;align-items:stretch;align-content:start;max-height:46vh;min-height:110px;overflow-y:auto;scrollbar-width:thin}
+.az-pg>.pq-vazio{grid-column:1/-1}
+.az{border:1px solid var(--line2);border-radius:10px;background:var(--surface2);overflow:auto;max-height:calc(100vh / var(--z,1) - 70px);scrollbar-width:thin}
+.az-g{display:grid;grid-template-columns:repeat(6,minmax(204px,1fr));gap:0 8px;min-width:1264px;padding:0 8px 8px}
+.az-h{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 10px;margin:0 -4px;background:var(--surface2);border-bottom:3px solid #17603A;color:var(--hi);font-size:14.5px;font-weight:600}
+.az-h small{font-size:14.5px;font-weight:700;color:#17603A}:root:not(.claro) .az-h small{color:#5CC98F}
+.az-fx{grid-column:1/6;display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:6px 10px;border:0;border-radius:6px;background:color-mix(in srgb,#0B5CD7 17%,var(--surface));color:var(--hi);font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.az-fx:hover{background:#0B5CD7;color:#fff}.az-fx small{font-size:13px;font-weight:500}
+.az-c{display:flex;flex-direction:column;gap:8px;padding:8px;margin-top:6px;border-radius:6px;min-height:58px;background:color-mix(in srgb,#5B6B8C 11%,var(--surface))}
+.az-c[data-rol]{max-height:330px;overflow-y:auto;scrollbar-width:thin}
+.az-prod{grid-column:6;position:relative;margin-top:8px;border-radius:6px;min-height:300px;background:color-mix(in srgb,#17603A 14%,var(--surface))}.az-prod>div{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;scrollbar-width:thin}
+.az-c.alvo,.az-prod.alvo,.az-p.alvo{outline:3px solid #0B5CD7;outline-offset:-3px;background:color-mix(in srgb,#0B5CD7 26%,var(--surface))}
+.az-card{gap:7px;padding:10px 11px;border-left-width:4px}
+.az-card .pq-t{font-size:14px}.az-card .pq-t .pq-id{margin-right:6px}
+.az-l{display:flex;align-items:center;gap:7px;font-size:13px}.az-l .r{color:var(--muted);flex:0 0 auto}.az-l .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.az-av{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#22365F;color:#fff;font-size:10.5px;font-weight:600}
+.az-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--dc,#8A94A6)}
+.az-pe{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:auto}
+.az-mais{margin-left:auto;font:inherit;font-size:15px;font-weight:700;line-height:1;width:32px;height:26px;border-radius:6px;border:1px solid var(--line2);background:var(--surface);color:var(--hi);cursor:pointer}.az-mais:hover{background:#0B5CD7;border-color:#0B5CD7;color:#fff}
+.pq-menu .az-pr{display:flex;gap:4px;padding:2px 6px 4px}.pq-menu .az-pr button{flex:1;text-align:center;padding:7px 0;border:1px solid var(--line2)}.pq-menu .az-pr button:disabled{background:#0B5CD7;color:#fff;opacity:1}
+@media(max-width:900px){.az-topo{grid-template-columns:1fr!important}.dm-dir{margin-left:0}}
 .pq-menu{position:fixed;z-index:300;min-width:220px;max-height:80vh;overflow:auto;background:var(--surface);border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 32px rgba(9,30,66,.3);padding:6px}
 .pq-menu b{display:block;font-size:12px;font-weight:600;color:var(--muted);padding:7px 10px 3px}
 .pq-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--hi);cursor:pointer}
@@ -2603,7 +2653,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v104 · 22/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v106 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -2682,21 +2732,27 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
   <!-- DEMANDAS (admin) -->
   <section id="v-gerentes" class="view"></section>
   <section id="v-demandas" class="view">
-    <div class="dem-cab"><h1>Demandas</h1><div id="demResumo"></div>
-      <div class="dem-cab-a"><div id="demPrio"></div><button class="btn" id="demAtualizar" title="A tela também atualiza sozinha a cada 3 minutos">Atualizar</button><span class="note" id="demStatus"></span></div></div>
-    <div class="toolbar dem-tb"><input type="search" id="demBusca" placeholder="Buscar por título, setor, status, tipo ou categoria…" aria-label="Buscar demandas">
-      <span id="demCats"></span><select id="demFSetor" aria-label="Filtrar por setor"><option value="">Todos os setores</option></select>
-      <details class="dem-ms" id="demFStatusBox"><summary id="demFStatusTxt">Status</summary><div class="dem-ms-b"><div class="dem-ms-q"><button type="button" class="btn sm" data-dem-st="todos">Marcar todos</button><button type="button" class="btn sm" data-dem-st="nenhum">Desmarcar todos</button></div><div id="demFStatusList"></div></div></details>
-      <select id="demFFaixa" aria-label="Filtrar por faixa de prioridade"><option value="">Todas as faixas</option><option value="a">Alta</option><option value="m">Média</option><option value="b">Baixa</option><option value="n">Sem critério</option></select>
-      <select id="demFTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option></select>
-      <label class="dem-tg"><input type="checkbox" id="demFAtr"> Só atrasadas</label>
-      <button type="button" class="ven-f" id="demFVen" aria-pressed="false" title="Mostrar só as demandas Ventura"><i class="ven-b"></i>Ventura <b id="demFVenN"></b></button>
-      <button type="button" class="btn sm" id="demFLimpar">Limpar</button>
-      <span class="note" id="demFCont" style="margin:0"></span>
-      <details class="dem-ms"><summary>Mais</summary><div class="dem-ms-b"><label title="No quadro elas já aparecem na aba Ocultos"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas na lista</label><button type="button" class="btn sm" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial" style="margin-top:8px">Ajustar setores</button></div></details>
-      <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div></div>
-    <div id="demInd"></div>
+    <div class="dm-cab"><h1>Demandas</h1>
+      <input type="search" id="demBusca" placeholder="Buscar demanda" aria-label="Buscar demandas">
+      <div class="dm-tags" id="demFTagList" role="group" aria-label="Filtrar por tag"></div>
+      <details class="dem-ms" id="demFiltros"><summary id="demFiltrosTxt">Filtros</summary><div class="dem-ms-b">
+        <span id="demCats"></span><select id="demFSetor" aria-label="Filtrar por setor"><option value="">Todos os setores</option></select>
+        <select id="demFProg" aria-label="Filtrar por programa"></select>
+        <select id="demFFaixa" aria-label="Filtrar por faixa de prioridade"><option value="">Todas as faixas</option><option value="a">Alta</option><option value="m">Média</option><option value="b">Baixa</option><option value="n">Sem critério</option></select>
+        <select id="demFTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option></select>
+        <details class="dem-ms" id="demFStatusBox"><summary id="demFStatusTxt">Status</summary><div class="dem-ms-b"><div class="dem-ms-q"><button type="button" class="btn sm" data-dem-st="todos">Marcar todos</button><button type="button" class="btn sm" data-dem-st="nenhum">Desmarcar todos</button></div><div id="demFStatusList"></div></div></details>
+        <label><input type="checkbox" id="demFAtr"> Só atrasadas</label>
+        <label title="No quadro elas já aparecem na aba Ocultos"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas na lista</label>
+        <button type="button" class="btn sm" id="demFLimpar">Limpar filtros</button></div></details>
+      <div id="demResumo"></div>
+      <div class="dm-dir"><span class="note" id="demFCont"></span>
+        <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div>
+        <details class="dem-ms" id="demMais"><summary>Mais</summary><div class="dem-ms-b"><div id="demPrio"></div>
+          <button type="button" class="btn" id="demOrd"></button>
+          <button type="button" class="btn" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial">Ajustar setores</button>
+          <button type="button" class="btn" id="demAtualizar" title="A tela também atualiza sozinha a cada 3 minutos">Atualizar</button><span class="note" id="demStatus" style="margin:0"></span></div></details></div></div>
     <div id="demTabela"></div>
+    <div id="demInd" style="margin-top:12px"></div>
     <div class="dem-ov" id="demOv" hidden></div>
     <div id="demDetalhe"></div>
   </section>
@@ -8163,21 +8219,9 @@ function demRender(){
   if (perfil() !== "admin" && perfil() !== "gp") { resumo.innerHTML = `<div class="card empty">Área exclusiva do Administrador.</div>`; $("demTabela").innerHTML = ""; $("demDetalhe").innerHTML = ""; return; }
   if (!spLigado()) { resumo.innerHTML = `<div class="card empty">Entre com sua conta Microsoft (indicador do topo) para ver as demandas.</div>`; $("demTabela").innerHTML = ""; $("demDetalhe").innerHTML = ""; return; }
   if (!demItens.length) { resumo.innerHTML = `<div class="card empty">Nenhuma demanda cadastrada na lista ainda.</div>`; $("demTabela").innerHTML = ""; $("demDetalhe").innerHTML = ""; return; }
-  const total = demItens.length;
-  const acao = demItens.filter(it => DEM_ACAO_PMO.includes(demStatus(it))).length;
-  const bloq = demItens.filter(it => demBloqueado(demStatus(it))).length;
-  const atraso = demItens.filter(demAtrasado).length;
-  /* encerradas = com decisão final do PMO: aprovadas, reprovadas, canceladas ou convertidas */
-  const DEM_ENC_ROT = [["Aprovado", "aprovada", "aprovadas"], ["Reprovado", "reprovada", "reprovadas"], ["Cancelada", "cancelada", "canceladas"], ["Convertido em Projeto", "convertida em projeto", "convertidas em projeto"], ["Convertido em Melhoria", "convertida em melhoria", "convertidas em melhoria"]];
-  const encLista = demItens.filter(it => DEM_ENC_ROT.some(x => x[0] === demStatus(it)));
-  const encerr = encLista.length;
-  const encDet = DEM_ENC_ROT.map(([st, um, varios]) => { const n = encLista.filter(it => demStatus(it) === st).length; return n ? `${n} ${n === 1 ? um : varios}` : ""; }).filter(Boolean).join(" · ") || "aprovadas, reprovadas, canceladas ou convertidas";
   const pend = demItens.filter(demPendenteFluxo).length;
   const temPrio = demItens.some(it => demTxt(demValor(it, "prio")));
-  resumo.innerHTML = `
-    ${pend ? `<div class="dem-aviso"><b>${pend} decisão(ões) com e-mail pendente.</b> O Status ainda é diferente do Status notificado: o Fluxo 2 não terminou de registrar. Se continuar assim por mais de alguns minutos, confira se o fluxo está ligado.</div>` : ""}
-    <div class="dem-kpis">${[["Demandas", total, "Cadastradas na lista", "#2B7A8C"], ["Aguardam o PMO", acao, "Pré-escopo, aguardando análise ou repriorizado", "#0B5CD7"], ["Bloqueadas", bloq, "Aguardam o complemento do solicitante", "#A15C07"], ["Em atraso", atraso, "Mais de 5 dias em análise ou 30 em backlog", "#C62828"], ["Encerradas", encerr, encDet, "#56657F"]].map(([n, v, t, c]) => `<span class="dem-kpi" style="--kc:${c}" title="${esc(t)}"><b>${v}</b>${n}</span>`).join("")}</div>
-    `;
+  resumo.innerHTML = pend ? `<div class="dem-aviso" title="O Status ainda é diferente do Status notificado: o Fluxo 2 não terminou de registrar. Se continuar assim por mais de alguns minutos, confira se o fluxo está ligado.">${pend} e-mail${pend === 1 ? "" : "s"} pendente${pend === 1 ? "" : "s"}</div>` : "";
   demIndRender();
   demRenderPrio();
   demRenderTabela();
@@ -8236,7 +8280,104 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation(); document.querySelectorAll(".pq-menu").forEach(x => x.remove());
   const it = demItens.find(x => String(x.id) === b.dataset.ven); if (it) demVenTrocar(it);
 }, true);
-document.addEventListener("click", e => { if (e.target.closest("#demFVen")) { demFVen = !demFVen; demRenderTabela(); } });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-etq-filtro]");
+  if (b) { const n = b.dataset.etqFiltro; if (n === "Ventura") demFVen = !demFVen; else if (demFTags.has(n)) demFTags.delete(n); else demFTags.add(n); demRenderTabela(); return; }
+  if (e.target.closest("#demOrd")) { demKbOrd = demKbOrd === "camada" ? "nota" : "camada"; try { localStorage.setItem("portal_pmo_dem_kb_ord", demKbOrd); } catch (er) {} demRenderTabela(); return; }
+  document.querySelectorAll("#demFiltros[open],#demMais[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
+document.addEventListener("change", e => { if (e.target.id === "demFProg") { pqFProg = e.target.value; demRenderTabela(); } });
+/* Tags por demanda (Tekina, Protheus, SMS…): lista única para todos, no mesmo arquivo de ajustes. As mudanças ainda não gravadas ficam por cima do que vier do SharePoint. */
+const DEM_ETQ_KEY = "portal_pmo_demandas_tags", ETQ_CORES = ["#0B7285", "#6D3FC0", "#A8480A", "#1F7A47", "#A61E6B", "#3D5A80", "#7A6200", "#8A3324"];
+const etqCopia = x => JSON.parse(JSON.stringify(x));
+const etqValida = j => j && typeof j === "object" && Array.isArray(j.lista) && j.dem && typeof j.dem === "object" ? j : null;
+let demEtq = (() => { try { return etqValida(JSON.parse(localStorage.getItem(DEM_ETQ_KEY) || "null")); } catch (e) { return null; } })() || {lista: ["Tekina", "Protheus", "SMS"].map((n, i) => ({n, c: ETQ_CORES[i]})), dem: {}, az: {}};
+let demEtqBase = etqCopia(demEtq), demEtqPend = [], demEtqRodando = false, demEtqSujo = false, demFTags = new Set(), etqMenuId = "";
+const demEtqDe = it => { const l = demEtq.dem[demIdDe(it)] || []; return demEtq.lista.filter(t => l.includes(t.n)); };
+const etqHtml = it => (demEhVen(it) ? `<span class="etq" title="Tag: Ventura">Ventura</span>` : "") + demEtqDe(it).map(t => `<span class="etq" title="Tag: ${esc(t.n)}">${esc(t.n)}</span>`).join("");
+function demEtqAplicar(){
+  demEtqPend = demEtqPend.filter(p => Date.now() <= p.ate);
+  demEtqPend.forEach(p => {
+    if (p.op === "nova") { if (!demEtq.lista.some(t => t.n === p.n)) demEtq.lista.push({n: p.n, c: p.c}); }
+    else if (p.op === "exclui") { demEtq.lista = demEtq.lista.filter(t => t.n !== p.n); Object.keys(demEtq.dem).forEach(k => { demEtq.dem[k] = demEtq.dem[k].filter(x => x !== p.n); if (!demEtq.dem[k].length) delete demEtq.dem[k]; }); }
+    else if (p.op === "az") { (demEtq.az || (demEtq.az = {}))[p.id] = {c: p.c, f: p.f, em: p.em, por: p.por}; }
+    else { const l = (demEtq.dem[p.id] || []).filter(x => x !== p.n); if (p.op === "poe") l.push(p.n); if (l.length) demEtq.dem[p.id] = l; else delete demEtq.dem[p.id]; }
+  });
+  try { localStorage.setItem(DEM_ETQ_KEY, JSON.stringify(demEtq)); } catch (e) {}
+}
+function etqRedesenhar(){ demRenderTabela(); etqMenuPintar(); }
+async function demEtqMudar(...ops){
+  if (perfil() !== "admin") return;
+  ops.forEach(o => demEtqPend.push(Object.assign({ate: Infinity}, o)));
+  demEtqAplicar(); etqRedesenhar(); demEtqSujo = true;
+  if (demEtqRodando) return;
+  demEtqRodando = true; demGravando++;
+  try {
+    let onde = "";
+    while (demEtqSujo) {
+      demEtqSujo = false; let foi = [], salvo = null;
+      onde = await demCfgSalvar(() => { demEtqAplicar(); foi = demEtqPend.filter(p => p.ate === Infinity); salvo = etqCopia(demEtq); });
+      demEtqBase = salvo; foi.forEach(p => { p.ate = Date.now() + 120000; });
+    }
+    toast(`${ops[0].op === "az" ? "Quadro gravado" : "Tags gravadas"}${onde === "sp" ? "." : " só neste navegador; conecte ao SharePoint para valer para todos."}`);
+  } catch (e) {
+    demEtqPend = demEtqPend.filter(p => p.ate !== Infinity); demEtq = etqCopia(demEtqBase); demEtqAplicar();
+    toast("Não consegui gravar: " + (e.message || e));
+  } finally { demEtqRodando = false; demEtqSujo = false; demGravando--; etqRedesenhar(); }
+}
+const etqItem = () => demItens.find(x => String(x.id) === etqMenuId);
+function etqFechar(){ document.querySelectorAll(".etq-menu").forEach(x => x.remove()); etqMenuId = ""; document.querySelectorAll('.etq-add[aria-expanded="true"]').forEach(x => x.setAttribute("aria-expanded", "false")); }
+function etqMenuPintar(){
+  const m = document.querySelector(".etq-menu"), it = m && etqItem(); if (!m) return; if (!it) { etqFechar(); return; }
+  const tem = demEtqDe(it).map(t => t.n), txt = m.querySelector("input[type=text]"), val = txt ? txt.value : "", foco = document.activeElement, fk = foco && m.contains(foco) ? foco.dataset.etqChk || (foco === txt ? "\u0000" : "") : "";
+  m.innerHTML = `<b>Tags da demanda #${esc(demIdDe(it))}</b><div class="etq-l"><label><input type="checkbox" data-etq-chk="Ventura" data-etq-ven${demEhVen(it) ? " checked" : ""}><span class="etq">Ventura</span></label></div>` + (demEtq.lista.map(t => `<div class="etq-l"><label><input type="checkbox" data-etq-chk="${esc(t.n)}"${tem.includes(t.n) ? " checked" : ""}><span class="etq">${esc(t.n)}</span></label><button type="button" class="etq-x" data-etq-x="${esc(t.n)}" title="Excluir a tag ${esc(t.n)} da lista" aria-label="Excluir a tag ${esc(t.n)} da lista">✕</button></div>`).join("") || "")
+    + `<div class="etq-n"><input type="text" maxlength="24" placeholder="Nova tag" aria-label="Nome da nova tag"><button type="button" class="btn sm" data-etq-nova>Criar</button></div>`;
+  const nt = m.querySelector("input[type=text]"); nt.value = val;
+  if (fk === "\u0000") nt.focus(); else if (fk) { const c = [...m.querySelectorAll("[data-etq-chk]")].find(x => x.dataset.etqChk === fk); if (c) c.focus(); }
+  const bt = [...document.querySelectorAll("[data-etq-add]")].find(x => x.dataset.etqAdd === etqMenuId); if (bt) bt.setAttribute("aria-expanded", "true");
+}
+function etqAbrir(el){
+  const id = el.dataset.etqAdd, ja = etqMenuId === id; etqFechar(); if (ja) return;
+  etqMenuId = id; const m = document.createElement("div"); m.className = "etq-menu"; document.body.appendChild(m); etqMenuPintar();
+  const z = uiZ(), r = el.getBoundingClientRect(), h = m.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(innerWidth - h.width - 8, r.left)) / z + "px";
+  m.style.top = Math.max(8, r.bottom + 4 + h.height > innerHeight ? Math.max(8, r.top - h.height - 4) : r.bottom + 4) / z + "px";
+}
+function etqCriar(){
+  const i = document.querySelector(".etq-menu input[type=text]"), it = etqItem(), n = i ? i.value.replace(/\s+/g, " ").trim() : ""; if (!n || !it) { if (i) i.focus(); return; }
+  const ja = demEtq.lista.find(t => demNorm(t.n) === demNorm(n)), id = demIdDe(it); i.value = "";
+  if (ja) { if (!demEtqDe(it).includes(ja)) demEtqMudar({op: "poe", id, n: ja.n}); return; }
+  if (demNorm(n) === "ventura") { if (!demEhVen(it)) demVenTrocar(it); return; }
+  const c = ETQ_CORES.find(x => !demEtq.lista.some(t => t.c === x)) || ETQ_CORES[demEtq.lista.length % ETQ_CORES.length];
+  demEtqMudar({op: "nova", n, c}, {op: "poe", id, n});
+}
+document.addEventListener("click", async e => {
+  const t = e.target, a = t.closest && t.closest("[data-etq-add]");
+  if (a) { e.preventDefault(); e.stopPropagation(); etqAbrir(a); return; }
+  if (!t.closest || !t.closest(".etq-menu")) { if (etqMenuId && !t.closest("#dlgCamada,.dlg,[role=dialog],[role=alertdialog]")) etqFechar(); return; }
+  if (t.closest("[data-etq-nova]")) { etqCriar(); return; }
+  const x = t.closest("[data-etq-x]"); if (!x) return;
+  const n = x.dataset.etqX, q = Object.values(demEtq.dem).filter(l => l.includes(n)).length;
+  if (q) { etqFechar(); if (!(await dlgConfirm(`Excluir a tag ${n}?\n\nEla sai da lista e de ${q} ${q === 1 ? "demanda" : "demandas"}.`, {ok: "Excluir tag", perigo: true}))) return; }
+  demFTags.delete(n); demEtqMudar({op: "exclui", n});
+}, true);
+document.addEventListener("change", e => {
+  const c = e.target.closest("[data-etq-chk]"), f = null;
+  if (c) { const it = etqItem(); if (it && c.dataset.etqVen !== undefined) demVenTrocar(it); else if (it) demEtqMudar({op: c.checked ? "poe" : "tira", id: demIdDe(it), n: c.dataset.etqChk}); }
+});
+document.addEventListener("keydown", e => { if (!etqMenuId) return; if (e.key === "Escape") etqFechar(); else if (e.key === "Enter" && e.target.matches(".etq-menu input[type=text]")) { e.preventDefault(); etqCriar(); } });
+["wheel", "touchmove"].forEach(v => document.addEventListener(v, e => { if (etqMenuId && !(e.target.closest && e.target.closest(".etq-menu"))) etqFechar(); }, {passive: true}));
+window.addEventListener("hashchange", etqFechar);
+function etqFiltroPintar(){
+  const l = $("demFTagList"); if (!l) return;
+  [...demFTags].forEach(n => { if (!demEtq.lista.some(t => t.n === n)) demFTags.delete(n); });
+  const b = (n, q, on) => `<button type="button" class="dm-tag" data-etq-filtro="${esc(n)}" aria-pressed="${on}" title="Mostrar só as demandas com a tag ${esc(n)}">${esc(n)} <small>${q}</small></button>`;
+  const h = b("Ventura", demItens.filter(demEhVen).length, demFVen) + demEtq.lista.map(t => b(t.n, demItens.filter(it => demEtqDe(it).includes(t)).length, demFTags.has(t.n))).join("");
+  if (l.dataset.h !== h) { const k = document.activeElement && l.contains(document.activeElement) ? document.activeElement.dataset.etqFiltro : ""; l.innerHTML = h; l.dataset.h = h; if (k) { const c = [...l.querySelectorAll("button")].find(x => x.dataset.etqFiltro === k); if (c) c.focus(); } }
+  const nf = [demFCat, demFSetor, pqFProg, demFFaixa, demFTipo, demFStOff.size, demFAtr, demFEnc].filter(Boolean).length;
+  $("demFiltrosTxt").textContent = nf ? `Filtros (${nf})` : "Filtros";
+  $("demOrd").textContent = `Ordenar por ${demKbOrd === "camada" ? "nota" : "camada"}`;
+}
 async function demCfgCarregar(){
   if (!spLigado() || !spSt.siteId) return;
   let j = null;
@@ -8248,6 +8389,7 @@ async function demCfgCarregar(){
     if (j.faixas) localStorage.setItem(DEM_FAIXA_KEY, JSON.stringify(j.faixas));
     if (j.reclass && typeof j.reclass === "object") { demRecs = j.reclass; localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); }
     demVen = j.ventura && typeof j.ventura === "object" ? j.ventura : {}; demVenAplicar();
+    if (etqValida(j.etiquetas)) { demEtq = j.etiquetas; demEtqBase = etqCopia(demEtq); demEtqAplicar(); }
     if (j.manual && typeof j.manual === "object") { demMan = j.manual; localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); }
     if (j.camada && typeof j.camada === "object") { demCam = j.camada; localStorage.setItem(DEM_CAM_KEY, JSON.stringify(demCam)); }
     if (j.setor && typeof j.setor === "object") { demSet = j.setor; localStorage.setItem(DEM_SET_KEY, JSON.stringify(demSet)); }
@@ -8267,7 +8409,7 @@ async function demCfgSalvarJa(alterar){
   try { localStorage.setItem(DEM_MAN_KEY, JSON.stringify(demMan)); localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); localStorage.setItem(DEM_IA_CACHE, JSON.stringify(demIas)); } catch (e) {}
   demCache2.clear();
   if (!spLigado() || !spSt.siteId) return "local";
-  const corpo = {atualizado_em: new Date().toISOString(), criterios: demCriterios(), faixas: demFaixaLim(), reclass: demRecs, ia: demIas, esforco: demEsfCfg(), manual: demMan, camada: demCam, setor: demSet, ventura: demVen};
+  const corpo = {atualizado_em: new Date().toISOString(), criterios: demCriterios(), faixas: demFaixaLim(), reclass: demRecs, ia: demIas, esforco: demEsfCfg(), manual: demMan, camada: demCam, setor: demSet, ventura: demVen, etiquetas: demEtq};
   await gx("PUT", `/sites/${spSt.siteId}/drive/root:/${DEM_CFG_ARQ}:/content?@microsoft.graph.conflictBehavior=replace`, new Blob([JSON.stringify(corpo, null, 1)], {type: "application/json"}), {bruto: true, headers: {"Content-Type": "application/json"}});
   return "sp";
 }
@@ -8488,7 +8630,7 @@ function demFiltrados(todas){
     if (demFFaixa && demFaixa(demNota(it).pts) !== demFFaixa) return false;
     if (demFTipo && demTxt(demValor(it, "tipo")) !== demFTipo) return false;
     if (demFAtr && !demAtrasado(it)) return false;
-    if (demFVen && !demEhVen(it)) return false;
+    if ((demFVen || demFTags.size) && !(demFVen && demEhVen(it)) && !demEtqDe(it).some(t => demFTags.has(t.n))) return false;
     if (q && !demNorm([it.campos.Title, setor, demStatus(it), demValor(it, "tipo"), cat, "#" + (it.campos.ID || it.id)].map(demTxt).join(" ")).includes(q)) return false;
     return true;
   });
@@ -8618,6 +8760,9 @@ const PQ_ABAS_KEY = "portal_pmo_dem_quadro_abas";
 let pqAbas = (() => { try { return JSON.parse(localStorage.getItem(PQ_ABAS_KEY) || "{}") || {}; } catch (e) { return {}; } })();
 let pqFProg = "";
 const PQ_FASES = [{k: "iniciacao", nome: "Planejamento"}, {k: "execucao", nome: "Execução"}, {k: "homologacao", nome: "Homologação"}, {k: "encerramento", nome: "Encerramento"}];
+const AZ_COLS = [["jce", "Pendente JCE"], ["tec", "Pendências técnicas"], ["pronta", "Pronta para fazer"], ["dev", "Em desenvolvimento"], ["homol", "Em homologação"], ["prod", "Em produção"]], AZ_NOME = Object.fromEntries(AZ_COLS);
+/* enquanto ninguém organiza o card, a coluna vem da fase do projeto e ele fica na faixa "A organizar" */
+const AZ_DA_FASE = {iniciacao: "jce", execucao: "dev", homologacao: "homol", encerramento: "prod", concluido: "prod"};
 const PQ_FASE_NOME = {iniciacao: "Planejamento", execucao: "Execução", homologacao: "Homologação", encerramento: "Encerramento", concluido: "Concluído"};
 const PQ_OCULTAS = ["Bloqueado (Pendente Usuário)", "Aguardando análise", "Repriorizado", "Reprovado", "Cancelada"];
 const PROG_PALETA = ["#2FA36B", "#E08A00", "#8E4EC6", "#0E9AA7", "#D6409F", "#A0522D", "#7A8B1F", "#5B6B8C", "#1F6FEB", "#E5484D"];
@@ -8643,47 +8788,40 @@ function demPqInfo(it){
     o.cor = o.prog ? progCor(o.prog) : PQ_SEM_PROG;
     o.gp = String((proj ? proj["Responsável TI"] : man.gp) || "").trim();
     o.macro = proj ? (isConcluido(proj) ? "concluido" : faseMacro(proj.Fase)) : (man.fase || "iniciacao");
-    if (o.macro === "concluido") { o.aba = "conc"; o.col = o.prog || "Sem programa"; } else o.col = o.macro;
+    const az = (demEtq.az || {})[id];
+    o.conc = o.macro === "concluido";
+    o.col = o.conc ? "prod" : az && AZ_NOME[az.c] ? az.c : AZ_DA_FASE[o.macro] || "jce";
+    o.fx = az && +az.f >= 1 && +az.f <= 5 ? +az.f : 0;
   } else if (st === "Pré escopo (Em Análise)") o.col = "pre";
   else if (st === "Backlog") o.col = "backlog";
   else { o.aba = "ocultos"; o.col = PQ_OCULTAS.includes(st) ? st : "Outros"; }
   return o;
 }
+const azIni = n => String(n || "").trim().split(/\s+/).filter((x, i, l) => i === 0 || i === l.length - 1).map(x => x[0]).join("").toUpperCase();
 function demPqCard(o){
-  const it = o.it, c = it.campos, n = demNota(it), f = demFaixaIt(it), adm = perfil() === "admin", proj = o.proj;
-  const tags = [];
-  if (demAtrasado(it)) tags.push(`<span class="pq-tag r">Atrasada</span>`);
-  if (demPendenteFluxo(it)) tags.push(`<span class="pq-tag w" title="O Fluxo 2 ainda não registrou esta decisão">E-mail pendente</span>`);
-  if (o.aprov && !proj) tags.push(`<span class="pq-tag w" title="Aprovada, mas ainda sem projeto no portal">Sem projeto</span>`);
-  if (proj) { const sl = statusLabel(proj.Status); tags.push(`<span class="pq-tag ${/atras/i.test(sl) ? "r" : /alert|paral/i.test(sl) ? "w" : /linha|conclu/i.test(sl) ? "ok" : ""}">${esc(sl || "—")}</span>`); }
-  if (!o.aprov && !n.ia && demQualidade(it, n).conf === "baixa") tags.push(`<span class="pq-tag w" title="Respostas genéricas ou sem quantificação">Dados fracos</span>`);
-  const linha = (r, v, fraco) => `<div>${r ? `<span class="r">${r}</span>` : ""}<span class="v${fraco ? " f" : ""}">${v}</span></div>`;
-  let meta, av = null;
+  const it = o.it, c = it.campos, n = demNota(it), f = demFaixaIt(it), adm = perfil() === "admin", proj = o.proj, l = (r, v, t) => `<div class="az-l">${r ? `<span class="r">${r}</span>` : ""}<span class="v" title="${esc(t || v)}">${esc(v)}</span></div>`;
+  const dem = [demAbertaPor(it), demSetorTxt(it)].filter(Boolean).join(" · ") || "—";
+  let corpo = "";
   if (o.aprov) {
-    meta = linha("GP:", esc(o.gp || "não definido"), !o.gp) + linha("Fase:", esc(proj ? proj.Fase || "—" : PQ_FASE_NOME[o.macro] || "—"));
-    av = proj ? progProjeto(proj) : (o.man.av == null || o.man.av === "" ? null : +o.man.av);
+    if (o.gp) corpo += `<div class="az-l"><span class="az-av" aria-hidden="true">${esc(azIni(o.gp))}</span><span class="v" title="GP: ${esc(o.gp)}">${esc(o.gp)}</span></div>`;
+    else corpo += l("GP", "não definido");
+    if (proj) { const sl = statusLabel(proj.Status) || "—", dc = /atras/i.test(sl) ? "#C62828" : /alert|paral/i.test(sl) ? "#D98200" : /linha|conclu/i.test(sl) ? "#1F7A47" : "#8A94A6"; corpo += `<div class="az-l"><i class="az-dot" style="--dc:${dc}"></i><span class="v" title="Projeto: ${esc(sl)} · fase ${esc(proj.Fase || "—")} · ${Math.round(progProjeto(proj) || 0)}%">${esc(sl)} · ${esc(proj.Fase || "—")}</span></div>`; }
+    corpo += l("Demandante", demSetorTxt(it) || demAbertaPor(it) || "—", dem);
+    if (o.prog) corpo += l("Programa", o.prog);
   } else {
     const d = demDias(it);
-    meta = linha("Solicitante:", esc(demAbertaPor(it) || "—")) + (d == null ? "" : linha("", d === 0 ? "Chegou hoje nesta etapa" : `Há ${d} ${d === 1 ? "dia" : "dias"} nesta etapa`, true));
+    corpo = l("", dem) + (d == null ? "" : l("", (d === 0 ? "Chegou hoje" : `Há ${d} ${d === 1 ? "dia" : "dias"} nesta etapa`) + (demAtrasado(it) ? " · atrasada" : "")));
   }
-  const ven = demEhVen(it), venCor = ven && (o.col === "pre" || o.col === "backlog"), venTag = o.col === "pre" || o.col === "backlog";
-  const venHtml = !venTag ? (adm ? `<button type="button" class="ven-t so" data-ven="${esc(it.id)}" aria-pressed="${ven}" title="${ven ? "Tirar a marca Ventura" : "Marcar como Ventura (só a bolinha vermelha, sem mudar a cor do card)"}">${ven ? "Tirar Ventura ✕" : "<i></i>Ventura"}</button>` : "") : adm ? `<button type="button" class="ven-t${ven ? " on" : ""}" data-ven="${esc(it.id)}" aria-pressed="${ven}" title="${ven ? "Tirar a marca Ventura" : "Marcar como Ventura"}">Ventura${ven ? " ✕" : ""}</button>` : ven ? `<span class="ven-t on">Ventura</span>` : "";
-  const cam = o.aprov ? "" : demCamCardHtml(it), pct = av == null ? 0 : Math.max(0, Math.min(100, Math.round(av)));
-  const acts = (proj ? `<a class="pq-b p" href="#/gestao/${esc(proj.ID)}" data-pq-gestao="${esc(proj.ID)}" title="Abrir a gestão do projeto">Abrir</a>` : "")
-    + (adm && o.aprov ? `<button type="button" class="pq-b${proj ? "" : " p"}" data-dem-vinc="${esc(it.id)}" title="${proj ? "Trocar ou desfazer o vínculo com o projeto" : "Vincular a um projeto ou informar GP, programa e avanço"}">${proj ? "Vínculo" : "Vincular projeto"}</button>` : "")
-    + (adm ? `<button type="button" class="pq-b mv" data-pq-menu="${esc(it.id)}" aria-haspopup="menu">Mover ▾</button>` : "");
-  return `<div class="pq-card${o.aprov ? " cor" : ""}${venCor ? " ven" : ""}${demSel === it.id ? " on" : ""}" ${o.aprov ? `style="--pc:${o.cor}"` : ""} role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
-    <div class="pq-top">${ven && !venTag ? (adm ? `<button type="button" class="ven-b" data-ven="${esc(it.id)}" title="Ventura (clique para tirar)" aria-label="Ventura: clique para tirar"></button>` : `<i class="ven-b" title="Ventura"></i>`) : ""}<span class="pq-id">#${esc(o.id)}</span>${o.aprov ? `<span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : `<span class="pq-cat">${esc(demCategoria(it).nome)}</span>`}
-      <span class="pq-sc ${f}" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}">${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span></div>
-    <div class="pq-t" title="${esc(demTxt(c.Title) || "")}">${esc(demTxt(c.Title) || "—")}</div>
-    <div class="pq-meta">${meta}</div>
-    ${av == null ? "" : `<div class="pq-av"><div class="pq-bar"><span style="width:${pct}%"></span></div>${pct}%</div>`}
-    ${tags.length || cam || venHtml ? `<div class="pq-tags">${venHtml}${cam}${tags.join("")}</div>` : ""}
-    ${acts ? `<div class="pq-acts">${acts}</div>` : ""}
+  const cam = o.aprov ? "" : demCamCardHtml(it), fr = !o.aprov && !n.ia && demQualidade(it, n).conf === "baixa" ? `<span class="etq" title="Respostas genéricas ou sem quantificação">Dados fracos</span>` : "";
+  const ep = demPendenteFluxo(it) ? `<span class="etq" title="O Fluxo 2 ainda não registrou esta decisão">E-mail pendente</span>` : "";
+  return `<div class="pq-card az-card${demSel === it.id ? " on" : ""}" style="--pc:${o.aprov ? o.cor : ({a: "#C4320A", m: "#A15C07", b: "#1F7A47"})[f] || "#8A94A6"}" role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
+    <div class="pq-t" title="${esc(demTxt(c.Title) || "")}"><span class="pq-id">${esc(o.id)}</span>${esc(demTxt(c.Title) || "—")}</div>
+    ${corpo}
+    <div class="az-pe"><span class="pq-sc ${f}" style="margin-left:0" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}">${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span>${cam}${etqHtml(it)}${fr}${ep}${adm ? `<button type="button" class="etq-add" data-etq-add="${esc(it.id)}" aria-haspopup="true" aria-expanded="false" title="Escolher as tags desta demanda">+ Tag</button><button type="button" class="az-mais" data-pq-menu="${esc(it.id)}" aria-haspopup="menu" title="Mover e outras ações" aria-label="Mover e outras ações da demanda ${esc(o.id)}">⋯</button>` : ""}</div>
   </div>`;
 }
 function demPqCol(nome, cor, os, chave){
-  os = os.slice().sort((a, b) => { if (a.aprov && b.aprov && a.prog !== b.prog) return a.prog.localeCompare(b.prog, "pt-BR"); return demOrdKb(a.it, b.it); });
+  os = os.slice().sort((a, b) => demOrdKb(a.it, b.it));
   return `<div class="pq-col" style="--gc:${cor}"${chave ? ` data-pq-drop="${esc(chave)}"` : ""}><div class="pq-ch"${cor === "#F2B705" ? ` style="--gt:#3B2A00"` : ""}><span>${esc(nome)}</span><small>${os.length}</small></div><div class="pq-cb">${os.map(demPqCard).join("") || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div>`;
 }
 function demRenderKanban(lista){
@@ -8692,60 +8830,69 @@ function demRenderKanban(lista){
   if (pqFProg && !progs.includes(pqFProg)) pqFProg = "";
   if (pqFProg) os = os.filter(o => !o.aprov || (o.prog || "Sem programa") === pqFProg);
   const por = (aba, col) => os.filter(o => o.aba === aba && o.col === col);
-  const leg = progs.length ? `<div class="pq-leg"><span class="lbl">Programas</span>${progs.map(p => `<button type="button" class="pq-pchip${pqFProg === p ? " on" : ""}" style="--pc:${progCor(p === "Sem programa" ? "" : p) || PQ_SEM_PROG}" data-pq-prog="${esc(p)}" title="Filtrar por este programa"><i></i>${esc(p)}</button>`).join("")}${pqFProg ? `<button type="button" class="pq-b" style="--pc:#6B7280" data-pq-prog="">Limpar</button>` : ""}</div>` : "";
-  const main = `<div class="pq-main">${demPqCol("Pré-escopo", "#56657F", por("main", "pre"), "main|pre")}${demPqCol("Backlog", "#F2B705", por("main", "backlog"), "main|backlog")}
-    <div class="pq-grupo"><div class="pq-gh">Aprovado<small title="Soma de Planejamento, Execução, Homologação e Encerramento">${PQ_FASES.reduce((t, f) => t + por("main", f.k).length, 0)}</small></div><div class="pq-main">${PQ_FASES.map(f => demPqCol(f.nome, "#2A7F50", por("main", f.k), "main|" + f.k)).join("")}</div></div></div>`;
-  const oc = os.filter(o => o.aba === "ocultos"), cn = os.filter(o => o.aba === "conc");
+  const fp = $("demFProg"); if (fp) fp.innerHTML = `<option value="">Todos os programas</option>` + progs.map(p => `<option${p === pqFProg ? " selected" : ""}>${esc(p)}</option>`).join("");
+  const ord = l => l.slice().sort((a, b) => demOrdKb(a.it, b.it)), cards = l => ord(l).map(demPqCard).join("");
+  const painel = (k, nome, cor, vazio) => {
+    const l = por("main", k), q = f => l.filter(o => demFaixaIt(o.it) === f).length, ds = l.map(o => demDias(o.it)).filter(d => d != null), mx = ds.length ? Math.max(...ds) : null;
+    const res = [["a", "alta"], ["m", "média"], ["b", "baixa"], ["n", "sem nota"]].map(([f, t]) => q(f) ? `${q(f)} ${t}` : "").filter(Boolean).join(" · ") + (mx == null ? "" : ` · mais antiga há ${mx} ${mx === 1 ? "dia" : "dias"}`);
+    return `<section class="az-p" style="--gc:${cor}${cor === "#F2B705" ? ";--gt:#3B2A00" : ""}" data-pq-drop="main|${k}"><div class="az-ph"><b>${nome}</b><span>${l.length}</span><small>${l.length ? res : ""}</small></div><div class="az-pg" data-rol="${k}">${cards(l) || `<div class="pq-vazio">${vazio}</div>`}</div></section>`;
+  };
+  const nPre = por("main", "pre").length, nBk = por("main", "backlog").length;
+  const topo = `<div class="az-topo" style="grid-template-columns:minmax(260px,${nPre > 3 ? Math.max(1, Math.min(2, nPre / Math.max(1, nBk) * 2)).toFixed(2) : 1}fr) minmax(0,${nPre > 3 ? 2 : 3.6}fr)">${painel("pre", "Pré-escopo", "#56657F", "Nenhuma demanda para analisar")}${painel("backlog", "Backlog", "#F2B705", "Backlog vazio")}</div>`;
+  const ap = os.filter(o => o.aba === "main" && o.aprov), naCol = k => ap.filter(o => o.col === k), pend = ap.filter(o => o.col !== "prod");
+  const fxs = (pend.some(o => !o.fx) ? [0] : []).concat([1, 2, 3, 4, 5]);
+  const main = topo + `<div class="az" data-rol="az"><div class="az-g">${AZ_COLS.map(([k, n], i) => `<div class="az-h" style="grid-column:${i + 1};grid-row:1"><span>${n}</span><small>${naCol(k).length}</small></div>`).join("")}`
+    + fxs.map((f, i) => { const l = pend.filter(o => o.fx === f), fe = !!pqAbas["fx" + f]; return `<button type="button" class="az-fx" style="grid-row:${2 + i * 2}" data-pq-aba="fx${f}" aria-expanded="${!fe}">${fe ? "▸" : "▾"} ${f ? "Prioridade " + f : "A organizar"} <small>${l.length}${f ? "" : " · arraste para a prioridade e a coluna certas"}</small></button>` + (fe ? "" : AZ_COLS.slice(0, 5).map(([k], c) => `<div class="az-c" style="grid-column:${c + 1};grid-row:${3 + i * 2}" data-pq-drop="az|${k}|${f}"${f ? "" : ` data-rol="org${k}"`}>${cards(l.filter(o => o.col === k))}</div>`).join("")); }).join("")
+    + `<div class="az-prod" style="grid-row:2/${2 + fxs.length * 2}" data-pq-drop="az|prod|"><div data-rol="prod">${cards(naCol("prod")) || `<div class="pq-vazio">Nenhuma demanda</div>`}</div></div></div></div>`;
+  const oc = os.filter(o => o.aba === "ocultos");
   const ocCols = PQ_OCULTAS.concat(oc.some(o => o.col === "Outros") ? ["Outros"] : []);
   const aba = (k, titulo, sub, n, cor, corpo) => `<div class="pq-aba" style="--ac:${cor}"><button type="button" class="pq-aba-h" data-pq-aba="${k}" aria-expanded="${!!pqAbas[k]}"><span>${titulo}</span><span class="pq-n">${n}</span><small>${sub}</small><span class="tg">${pqAbas[k] ? "Ocultar ▴" : "Mostrar ▾"}</span></button>${pqAbas[k] ? corpo : ""}</div>`;
   const abaOc = aba("ocultos", "Ocultos", "bloqueadas, aguardando análise, repriorizadas, reprovadas e canceladas", oc.length, "#7C8BA3",
     `<div class="pq-main">${ocCols.map(c => demPqCol(c.replace(" (Pendente Usuário)", ""), "#6B7B95", oc.filter(o => o.col === c), "ocultos|" + c)).join("")}</div>`);
-  const pc = [...new Set(cn.map(o => o.col))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const abaCn = aba("conc", "Concluídos", "projetos encerrados, agrupados por programa", cn.length, "#4FA3B8",
-    `<div class="pq-main">${pc.map(c => demPqCol(c, progCor(c === "Sem programa" ? "" : c) || PQ_SEM_PROG, cn.filter(o => o.col === c))).join("") || `<div class="pq-vazio">Nenhum projeto concluído.</div>`}</div>`);
-  const faixa = perfil() === "admin" ? `<div class="pq-faixa">${PQ_OCULTAS.map(c => `<div class="pq-zona" data-pq-drop="ocultos|${esc(c)}">${esc(c.replace(" (Pendente Usuário)", ""))}</div>`).join("")}<div class="pq-zona" data-pq-drop="main|concluido">Concluído</div></div>` : "";
-  return leg + main + abaOc + abaCn + faixa;
+  const faixa = perfil() === "admin" ? `<div class="pq-faixa">${PQ_OCULTAS.map(c => `<div class="pq-zona" data-pq-drop="ocultos|${esc(c)}">${esc(c.replace(" (Pendente Usuário)", ""))}</div>`).join("")}</div>` : "";
+  return main + abaOc + faixa;
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-pq-aba]");
   if (a) { pqAbas[a.dataset.pqAba] = !pqAbas[a.dataset.pqAba]; try { localStorage.setItem(PQ_ABAS_KEY, JSON.stringify(pqAbas)); } catch (er) {} demRenderTabela(); return; }
-  const p = e.target.closest("[data-pq-prog]");
-  if (p) { pqFProg = pqFProg === p.dataset.pqProg ? "" : p.dataset.pqProg; demRenderTabela(); }
 });
 /* ===== Arrastar cards entre colunas (salva no SharePoint) ===== */
 const PQ_FASE_DET = {iniciacao: "1.0 Planejamento", execucao: "2.0 Execução", homologacao: "3.0 Homologação (UAT)", encerramento: "5.0 Pós-Implementação", concluido: "6.0 Concluído"};
 let pqArr = null, pqMv = null, pqErro = "";
 /* guarda e devolve a rolagem das colunas ao redesenhar o quadro */
 function pqRolagem(pos){
-  const t = $("demTabela"), m = t.querySelector(".pq-main");
-  const cs = [...t.querySelectorAll(".pq-col[data-pq-drop]")];
-  if (!pos) return {x: m ? m.scrollLeft : 0, y: Object.fromEntries(cs.map(c => [c.dataset.pqDrop, c.querySelector(".pq-cb").scrollTop]))};
-  if (m) m.scrollLeft = pos.x;
-  cs.forEach(c => { const y = pos.y[c.dataset.pqDrop]; if (y) c.querySelector(".pq-cb").scrollTop = y; });
+  const cs = [...$("demTabela").querySelectorAll("[data-rol]")];
+  if (!pos) return Object.fromEntries(cs.map(c => [c.dataset.rol, [c.scrollLeft, c.scrollTop]]));
+  cs.forEach(c => { const p = pos[c.dataset.rol]; if (p) { c.scrollLeft = p[0]; c.scrollTop = p[1]; } });
 }
 function pqMenu(el, it){
   document.querySelectorAll(".pq-menu").forEach(x => x.remove());
-  const o = demPqInfo(it), atual = o.aba === "main" ? "main|" + o.col : o.aba === "conc" ? "main|concluido" : "ocultos|" + o.col;
-  const b = (ch, n) => `<button type="button" data-pq-ir="${esc(ch)}" data-pq-id="${esc(it.id)}"${ch === atual ? " disabled" : ""}>${esc(n)}</button>`;
+  const o = demPqInfo(it), atual = o.aba !== "main" ? "ocultos|" + o.col : o.aprov ? "az|" + o.col + "|" : "main|" + o.col;
+  const b = (ch, n, on) => `<button type="button" data-pq-ir="${esc(ch)}" data-pq-id="${esc(it.id)}"${ch === atual || on ? " disabled" : ""}>${esc(n)}</button>`;
   const p = document.createElement("div"); p.className = "pq-menu";
-  p.innerHTML = b("main|pre", "Pré-escopo") + b("main|backlog", "Backlog") + `<b>Aprovado</b>` + PQ_FASES.map(f => b("main|" + f.k, f.nome)).join("") + (o.aprov ? b("main|concluido", "Concluído") : "")
-    + `<b>Fora do quadro</b>` + PQ_OCULTAS.map(c => b("ocultos|" + c, c.replace(" (Pendente Usuário)", ""))).join("")
-    + `<b>Marcação</b><button type="button" data-ven="${esc(it.id)}">${demEhVen(it) ? "Tirar Ventura" : "Marcar Ventura"}</button>`;
+  p.innerHTML = (o.proj ? `<button type="button" data-pq-abrir="${esc(o.proj.ID)}">Abrir gestão do projeto</button>` : "") + (o.aprov ? `<button type="button" data-dem-vinc="${esc(it.id)}">${o.proj ? "Vínculo com o projeto" : "Vincular projeto"}</button>` : "")
+    + (o.aprov && !o.conc && o.col !== "prod" ? `<b>Prioridade</b><div class="az-pr">${[1, 2, 3, 4, 5].map(f => b(`az|${o.col}|${f}`, f, o.fx === f)).join("")}</div>` : "")
+    + `<b>${o.aprov ? "Mover para" : "Decidir"}</b>` + b("main|pre", "Pré-escopo") + b("main|backlog", "Backlog") + `<b>Aprovados</b>` + AZ_COLS.map(([k, n]) => b(`az|${k}|`, n)).join("") + (o.aprov && !o.conc ? b("main|concluido", o.proj ? "Encerrar projeto" : "Marcar como concluída") : "")
+    + `<b>Fora do quadro</b>` + PQ_OCULTAS.map(c => b("ocultos|" + c, c.replace(" (Pendente Usuário)", ""))).join("");
   document.body.appendChild(p);
   const z = uiZ(), r = el.getBoundingClientRect(), h = p.getBoundingClientRect();
   p.style.left = Math.max(8, Math.min(innerWidth - h.width - 8, r.right - h.width)) / z + "px";
   p.style.top = Math.max(8, r.bottom + 4 + h.height > innerHeight ? Math.min(r.top - h.height - 4, innerHeight - h.height - 8) : r.bottom + 4) / z + "px";
 }
 document.addEventListener("click", e => {
-  const ir = e.target.closest("[data-pq-ir]"), m = e.target.closest("[data-pq-menu]");
+  const ir = e.target.closest("[data-pq-ir]"), m = e.target.closest("[data-pq-menu]"), ag = e.target.closest("[data-pq-abrir]");
+  if (ag) { document.querySelectorAll(".pq-menu").forEach(x => x.remove()); pVisao = "kanban"; location.hash = "#/gestao/" + ag.dataset.pqAbrir; return; }
+  const vc = e.target.closest(".pq-menu [data-dem-vinc]");
+  if (vc) { e.stopPropagation(); const it = demItens.find(x => String(x.id) === vc.dataset.demVinc); document.querySelectorAll(".pq-menu").forEach(x => x.remove()); if (it && perfil() === "admin") demVincModal(it); return; }
   if (m) { e.preventDefault(); e.stopPropagation(); const ja = m.dataset.aberto; document.querySelectorAll("[data-aberto]").forEach(x => delete x.dataset.aberto); if (ja && document.querySelector(".pq-menu")) { document.querySelectorAll(".pq-menu").forEach(x => x.remove()); return; } m.dataset.aberto = "1"; const it = demItens.find(x => String(x.id) === m.dataset.pqMenu); if (it) pqMenu(m, it); return; }
   if (ir) { e.stopPropagation(); const it = demItens.find(x => String(x.id) === ir.dataset.pqId); document.querySelectorAll(".pq-menu").forEach(x => x.remove()); if (it) pqMover(it, ir.dataset.pqIr); return; }
   document.querySelectorAll(".pq-menu").forEach(x => x.remove());
 }, true);
-document.addEventListener("scroll", e => { if (!(e.target.closest && e.target.closest(".pq-menu"))) document.querySelectorAll(".pq-menu").forEach(x => x.remove()); }, true);
+["wheel", "touchmove"].forEach(v => document.addEventListener(v, e => { if (!(e.target.closest && e.target.closest(".pq-menu"))) document.querySelectorAll(".pq-menu").forEach(x => x.remove()); }, {passive: true}));
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".pq-menu").forEach(x => x.remove()); });
 function pqDestino(chave, o){
-  const [aba, col] = chave.split("|");
+  const [aba, col, fx] = chave.split("|");
+  if (aba === "az") return {status: o.aprov ? o.st : "Aprovado", az: {c: col, f: fx === "" ? o.fx || 0 : +fx}};
   if (aba === "ocultos") return {status: col === "Outros" ? "" : col};
   if (col === "pre") return {status: "Pré escopo (Em Análise)"};
   if (col === "backlog") return {status: "Backlog"};
@@ -8757,6 +8904,11 @@ async function pqMover(it, chave){
   if (!d.status) return;
   if (d.fase === "concluido" && !o.aprov) { toast("Só uma demanda aprovada pode ir para Concluído. Aprove primeiro."); return; }
   const id = demIdDe(it);
+  if (d.status === o.st && d.az) {
+    if (o.conc) { if (d.az.c !== "prod") toast("Este projeto já está encerrado. Para voltar, mude a fase dele na Gestão."); return; }
+    const a = (demEtq.az || {})[id]; if (d.az.c === o.col && d.az.f === (o.fx || 0) && a) return;
+    demEtqMudar(Object.assign({op: "az", id, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}, d.az)); return;
+  }
   if (d.status === o.st) {
     if (!d.fase || d.fase === o.macro) return;
     if (o.proj) {
@@ -8796,6 +8948,7 @@ document.addEventListener("click", async e => {
   demSel = antes === it.id ? null : antes; demRenderDetalhe();
   const ok = await pr;
   if (ok) {
+    if (d.az) demEtqMudar(Object.assign({op: "az", id, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}, d.az));
     if (comFase) { try { await demCfgSalvar(() => { demMan[id] = Object.assign({}, demMan[id] || {}, {fase: d.fase}); }); } catch (er) { toast("Status gravado, mas a fase não: " + (er.message || er)); } demRenderTabela(); }
     return;
   }
@@ -8812,7 +8965,7 @@ document.addEventListener("click", async e => {
   t.addEventListener("dragstart", e => { const c = e.target.closest("[data-pq-arr]"); if (!c) return; pqArr = c.dataset.pqArr; setTimeout(() => { c.classList.add("arr"); t.classList.add("arrastando"); }, 0); try { e.dataTransfer.setData("text/plain", pqArr); e.dataTransfer.effectAllowed = "move"; } catch (er) {} });
   t.addEventListener("dragend", () => { pqArr = null; t.classList.remove("arrastando"); t.querySelectorAll(".arr,.alvo").forEach(x => x.classList.remove("arr", "alvo")); });
   /* perto da borda, o quadro rola sozinho */
-  t.addEventListener("dragover", e => { if (!pqArr) return; const m = e.target.closest(".pq-main"), q = t.querySelector(".pq-main"), cb = e.target.closest(".pq-cb"); if (m && q) { const r = q.getBoundingClientRect(); if (e.clientX > r.right - 70) q.scrollLeft += 18; else if (e.clientX < r.left + 70) q.scrollLeft -= 18; } if (cb) { const r = cb.getBoundingClientRect(); if (e.clientY > r.bottom - 45) cb.scrollTop += 12; else if (e.clientY < r.top + 45) cb.scrollTop -= 12; } });
+  t.addEventListener("dragover", e => { if (!pqArr) return; for (let q = e.target.closest("[data-rol]"); q; q = q.parentElement && q.parentElement.closest("[data-rol]")) { const r = q.getBoundingClientRect(), dy = Math.min(60, r.height / 5); if (e.clientX > r.right - 60) q.scrollLeft += 16; else if (e.clientX < r.left + 60) q.scrollLeft -= 16; if (e.clientY > r.bottom - dy) q.scrollTop += 12; else if (e.clientY < r.top + dy) q.scrollTop -= 12; } if (e.clientY > innerHeight - 50) scrollBy(0, 14); else if (e.clientY < 50) scrollBy(0, -14); });
   t.addEventListener("dragover", e => { const c = e.target.closest("[data-pq-drop]"); if (!c || !pqArr) return; e.preventDefault(); t.querySelectorAll(".alvo").forEach(x => { if (x !== c) x.classList.remove("alvo"); }); c.classList.add("alvo"); });
   t.addEventListener("drop", e => { const c = e.target.closest("[data-pq-drop]"); if (!c || !pqArr) return; e.preventDefault(); const id = pqArr, ch = c.dataset.pqDrop; pqArr = null; t.classList.remove("arrastando"); t.querySelectorAll(".arr,.alvo").forEach(x => x.classList.remove("arr", "alvo")); const it = demItens.find(x => String(x.id) === String(id)); if (it) pqMover(it, ch); });
 })();
@@ -10234,11 +10387,11 @@ document.addEventListener("click", e => {
 function demRenderTabela(){
   demPreencherFiltros();
   const nF = demFiltrados(demVis === "kanban").length, cF = $("demFCont");
-  { const v = $("demFVen"); if (v) { v.classList.toggle("on", demFVen); v.setAttribute("aria-pressed", demFVen); $("demFVenN").textContent = demItens.filter(demEhVen).length; } }
+  etqFiltroPintar();
   if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
   if (demVis === "classif") return demRenderClassif();
-  if (demVis === "kanban") { const pos = pqRolagem(); const l = demFiltrados(true); /* canceladas sempre entram: ficam na aba Ocultos */ $("demTabela").innerHTML = `<div class="kb-ord"><span class="lbl">Ordenar os cards por</span><div class="seg"><button type="button" data-kb-ord="nota" class="${demKbOrd === "nota" ? "on" : ""}">Nota</button><button type="button" data-kb-ord="camada" class="${demKbOrd === "camada" ? "on" : ""}">Camada (C1 → C4)</button></div></div>` + (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); pqRolagem(pos); return; }
+  if (demVis === "kanban") { const pos = pqRolagem(); const l = demFiltrados(true); /* canceladas sempre entram: ficam na aba Ocultos */ $("demTabela").innerHTML = (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); pqRolagem(pos); return; }
   return demRenderLista();
 }
 function demRenderLista(){
@@ -10247,7 +10400,7 @@ function demRenderLista(){
     ? `<div class="tbl-wrap dl-wrap"><table class="dir-tb dl-tb"><colgroup><col style="width:52px"><col><col style="width:64px"><col style="width:22%"><col style="width:130px"><col style="width:185px"><col style="width:170px"><col style="width:96px"><col style="width:160px"><col style="width:92px"><col style="width:56px"></colgroup>
       <thead><tr><th>ID</th><th>Título</th><th>Pontos</th><th>Critérios</th><th>Categoria</th><th>Status</th><th>Programa</th><th>Camada</th><th>Setor</th><th>Criada em</th><th>PDF</th></tr></thead><tbody>${lista.map(it => {
         const c = it.campos, pdf = demUrl(demValor(it, "pdf")), st = demStatus(it), dias = demDias(it), atr = demAtrasado(it), tipo = demTxt(demValor(it, "tipo"));
-        return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td class="dl-tit">${demEhVen(it) ? `<i class="ven-b" title="Ventura"></i> ` : ""}${esc(demTxt(c.Title) || "—")}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips dl-chips">${demCritTags(demNota(it), 2)}</span></td>`
+        return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td class="dl-tit">${esc(demTxt(c.Title) || "—")}${etqHtml(it) ? `<div class="pq-tags" style="margin-top:4px">${etqHtml(it)}</div>` : ""}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips dl-chips">${demCritTags(demNota(it), 2)}</span></td>`
           + `<td>${esc(demCategoria(it).nome)}${tipo ? `<small class="dl-sub">${esc(tipo)}</small>` : ""}</td>`
           + `<td><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${demPendenteFluxo(it) ? `<span class="dem-tag" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>` : ""}<small class="dl-sub">${dias == null ? "" : "há " + dias + (dias === 1 ? " dia" : " dias") + " no status"}${atr ? ` <span class="dem-tag atr">atrasado</span>` : ""}</small></td>`
           + (() => { const o = demPqInfo(it); return `<td>${o.aprov ? `<span class="pq-prog" style="background:${o.cor};display:inline-block;max-width:100%" title="${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : "—"}</td>`; })()
@@ -10499,7 +10652,7 @@ $("demFFaixa").addEventListener("change", e => { demFFaixa = e.target.value; dem
 $("demFTipo").addEventListener("change", e => { demFTipo = e.target.value; demRenderTabela(); });
 $("demFAtr").addEventListener("change", e => { demFAtr = e.target.checked; demRenderTabela(); });
 $("demFLimpar").addEventListener("click", () => {
-  demFStOff = new Set(); demFFaixa = demFTipo = demFSetor = demFCat = ""; demFAtr = demFEnc = demFVen = false; demBusca = "";
+  demFStOff = new Set(); demFFaixa = demFTipo = demFSetor = demFCat = ""; demFAtr = demFEnc = demFVen = false; demFTags.clear(); pqFProg = ""; demBusca = "";
   $("demBusca").value = ""; $("demFAtr").checked = false; $("demFEnc").checked = false; $("demFSetor").value = "";
   demRenderTabela();
 });
