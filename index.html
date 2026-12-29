@@ -2570,6 +2570,24 @@ button.az-ph{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}but
 .pq-erro{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#C62828;color:#fff;font-size:13.5px}
 body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.dem-ro #v-demandas .dkb-vinc.vazio{display:none!important}
 
+/* ===== Ficha da solicitação (v113) ===== */
+#demDetalhe:not(:empty){padding:0;scrollbar-width:thin}#demDetalhe .dem-det.df{column-count:1;padding:0;background:none}
+.df-h{position:sticky;top:0;z-index:6;padding:14px 20px;background:#33425F;color:#fff}.df-t{display:flex;gap:12px;align-items:flex-start}.df-t h3{flex:1;margin:0;font-size:20px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.df-s{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px;font-size:13.5px;color:#DDE5F3}.df-s .pq-sc{margin:0}.df-s .etq{color:#fff;border-color:rgba(255,255,255,.5)}.df-s .df-l{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+#demDetalhe .df-l a,.df-l button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 13px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:none;color:#fff;text-decoration:none;cursor:pointer}#demDetalhe .df-l a.p{background:#fff;border-color:#fff;color:#22365F}#demDetalhe .df-l a:hover,.df-l button:hover,#demDetalhe .df-l a.p:hover{background:#0B5CD7;border-color:#0B5CD7;color:#fff}
+.df-g{display:grid;grid-template-columns:minmax(0,1fr) 370px;align-items:start}.df-g>div{padding:18px 20px 24px}.df-g>aside{padding:18px 18px 24px;align-self:stretch;background:color-mix(in srgb,#5B6B8C 10%,var(--surface))}
+.df h4{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--hi);text-transform:none;letter-spacing:0}.df-b+.df-b{margin-top:22px}
+.df-r{margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.5;color:var(--hi)}.df-r li{padding:7px 0;border-top:1px solid var(--line)}.df-r li:first-child{border-top:0;padding-top:0}.df-r b{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.df-p{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}.df-p li{margin:4px 0}
+.df-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin:0;font-size:14px}.df-k dt{font-size:13px;color:var(--muted)}.df-k dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}.df-k select{width:100%;min-width:0!important}
+.df-d{margin-top:10px;border:1px solid var(--line2);border-radius:8px}.df-d>summary{cursor:pointer;padding:10px 14px;font-size:14px;font-weight:600;border-radius:8px}.df-d>summary:hover{background:color-mix(in srgb,#0B5CD7 14%,var(--surface))}.df-d>div{padding:2px 14px 14px}
+.df-q h5{margin:12px 0 3px;font-size:13px;font-weight:600;color:var(--muted)}.df-q p{margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.df-v{margin:0;padding:0 0 0 16px;list-style:none;border-left:2px solid var(--line2);font-size:14px;line-height:1.45}.df-v li{position:relative;padding:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}.df-v li:last-child{padding-bottom:0}.df-v li::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:#0B5CD7}.df-v small{display:block;color:var(--muted);font-size:13px}
+.df-c{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--hi);font:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}.df-c:hover{background:#0B5CD7;border-color:#0B5CD7;color:#fff}.df-c span:last-child{margin-left:auto;font-size:13px}
+.df-cx{margin-top:10px}.df-cx #demPForm{margin:12px 0}#demDetalhe .df-cx .dpr-det-h{position:static;padding:0 0 10px}
+.df #demForm{display:grid;grid-template-columns:1fr;gap:14px;margin:0}.df #demForm label{font-size:13.5px;color:var(--hi)}.df #demForm select,.df #demForm textarea{width:100%;box-sizing:border-box;font-size:14px;background:var(--surface);border-color:var(--line2)}.df #demForm .btn.primary{width:100%;justify-content:center}.df .dem-req{font-weight:400}.df .dem-dica{font-size:13px}
+@media(max-width:900px){.df-g{grid-template-columns:1fr}.df-g>aside{order:2}}@media(max-width:560px){.df-h{position:static}.df-s .df-l{margin-left:0}}
+
 /* ===== Gestão dentro do card (v112) ===== */
 .gc-ov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:2vh 2vw;background:rgba(5,10,25,.66)}.gc-ov[hidden]{display:none}
 .gc-box{width:min(1280px,100%);max-height:calc(96vh / var(--z,1));overflow:auto;border-radius:16px;background:var(--surface);box-shadow:0 30px 90px rgba(0,0,0,.5);scrollbar-width:thin}
@@ -2685,7 +2703,7 @@ body.gc-on .drawer{z-index:95}
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v112 · 29/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v113 · 29/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -8267,6 +8285,7 @@ const demUrl = v => {
 };
 const demDataBR = iso => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "—"; };
 const demDataHoraBR = v => { const d = v instanceof Date ? v : (v ? new Date(v) : null); return d && !isNaN(d) ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}` : (v ? String(v) : "—"); };
+const DEM_PRE = "Pré escopo (Em Análise)", demStRot = s => s === DEM_PRE ? "Solicitações" : s; /* só o nome mostrado; o valor no SharePoint não muda */
 const demStatus = it => demTxt(demValor(it, "status")).trim();
 const demNotif = it => { const v = demValor(it, "notif"); return v === undefined || v === null ? null : demTxt(v).trim(); };
 const demPendenteFluxo = it => { const n = demNotif(it); return !!n && n !== demStatus(it); };
@@ -8847,7 +8866,7 @@ function demPreencherFiltros(){
   if (fs) fs.innerHTML = `<option value="">Todos os setores</option>` + [...SETORES_PMO, SETOR_NC].filter(c => setCont[c]).map(c => `<option value="${esc(c)}" ${c === demFSetor ? "selected" : ""}>${esc(c)} (${setCont[c]})</option>`).join("");
   const sts = [...new Set([...DEM_STATUS, ...demItens.map(it => demStatus(it))].filter(Boolean))];
   const fsl = $("demFStatusList");
-  if (fsl) fsl.innerHTML = sts.map(c => `<label><input type="checkbox" data-dem-st-chk="${esc(c)}" ${demFStOff.has(c) ? "" : "checked"}> ${esc(c)}</label>`).join("");
+  if (fsl) fsl.innerHTML = sts.map(c => `<label><input type="checkbox" data-dem-st-chk="${esc(c)}" ${demFStOff.has(c) ? "" : "checked"}> ${esc(demStRot(c))}</label>`).join("");
   const fsx = $("demFStatusTxt");
   if (fsx) fsx.textContent = demFStOff.size ? `Status (${sts.filter(c => !demFStOff.has(c)).length} de ${sts.length})` : "Status";
   const tps = [...new Set(demItens.map(it => demTxt(demValor(it, "tipo"))).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -9036,7 +9055,7 @@ function demRenderKanban(lista){
     return `<section class="az-p${fe ? " fe" : ""}" style="--gc:${cor}${cor === "#F2B705" ? ";--gt:#3B2A00" : ""}" data-pq-drop="main|${k}">${cab(k, nome, l.length, l.length && !(fe && !(fec("pre") && fec("backlog"))) ? res : "")}${fe ? "" : `<div class="az-pg" data-rol="${k}">${cards(l) || `<div class="pq-vazio">${vazio}</div>`}</div>`}</section>`;
   };
   const nPre = por("main", "pre").length, nBk = por("main", "backlog").length;
-  const topo = `<div class="az-topo${fec("apr") ? " so" : ""}" style="grid-template-columns:${fec("pre") && fec("backlog") ? "1fr 1fr" : fec("pre") ? "max-content minmax(0,1fr)" : fec("backlog") ? "minmax(0,1fr) max-content" : `minmax(260px,${nPre > 3 ? Math.max(1, Math.min(2, nPre / Math.max(1, nBk) * 2)).toFixed(2) : 1}fr) minmax(0,${nPre > 3 ? 2 : 3.6}fr)`}">${painel("pre", "Pré-escopo", "#56657F", "Nenhuma demanda para analisar")}${painel("backlog", "Backlog", "#F2B705", "Backlog vazio")}</div>`;
+  const topo = `<div class="az-topo${fec("apr") ? " so" : ""}" style="grid-template-columns:${fec("pre") && fec("backlog") ? "1fr 1fr" : fec("pre") ? "max-content minmax(0,1fr)" : fec("backlog") ? "minmax(0,1fr) max-content" : `minmax(260px,${nPre > 3 ? Math.max(1, Math.min(2, nPre / Math.max(1, nBk) * 2)).toFixed(2) : 1}fr) minmax(0,${nPre > 3 ? 2 : 3.6}fr)`}">${painel("pre", "Solicitações", "#56657F", "Nenhuma demanda para analisar")}${painel("backlog", "Backlog", "#F2B705", "Backlog vazio")}</div>`;
   const ap = os.filter(o => o.aba === "main" && o.aprov), naCol = k => ap.filter(o => o.col === k), pend = ap.filter(o => o.col !== "prod");
   const fxs = (pend.some(o => !o.fx) ? [0] : []).concat([1, 2, 3, 4, 5]);
   const nProd = naCol("prod").length, qtd = p => osTodos.filter(o => o.aprov && o.aba === "main" && (o.prog || "Sem programa") === p).length;
@@ -9072,7 +9091,7 @@ function pqMenu(el, it){
   const p = document.createElement("div"); p.className = "pq-menu";
   p.innerHTML = (o.proj ? `<button type="button" data-gc-abrir="${esc(o.proj.ID)}">Abrir o card do projeto</button><button type="button" data-gc-solic="${esc(it.id)}">Ver solicitação e decisão</button>` : "") + (o.aprov ? `<button type="button" data-dem-vinc="${esc(it.id)}">${o.proj ? "Vínculo com o projeto" : "Vincular projeto"}</button>` : "")
     + (o.aprov && !o.conc && o.col !== "prod" ? `<b>Prioridade</b><div class="az-pr">${[1, 2, 3, 4, 5].map(f => b(`az|${o.col}|${f}`, f, o.fx === f)).join("")}</div>` : "")
-    + `<b>${o.aprov ? "Mover para" : "Decidir"}</b>` + b("main|pre", "Pré-escopo") + b("main|backlog", "Backlog") + `<b>Aprovados</b>` + AZ_COLS.map(([k, n]) => b(`az|${k}|`, n)).join("") + (o.aprov && !o.conc ? b("main|concluido", o.proj ? "Encerrar projeto" : "Marcar como concluída") : "")
+    + `<b>${o.aprov ? "Mover para" : "Decidir"}</b>` + b("main|pre", "Solicitações") + b("main|backlog", "Backlog") + `<b>Aprovados</b>` + AZ_COLS.map(([k, n]) => b(`az|${k}|`, n)).join("") + (o.aprov && !o.conc ? b("main|concluido", o.proj ? "Encerrar projeto" : "Marcar como concluída") : "")
     + `<b>Fora do quadro</b>` + PQ_OCULTAS.map(c => b("ocultos|" + c, c.replace(" (Pendente Usuário)", ""))).join("");
   document.body.appendChild(p);
   const z = uiZ(), r = el.getBoundingClientRect(), h = p.getBoundingClientRect();
@@ -9129,8 +9148,8 @@ async function pqMover(it, chave){
   }
   pqMv = {it, d, o, chave};
   const temOrient = demExiste(it, "orient") || !demColunas.length;
-  flxModal(`<div class="pq-mv"><h3>Mover demanda #${esc(id)} para ${esc(d.status)}</h3>
-    <p class="note" style="margin:0 0 6px">${esc(demTxt(it.campos.Title) || "")}<br>De <b>${esc(o.st || "—")}</b> para <b>${esc(d.status)}</b>. Mudar o status exige justificativa${temOrient ? " e orientação ao solicitante" : ""} (mínimo 5 caracteres; o solicitante recebe e-mail).</p>
+  flxModal(`<div class="pq-mv"><h3>Mover demanda #${esc(id)} para ${esc(demStRot(d.status))}</h3>
+    <p class="note" style="margin:0 0 6px">${esc(demTxt(it.campos.Title) || "")}<br>De <b>${esc(demStRot(o.st) || "—")}</b> para <b>${esc(demStRot(d.status))}</b>. Mudar o status exige justificativa${temOrient ? " e orientação ao solicitante" : ""} (mínimo 5 caracteres; o solicitante recebe e-mail).</p>
     <label>Justificativa da decisão <small>(até ${DEM_MAX} caracteres)</small></label><textarea id="pqMvJust" maxlength="${DEM_MAX}"></textarea>
     ${temOrient ? `<label>Orientação ao solicitante <small>(até ${DEM_MAX} caracteres)</small></label><textarea id="pqMvOri" maxlength="${DEM_MAX}"></textarea>` : ""}
     <div class="flx-acts"><button class="btn primary" data-pq-mv="ok">Registrar</button><button class="btn" data-pq-mv="x">Cancelar</button></div></div>`);
@@ -10062,7 +10081,7 @@ function demPorQueHtml(it){
   if (n.valores.length) lei.push("Valores citados na solicitação: " + n.valores.join(", ") + ".");
   if (chars < 350) lei.push(`O texto da solicitação é curto (${chars} caracteres): há pouca base para avaliar.`);
   const d = demDias(it);
-  if (d != null) lei.push(`${d} ${d === 1 ? "dia" : "dias"} em “${esc(st || "—")}”${demAtrasado(it) ? " (atrasada)" : ""}${demBloqueado(st) ? "; bloqueada aguardando o solicitante" : ""}.`);
+  if (d != null) lei.push(`${d} ${d === 1 ? "dia" : "dias"} em “${esc(demStRot(st) || "—")}”${demAtrasado(it) ? " (atrasada)" : ""}${demBloqueado(st) ? "; bloqueada aguardando o solicitante" : ""}.`);
   const pal = `<div class="dpr-why"><h5>Por que esta nota</h5>${q.resumo ? `<p class="dpr-res">${q.resumo}</p>` : ""}
     ${ip.length ? `<table class="dpr-tb"><thead><tr><th>Critério</th><th>Evidência na solicitação</th><th>Pts</th></tr></thead><tbody>${linhas}<tr class="tot"><td colspan="2">Total pelos critérios</td><td class="dpr-pt">${demNotaTxt(n.calcPalavras)}</td></tr></tbody></table>` : `<p class="note" style="margin:0">Nenhuma evidência encontrada para pontuar.</p>`}
     ${q.alertas.length ? `<h5>Qualidade da solicitação <span class="flx-badge ${q.conf === "alta" ? "ok" : q.conf === "média" ? "and" : "bloq"}">confiabilidade da nota: ${q.conf}</span></h5><ul class="dpr-alert">${q.alertas.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
@@ -10075,7 +10094,7 @@ function demPorQueHtml(it){
 }
 function demPrioSecHtml(it){
   const n = demNota(it), cat = demCategoria(it), f = demFaixaIt(it), calc = demFaixaCalc(it), rc = f !== calc || n.manual, hist = demReclassHist(it);
-  return `${perfil() === "admin" ? demSetorFormHtml(it) + demCamFormHtml(it) : ""}<section class="dem-sec dpr-det"><h4>Priorização</h4>
+  return `<section class="dem-sec dpr-det" style="margin:0">
     <div class="dpr-det-h"><span class="dkb-sc ${f}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}${rc ? " ✎" : ""}</small></span><div>${rc ? `<p class="note" style="margin:0 0 6px"><b>Reclassificada pelo PMO</b> (calculada pelos critérios: ${demNotaTxt(n.calc)} pontos · ${DEM_FAIXA_TXT[demFaixa(n.calc)]}).</p>` : ""}${n.itens.length ? `<div class="dkb-chips" style="margin-bottom:6px">${demCritTags(n, 9)}</div>` : ""}<p class="note" style="margin:0">${esc(demJustificativa(it, true))}</p></div></div>
     ${demPorQueHtml(it)}
     <form id="demPForm" class="dem-pform">
@@ -10545,13 +10564,50 @@ function demRenderLista(){
         const c = it.campos, pdf = demUrl(demValor(it, "pdf")), st = demStatus(it), dias = demDias(it), atr = demAtrasado(it), tipo = demTxt(demValor(it, "tipo"));
         return `<tr class="dem-linha${demSel === it.id ? " on" : ""}${atr ? " atraso" : ""}${st === "Reprovado" ? " rep" : st === "Aprovado" ? " apr" : ""}" data-dem="${esc(it.id)}"><td>#${esc(c.ID || it.id)}</td><td class="dl-tit">${esc(demTxt(c.Title) || "—")}${etqHtml(it) ? `<div class="pq-tags" style="margin-top:4px">${etqHtml(it)}</div>` : ""}</td><td><span class="dsc ${demFaixa(demNota(it).pts)}">${demNota(it).pts ? demNotaTxt(demNota(it).pts) : "–"}</span></td><td><span class="dkb-chips dl-chips">${demCritTags(demNota(it), 2)}</span></td>`
           + `<td>${esc(demCategoria(it).nome)}${tipo ? `<small class="dl-sub">${esc(tipo)}</small>` : ""}</td>`
-          + `<td><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${demPendenteFluxo(it) ? `<span class="dem-tag" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>` : ""}<small class="dl-sub">${dias == null ? "" : "há " + dias + (dias === 1 ? " dia" : " dias") + " no status"}${atr ? ` <span class="dem-tag atr">atrasado</span>` : ""}</small></td>`
+          + `<td><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(demStRot(st) || "—")}${demPendenteFluxo(it) ? `<span class="dem-tag" title="O Fluxo 2 ainda não registrou esta decisão">e-mail pendente</span>` : ""}<small class="dl-sub">${dias == null ? "" : "há " + dias + (dias === 1 ? " dia" : " dias") + " no status"}${atr ? ` <span class="dem-tag atr">atrasado</span>` : ""}</small></td>`
           + (() => { const o = demPqInfo(it); return `<td>${o.aprov ? `<span class="pq-prog" style="background:${o.cor};display:inline-block;max-width:100%" title="${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span>` : "—"}</td>`; })()
           + `<td>${esc(demSetorTxt(it) || "—")}</td><td style="white-space:nowrap!important">${demDataBR(it.criado)}</td>`
           + `<td>${pdf ? `<a class="pf-link" href="${esc(pdf)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir o PDF da solicitação">PDF ↗</a>` : "—"}</td></tr>`;
       }).join("")}</tbody></table></div>`
     : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`;
 }
+/* ---------- Ficha da solicitação (v113): resumo, histórico e critérios sob demanda ---------- */
+let dfAberto = "", dfCrit = false, dfTudo = false;
+const dfPdf = new Map(); /* id da demanda → texto do PDF ("" = não deu para ler) */
+const dfFrases = (t, n) => { t = demTexto(t).replace(/\s+/g, " ").trim(); if (!t) return ""; const x = t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9"“])/).slice(0, n).join(" "); return x.length > 420 ? x.slice(0, 417).replace(/\s+\S*$/, "") + "…" : x; };
+/* solicitação feita por documento: os primeiros pontos do texto enviado, sem os rótulos do formulário */
+function dfPontos(t){
+  t = demTexto(t).replace(/\r/g, ""); const m = t.match(/Texto do documento\s*:?/i); if (m) t = t.slice(m.index + m[0].length);
+  t = t.split(/\n?Documento gerado automaticamente/i)[0]; const out = []; let ac = "";
+  t.split("\n").map(x => x.trim()).forEach(l => { if (!l) { if (ac) out.push(ac); ac = ""; return; } l = l.replace(/^[•▪●◦\-–]\s*/, ""); ac = ac ? ac + " " + l : l; if (/[.!?:]$/.test(l) && ac.length > 40) { out.push(ac); ac = ""; } });
+  if (ac) out.push(ac);
+  return [...new Set(out)].map(x => x.replace(/\s+/g, " ")).filter(x => x.length >= 25 && !/^https?:\S+$/.test(x)).slice(0, 6).map(x => x.length > 190 ? x.slice(0, 187).replace(/\s+\S*$/, "") + "…" : x);
+}
+function dfResumoHtml(it){
+  const id = String(it.id), pdf = dfPdf.get(id) || "", det = demTexto(demValor(it, "Detalhes") || demCampoLivre(it, ["Detalhes", "Detalhes da solicitação", "DetalhesSolicitacao"]) || "");
+  const porDoc = /(Nome|Texto) do documento/i.test(det + pdf), c = porDoc ? {} : Object.assign({}, flxCanonDemanda(it), flxCanonTexto(det), pdf ? flxCanonTexto(pdf) : {}), n = demNota(it), ia = n.ia && n.ia.resumo, li = (r, v) => v ? `<li><b>${r}</b>${esc(v)}</li>` : "";
+  const l = [li("O que a área precisa", dfFrases(c.necessidade, 2)), li("Por que agora", dfFrases(c.justificativa, 2)), li("Aonde quer chegar", dfFrases(c.objetivos, 2)), li("O que muda", dfFrases(c.escopo, 2)), li("Retorno esperado", dfFrases(c.retorno, 2)), li("Se não for feita", dfFrases(c.consequencias, 1))].join("");
+  const doc = !c.necessidade && !ia ? dfPontos(/Texto do documento/i.test(pdf) ? pdf : det || pdf) : [], nums = demNumeros([pdf || det, ...Object.values(c)].join("\n")).slice(0, 6);
+  const lendo = !dfPdf.has(id) && demUrl(demValor(it, "pdf")) && spLigado();
+  return `${ia ? `<p style="margin:0 0 8px;font-size:14.5px;line-height:1.5">${esc(ia)}</p>` : ""}${l ? `<ul class="df-r">${l}</ul>` : ""}${doc.length ? `${l ? `<p class="note" style="margin:10px 0 4px">Do documento enviado</p>` : `<p class="note" style="margin:0 0 4px">Enviada por documento. Começa assim:</p>`}<ul class="df-p">${doc.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${!l && !doc.length && !ia ? `<p class="note" style="margin:0">${lendo ? "Lendo o PDF da solicitação…" : "O formulário não trouxe texto para resumir. Abra o PDF."}</p>` : ""}${nums.length ? `<p class="note" style="margin:10px 0 0">Números citados: <b>${nums.map(esc).join(" · ")}</b></p>` : ""}`;
+}
+/* completa o resumo com o PDF, sem redesenhar a ficha (não perde o que está sendo digitado) */
+async function dfLerPdf(it){
+  const id = String(it.id); if (dfPdf.has(id) || !demUrl(demValor(it, "pdf")) || !spLigado()) return;
+  let t = ""; try { t = await demPdfTexto(it); } catch (e) {}
+  dfPdf.set(id, t || ""); const el = $("dfResumo"); if (el && String(demSel) === id) el.innerHTML = dfResumoHtml(it);
+}
+function dfHistHtml(it, desde, decPor){
+  const v = k => demTexto(demValor(it, k)).trim(), h = v("hist"), em = v("decEm"), j = v("ultJust") || v("just"), o = v("ultOrient") || v("orient"), out = [];
+  const l = h.split("\n").map(x => x.trim()).filter(Boolean), blocos = []; /* cada linha que começa com data abre uma decisão */
+  l.forEach(x => { if (!blocos.length || /^\W{0,3}\d{1,4}[\/-]\d{1,2}[\/-]\d{2,4}/.test(x)) blocos.push(x); else blocos[blocos.length - 1] += "\n" + x; });
+  if (blocos.length) blocos.forEach(x => out.push(`<li>${esc(x.split(DEM_PRE).join("Solicitações"))}</li>`));
+  else if (em || j || o) out.push(`<li><b>${esc(demStRot(demStatus(it)))}</b><small>${[em ? demDataHoraBR(em) : desde ? demDataHoraBR(desde) : "", decPor].filter(Boolean).map(esc).join(" · ")}</small>${j ? `Justificativa: ${esc(j)}` : ""}${o ? `${j ? "\n" : ""}Orientação: ${esc(o)}` : ""}</li>`);
+  return out.length ? `<ul class="df-v">${out.join("")}</ul>` : `<p class="note" style="margin:0">Nenhuma decisão registrada ainda.</p>`;
+}
+document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest("[data-df-crit]")) return; const f = $("demForm"), v = f ? [...f.elements].filter(x => x.name).map(x => [x, x.type === "checkbox" ? x.checked : x.value]) : []; dfCrit = !dfCrit; demRenderDetalhe(); /* devolve o que estava digitado na decisão */
+  const g = $("demForm"); if (g) { const n = [...g.elements].filter(x => x.name); v.forEach(([a, b], i) => { if (n[i] && n[i].name === a.name) { if (n[i].type === "checkbox") n[i].checked = b; else n[i].value = b; } }); demDicas(); } const b = document.querySelector("[data-df-crit]"); if (b) b.focus({preventScroll: true}); });
+document.addEventListener("toggle", e => { if (e.target.id === "dfTudo") dfTudo = e.target.open; }, true);
 function demRenderDetalhe(){
   demSujo = 0;
   const rolando = [$("demDetalhe"), ...$("demDetalhe").querySelectorAll("*")].filter(x => x.scrollTop > 0).map(x => [x === $("demDetalhe") ? null : (x.id || x.className), x.scrollTop]);
@@ -10567,7 +10623,7 @@ function demRenderDetalhe(){
   const temOrient = demExiste(it, "orient") || !demColunas.length;
   const temInfo = demExiste(it, "info") || !demColunas.length;
   const baseSt = (colSt && colSt.choices) || DEM_STATUS;
-  const optsSt = (st && !baseSt.includes(st) ? [st, ...baseSt] : baseSt).map(o => `<option ${o === st ? "selected" : ""}>${esc(o)}</option>`).join("");
+  const optsSt = (st && !baseSt.includes(st) ? [st, ...baseSt] : baseSt).map(o => `<option value="${esc(o)}" ${o === st ? "selected" : ""}>${esc(demStRot(o))}</option>`).join("");
   const just = demTxt(demValor(it, "just")), orient = demTxt(demValor(it, "orient"));
   let infoHtml = "";
   if (temInfo) {
@@ -10586,19 +10642,9 @@ function demRenderDetalhe(){
   let decPor = demTxt(demValor(it, "decPor"));
   if (!decPor && demAchar("decPor") && c[demAchar("decPor").name + "LookupId"]) decPor = "usuário #" + c[demAchar("decPor").name + "LookupId"];
   const pdf = demUrl(demValor(it, "pdf"));
-  const acomp = [
-    demExiste(it, "desde") || desde ? linha("Status desde", desde ? `${demDataHoraBR(desde)} · ${dias} ${dias === 1 ? "dia" : "dias"} no status${demAtrasado(it) ? ` <span class="dem-tag atr">atrasado</span>` : ""}` : "—") : "",
-    demExiste(it, "notif") ? linha("Status notificado", esc(notif || "—")) : "",
-    demExiste(it, "decPor") ? linha("Decidido por", esc(decPor || "—")) : "",
-    demExiste(it, "decEm") ? linha("Decidido em", esc(demValor(it, "decEm") ? demDataHoraBR(demTxt(demValor(it, "decEm"))) : "—")) : "",
-    demExiste(it, "ultJust") ? linha("Última justificativa", txt("ultJust")) : "",
-    demExiste(it, "ultOrient") ? linha("Última orientação", txt("ultOrient")) : "",
-    demExiste(it, "hist") ? linha("Histórico de decisões", txt("hist"), true) : "",
-    demExiste(it, "pdf") ? linha("Formulário (PDF)", pdf ? `<a class="pf-link" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir PDF</a>` : "—") : ""
-  ].join("");
   const dados = demColunas.length
     ? demColunas.filter(demMostra).map(col => {
-        const v = c[col.name], u = demUrl(v), t = demTexto(v);
+        const v = c[col.name], t0 = demTexto(v), u = typeof v === "object" || /^https?:\/\/\S+$/.test(t0.trim()) ? demUrl(v) : "", t = /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(t0) ? demDataHoraBR(t0) : t0;
         const longo = t.length > 160 || t.includes("\n");
         return linha(col.displayName, u ? `<a class="pf-link" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>` : esc(t || "—"), longo);
       }).join("")
@@ -10608,24 +10654,29 @@ function demRenderDetalhe(){
     const min = it.alterado ? (Date.now() - new Date(it.alterado).getTime()) / 6e4 : 0;
     aviso = `<div class="dem-aviso"><b>E-mail pendente.</b> O Status (${esc(st)}) ainda é diferente do Status notificado (${esc(notif)}): o Fluxo 2 não terminou de registrar a decisão.${min > 10 ? " Já passaram mais de 10 minutos: confira se o fluxo está ligado." : " Costuma levar alguns segundos."}</div>`;
   }
-  $("demDetalhe").innerHTML = `<div class="card dem-det">
-    <div class="dir-rh dem-dh"><h3>Demanda #${esc(c.ID || it.id)} · ${esc(demTxt(c.Title) || "")}</h3><button type="button" class="btn sm" data-dem-x title="Fechar">✕</button>
-      ${it.web ? `<a class="btn" href="${esc(it.web)}" target="_blank" rel="noopener" title="Abre o item no SharePoint: anexos, histórico de versões e o botão Decidir da lista">Ver no SharePoint</a>` : ""}</div>
-    ${aviso}
-    ${demPrioSecHtml(it)}
-    ${perfil() === "admin" ? `<section class="dem-sec"><h4>Decidir</h4>
+  if (dfAberto !== String(it.id)) { dfAberto = String(it.id); dfCrit = false; }
+  const n = demNota(it), fx = demFaixaIt(it), adm = perfil() === "admin", pj = DEM_VINC_ST.includes(st) ? demProjDe(it) : null, setorSel = `<select class="set-sel" data-set-id="${esc(demIdDe(it))}" aria-label="Setor">${demSetorOpts(demSetorDe(it))}</select>`;
+  $("demDetalhe").innerHTML = `<div class="dem-det df">
+    <div class="df-h"><div class="df-t"><h3>${esc(c.ID || it.id)} · ${esc(demTxt(c.Title) || "Sem título")}</h3><button type="button" class="gc-x" data-dem-x aria-label="Fechar">✕</button></div>
+      <div class="df-s"><span><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(demStRot(st) || "Sem status")}${dias == null ? "" : dias === 0 ? " · chegou hoje" : ` · há ${dias} ${dias === 1 ? "dia" : "dias"}`}</span><span class="pq-sc ${fx}">${n.pts || fx !== "n" ? DEM_FAIXA_TXT[fx] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span>${etqHtml(it)}
+        <div class="df-l">${pj ? `<button type="button" data-gc-abrir="${esc(pj.ID)}">Gestão do projeto</button>` : ""}${it.web ? `<a href="${esc(it.web)}" target="_blank" rel="noopener" title="Anexos, histórico de versões e o botão Decidir da lista">SharePoint</a>` : ""}${pdf ? `<a class="p" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir PDF</a>` : ""}</div></div></div>
+    <div class="df-g"><div>
+      <section class="df-b"><h4>Resumo da solicitação</h4><div id="dfResumo">${dfResumoHtml(it)}</div></section>
+      <section class="df-b"><dl class="df-k">${[["Solicitante", esc(demAbertaPor(it) || "—")], ["Setor", adm ? setorSel : esc(demSetorTxt(it) || "—")], ["Tipo", esc(demTxt(demValor(it, "tipo")) || "—")], ["Categoria", esc(demCategoria(it).nome)], ["Recebida em", demDataBR(it.criado)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        ${dados ? `<details class="df-d" id="dfTudo"${dfTudo ? " open" : ""}><summary>Ver o formulário completo</summary><div><dl class="dem-dl">${dados}</dl></div></details>` : ""}</section>
+      <section class="df-b"><h4>Histórico de decisões</h4>${dfHistHtml(it, desde, decPor)}</section>
+      <section class="df-b"><button type="button" class="df-c" data-df-crit aria-expanded="${dfCrit}"><span>Critérios de classificação</span><span>${dfCrit ? "Ocultar ▴" : `${adm ? "Ver ou alterar" : "Ver"} ▾`}</span></button>${dfCrit ? `<div class="df-cx">${demPrioSecHtml(it)}</div>` : ""}</section>
+    </div><aside>${aviso}${adm ? `<h4>Registrar decisão</h4>
     <form id="demForm" class="dem-form" novalidate>
-      <div class="dem-campo"><span class="dem-rot">Status atual</span><span class="dem-atual"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st || "—")}${dias != null ? ` · ${dias} ${dias === 1 ? "dia" : "dias"}` : ""}</span></div>
       <label>Novo status<select name="Status" data-orig="${esc(st)}">${optsSt}</select></label>
       <label class="w">Justificativa da decisão <span class="dem-req">mínimo 5 caracteres para mudar o status</span><textarea name="justificativa" rows="3" data-orig="${esc(just)}">${esc(just)}</textarea><small class="dem-cont" data-cont="justificativa"></small></label>
-      ${temOrient ? `<label class="w">Orientação ao solicitante <span class="dem-req">mínimo 5 caracteres para mudar o status · vai no e-mail ao solicitante</span><textarea name="orientacao" rows="2" data-orig="${esc(orient)}">${esc(orient)}</textarea><small class="dem-cont" data-cont="orientacao"></small></label>` : ""}
+      ${temOrient ? `<label class="w">Orientação ao solicitante <span class="dem-req">mínimo 5 caracteres · vai no e-mail ao solicitante</span><textarea name="orientacao" rows="3" data-orig="${esc(orient)}">${esc(orient)}</textarea><small class="dem-cont" data-cont="orientacao"></small></label>` : ""}
       ${infoHtml}
-      <div class="dem-acoes"><span class="dem-dica" id="demDica"></span><button type="submit" class="btn primary">Registrar decisão</button></div>
-    </form></section>` : `<p class="note" style="margin:8px 0">Consulta: só o PMO decide e classifica as demandas.</p>`}
-    ${acomp ? `<section class="dem-sec"><h4>Acompanhamento</h4><dl class="dem-dl">${acomp}</dl></section>` : ""}
-    ${dados ? `<section class="dem-sec"><h4>Dados da solicitação</h4><dl class="dem-dl">${dados}</dl></section>` : ""}
+      <div><button type="submit" class="btn primary">Registrar decisão</button><p class="dem-dica" id="demDica" style="margin:8px 0 0"></p></div>
+    </form>` : `<p class="note" style="margin:0">Consulta: só o PMO decide e classifica as demandas.</p>`}</aside></div>
   </div>`;
   demDicas();
+  dfLerPdf(it);
 }
 const DEM_MAX = 255; /* as colunas Justificativa e Orientação da lista são texto de linha única: máximo de 255 caracteres */
 function demContadores(){
@@ -10647,7 +10698,7 @@ function demDicas(){
   const muda = novo !== (demNotif(it) || demStatus(it));
   const bloq = demBloqueado(novo);
   const fs = f.querySelector(".dem-info");
-  if (fs) fs.classList.toggle("destaque", bloq && muda);
+  if (fs) { fs.classList.toggle("destaque", bloq && muda); fs.hidden = !bloq && ![...fs.querySelectorAll("input:checked")].length && !(fs.querySelector("select") || {}).value; }
   const di = $("demInfoDica");
   if (di) di.hidden = !(bloq && muda);
   f.querySelectorAll(".dem-req").forEach(x => x.classList.toggle("on", muda));
