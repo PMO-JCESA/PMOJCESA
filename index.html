@@ -2570,6 +2570,9 @@ button.az-ph{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}but
 .pq-erro{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#C62828;color:#fff;font-size:13.5px}
 body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.dem-ro #v-demandas .dkb-vinc.vazio{display:none!important}
 
+.dv-m{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.dv-m button{flex:1 1 150px;font:inherit;font-size:14px;font-weight:600;padding:11px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--hi);cursor:pointer}.dv-m button:hover,.dv-m button[aria-pressed=true]{background:#0B5CD7;border-color:#0B5CD7;color:#fff}
+.dv[data-modo=proj] .dv-prog,.dv[data-modo=prog] .dv-proj{display:none}.dv label{display:block;font-size:13.5px;font-weight:600}.dv input,.dv select{width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--hi)}.dv-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.dv-l{max-height:300px;overflow:auto;display:grid;gap:4px;margin:8px 0 14px;padding:2px;scrollbar-width:thin}.dv-l button{padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--hi);font:inherit;font-size:14px;text-align:left;cursor:pointer}.dv-l button[hidden]{display:none}.dv-l small{display:block;font-size:13px;color:var(--muted)}.dv-l button:hover{border-color:#0B5CD7;background:color-mix(in srgb,#0B5CD7 14%,var(--surface))}.dv-l button[aria-pressed=true]{background:#0B5CD7;border-color:#0B5CD7;color:#fff}.dv-l button[aria-pressed=true] small{color:#fff}
 /* ===== Ficha da solicitação (v113) ===== */
 #demDetalhe:not(:empty){padding:0;scrollbar-width:thin}#demDetalhe .dem-det.df{column-count:1;padding:0;background:none}
 .df-h{position:sticky;top:0;z-index:6;padding:14px 20px;background:#33425F;color:#fff}.df-t{display:flex;gap:12px;align-items:flex-start}.df-t h3{flex:1;margin:0;font-size:20px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
@@ -2608,7 +2611,7 @@ body.gc-on .drawer{z-index:95}
 .gc-a{border:1px solid var(--line2);border-radius:8px;margin-bottom:6px;background:var(--surface)}.gc-a.at{border-color:#0B5CD7;box-shadow:inset 0 0 0 1px #0B5CD7}.gc-a.na{opacity:.6}
 .gc-al{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px}.gc-a.at>.gc-al{background:color-mix(in srgb,#0B5CD7 15%,var(--surface))}
 .gc-ck{flex:none;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--muted);background:none;color:#fff;font:inherit;font-weight:700;line-height:1;cursor:pointer}.gc-ck:hover{border-color:#2A7F50;background:rgba(42,127,80,.35)}.gc-ck.f{background:#2A7F50;border-color:#2A7F50}.gc-ck.e{border-color:#0B5CD7;background:conic-gradient(#0B5CD7 var(--v),transparent 0)}
-.gc-n{flex:1;border:0;background:none;color:var(--hi);font:inherit;font-size:14.5px;font-weight:600;text-align:left;padding:3px 0;cursor:pointer}.gc-n:hover{color:#0B5CD7}.gc-n small{display:block;font-size:13px;font-weight:400;color:var(--muted)}.gc-a.f .gc-n{font-weight:500;color:var(--muted)}
+.gc-dx{display:grid;place-items:center;width:36px;height:36px}.gc-n{flex:1;border:0;background:none;color:var(--hi);font:inherit;font-size:14.5px;font-weight:600;text-align:left;padding:3px 0;cursor:pointer}.gc-n:hover{color:#0B5CD7}.gc-n small{display:block;font-size:13px;font-weight:400;color:var(--muted)}.gc-a.f .gc-n{font-weight:500;color:var(--muted)}
 .gc-d{padding:4px 12px 14px 48px}.gc-d>p{margin:0 0 8px;font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.gc-li{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:14px}.gc-li input[type=checkbox]{width:17px;height:17px;flex:none;margin:0}.gc-li label{flex:1}
 .gc-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin-top:10px}.gc-2 label,.gc-l{display:block;font-size:13px;font-weight:600;color:var(--hi)}.gc-2 input:not([type=checkbox]),.gc-2 select,.gc-in{width:100%;margin-top:4px;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--hi)}
 .gc-px{font-size:13px;padding:5px 8px;border-radius:6px;background:color-mix(in srgb,#0B5CD7 13%,var(--surface));color:var(--hi)}.gc-px.tr{background:color-mix(in srgb,#C62828 18%,var(--surface))}
@@ -2703,7 +2706,7 @@ body.gc-on .drawer{z-index:95}
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v113 · 29/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v114 · 29/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -4805,7 +4808,7 @@ function gcLinha(r, t, px, ed){
   const ef = efetivo(t), v = progTarefa(t), ab = gcExp.has(t.id), at = t.atividades, fd = t.doc ? guiaForm(t.doc) : null, sd = fd ? flxEstadoDoc(r, fd).txt.toLowerCase() : "", pode = podeEditarTarefa(t);
   const meta = [t.responsavel ? nomeDe(t.responsavel) : "", ef === "concluido" ? (t.fimReal ? "feita em " + dataBR(t.fimReal) : "feita") : ef === "cancelado" ? "não se aplica" : t.fimPrevisto ? (ef === "atraso" ? "venceu em " : "até ") + dataBR(t.fimPrevisto) : "sem prazo", fd ? `${fd.n}: ${sd}` : "", at.length ? `${at.filter(a => a.feito).length} de ${at.length} entregas` : ""].filter(Boolean).join(" · ");
   return `<div class="gc-a ${ef === "concluido" ? "f" : ef === "cancelado" ? "na" : ""}${px && px.id === t.id ? " at" : ""}"><div class="gc-al"><button type="button" class="gc-ck ${ef === "concluido" ? "f" : ef === "execucao" || ef === "atraso" ? "e" : ""}" style="--v:${v}%" data-gc="ck|${esc(t.id)}" aria-label="${ef === "concluido" ? "Reabrir" : "Concluir"}: ${esc(t.nome)}"${pode ? "" : " disabled"}>${ef === "concluido" ? "✓" : ""}</button>
-    <button type="button" class="gc-n" data-gc="ex|${esc(t.id)}" aria-expanded="${ab}">${esc(t.numero ? t.numero + " " : "")}${esc(t.nome)}<small>${esc(meta)}</small></button>${ef === "atraso" ? `<span class="pq-tag r">Atrasada</span>` : ef === "execucao" ? `<span class="pq-tag" style="background:#0B5CD7">${v}%</span>` : ""}</div>
+    <button type="button" class="gc-n" data-gc="ex|${esc(t.id)}" aria-expanded="${ab}">${esc(t.numero ? t.numero + " " : "")}${esc(t.nome)}<small>${esc(meta)}</small></button>${ef === "atraso" ? `<span class="pq-tag r">Atrasada</span>` : ef === "execucao" ? `<span class="pq-tag" style="background:#0B5CD7">${v}%</span>` : ""}${ed ? `<button type="button" class="etq-x gc-dx" data-gc="del|${esc(t.id)}" title="Excluir tarefa" aria-label="Excluir a tarefa ${esc(t.nome)}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>` : ""}</div>
     ${ab ? `<div class="gc-d">${t.descricao ? `<p>${esc(t.descricao)}</p>` : ""}${at.map(a => { const pd = pendentesDe(r, a.dependencias, t); return `<div class="gc-li"><input type="checkbox" id="gca-${esc(a.id)}" data-gc-at="${esc(t.id)}|${esc(a.id)}"${a.feito ? " checked" : ""}${pode && !(pd.length && !a.feito) ? "" : " disabled"}><label for="gca-${esc(a.id)}">${esc(a.texto)}${pd.length && !a.feito ? ` <small class="note">aguarda ${esc(pd.map(x => x.texto).join(", "))}</small>` : ""}</label>${ed ? `<button type="button" class="etq-x" data-gc="atx|${esc(t.id)}|${esc(a.id)}" aria-label="Remover ${esc(a.texto)}">✕</button>` : ""}</div>`; }).join("")}
       ${pode ? `<input class="gc-in" id="gcn-${esc(t.id)}" data-gc-nova="${esc(t.id)}" placeholder="Nova entrega (Enter para incluir)" aria-label="Nova entrega">` : ""}
       ${pode ? `<div class="gc-2"><label>Responsável${acPessoaHtml(`data-gc-f="${esc(t.id)}|responsavel"`, t.responsavel)}</label><label>Início<input type="date" id="gci-${esc(t.id)}" data-gc-f="${esc(t.id)}|inicio" value="${esc(t.inicio || "")}"></label><label>Prazo<input type="date" id="gcp-${esc(t.id)}" data-gc-f="${esc(t.id)}|fimPrevisto" value="${esc(t.fimPrevisto || "")}"></label></div>` : ""}
@@ -4825,7 +4828,7 @@ function gcAcoesHtml(r){
     : `<div class="gc-nx"><small>${r.tarefas.length ? "Todas as ações foram feitas" : "Este projeto ainda não tem ações"}</small><h3>${r.tarefas.length ? "Encerrar o projeto" : "Criar as ações prontas"}</h3>${ed ? (r.tarefas.length ? `<button type="button" class="btn primary" data-gc="encerra">Encerrar projeto</button>` : `<button type="button" class="btn primary" data-gc="cria">Criar as 14 ações</button>`) : ""}</div>`;
   return `<div class="gc-g"><div>${fases}${ed && !conc ? `<div class="gc-2" style="align-items:end"><label>Nova ação<input id="gcNovaN" data-gc-novan placeholder="Ex.: Treinar a equipe"></label><label>Fase<select id="gcNovaF">${FASES_MACRO.map(f => `<option value="${f.key}"${f.key === faseMacro(r.Fase) ? " selected" : ""}>${esc(f.nome)}</option>`).join("")}</select></label><button type="button" class="btn" data-gc="nova">Incluir</button></div>` : ""}</div>
     <aside class="gc-as">${topo}<div class="note" style="margin:0;font-size:14px;line-height:1.7">GP: <b>${esc(r["Responsável TI"] || "não definido")}</b><br>Situação: <b>${esc(statusLabel(r.Status) || "—")}</b><br>Período: <b>${esc(dataBR(r.Inicio) || "—")} a ${esc(dataBR(r.Fim) || "—")}</b></div>
-    ${ed && !conc && sem ? `<button type="button" class="btn" data-gc="prazos">Distribuir prazos (${sem} sem data)</button>` : ""}${ed ? `<button type="button" class="btn" data-gran-abrir="${esc(r.ID)}">Atas de reunião</button><button type="button" class="btn" data-eq-abrir="${esc(r.ID)}">Quem acessa o projeto</button>` : ""}${ed && !conc && px ? `<button type="button" class="btn" data-gc="encerra">Encerrar projeto</button>` : ed && conc ? `<button type="button" class="btn" data-gc="reabre">Reabrir projeto</button>` : ""}</aside></div>`;
+    ${ed && !conc && sem ? `<button type="button" class="btn" data-gc="prazos">Distribuir prazos (${sem} sem data)</button>` : ""}${ed ? `<button type="button" class="btn" data-gran-abrir="${esc(r.ID)}">Atas de reunião</button><button type="button" class="btn" data-eq-abrir="${esc(r.ID)}">Quem acessa o projeto</button>` : ""}${perfil() === "admin" && r.demanda && demItens.some(x => demIdDe(x) === String(r.demanda)) ? `<button type="button" class="btn" data-dem-vinc="${esc(demItens.find(x => demIdDe(x) === String(r.demanda)).id)}">Trocar vínculo ou programa</button>` : ""}${ed && !conc && px ? `<button type="button" class="btn" data-gc="encerra">Encerrar projeto</button>` : ed && conc ? `<button type="button" class="btn" data-gc="reabre">Reabrir projeto</button>` : ""}</aside></div>`;
 }
 const GC_DADOS = ["Responsável TI", "Analista Funcional", "Nome do Programa", "Solicitante", "Departamento", "Categoria", "Frente", "Benefício estratégico", "Status", "Fase", "Inicio", "Fim", "Valor Orçado R$", "Realizado R$"], GC_ROT = {"Responsável TI": "GP (Responsável TI)", Inicio: "Início", Fim: "Fim previsto", "Valor Orçado R$": "Valor orçado (R$)", "Realizado R$": "Realizado (R$)"};
 function gcDadosHtml(r){
@@ -4870,6 +4873,14 @@ function gcAcao(r, ac, tid, x){
     if (m) { gcExp.add(t.id); gcExp.delete("f:" + t.fase); salvar(); renderGestaoProjeto(r.ID); toast(!t.fimPrevisto && t.responsavel ? "Defina o prazo para iniciar esta ação." : m); const el = $("gcp-" + t.id); if (el && !t.fimPrevisto) el.focus(); return; }
     gcFaz(r, () => setBucket(t, "execucao"), `Ação iniciada: ${t.nome}`);
   } else if (ac === "na") gcFaz(r, () => setBucket(t, "cancelado"), `Ação não se aplica: ${t.nome}`);
+  else if (ac === "del") {
+    if (!podeEditar()) { bloqueado(); return; }
+    const n = (k, a, b) => k ? [`${k} ${k === 1 ? a : b}`] : [], l = [...n((t.atividades || []).length, "entrega", "entregas"), ...n((t.anexos || []).length, "anexo", "anexos"), ...n((t.comentarios || []).length, "comentário", "comentários")];
+    dlgConfirm(`Excluir a tarefa?\n\n"${t.nome}" sai do projeto, aqui e na Gestão${l.length ? `, junto com ${l.join(", ").replace(/, ([^,]*)$/, " e $1")}` : ""}. Não dá para desfazer.`, {ok: "Excluir", perigo: true}).then(sim => {
+      if (!sim || !acharTarefa(r, t.id)) return;
+      gcFaz(r, () => { tarefaExcluir(r, t); gcExp.delete(t.id); }); toast(`Tarefa excluída. Avanço do projeto: ${progProjeto(r) || 0}%.`);
+    });
+  }
   else if (ac === "atx") gcFaz(r, () => { t.atividades = t.atividades.filter(a => a.id !== x); });
   else if (ac === "nova") { const n = $("gcNovaN"), v = n.value.trim(), f = $("gcNovaF").value; if (!v) { n.focus(); return; } n.value = ""; gcFaz(r, () => { flxNovoCard(r, f, v, {responsavel: gcEmailGp(r)}); gcExp.delete("f:" + f); }, `Nova ação: ${v}`); }
   else if (ac === "cria") gcFaz(r, () => fluxoIniciar(r));
@@ -8909,59 +8920,67 @@ function demVincHtml(it){
     <span class="dkb-vd" role="button" tabindex="0" data-dem-det="${esc(it.id)}">Ver demanda</span>
   </span>`;
 }
-function demVincModal(it){
-  const atual = demProjDe(it), ativos = rows.slice().sort((a, b) => String(a["Título"]).localeCompare(String(b["Título"]), "pt-BR"));
-  flxModal(`<h3>Vincular projeto à demanda #${esc(demIdDe(it))}</h3>
-    <p class="note" style="margin:0 0 10px">${esc(demTxt(it.campos.Title) || "")}. O card passa a mostrar o GP e o avanço do projeto, e o clique abre a Gestão do projeto.</p>
-    <input type="search" id="demVincBusca" placeholder="Buscar projeto pelo nome ou número" style="width:100%;margin-bottom:8px">
-    <div id="demVincLista" style="max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:4px">${ativos.map(r => { const ja = r.demanda && String(r.demanda) !== demIdDe(it); return `<button type="button" class="flx-opc" data-dem-vok="${esc(r.ID)}" data-busca="${esc(semAcento(r.ID + " " + (r["Título"] || "") + " " + (r["Responsável TI"] || "")))}"${atual === r ? ' style="outline:2px solid var(--accent,#ED174F)"' : ""}><span><b>#${esc(r.ID)} ${esc(r["Título"] || "")}</b><small>GP: ${esc(r["Responsável TI"] || "—")} · ${esc(statusLabel(r.Status) || "—")}${ja ? " · já vinculado à demanda #" + esc(r.demanda) : ""}</small></span></button>`; }).join("")}</div>
-    ${!atual && demAprovadaNova(it) ? `<div style="margin:12px 0 0"><button type="button" class="btn primary" data-dem-abrir>Abrir projeto a partir desta demanda (cria a pasta no SharePoint)</button></div>` : ""}
-    <h4 style="margin:14px 0 6px">Ou informe à mão, sem vincular projeto</h4>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-      <label style="flex:2;min-width:180px"><small class="note">GP responsável</small><input type="text" id="demManGp" list="demManGpL" value="${esc((demMan[demIdDe(it)] || {}).gp || "")}" placeholder="Nome do gerente" style="width:100%"></label>
-      <label style="flex:1;min-width:110px"><small class="note">Avanço (%)</small><input type="number" id="demManAv" min="0" max="100" step="1" value="${esc((demMan[demIdDe(it)] || {}).av ?? "")}" placeholder="0 a 100" style="width:100%"></label>
-      <label style="flex:2;min-width:160px"><small class="note">Programa (define a cor do card)</small><select id="demManProg" style="width:100%"><option value="">— sem programa —</option>${(cadastros.programas || []).map(p => `<option value="${esc(p.nome)}" ${(demMan[demIdDe(it)] || {}).prog === p.nome ? "selected" : ""}>${esc(p.nome)}</option>`).join("")}</select></label>
-      <label style="flex:1;min-width:140px"><small class="note">Fase</small><select id="demManFase" style="width:100%">${[["", "— Planejamento —"], ["execucao", "Execução"], ["homologacao", "Homologação"], ["encerramento", "Encerramento"], ["concluido", "Concluído"]].map(([v, t]) => `<option value="${v}" ${(demMan[demIdDe(it)] || {}).fase === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-      <button type="button" class="btn primary" data-dem-man="salvar">Salvar</button>
-      ${demMan[demIdDe(it)] ? `<button type="button" class="btn" data-dem-man="limpar">Limpar</button>` : ""}
-    </div>
-    <datalist id="demManGpL">${cadastros.gerentes.map(g => `<option value="${esc(g.nome)}">`).join("")}</datalist>
-    <p class="note" style="margin:6px 0 0">Se depois você vincular um projeto, o card passa a mostrar os dados do projeto.</p>
-    <div class="flx-acts">${atual ? `<button class="btn" data-dem-vok="">Desvincular</button>` : ""}<button class="btn" data-dem-vx>Cancelar</button></div>`);
-  demVincIt = it;
-  setTimeout(() => { const b = $("demVincBusca"); if (b) { b.focus(); b.oninput = () => { const q = semAcento(b.value.trim()); document.querySelectorAll("#demVincLista [data-busca]").forEach(x => { x.hidden = !!q && !x.dataset.busca.includes(q); }); }; } }, 30);
+/* Como a demanda aprovada vai ser acompanhada: projeto que já existe, projeto novo, só programa ou nada por enquanto (v114) */
+let demVincIt = null, demVincPid = "";
+function demVincModal(it, aprovou){
+  const id = demIdDe(it), atual = demProjDe(it), m = demMan[id] || {}, conc = r => isConcluido(r) ? 1 : 0, novo = !atual && demAprovadaNova(it);
+  const l = rows.slice().sort((a, b) => conc(a) - conc(b) || (a.demanda ? 1 : 0) - (b.demanda ? 1 : 0) || String(a["Título"]).localeCompare(String(b["Título"]), "pt-BR"));
+  demVincIt = it; demVincPid = atual ? String(atual.ID) : "";
+  const progs = v => `<option value="">Sem programa</option>` + [...new Set([...(cadastros.programas || []).map(p => p.nome), v].filter(Boolean))].map(n => `<option value="${esc(n)}"${n === v ? " selected" : ""}>${esc(n)}</option>`).join("");
+  const modo = !atual && (m.prog || m.gp) ? "prog" : "proj";
+  flxModal(`<div class="dv" data-modo="${modo}"><h3>${aprovou ? `Demanda #${esc(id)} aprovada. Como vamos acompanhar?` : `Vínculo da demanda #${esc(id)}`}</h3><p class="note" style="margin:0 0 12px">${esc(demTxt(it.campos.Title) || "")}</p>
+    <div class="dv-m" role="group" aria-label="Tipo de vínculo"><button type="button" data-dv-modo="proj" aria-pressed="${modo === "proj"}">Projeto que já existe</button>${novo ? `<button type="button" data-dv-novo>Criar projeto novo</button>` : ""}<button type="button" data-dv-modo="prog" aria-pressed="${modo === "prog"}">Só programa</button></div>
+    <section class="dv-proj"><input type="search" id="demVincBusca" placeholder="Buscar pelo nome, número ou GP" aria-label="Buscar projeto">
+      <div id="demVincLista" class="dv-l">${l.map(r => { const ja = r.demanda && String(r.demanda) !== id; return `<button type="button" data-dv-p="${esc(r.ID)}" aria-pressed="${atual === r}" data-busca="${esc(semAcento([r.ID, r["Título"], r["Responsável TI"], r["Nome do Programa"]].join(" ")))}"><b>#${esc(r.ID)} ${esc(r["Título"] || "")}</b><small>${esc([r["Responsável TI"] || "sem GP", r["Nome do Programa"] || "sem programa", statusLabel(r.Status), ja ? `já vinculado à demanda #${r.demanda}` : ""].filter(Boolean).join(" · "))}</small></button>`; }).join("")}<p class="note" id="demVincNada" hidden>Nenhum projeto encontrado.</p></div>
+      <label>Programa do projeto<select id="dvProg">${progs(atual ? atual["Nome do Programa"] : m.prog || "")}</select></label></section>
+    <section class="dv-prog"><p class="note" style="margin:0 0 10px">A demanda entra no programa sem abrir projeto. Você pode vincular um projeto depois.</p>
+      <div class="dv-2"><label>Programa<select id="demManProg">${progs(m.prog || "")}</select></label><label>GP responsável<input type="text" id="demManGp" list="demManGpL" value="${esc(m.gp || "")}" placeholder="Opcional"></label><label>Avanço (%)<input type="number" id="demManAv" min="0" max="100" value="${esc(m.av ?? "")}" placeholder="Opcional"></label></div>
+      <datalist id="demManGpL">${cadastros.gerentes.map(g => `<option value="${esc(g.nome)}">`).join("")}</datalist></section>
+    <div class="flx-acts"><button type="button" class="btn primary" data-dv-ok>Vincular</button>${atual || demMan[id] ? `<button type="button" class="btn" data-dv-tira>${atual ? "Desvincular" : "Tirar do programa"}</button>` : ""}<button type="button" class="btn" data-dem-vx>${aprovou ? "Vincular depois" : "Cancelar"}</button></div></div>`);
+  const b = $("demVincBusca");
+  if (b) b.oninput = () => { const q = semAcento(b.value.trim()).split(/\s+/); let n = 0; document.querySelectorAll("#demVincLista [data-busca]").forEach(x => { x.hidden = !q.every(z => x.dataset.busca.includes(z)); if (!x.hidden) n++; }); $("demVincNada").hidden = n > 0; };
+  setTimeout(() => { const a = document.querySelector('.dv-l [aria-pressed="true"]'); if (a) a.scrollIntoView({block: "nearest"}); if (b && modo === "proj") b.focus(); }, 30);
 }
-let demVincIt = null;
-document.addEventListener("click", e => {
-  const ok = e.target.closest("[data-dem-vok]");
-  if (ok && demVincIt) {
-    if (perfil() !== "admin") return;
-    const it = demVincIt, id = demIdDe(it), novo = ok.dataset.demVok ? achar(ok.dataset.demVok) : null;
-    rows.forEach(r => { if (r.demanda && String(r.demanda) === id && r !== novo) { delete r.demanda; registrar(r, `Desvinculado da demanda #${id}`); } });
-    if (novo) { if (novo.demanda && String(novo.demanda) !== id) registrar(novo, `Vínculo trocado: demanda #${novo.demanda} → #${id}`); novo.demanda = id; registrar(novo, `Vinculado à demanda #${id} (${demTxt(it.campos.Title) || ""})`); }
-    salvar(); demVincIt = null; flxFechar(); demRender();
-    toast(novo ? `Demanda #${id} vinculada ao projeto #${novo.ID}.` : `Demanda #${id} desvinculada.`);
+function demVincFim(){ demVincIt = null; demVincPid = ""; flxFechar(); demRender(); if (gcPid) renderGestaoProjeto(gcPid); }
+function demVincDesliga(id, menos){ rows.forEach(r => { if (r.demanda && String(r.demanda) === id && r !== menos) { delete r.demanda; registrar(r, `Desvinculado da demanda #${id}`); } }); }
+/* programa, GP e avanço sem projeto: aparece na hora e grava em segundo plano */
+async function demVincMan(id, novo, msg){
+  const antes = demMan[id]; if (novo) demMan[id] = novo; else delete demMan[id];
+  demVincFim(); demGravando++;
+  try { const onde = await demCfgSalvar(() => { if (novo) demMan[id] = novo; else delete demMan[id]; }); toast(msg + (onde === "sp" ? "" : " Só neste navegador; conecte ao SharePoint para valer para todos.")); }
+  catch (er) { if (antes) demMan[id] = antes; else delete demMan[id]; toast("Não consegui gravar no SharePoint: " + (er.message || er)); }
+  finally { demGravando--; demRender(); }
+}
+document.addEventListener("click", async e => {
+  const q = z => e.target.closest && e.target.closest(z); let b;
+  if ((b = q("[data-dem-vinc]")) && !q("#demTabela") && !q(".pq-menu")) { const it = demItens.find(x => String(x.id) === b.dataset.demVinc); if (it && perfil() === "admin") demVincModal(it); return; }
+  if (!demVincIt) return;
+  if (q("[data-dem-vx]")) { demVincIt = null; flxFechar(); return; }
+  if (perfil() !== "admin") return;
+  const it = demVincIt, id = demIdDe(it);
+  if (b = q("[data-dv-modo]")) { b.closest(".dv").dataset.modo = b.dataset.dvModo; document.querySelectorAll("[data-dv-modo]").forEach(x => x.setAttribute("aria-pressed", x === b)); return; }
+  if (q("[data-dv-novo]")) { demVincIt = null; npAbrirDaDemanda(it); return; }
+  if (b = q("[data-dv-p]")) { demVincPid = b.dataset.dvP; document.querySelectorAll("[data-dv-p]").forEach(x => x.setAttribute("aria-pressed", x === b)); const p = achar(demVincPid); if (p && p["Nome do Programa"]) { const s = $("dvProg"); if (![...s.options].some(o => o.value === p["Nome do Programa"])) s.add(new Option(p["Nome do Programa"], p["Nome do Programa"])); s.value = p["Nome do Programa"]; } return; }
+  if (q("[data-dv-tira]")) {
+    if (demProjDe(it)) { demVincDesliga(id); salvar(); demVincFim(); toast(`Demanda #${id} desvinculada. As ações continuam no projeto.`); }
+    else demVincMan(id, null, `Demanda #${id} saiu do programa.`);
     return;
   }
-  const mn = e.target.closest("[data-dem-man]");
-  if (mn && demVincIt) {
-    if (perfil() !== "admin") return;
-    const it = demVincIt, id = demIdDe(it);
-    let gp = "", av = null, prog = "", fase = "";
-    if (mn.dataset.demMan === "salvar") {
-      gp = String(($("demManGp") || {}).value || "").trim(); const a = String(($("demManAv") || {}).value || "").trim();
-      av = a === "" ? null : +a;
-      if (av != null && (!isFinite(av) || av < 0 || av > 100)) { toast("Avanço deve ser um número de 0 a 100."); return; }
-      prog = String(($("demManProg") || {}).value || ""); fase = String(($("demManFase") || {}).value || "");
-      if (!gp && av == null && !prog && !fase) { toast("Informe o GP, o avanço, o programa ou a fase."); return; }
-    }
-    demCfgSalvar(() => { if (mn.dataset.demMan === "limpar") delete demMan[id]; else demMan[id] = {gp, av, prog, fase, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}; })
-      .then(onde => { demVincIt = null; flxFechar(); demRender(); toast((mn.dataset.demMan === "limpar" ? "Dados manuais removidos" : "GP e avanço salvos") + (onde === "sp" ? " (valem para todos)." : " (só neste navegador; conecte ao SharePoint para valer para todos).")); })
-      .catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
+  if (!q("[data-dv-ok]")) return;
+  if (document.querySelector(".dv").dataset.modo === "prog") {
+    const gp = $("demManGp").value.trim(), prog = $("demManProg").value, a = $("demManAv").value.trim(), av = a === "" ? null : +a;
+    if (av != null && (!isFinite(av) || av < 0 || av > 100)) { toast("O avanço vai de 0 a 100."); return; }
+    if (!prog && !gp) { toast("Escolha o programa."); $("demManProg").focus(); return; }
+    if (demProjDe(it)) { if (!(await dlgConfirm("Trocar o projeto pelo programa?\n\nA demanda deixa de mostrar as ações do projeto. O projeto continua na Gestão.", {ok: "Trocar", perigo: false}))) return; demVincDesliga(id); salvar(); }
+    demVincMan(id, {gp, av, prog, fase: (demMan[id] || {}).fase || "", em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}, `Demanda #${id} ${prog ? `no programa ${prog}` : "com GP definido"}.`);
     return;
   }
-  if (e.target.closest("[data-dem-abrir]") && demVincIt) { const it = demVincIt; demVincIt = null; npAbrirDaDemanda(it); return; }
-  if (e.target.closest("[data-dem-vx]")) { demVincIt = null; flxFechar(); }
+  const p = achar(demVincPid), prog = $("dvProg").value; if (!p) { toast("Escolha um projeto da lista."); return; }
+  if (p.demanda && String(p.demanda) !== id && !(await dlgConfirm(`Trocar o vínculo do projeto?\n\nO projeto #${p.ID} já está na demanda #${p.demanda}. Cada projeto fica com uma demanda só: a #${p.demanda} ficará sem projeto.`, {ok: "Trocar vínculo", perigo: false}))) return;
+  demVincDesliga(id, p);
+  if (String(p.demanda || "") !== id) { if (p.demanda) registrar(p, `Vínculo trocado: demanda #${p.demanda} → #${id}`); p.demanda = id; registrar(p, `Vinculado à demanda #${id} (${demTxt(it.campos.Title) || ""})`); }
+  if ((p["Nome do Programa"] || "") !== prog) mudarCampoProjeto(p, "Nome do Programa", prog, true); else salvar();
+  demVincFim(); toast(`Demanda #${id} vinculada ao projeto #${p.ID}.`);
 });
 /* ===== Quadro de demandas (v86) ===== */
 const PQ_ABAS_KEY = "portal_pmo_dem_quadro_abas";
@@ -9031,7 +9050,7 @@ function demPqCard(o){
   return `<div class="pq-card az-card${demSel === it.id ? " on" : ""}" style="--pc:${o.aprov ? o.cor : ({a: "#C4320A", m: "#A15C07", b: "#1F7A47"})[f] || "#8A94A6"}" role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
     <div class="pq-t" title="${esc(demTxt(c.Title) || "")}"><span class="pq-id">${esc(o.id)}</span>${esc(demTxt(c.Title) || "—")}</div>
     ${corpo}
-    <div class="az-pe"><span class="pq-sc ${f}" style="margin-left:0" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}">${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span>${cam}${etqHtml(it)}${fr}${ep}${adm ? `<button type="button" class="etq-add" data-etq-add="${esc(it.id)}" aria-haspopup="true" aria-expanded="false" title="Escolher as tags desta demanda">+ Tag</button><button type="button" class="az-mais" data-pq-menu="${esc(it.id)}" aria-haspopup="menu" title="Mover e outras ações" aria-label="Mover e outras ações da demanda ${esc(o.id)}">⋯</button>` : ""}</div>
+    <div class="az-pe"><span class="pq-sc ${f}" style="margin-left:0" title="Nível de priorização: ${DEM_FAIXA_TXT[f]}${f !== demFaixaCalc(it) ? " (definido pelo PMO)" : ""}">${n.pts || f !== "n" ? DEM_FAIXA_TXT[f] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span>${cam}${etqHtml(it)}${fr}${ep}${adm ? `<button type="button" class="etq-add" data-etq-add="${esc(it.id)}" aria-haspopup="true" aria-expanded="false" title="Escolher as tags desta demanda">+ Tag</button>${o.aprov && !proj && !o.conc ? `<button type="button" class="etq-add" data-dem-vinc="${esc(it.id)}" title="Vincular a um projeto ou programa">Vincular</button>` : ""}<button type="button" class="az-mais" data-pq-menu="${esc(it.id)}" aria-haspopup="menu" title="Mover e outras ações" aria-label="Mover e outras ações da demanda ${esc(o.id)}">⋯</button>` : ""}</div>
   </div>`;
 }
 function demPqCol(nome, cor, os, chave){
@@ -9089,7 +9108,7 @@ function pqMenu(el, it){
   const o = demPqInfo(it), atual = o.aba !== "main" ? "ocultos|" + o.col : o.aprov ? "az|" + o.col + "|" : "main|" + o.col;
   const b = (ch, n, on) => `<button type="button" data-pq-ir="${esc(ch)}" data-pq-id="${esc(it.id)}"${ch === atual || on ? " disabled" : ""}>${esc(n)}</button>`;
   const p = document.createElement("div"); p.className = "pq-menu";
-  p.innerHTML = (o.proj ? `<button type="button" data-gc-abrir="${esc(o.proj.ID)}">Abrir o card do projeto</button><button type="button" data-gc-solic="${esc(it.id)}">Ver solicitação e decisão</button>` : "") + (o.aprov ? `<button type="button" data-dem-vinc="${esc(it.id)}">${o.proj ? "Vínculo com o projeto" : "Vincular projeto"}</button>` : "")
+  p.innerHTML = (o.proj ? `<button type="button" data-gc-abrir="${esc(o.proj.ID)}">Abrir o card do projeto</button><button type="button" data-gc-solic="${esc(it.id)}">Ver solicitação e decisão</button>` : "") + (o.aprov ? `<button type="button" data-dem-vinc="${esc(it.id)}">${o.proj ? "Trocar vínculo ou programa" : "Vincular projeto ou programa"}</button>` : "")
     + (o.aprov && !o.conc && o.col !== "prod" ? `<b>Prioridade</b><div class="az-pr">${[1, 2, 3, 4, 5].map(f => b(`az|${o.col}|${f}`, f, o.fx === f)).join("")}</div>` : "")
     + `<b>${o.aprov ? "Mover para" : "Decidir"}</b>` + b("main|pre", "Solicitações") + b("main|backlog", "Backlog") + `<b>Aprovados</b>` + AZ_COLS.map(([k, n]) => b(`az|${k}|`, n)).join("") + (o.aprov && !o.conc ? b("main|concluido", o.proj ? "Encerrar projeto" : "Marcar como concluída") : "")
     + `<b>Fora do quadro</b>` + PQ_OCULTAS.map(c => b("ocultos|" + c, c.replace(" (Pendente Usuário)", ""))).join("");
@@ -9463,421 +9482,7 @@ function demEsf(it){
    nota = valor baixo, o meio = médio (empates ficam juntos, nota 0 é sempre baixo). Assim nem tudo vira prioridade quando
    as notas são altas, e a ordem continua exatamente a do ranking do painel.
    "painel": usa a mesma régua de faixas do painel (Alta / Média / Baixa). */
-function demQdCortes(){
-  const vr = demEsfCfg().valor || DEM_ESF_PADRAO.valor;
-  const f = demFaixaLim();
-  const lista = demQdListaF();
-  if (vr.modo === "fixa") return {modo: "fixa", medio: vr.medio == null ? 6.5 : +vr.medio, alto: vr.alto == null ? 8 : +vr.alto};
-  if (vr.modo === "painel" || lista.length < 3) return {modo: "painel", alto: f.alta, medio: f.media};
-  /* corte pelo ranking das notas; demandas com a mesma nota ficam sempre juntas e, no limite, descem de nível
-     (critério conservador: só é "valor alto" quem está claramente no topo) */
-  const ns = lista.map(it => demNota(it).pts || 0).sort((x, y) => y - x), N = ns.length;
-  const pa = +(vr.alto_pct || vr.alto) || 25, pb = +vr.baixo || 35;
-  const kA = Math.max(1, Math.round(N * pa / 100)), kB = Math.max(1, Math.round(N * pb / 100));
-  let altoMin = ns[kA - 1];
-  if (kA < N && ns[kA] === altoMin) { const acima = ns.filter(x => x > altoMin); altoMin = acima.length ? Math.min(...acima) : altoMin; }
-  /* piso fixo: nota a partir dele é sempre valor alto, mesmo fora do percentual (padrão 8) */
-  const piso = vr.notaAlta == null ? 8 : +vr.notaAlta;
-  if (piso > 0) altoMin = Math.min(altoMin, piso);
-  const baixoMax = Math.min(ns[N - kB], altoMin - 0.01);
-  const nivel = new Map(), faixa = {Alto: [], "Médio": [], Baixo: []};
-  lista.forEach(it => {
-    const n = demNota(it).pts || 0;
-    const v = n <= 0 ? "Baixo" : n >= altoMin ? "Alto" : n <= baixoMax ? "Baixo" : "Médio";
-    nivel.set(it.id, v); faixa[v].push(n);
-  });
-  const rng = a => a.length ? [Math.min(...a), Math.max(...a)] : null;
-  return {modo: "relativo", nivel, pa, pb, altoMin, rAlto: rng(faixa.Alto), rMedio: rng(faixa["Médio"]), rBaixo: rng(faixa.Baixo)};
-}
-function demQdValorNivel(it, ct){
-  const n = demNota(it).pts || 0, c = ct || demQdCortes();
-  if (c.modo === "fixa") return n > c.alto ? "Alto" : n >= c.medio ? "Médio" : "Baixo";
-  if (c.modo === "painel") return DEM_QD_FX[demFaixaIt(it)] || "Baixo";
-  if (c.nivel.has(it.id)) return c.nivel.get(it.id);
-  if (n <= 0) return "Baixo";
-  return c.rAlto && n >= c.rAlto[0] ? "Alto" : c.rBaixo && n <= c.rBaixo[1] ? "Baixo" : "Médio";
-}
-let demQdCt = null; /* cortes calculados uma vez por desenho do quadrante */
-function demQdPos(it){
-  const v = demQdValorNivel(it, demQdCt), e = demEsf(it).nivel;
-  return {v, d: v, e, cat: DEM_QD_MAPA[e][DEM_QD_NIV.indexOf(v)]};
-}
-const demQdDiverge = it => { const p = demQdPos(it); return p.v === "Alto" && p.e === "Alto"; };
-let demQdPend = null, demQdStOff = new Set(["Reprovado", "Cancelada"]), demQdSel = null, demQdCfgAberto = false;
-let demQdFonte = (() => { try { const v = parseFloat(localStorage.getItem("portal_pmo_qd_fonte")); return v >= 0.6 && v <= 1.5 ? v : 1; } catch (e) { return 1; } })();
-let demQdCmp = (() => { try { return localStorage.getItem("portal_pmo_qd_dens") !== "det"; } catch (e) { return true; } })();
-/* O quadrante filtra só por status (padrão: tudo menos Reprovado e Cancelada) */
-function demQdLista(){ return demItens.slice(); }
-const demQdListaF = () => demQdLista().filter(it => !demQdStOff.has(demStatus(it) || "Sem status"));
-function demQdPill(it){
-  const n = demNota(it), v = demQdPos(it).v;
-  return `<span class="qd-pill ${v === "Alto" ? "a" : v === "Médio" ? "m" : "b"}" title="Nota do painel ${n.pts ? demNotaTxt(n.pts) : "–"} (${DEM_FAIXA_TXT[demFaixaIt(it)] || "—"}) · valor ${v.toLowerCase()} no quadrante">${n.pts ? "nota " + demNotaTxt(n.pts) : "sem nota"}</span>`;
-}
-function demQuadHtml(){
-  demQdCt = demQdCortes();
-  const base = demQdLista(), contSt = {};
-  base.forEach(it => { const st = demStatus(it) || "Sem status"; contSt[st] = (contSt[st] || 0) + 1; });
-  const sts = [...DEM_STATUS, "Sem status"].filter(x => contSt[x]).concat(Object.keys(contSt).filter(x => !DEM_STATUS.includes(x) && x !== "Sem status"));
-  const vis = demQdListaF(), pos = vis.map(it => ({it, p: demQdPos(it)}));
-  const cont = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}; pos.forEach(x => cont[x.p.cat]++);
-  const divs = vis.filter(demQdDiverge), est = vis.filter(it => !demEsf(it).conf);
-  const fv = demFaixaLim(), fe = demEsfCfg().faixas;
-  const num = c => `<i class="qd-num" style="background:${DEM_QD_CAT[c].cor}">${c}</i>`;
-  const LIN = ["Alto", "Médio", "Baixo"];
-  const card = it => {
-    const e = demEsf(it), st = demStatus(it), val = demNota(it).valores || [];
-    if (demQdCmp) {
-      const n = demNota(it), dv = demQdDiverge(it), dias = demDias(it), setor = demSetorTxt(it);
-      const top = (n.itens || []).slice().sort((x, y) => y.pts - x.pts).slice(0, 2);
-      const tit = `#${it.campos.ID || it.id} · ${demTxt(it.campos.Title) || "—"}\nStatus: ${st || "Sem status"}${dias != null ? " há " + dias + " dia(s)" : ""}\nNota ${n.pts ? demNotaTxt(n.pts) : "–"} · esforço ${e.pts} pts (${e.conf ? "confirmado" : "estimado"})${dv ? "\nAlta prioridade com esforço alto: avaliar fatiar" : ""}`;
-      return `<button type="button" class="qd-card c${e.conf ? "" : " tr"}${demQdSel === it.id ? " sel" : ""}${dv ? " dv" : ""}" data-qd-ver="${esc(it.id)}" title="${esc(tit)}">
-        <b><i class="qd-dot" style="background:${demCorStatus(st)}"></i>${esc(demTxt(it.campos.Title) || "—")}</b>
-        <span class="qd-m">${demQdPill(it)}<span class="qd-pill e">esforço ${e.pts}</span>${e.conf ? `<span class="qd-ok" title="esforço confirmado">✓</span>` : ""}${dv ? `<span class="qd-bang" title="Alta prioridade com esforço alto">!</span>` : ""}${val.length ? `<span class="qd-rs">${esc(val[0])}</span>` : ""}</span>
-        <span class="qd-sub">#${esc(it.campos.ID || it.id)}${setor ? " · " + esc(setor) : ""} · ${esc(st || "Sem status")}${dias != null ? " · " + dias + "d" : ""}</span>
-        ${top.length ? `<span class="qd-cr">${top.map(x => `<span>${esc(x.nome)} <b>${demNotaTxt(x.pts)}</b></span>`).join("")}</span>` : ""}</button>`;
-    }
-    return `<button type="button" class="qd-card${e.conf ? "" : " tr"}${demQdSel === it.id ? " sel" : ""}" data-qd-ver="${esc(it.id)}">
-      <b>${esc(demTxt(it.campos.Title) || "—")}</b>
-      <span class="qd-m">${demQdPill(it)}<span class="qd-pill e">esforço ${e.pts} pts</span>${val.length ? `<span class="qd-rs">${esc(val[0])}</span>` : ""}</span>
-      <span class="qd-m"><em class="qd-st"><i style="background:${demCorStatus(st)}"></i>#${esc(it.campos.ID || it.id)} · ${esc(st || "Sem status")}</em><span class="qd-selo${e.conf ? " ok" : ""}">${e.conf ? "✓ esforço confirmado" : "esforço estimado"}</span></span>
-      ${demQdDiverge(it) ? `<span class="qd-div">Alta prioridade com esforço alto: avaliar fatiar</span>` : ""}</button>`;
-  };
-  const cel = (e, v) => {
-    const c = DEM_QD_MAPA[e][DEM_QD_NIV.indexOf(v)], k = DEM_QD_CAT[c];
-    const its = pos.filter(x => x.p.e === e && x.p.v === v).map(x => x.it).sort(demOrdenar);
-    return `<div class="qd-cel c${c}" style="grid-row:${LIN.indexOf(e) + 1};grid-column:${DEM_QD_NIV.indexOf(v) + 3}">
-      ${c === 1 ? `<span class="qd-comece">★ Comece aqui</span>` : ""}
-      <div class="qd-ch">${num(c)}<div><b>${k.nome}</b><small>${k.sub}</small></div></div>
-      ${its.length ? `<div class="qd-cards">${its.map(card).join("")}</div>` : ""}</div>`;
-  };
-  const nt = x => String(x).replace(".", ",");
-  return `<div class="qd${demQdCmp ? " cmp" : ""}" style="--qf:${demQdFonte}">
-    <div class="qd-hd"><div><h3>Quadrante de priorização · Valor × Esforço<span class="qd-po"> · ${dataBR(hojeISO())}</span></h3>
-      <p class="qd-np"><b>Valor</b> = nota de priorização do painel, comparada entre as demandas (as maiores notas ficam à direita). <b>Esforço</b> = critérios de esforço, sugeridos pelo texto e confirmados pelo PMO. Clique num cartão para ver e ajustar.</p>
-      <p class="qd-po">Valor pela nota de priorização × esforço · Status: ${esc(sts.filter(x => !demQdStOff.has(x)).join(", ") || "nenhum")} · Portal PMO · JCE SA</p></div>
-      <div class="qd-acts qd-np"><span class="qd-fs" title="Tamanho da letra"><button type="button" data-qd-fs="-1" aria-label="Diminuir letra">A−</button><em>${Math.round(demQdFonte * 100)}%</em><button type="button" data-qd-fs="1" aria-label="Aumentar letra">A+</button></span><button type="button" class="qd-bt" data-qd-dens title="Alterna entre cartões compactos e detalhados">${demQdCmp ? "Detalhar cartões" : "Compactar"}</button><button type="button" class="qd-bt" data-qd-cfg>Réguas e critérios</button><button type="button" class="qd-bt" data-qd-pdf>Baixar PDF</button><button type="button" class="qd-bt pri" data-qd-mail>Enviar por e-mail</button><button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div></div>
-    <div class="qd-top">
-      ${sts.length ? `<div class="qd-sts"><span class="qd-sts-l">Status</span>${sts.map(x => `<button type="button" class="qd-stc${demQdStOff.has(x) ? "" : " on"}" data-qd-st="${esc(x)}"><i style="background:${demCorStatus(x)}"></i>${esc(x)} <b>${contSt[x]}</b></button>`).join("")}${demQdStOff.size ? `<button type="button" class="qd-stc lk qd-np" data-qd-st-todos>Mostrar todos</button>` : ""}</div>` : ""}
-      <div class="qd-leg">${[1, 2, 3, 4, 5, 6].map(c => `<span>${num(c)}<b>${DEM_QD_CAT[c].nome}</b><em>(${cont[c]})</em></span>`).join("")}</div>
-    </div>
-    ${divs.length ? `<div class="qd-alerta"><b>! ${divs.length} demanda(s) de prioridade Alta com esforço Alto</b> — ${divs.map(it => `#${esc(it.campos.ID || it.id)} ${esc(demTxt(it.campos.Title))}`).join(" · ")}. Considere fatiar em entregas menores.</div>` : ""}
-    ${est.length ? `<div class="qd-alerta ok qd-np"><b>${est.length} de ${vis.length} com esforço só estimado</b> pelo texto. Abra o cartão e confirme o checklist.</div>` : ""}
-    <div class="qd-g">
-      <div class="qd-yt" style="grid-row:1/4;grid-column:1">ESFORÇO</div>
-      ${LIN.map((e, i) => `<div class="qd-yl" style="grid-row:${i + 1};grid-column:2">${e}<small>${e === "Alto" ? "≥ " + fe.alto + " pts" : e === "Médio" ? fe.medio + " a " + (fe.alto - 1) + " pts" : "< " + fe.medio + " pts"}</small></div>`).join("")}
-      <div class="qd-ax" style="grid-row:1/4;grid-column:3/6"><span class="qd-mais">↑ mais esforço</span></div>
-      ${LIN.map(e => DEM_QD_NIV.map(v => cel(e, v)).join("")).join("")}
-      ${DEM_QD_NIV.map((v, i) => { const c = demQdCt, r = c.modo === "relativo" ? c["r" + (v === "Médio" ? "Medio" : v)] : null, faixaTxt = r ? (r[0] === r[1] ? "nota " + demNotaTxt(r[0]) : "notas " + demNotaTxt(r[0]) + " a " + demNotaTxt(r[1])) : ""; const sub = c.modo === "fixa" ? (v === "Alto" ? "nota acima de " + demNotaTxt(c.alto) : v === "Médio" ? "nota de " + demNotaTxt(c.medio) + " a " + demNotaTxt(c.alto) : "nota abaixo de " + demNotaTxt(c.medio)) : c.modo === "relativo" ? (v === "Alto" ? `nota ≥ ${demNotaTxt(c.altoMin)} ou ${c.pa}% do topo${faixaTxt ? " · " + faixaTxt : ""}` : v === "Baixo" ? `${c.pb}% do fim do ranking${faixaTxt ? " · " + faixaTxt : ""}` : `meio do ranking${faixaTxt ? " · " + faixaTxt : ""}`) : (v === "Alto" ? "nota ≥ " + nt(c.alto) : v === "Médio" ? "nota " + nt(c.medio) + " a " + nt(c.alto - 0.5) : "nota < " + nt(c.medio)); return `<div class="qd-xl" style="grid-row:4;grid-column:${i + 3}">${v} valor<small>${sub}</small></div>`; }).join("")}
-      <div class="qd-xt" style="grid-row:5;grid-column:2/6"><b>0</b><span>VALOR PELOS CRITÉRIOS DE PRIORIZAÇÃO →</span><i class="qd-nota">nota</i></div>
-    </div>
-  </div>`;
-}
-/* checklist de esforço (usado no painel do quadrante e no detalhe da demanda) */
-function demQdChecklistHtml(it){
-  const e = demEsf(it);
-  return e.cfg.criterios.map(c => { const on = e.marc.has(c.k), ev = e.sug[c.k]; return `<label class="qd-ck${on ? " on" : ""}"><input type="checkbox" data-qck="${esc(it.id)}|${esc(c.k)}" ${on ? "checked" : ""}><span><b>${esc(c.nome)}</b><small>${esc(c.dica || "")}</small>${ev ? `<span class="qd-ev">sugerido pelo texto: “${esc(ev)}”</span>` : ""}</span><em>+${+c.peso || 0}</em></label>`; }).join("");
-}
-/* Clique no cartão: só os critérios que definiram a posição e o PDF da solicitação */
-function demQdPainelHtml(it){
-  const p = demQdPos(it), n = demNota(it), e = demEsf(it), pdf = demUrl(demValor(it, "pdf"));
-  const pts = {}; (n.itens || []).forEach(x => { pts[x.nome] = (pts[x.nome] || 0) + x.pts; });
-  const usados = demCritTodos().filter(c => pts[c.nome] > 0).sort((a, b) => pts[b.nome] - pts[a.nome]);
-  const esfUs = e.cfg.criterios.filter(c => e.marc.has(c.k));
-  return `<div class="qd-pov" data-qd-pn-x></div><div class="qd-pop" role="dialog" aria-modal="true">
-    <div class="qd-pop-h"><div><small>#${esc(it.campos.ID || it.id)} · ${esc(demStatus(it) || "Sem status")}</small><h2>${esc(demTxt(it.campos.Title) || "—")}</h2></div><button type="button" class="qd-x" data-qd-pn-x aria-label="Fechar">×</button></div>
-    <div class="qd-pos"><i class="qd-num" style="background:${DEM_QD_CAT[p.cat].cor}">${p.cat}</i><div><b>${DEM_QD_CAT[p.cat].nome}</b> · valor ${p.v.toLowerCase()} e esforço ${p.e.toLowerCase()}</div></div>
-    <div class="qd-sec"><h4>Valor <b>nota ${n.pts ? demNotaTxt(n.pts) : "–"} · valor ${p.v.toLowerCase()}</b></h4>
-      ${usados.length ? `<div class="qd-chips">${usados.map(c => `<span class="qd-chip v">${esc(c.nome)} <b>${demNotaTxt(pts[c.nome])}/${c.peso}</b></span>`).join("")}</div>` : `<p class="qd-nt">Nenhum critério de priorização pontuou.</p>`}
-      ${n.manual ? `<p class="qd-nt">Nota reclassificada pelo PMO (calculada: ${demNotaTxt(n.calc)}).</p>` : ""}</div>
-    <div class="qd-sec"><h4>Esforço <b>${e.pts} pts · ${e.nivel}${e.conf ? " · confirmado" : " · estimado"}</b></h4>
-      ${esfUs.length ? `<div class="qd-chips">${esfUs.map(c => `<span class="qd-chip e">${esc(c.nome)} <b>+${+c.peso || 0}</b></span>`).join("")}</div>` : `<p class="qd-nt">Nenhum critério de esforço marcado.</p>`}
-      <details class="qd-aj"><summary>Ajustar esforço</summary>${demQdChecklistHtml(it)}${e.conf ? "" : `<button type="button" class="qd-bt pri" data-qd-conf="${esc(it.id)}">Confirmar avaliação</button>`}</details></div>
-    <div class="qd-pop-f">${pdf ? `<a class="qd-bt pri" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir PDF da solicitação</a>` : `<span class="qd-nt">PDF da solicitação não anexado.</span>`}</div>
-  </div>`;
-}
-function demQdCfgHtml(){
-  const cfg = demEsfCfg();
-  return `<div class="qd-pov" data-qd-cfg-x></div><div class="qd-md"><h2>Réguas e critérios do quadrante</h2>
-    <p>Mesma lógica dos critérios de priorização: cada critério marcado soma o seu peso. O portal sugere as marcações pelas palavras-chave no texto da solicitação e o PMO confirma no checklist. Fica salvo no SharePoint e vale para todos.</p>
-    <table><thead><tr><th>Critério</th><th>Peso</th><th>Palavras-chave no texto</th></tr></thead><tbody>
-    ${cfg.criterios.map((c, i) => `<tr><td><input type="text" data-ecn="${i}" value="${esc(c.nome)}"><small>${esc(c.dica || "")}</small></td><td><input type="number" min="0" max="5" step="1" data-ecp="${i}" value="${+c.peso || 0}"></td><td><input type="text" data-eck="${i}" value="${esc(c.chaves || "")}"></td></tr>`).join("")}
-    </tbody></table>
-    <div class="qd-regua"><b>Régua do valor:</b>
-      <label><input type="radio" name="qdVm" value="fixa" ${(cfg.valor || {}).modo === "fixa" ? "checked" : ""}> Fixa (padrão): valor baixo abaixo de <input type="number" min="0" max="30" step="0.5" id="qdVfm" value="${(cfg.valor || {}).medio ?? 6.5}">, médio até <input type="number" min="0" max="30" step="0.5" id="qdVfa" value="${(cfg.valor || {}).modo === "fixa" ? (cfg.valor.alto ?? 8) : 8}">, alto acima disso</label>
-      <label><input type="radio" name="qdVm" value="relativo" ${(cfg.valor || {}).modo === "relativo" ? "checked" : ""}> Relativa: as <input type="number" min="5" max="60" step="5" id="qdVa" value="${(cfg.valor || {}).alto_pct || 25}">% maiores notas são valor alto e as <input type="number" min="5" max="60" step="5" id="qdVb" value="${(cfg.valor || {}).baixo || 35}">% menores são valor baixo</label>
-      <label style="padding-left:22px">Nota a partir de <input type="number" min="0" max="30" step="0.5" id="qdVn" value="${(cfg.valor || {}).notaAlta == null ? 8 : cfg.valor.notaAlta}"> é sempre valor alto (0 = sem piso)</label>
-      <label><input type="radio" name="qdVm" value="painel" ${(cfg.valor || {}).modo === "painel" ? "checked" : ""}> Mesma régua de faixas do painel (Alta / Média / Baixa)</label></div>
-    <div class="qd-regua"><b>Régua do esforço (pontos):</b> Alto a partir de <input type="number" min="1" step="1" id="qdEfA" value="${cfg.faixas.alto}"> Médio a partir de <input type="number" min="1" step="1" id="qdEfM" value="${cfg.faixas.medio}"></div>
-    <div class="qd-mf"><button type="button" class="qd-bt" data-qd-cfg-padrao>Restaurar padrão</button><button type="button" class="qd-bt" data-qd-cfg-x>Cancelar</button><button type="button" class="qd-bt pri" data-qd-cfg-ok>Salvar critérios</button></div></div>`;
-}
-/* painel lateral e configuração ficam fora da caixa do modal (no body), acima dele */
-function demQdCamada(){
-  let c = $("qdCamada");
-  if (!c) { c = document.createElement("div"); c.id = "qdCamada"; document.body.appendChild(c); }
-  const it = demQdSel ? demItens.find(x => x.id === demQdSel) : null;
-  const aberto = !!document.querySelector("#qdCamada .qd-aj[open]");
-  c.innerHTML = demQdCfgAberto ? demQdCfgHtml() : it ? demQdPainelHtml(it) : "";
-  if (aberto) { const d = c.querySelector(".qd-aj"); if (d) d.open = true; }
-}
-function demQdFecharCamada(){ demQdSel = null; demQdCfgAberto = false; const c = $("qdCamada"); if (c) c.innerHTML = ""; }
-let demEsfPend = {}, demEsfTimer = null;
-function demEsfGuardar(id, v){
-  const r = Object.assign({}, demRecs[id] || {});
-  r.esf = Object.assign({}, v, {em: new Date().toISOString(), por: autor || ""});
-  demRecs[id] = r;
-  try { localStorage.setItem(DEM_REC_KEY, JSON.stringify(demRecs)); } catch (e) {}
-  demCache2.clear();
-  demEsfPend[id] = r.esf;
-  clearTimeout(demEsfTimer); demEsfTimer = setTimeout(demEsfFlush, 900);
-}
-async function demEsfFlush(){
-  const p = demEsfPend; demEsfPend = {};
-  if (!Object.keys(p).length) return;
-  try {
-    const onde = await demCfgSalvar(() => { Object.entries(p).forEach(([id, v]) => { demRecs[id] = Object.assign({}, demRecs[id] || {}, {esf: v}); }); });
-    toast(onde === "sp" ? "Esforço salvo no SharePoint (vale para todos)." : "Esforço salvo só neste navegador.");
-  } catch (e) { toast("Não consegui gravar no SharePoint: " + (e.message || e)); }
-}
-function demQdAtualizarTudo(id){
-  const m = $("flxModal"), q = document.querySelector("#flxModal .qd:not(.qdm)");
-  if (m && !m.hidden && q) {
-    const bx = q.closest(".flx-box"), y = bx ? bx.scrollTop : 0;
-    q.outerHTML = demQuadHtml();
-    demQdAjustar();
-    if (bx) bx.scrollTop = y;
-  }
-  const pop = document.querySelector("#qdCamada .qd-pop, #qdCamada .qd-md"), py = pop ? pop.scrollTop : 0;
-  demQdCamada();
-  const pop2 = document.querySelector("#qdCamada .qd-pop, #qdCamada .qd-md"); if (pop2) pop2.scrollTop = py;
-  const box = $("demQBox"), it = demItens.find(x => x.id === id);
-  if (box && it && demSel === id) box.outerHTML = demQdFormHtml(it);
-}
-function demQdAbrir(){
-  flxModal(demQuadHtml());
-  const bx = document.querySelector("#flxModal .flx-box");
-  if (bx) { bx.classList.add("qd-box", "qd-full"); demQdTamanho(); demQdAjustar(); }
-}
-/* Tela cheia: o portal usa zoom no <html>, então o tamanho é calculado em px já descontando o zoom */
-function demQdTamanho(){
-  const bx = document.querySelector("#flxModal .flx-box.qd-full"); if (!bx) return;
-  const z = typeof uiZ === "function" ? uiZ() : 1;
-  bx.style.width = Math.floor(innerWidth / z - 32) + "px";
-  bx.style.height = Math.floor(innerHeight / z - 32) + "px";
-}
-/* Ajuste automático: se não couber na tela, esconde primeiro os critérios e depois a linha de setor/status dos cartões
-   (tudo continua no passar do mouse e no clique). Com poucas demandas, mostra tudo. */
-function demQdAjustar(){
-  const bx = document.querySelector("#flxModal .flx-box.qd-full"), q = bx && bx.querySelector(".qd.cmp");
-  if (!q) return;
-  q.classList.remove("f1", "f2", "f3");
-  if (bx.scrollHeight > bx.clientHeight + 2) q.classList.add("f1");
-  if (bx.scrollHeight > bx.clientHeight + 2) q.classList.add("f2");
-  if (bx.scrollHeight > bx.clientHeight + 2) q.classList.add("f3");
-}
-window.addEventListener("resize", () => { demQdTamanho(); demQdAjustar(); });
-/* ---------- Quadrante: PDF e envio por e-mail ---------- */
-let demQdMail = null;
-const demQdNomeArq = () => `Quadrante_Priorizacao_${hojeISO()}`;
-async function demQdCanvas(){
-  await carregarScript(H2C_URL);
-  await esperarFontesReport();
-  const src = document.querySelector("#flxModal .qd");
-  if (!src) throw new Error("abra o quadrante antes");
-  const caixa = document.createElement("div");
-  caixa.setAttribute("aria-hidden", "true");
-  caixa.style.cssText = "position:fixed;left:-20000px;top:0;width:1500px;background:#fff;padding:26px 30px";
-  const cp = src.cloneNode(true);
-  cp.classList.add("qd-print");
-  caixa.appendChild(cp);
-  document.body.appendChild(caixa);
-  /* o zoom do portal no <html> embaralha a medição do texto no html2canvas: tira durante a captura */
-  const zAnt = document.documentElement.style.zoom;
-  document.documentElement.style.zoom = "";
-  try { return await h2cSemZoom(caixa, {scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, letterRendering: true, windowWidth: 1500, scrollX: 0, scrollY: 0}); }
-  finally { caixa.remove(); document.documentElement.style.zoom = zAnt; }
-}
-async function demQdPdf(){
-  const cv = await demQdCanvas();
-  await carregarScript(JSPDF_URL);
-  const pdf = new window.jspdf.jsPDF({orientation: "landscape", unit: "mm", format: "a4"});
-  const W = 297, H = 210, mg = 6, k = Math.min((W - 2 * mg) / cv.width, (H - 2 * mg) / cv.height);
-  const w = cv.width * k, h = cv.height * k;
-  pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", (W - w) / 2, (H - h) / 2, w, h);
-  return pdf;
-}
-async function demQdBaixarPdf(){
-  try { toast("Gerando PDF…"); (await demQdPdf()).save(demQdNomeArq() + ".pdf"); toast("PDF do quadrante gerado."); }
-  catch (e) { toast("Não foi possível gerar o PDF: " + (e.message || e)); }
-}
-function demQdPessoas(){
-  const mapa = new Map();
-  const add = (email, nome, grupo) => { const e = String(email || "").trim().toLowerCase(); if (!/@/.test(e)) return; const x = mapa.get(e) || {email: e, nome: nome || nomeCompletoDe(e), grupo: ""}; if (grupo && !x.grupo) x.grupo = grupo; mapa.set(e, x); };
-  cadastros.gerentes.forEach(g => add(g.email, g.nome, "Gerentes e analistas"));
-  cadastros.solicitantes.forEach(c => add(c.email, c.nome, c.departamento || "Solicitantes"));
-  (typeof emailsUsuarios === "function" ? emailsUsuarios() : emailsEquipe()).forEach(e => add(e, "", ""));
-  return [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-}
-function demQdResumoTxt(){
-  const pos = demQdListaF().map(it => ({it, p: demQdPos(it)})).filter(x => x.p);
-  return [1, 2, 3, 4, 5, 6].map(c => {
-    const its = pos.filter(x => x.p.cat === c).map(x => x.it);
-    return `• ${c}. ${DEM_QD_CAT[c].nome}: ${its.length}${its.length ? " (" + its.slice(0, 6).map(it => demTxt(it.campos.Title)).join("; ") + (its.length > 6 ? "; …" : "") + ")" : ""}`;
-  }).join("\n");
-}
-async function demQdMailAbrir(){
-  try {
-    toast("Preparando o PDF do quadrante…");
-    const pdf = await demQdPdf();
-    demQdMail = {sel: new Set(), busca: "", b64: pdf.output("datauristring").split(",")[1], pdf,
-      assunto: `[Portal PMO] Quadrante de priorização das demandas · ${dataBR(hojeISO())}`,
-      msg: `Olá,\n\nSegue em anexo o quadrante de priorização das demandas (status: ${[...new Set(demQdLista().map(it => demStatus(it) || "Sem status"))].filter(x => !demQdStOff.has(x)).join(", ") || "nenhum"}), com valor (nota de priorização) × esforço.\n\nRESUMO\n${demQdResumoTxt()}\n\nAtenciosamente,\n${(sessao && sessao.nome) || autor || "PMO · Tecnologia da Informação"}`};
-    demQdMailRender();
-  } catch (e) { toast("Não foi possível preparar o e-mail: " + (e.message || e)); }
-}
-function demQdMailLista(){
-  const st = demQdMail, q = demNorm(st.busca);
-  const ps = demQdPessoas().filter(p => !q || demNorm(p.nome + " " + p.email + " " + p.grupo).includes(q));
-  return ps.length ? ps.map(p => `<label class="qdm-p"><input type="checkbox" data-qdm-p="${esc(p.email)}" ${st.sel.has(p.email) ? "checked" : ""}><span><b>${esc(p.nome)}</b><small>${esc(p.email)}${p.grupo ? " · " + esc(p.grupo) : ""}</small></span></label>`).join("")
-    : `<p class="qdm-vazio">Ninguém encontrado na base. Use o campo "Outros e-mails".</p>`;
-}
-function demQdMailRender(){
-  const st = demQdMail;
-  flxModal(`<div class="qd qdm">
-    <div class="qd-hd"><div><h3>Enviar quadrante por e-mail</h3><p>O PDF do quadrante vai em anexo (${esc(demQdNomeArq())}.pdf). Escolha as pessoas da base de dados.</p></div>
-      <div class="qd-acts"><button type="button" class="qd-x" data-dem-fechar aria-label="Fechar" title="Fechar">×</button></div></div>
-    ${spLigado() ? comRemetenteHtml() : `<div class="qdm-aviso">Sem conexão com a conta Microsoft: o e-mail abre no Outlook com os destinatários e o PDF é baixado para você anexar.</div>`}
-    <div class="qdm-g">
-      <div class="qdm-col">
-        <div class="qdm-lh"><b>Destinatários da base <span id="qdmN">(${st.sel.size} selecionado(s))</span></b><span><button type="button" class="qd-bt sm" data-qdm-todos>Marcar visíveis</button><button type="button" class="qd-bt sm" data-qdm-limpar>Limpar</button></span></div>
-        <input type="search" id="qdmBusca" placeholder="Buscar por nome, e-mail ou setor…" value="${esc(st.busca)}">
-        <div class="qdm-lista" id="qdmLista">${demQdMailLista()}</div>
-        <label class="qdm-l">Outros e-mails (separados por vírgula)<input id="qdmExtra" type="text" placeholder="nome@jcesa.com.br, …" value="${esc(st.extra || "")}"></label>
-      </div>
-      <div class="qdm-col">
-        <label class="qdm-l">Assunto<input id="qdmAssunto" type="text" value="${esc(st.assunto)}"></label>
-        <label class="qdm-l grow">Mensagem<textarea id="qdmMsg" rows="14">${esc(st.msg)}</textarea></label>
-      </div>
-    </div>
-    <div class="qdm-acts"><button type="button" class="qd-bt" data-qdm-voltar>Voltar ao quadrante</button><button type="button" class="qd-bt" data-qd-pdf-mail>Baixar o PDF</button><button type="button" class="qd-bt pri" data-qdm-enviar>Enviar</button></div>
-  </div>`);
-  const bx = document.querySelector("#flxModal .flx-box");
-  if (bx) { bx.classList.add("qd-box"); bx.style.width = "min(1040px,100%)"; }
-}
-function demQdMailLer(){
-  const st = demQdMail; if (!st) return;
-  const g = id => { const el = $(id); return el ? el.value : ""; };
-  st.assunto = g("qdmAssunto"); st.msg = g("qdmMsg"); st.extra = g("qdmExtra"); st.busca = g("qdmBusca");
-}
-async function demQdEnviar(){
-  demQdMailLer();
-  const st = demQdMail;
-  const extras = (String(st.extra || "").match(/[^\s,;<>]+@[^\s,;<>]+/g) || []).map(e => e.toLowerCase());
-  const para = [...new Set([...st.sel, ...extras])];
-  if (!para.length) { toast("Escolha ao menos um destinatário."); return; }
-  if (!st.assunto.trim()) { toast("Informe o assunto."); return; }
-  if (!spLigado()) {
-    st.pdf.save(demQdNomeArq() + ".pdf");
-    const enc = t => encodeURIComponent(String(t).replace(/\n/g, "\r\n"));
-    const a = document.createElement("a");
-    a.href = `mailto:${para.join(";")}?subject=${enc(st.assunto)}&body=${enc(st.msg.slice(0, 1800))}`;
-    document.body.appendChild(a); a.click(); a.remove();
-    toast("E-mail aberto no Outlook e PDF baixado: anexe o PDF antes de enviar.");
-    return;
-  }
-  if (comContaDiferente()) { toast(`A conta Microsoft conectada é ${spSt.conta}, diferente do seu e-mail. Entre com a sua conta para enviar.`); return; }
-  let tk = null;
-  try { tk = await comTokenEnvio(); }
-  catch (e) {
-    if (e && (e.name === "InteractionRequiredAuthError" || /interaction|consent/i.test(e.message || ""))) {
-      if (confirm("Falta autorizar o envio de e-mail pela sua conta Microsoft. Autorizar agora? (a página vai para o login da Microsoft e volta)"))
-        spMsal().then(app => app.acquireTokenRedirect({scopes: ["Mail.Send"], account: spConta(app)})).catch(er => toast("Não foi possível abrir a autorização: " + (er.message || er)));
-    } else toast("Não foi possível obter permissão para enviar: " + (e && e.message || e));
-    return;
-  }
-  const payload = {message: {subject: st.assunto.trim(), body: {contentType: "HTML", content: corpoHtml(st.msg + ASSINATURA)},
-    toRecipients: para.map(e => ({emailAddress: {address: e, name: nomeCompletoDe(e)}})),
-    attachments: [{"@odata.type": "#microsoft.graph.fileAttachment", name: demQdNomeArq() + ".pdf", contentType: "application/pdf", contentBytes: st.b64}]}, saveToSentItems: true};
-  const bt = document.querySelector("[data-qdm-enviar]"); if (bt) { bt.disabled = true; bt.textContent = "Enviando…"; }
-  try {
-    const resp = await fetch(GRAPH + "/me/sendMail", {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": "application/json"}, body: JSON.stringify(payload)});
-    if (!resp.ok) { const j = await resp.json().catch(() => null); throw new Error(`o Outlook recusou o envio (${resp.status})${j && j.error && j.error.message ? ": " + j.error.message : ""}`); }
-    toast(`Quadrante enviado para ${para.length} pessoa(s) pelo seu Outlook.`);
-    demQdMail = null; demQdAbrir();
-  } catch (e) {
-    toast("Não foi enviado: " + (e.message || e));
-    if (bt) { bt.disabled = false; bt.textContent = "Enviar"; }
-  }
-}
-document.addEventListener("input", e => {
-  if (e.target.id !== "qdmBusca" || !demQdMail) return;
-  demQdMail.busca = e.target.value;
-  const l = $("qdmLista"); if (l) l.innerHTML = demQdMailLista();
-});
-document.addEventListener("change", e => {
-  const k = e.target.closest && e.target.closest("[data-qck]");
-  if (!k) return;
-  const [id, ck] = k.dataset.qck.split("|"), it = demItens.find(x => x.id === id);
-  if (!it || perfil() !== "admin") return;
-  const marc = new Set(demEsf(it).marc);
-  if (k.checked) marc.add(ck); else marc.delete(ck);
-  demEsfGuardar(id, {marc: [...marc], conf: true});
-  demQdAtualizarTudo(id);
-});
-document.addEventListener("change", e => {
-  const c = e.target.closest && e.target.closest("[data-qdm-p]");
-  if (!c || !demQdMail) return;
-  if (c.checked) demQdMail.sel.add(c.dataset.qdmP); else demQdMail.sel.delete(c.dataset.qdmP);
-  const n = $("qdmN"); if (n) n.textContent = `(${demQdMail.sel.size} selecionado(s))`;
-});
-document.addEventListener("click", e => {
-  if (!e.target.closest) return;
-  if (e.target.closest("[data-qd-pdf]")) { demQdBaixarPdf(); return; }
-  const qv = e.target.closest("[data-qd-ver]"); if (qv) { demQdSel = qv.dataset.qdVer; demQdCfgAberto = false; demQdAtualizarTudo(); return; }
-  if (e.target.closest("[data-qd-pn-x]")) { demQdSel = null; demQdAtualizarTudo(); return; }
-  const qc = e.target.closest("[data-qd-conf]"); if (qc) { const id = qc.dataset.qdConf, it = demItens.find(x => x.id === id); if (it) { demEsfGuardar(id, {marc: [...demEsf(it).marc], conf: true}); demQdAtualizarTudo(id); } return; }
-  const fs = e.target.closest("[data-qd-fs]"); if (fs) { demQdFonte = Math.round(Math.max(0.6, Math.min(1.5, demQdFonte + (+fs.dataset.qdFs) * 0.1)) * 10) / 10; try { localStorage.setItem("portal_pmo_qd_fonte", String(demQdFonte)); } catch (er) {} demQdAtualizarTudo(); return; }
-  if (e.target.closest("[data-qd-dens]")) { demQdCmp = !demQdCmp; try { localStorage.setItem("portal_pmo_qd_dens", demQdCmp ? "cmp" : "det"); } catch (er) {} demQdAtualizarTudo(); return; }
-  if (e.target.closest("[data-qd-cfg]")) { demQdCfgAberto = true; demQdCamada(); return; }
-  if (e.target.closest("[data-qd-cfg-x]")) { demQdCfgAberto = false; demQdCamada(); return; }
-  if (e.target.closest("[data-qd-cfg-padrao]")) { const d = JSON.parse(JSON.stringify(DEM_ESF_PADRAO)); try { localStorage.setItem(DEM_ESF_KEY + "_rasc", JSON.stringify(d)); } catch (er) {} document.querySelectorAll("[data-ecp]").forEach(x => { const c = d.criterios[+x.dataset.ecp]; if (c) x.value = c.peso; }); document.querySelectorAll("[data-ecn]").forEach(x => { const c = d.criterios[+x.dataset.ecn]; if (c) x.value = c.nome; }); document.querySelectorAll("[data-eck]").forEach(x => { const c = d.criterios[+x.dataset.eck]; if (c) x.value = c.chaves; }); $("qdEfA").value = d.faixas.alto; $("qdEfM").value = d.faixas.medio; return; }
-  if (e.target.closest("[data-qd-cfg-ok]")) {
-    const a = +$("qdEfA").value, m = +$("qdEfM").value;
-    if (!(a > m && m > 0)) { toast("Régua inválida: Alto precisa ser maior que Médio."); return; }
-    const cfg = demEsfCfg();
-    document.querySelectorAll("[data-ecp]").forEach(x => { cfg.criterios[+x.dataset.ecp].peso = Math.max(0, Math.min(5, +x.value || 0)); });
-    document.querySelectorAll("[data-ecn]").forEach(x => { const v = x.value.trim(); if (v) cfg.criterios[+x.dataset.ecn].nome = v; });
-    document.querySelectorAll("[data-eck]").forEach(x => { cfg.criterios[+x.dataset.eck].chaves = x.value.trim(); });
-    cfg.faixas = {alto: a, medio: m};
-    const vm = (document.querySelector('input[name="qdVm"]:checked') || {}).value || "fixa", va = +$("qdVa").value, vb = +$("qdVb").value;
-    const fm = +$("qdVfm").value, fa = +$("qdVfa").value;
-    if (vm === "fixa" && !(isFinite(fm) && isFinite(fa) && fa > fm && fm >= 0)) { toast("Régua fixa inválida: o limite do alto precisa ser maior que o do médio."); return; }
-    if (vm === "relativo" && !(va >= 5 && vb >= 5 && va + vb <= 90)) { toast("Régua do valor inválida: use de 5% a 60% e some no máximo 90%."); return; }
-    const vn = Math.max(0, +$("qdVn").value || 0);
-    cfg.valor = vm === "fixa" ? {modo: "fixa", medio: fm, alto: fa, v2: 1, alto_pct: va, baixo: vb, notaAlta: vn} : {modo: vm, alto_pct: va, baixo: vb, notaAlta: vn, v2: 1};
-    demCfgSalvar(() => { localStorage.setItem(DEM_ESF_KEY, JSON.stringify(cfg)); demEsfCache.clear(); })
-      .then(onde => { demQdCfgAberto = false; demQdAtualizarTudo(); toast("Critérios de esforço salvos" + (onde === "sp" ? " no SharePoint (valem para todos)." : " (só neste navegador).")); })
-      .catch(er => toast("Não consegui gravar no SharePoint: " + (er.message || er)));
-    return;
-  }
-  const qs = e.target.closest("[data-qd-st]"); if (qs) { const x = qs.dataset.qdSt; if (demQdStOff.has(x)) demQdStOff.delete(x); else demQdStOff.add(x); demQdAbrir(); return; }
-  if (e.target.closest("[data-qd-st-todos]")) { demQdStOff.clear(); demQdAbrir(); return; }
-  if (e.target.closest("[data-qd-mail]")) { demQdMailAbrir(); return; }
-  if (!demQdMail) return;
-  if (e.target.closest("[data-qd-pdf-mail]")) { demQdMail.pdf.save(demQdNomeArq() + ".pdf"); return; }
-  if (e.target.closest("[data-qdm-voltar]")) { demQdMail = null; demQdAbrir(); return; }
-  if (e.target.closest("[data-qdm-enviar]")) { demQdEnviar(); return; }
-  if (e.target.closest("[data-qdm-todos]")) { document.querySelectorAll("#qdmLista [data-qdm-p]").forEach(c => demQdMail.sel.add(c.dataset.qdmP)); demQdMailLer(); demQdMailRender(); return; }
-  if (e.target.closest("[data-qdm-limpar]")) { demQdMail.sel.clear(); demQdMailLer(); demQdMailRender(); return; }
-});
-function demQdFormHtml(it){
-  const p = demQdPos(it), e = demEsf(it);
-  return `<div id="demQBox" class="dem-qbox"><div class="dem-qbox-h"><h5>Quadrante · Valor × Esforço</h5><button type="button" class="btn sm" id="demQuad">Abrir quadrante</button></div>
-    <p class="note" style="margin:0 0 8px">Posição: <b>${p.cat} · ${DEM_QD_CAT[p.cat].nome}</b> — valor ${p.v.toLowerCase()} (a nota desta demanda) e esforço ${p.e.toLowerCase()} (${e.pts} pts, ${e.conf ? "confirmado pelo PMO" : "estimado pelo texto"}).</p>
-    <div class="qd-cklist">${demQdChecklistHtml(it)}</div>
-    ${e.conf ? "" : `<button type="button" class="btn sm primary" data-qd-conf="${esc(it.id)}">Confirmar avaliação de esforço</button>`}</div>`;
-}
-function demSalvarQuad(){}
-function demQdCriarColunas(){}
+/* o quadrante Valor × Esforço saiu do portal (v114); os ajustes de esforço continuam no arquivo de configuração */
 async function demSalvarPrio(){
   const it = demItens.find(x => x.id === demSel), f = $("demPForm");
   if (!it || !f) return;
@@ -10659,7 +10264,7 @@ function demRenderDetalhe(){
   $("demDetalhe").innerHTML = `<div class="dem-det df">
     <div class="df-h"><div class="df-t"><h3>${esc(c.ID || it.id)} · ${esc(demTxt(c.Title) || "Sem título")}</h3><button type="button" class="gc-x" data-dem-x aria-label="Fechar">✕</button></div>
       <div class="df-s"><span><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(demStRot(st) || "Sem status")}${dias == null ? "" : dias === 0 ? " · chegou hoje" : ` · há ${dias} ${dias === 1 ? "dia" : "dias"}`}</span><span class="pq-sc ${fx}">${n.pts || fx !== "n" ? DEM_FAIXA_TXT[fx] : "Sem nota"}${n.pts ? " " + demNotaTxt(n.pts) : ""}</span>${etqHtml(it)}
-        <div class="df-l">${pj ? `<button type="button" data-gc-abrir="${esc(pj.ID)}">Gestão do projeto</button>` : ""}${it.web ? `<a href="${esc(it.web)}" target="_blank" rel="noopener" title="Anexos, histórico de versões e o botão Decidir da lista">SharePoint</a>` : ""}${pdf ? `<a class="p" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir PDF</a>` : ""}</div></div></div>
+        <div class="df-l">${pj ? `<button type="button" data-gc-abrir="${esc(pj.ID)}">Gestão do projeto</button>` : ""}${adm && DEM_VINC_ST.includes(st) ? `<button type="button" data-dem-vinc="${esc(it.id)}">${pj ? "Trocar vínculo" : "Vincular projeto ou programa"}</button>` : ""}${it.web ? `<a href="${esc(it.web)}" target="_blank" rel="noopener" title="Anexos, histórico de versões e o botão Decidir da lista">SharePoint</a>` : ""}${pdf ? `<a class="p" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir PDF</a>` : ""}</div></div></div>
     <div class="df-g"><div>
       <section class="df-b"><h4>Resumo da solicitação</h4><div id="dfResumo">${dfResumoHtml(it)}</div></section>
       <section class="df-b"><dl class="df-k">${[["Solicitante", esc(demAbertaPor(it) || "—")], ["Setor", adm ? setorSel : esc(demSetorTxt(it) || "—")], ["Tipo", esc(demTxt(demValor(it, "tipo")) || "—")], ["Categoria", esc(demCategoria(it).nome)], ["Recebida em", demDataBR(it.criado)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
@@ -10785,8 +10390,8 @@ async function demSalvar(alt){
     Object.assign(at.campos, corpoCampos, novo && typeof novo === "object" ? Object.fromEntries(Object.entries(novo).filter(([k]) => !k.includes("@"))) : {});
     toast(muda ? `Decisão gravada na demanda #${num}. O solicitante recebe o e-mail pelo Fluxo 2.` : `Demanda #${num} atualizada.`);
     demRender();
-    /* aprovada: abre o cadastro do projeto (só neste status; nenhum outro dispara a abertura) */
-    if (mud.status === "Aprovado" && perfil() === "admin") { const it2 = demItens.find(x => String(x.id) === String(it.id)) || it; if (!demProjDe(it2)) setTimeout(() => npAbrirDaDemanda(it2), 300); }
+    /* aprovada: pergunta como acompanhar (projeto existente, novo, só programa ou depois) */
+    if (mud.status === "Aprovado" && perfil() === "admin") { const it2 = demItens.find(x => String(x.id) === String(it.id)) || it; if (!demProjDe(it2)) setTimeout(() => demVincModal(it2, true), 300); }
     if (muda) { setTimeout(() => demAtualizar(false), 20000); setTimeout(() => demAtualizar(false), 60000); }
     return true;
   } catch (e) {
@@ -10794,7 +10399,7 @@ async function demSalvar(alt){
     if (alt.otimista) it.campos = camposAntes; /* desfaz a mudança local antes de conferir no SharePoint */
     let gravou = false;
     try { await demCarregar(); const n = demItens.find(x => String(x.id) === String(it.id)); gravou = !!n && (!mud.status || demStatus(n) === mud.status); } catch (e2) {}
-    if (gravou) { toast(`Decisão registrada na demanda #${num}. O SharePoint demorou a responder, mas a alteração foi gravada.`); demRender(); return true; }
+    if (gravou) { toast(`Decisão registrada na demanda #${num}. O SharePoint demorou a responder, mas a alteração foi gravada.`); demRender(); if (mud.status === "Aprovado" && perfil() === "admin") { const n = demItens.find(x => String(x.id) === String(it.id)); if (n && !demProjDe(n)) setTimeout(() => demVincModal(n, true), 300); } return true; }
     if (alt.otimista) demRender();
     pqErro = demErroTxt(e, mud, (sessao && (sessao.email || sessao.nome)) || ""); toast(pqErro);
     return false;
@@ -10854,11 +10459,6 @@ document.addEventListener("click", e => {
   const ir = e.target.closest("[data-dem-ir]");
   if (ir && e.target.closest(".dkb-vinc") && !e.target.closest("[data-dem-det],[data-dem-vinc]")) { const it = demItens.find(x => String(x.id) === ir.dataset.demIr), r = it ? demProjDe(it) : null; if (r) { e.preventDefault(); pVisao = "kanban"; location.hash = "#/gestao/" + r.ID; return; } }
   if (ir) { e.preventDefault(); demSel = ir.dataset.demIr; demRenderTabela(); demRenderDetalhe(); return; }
-  if (e.target.closest("#demQuad")) { demQdFecharCamada(); demQdAbrir(); return; }
-  if (e.target.closest("[data-dem-fechar]")) demQdFecharCamada();
-  const qa = e.target.closest("[data-qd-aba]"); if (qa) { demQdAba = qa.dataset.qdAba; demQdAbrir(); return; }
-  const qi = e.target.closest("[data-qd-ir]"); if (qi) { e.preventDefault(); demQdFecharCamada(); flxFechar(); demSel = qi.dataset.qdIr; demRenderTabela(); demRenderDetalhe(); return; }
-  if (e.target.closest("[data-qd-criar]")) { demQdCriarColunas(); return; }
   if (e.target.closest("#demAnalisar")) { flxModal(demAnaliseHtml()); const bx = document.querySelector("#flxModal .flx-box"); if (bx) bx.style.width = "min(1100px,100%)"; return; }
   if (e.target.closest("#demIaCfg")) { flxModal(demIaCfgHtml()); return; }
   if (e.target.closest("[data-ia-ok]")) { demIaSalvarCfg(); return; }
@@ -10886,7 +10486,6 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-dem-x]") || e.target.id === "demOv") { demSel = null; demRenderTabela(); demRenderDetalhe(); return; }
 });
 $("demDetalhe").addEventListener("submit", e => { if (e.target.id !== "demPForm" && e.target.id !== "demRForm") return; e.preventDefault(); if (perfil() !== "admin") return; if (e.target.id === "demRForm") demReclassificar(); else demSalvarPrio(); });
-$("demDetalhe").addEventListener("submit", e => { if (e.target.id !== "demQForm") return; e.preventDefault(); if (perfil() !== "admin") return; demSalvarQuad(); });
 $("demTabela").addEventListener("click", e => {
   const vi = e.target.closest("[data-dem-vinc]");
   if (vi) { e.preventDefault(); const it = demItens.find(x => String(x.id) === vi.dataset.demVinc); if (it && perfil() === "admin") demVincModal(it); return; }
@@ -11287,13 +10886,19 @@ function flxNovoCard(r, fase, nome, extra){
 /* atos só de orientação (sem card): todo o Planejamento e "Construir as entregas" / "Comunicar o andamento" */
 const FLX_SO_GUIA = (key, a) => /^guia:pla:/.test(key) || !!(a && a.so) || (/^guia:exe:/.test(key) && !(a && (a.f || a.card)));
 const FLX_SEM_CARD = new Set(["guia:exe:1", "guia:exe:2", "guia:exe:3", "guia:exe:4", "guia:exe:5", "guia:exe:6", "guia:hom:6"]);
+/* tarefa excluída de propósito: guarda a origem para o roteiro não recriar (v114) */
+function tarefaExcluir(r, t){
+  if (t.origem && /^(guia|doc):/.test(t.origem) && r.fluxo) r.fluxo.fora = [...new Set([...(r.fluxo.fora || []), t.origem])];
+  r.tarefas = r.tarefas.filter(z => z.id !== t.id); registrar(r, `Tarefa "${t.nome}" excluída`);
+}
 function fluxoCriarCards(r, qual){
+  if (r.fluxo && !r.tarefas.length) delete r.fluxo.fora; /* projeto sem nenhuma tarefa: recomeça o roteiro inteiro */
   const lista = flxAtosFase();
   let n = 0;
   Object.keys(lista).forEach(fase => {
     if (qual !== "todas" && qual !== fase) return;
     lista[fase].forEach(({a, key}) => {
-      if (FLX_SEM_CARD.has(key) || FLX_SO_GUIA(key, a) || r.tarefas.some(x => x.origem === key)) return;
+      if (FLX_SEM_CARD.has(key) || (r.fluxo && (r.fluxo.fora || []).includes(key)) || FLX_SO_GUIA(key, a) || r.tarefas.some(x => x.origem === key)) return;
       { const cd = /^FORM\d+A?$/.test(a.f || "") ? a.f : ""; if (cd && r.tarefas.some(x => x.doc === cd)) return; }
       if (r.tarefas.some(x => x.origem && /^guia:/.test(x.origem) && semAcento(x.nome) === semAcento(a.t))) return;
       const ext = a.f === "FORM01";
@@ -12714,6 +12319,7 @@ async function flxSolicSalvar(r, campos, arq, origem){
 
 /* ---------- Ponte com os formulários (postMessage) ---------- */
 function flxPid(){
+  if (gcPid) return gcPid; /* Gestão aberta dentro do card, em Demandas (v114) */
   const h = location.hash.replace(/^#\/?/, "").split("/");
   return h[0] === "gestao" ? (h[1] || "") : (h[0] === "guia" && h[1] === "form") ? (h[3] || "") : "";
 }
@@ -14192,7 +13798,7 @@ $("drawer").addEventListener("click", e => {
   else if (act === "reabrir") { const b = bucketPorDatas(t); setBucket(t, b); toast(`Tarefa reaberta em ${bucketNome(b)}`); }
   else if (act === "excluir") {
     if (!confirm(`Excluir a tarefa "${t.nome}"?`)) return;
-    r.tarefas = r.tarefas.filter(x => x.id !== t.id);
+    tarefaExcluir(r, t);
     salvar();
     renderGestaoProjeto(r.ID);
     closeDrawer();
@@ -14640,8 +14246,7 @@ document.addEventListener("click", e => {
     
     if (!confirm(`Excluir a tarefa "${t.nome}"?`)) return;
     tcmFechar();
-    r.tarefas = r.tarefas.filter(x => x.id !== t.id);
-    registrar(r, `Tarefa "${t.nome}" excluída`);
+    tarefaExcluir(r, t);
     salvar();
     renderGestaoProjeto(r.ID);
     toast("Tarefa excluída.");
@@ -15004,15 +14609,23 @@ function dlgConfirm(msg, op){
   const t = dlgPartir(msg), perigo = /exclu|apagar|descart|substitu|perdid|perder|restaurar|voltar (a|todos)|remover/i.test(msg);
   return dlgAbrir(Object.assign({titulo: t.titulo, texto: t.texto, perigo, ok: /exclu|apagar/i.test(msg) ? "Excluir" : /sair/i.test(t.titulo) ? "Sair sem salvar" : /remover/i.test(msg) ? "Remover" : "Confirmar", cancela: "Cancelar"}, op || {}));
 }
+/* a tela pode se redesenhar com a caixa aberta: acha de novo o mesmo botão para a resposta não se perder */
+function dlgVivo(el){
+  if (el.isConnected) return el;
+  const b = el.closest("button,a,form,[data-flx]") || el, ats = [...b.attributes].filter(a => a.name.startsWith("data-") || a.name === "id");
+  if (ats.length) { const l = [...document.querySelectorAll(b.tagName + ats.map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join(""))]; if (l.length === 1) return l[0]; }
+  toast("A tela foi atualizada. Clique de novo para confirmar."); return null;
+}
 window.confirm = msg => {
   msg = String(msg == null ? "" : msg);
   if (dlgOkC === msg) { dlgOkC = null; return true; }
   const u = dlgUlt;
   if (!u || Date.now() - u.em > 1500 || u.t === "change" || !u.el || !u.el.isConnected) return dlgNativo.confirm(msg);
   dlgConfirm(msg).then(sim => {
-    if (!sim || !u.el.isConnected) return;
+    if (!sim) return;
+    const el = dlgVivo(u.el); if (!el) return;
     dlgOkC = msg; setTimeout(() => { dlgOkC = null; }, 400);
-    if (u.t === "submit") { u.el.requestSubmit ? u.el.requestSubmit() : u.el.submit(); } else u.el.click();
+    if (u.t === "submit") { el.requestSubmit ? el.requestSubmit() : el.submit(); } else el.click();
   });
   return false;
 };
@@ -15023,8 +14636,9 @@ window.prompt = (msg, padrao) => {
   if (!u || Date.now() - u.em > 1500 || u.t !== "click" || !u.el || !u.el.isConnected) return dlgNativo.prompt(msg, padrao);
   const t = dlgPartir(msg);
   dlgAbrir({titulo: t.titulo, texto: t.texto, prompt: true, valor: padrao, ok: "Salvar", cancela: "Cancelar"}).then(v => {
-    if (v == null || !u.el.isConnected) return;
-    dlgOkP = {msg, val: String(v)}; setTimeout(() => { dlgOkP = null; }, 400); u.el.click();
+    if (v == null) return;
+    const el = dlgVivo(u.el); if (!el) return;
+    dlgOkP = {msg, val: String(v)}; setTimeout(() => { dlgOkP = null; }, 400); el.click();
   });
   return null;
 };
@@ -15464,6 +15078,7 @@ function npAbrirDaDemanda(it){
   set("Título", demTxt(it.campos.Title)); set("Categoria", tipo);
   set("Solicitante", demCampoLivre(it, ["Solicitante", "NomeSolicitante", "Nome do solicitante"]));
   set("Departamento", demSetorTxt(it));
+  { const m = demMan[demIdDe(it)] || {}; set("Nome do Programa", m.prog); set("Responsável TI", m.gp); }
   set("Benefício estratégico", demLista(demValor(it, "benef"))[0] || "");
   f.querySelector('[name="Solicitante"]') && f.querySelector('[name="Solicitante"]').dispatchEvent(new Event("change", {bubbles: true}));
   f.querySelector('[name="Título"]').focus();
