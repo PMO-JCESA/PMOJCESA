@@ -2570,6 +2570,34 @@ button.az-ph{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}but
 .pq-erro{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#C62828;color:#fff;font-size:13.5px}
 body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.dem-ro #v-demandas .dkb-vinc.vazio{display:none!important}
 
+/* ===== Gestão dentro do card (v112) ===== */
+.gc-ov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:2vh 2vw;background:rgba(5,10,25,.66)}.gc-ov[hidden]{display:none}
+.gc-box{width:min(1280px,100%);max-height:calc(96vh / var(--z,1));overflow:auto;border-radius:16px;background:var(--surface);box-shadow:0 30px 90px rgba(0,0,0,.5);scrollbar-width:thin}
+.gc-box>.view{display:block;animation:none}.gc-box *{min-width:0}
+body.gc-on .drawer{z-index:95}
+.gc-h{position:sticky;top:0;z-index:20;padding:14px 20px 0;background:#17603A;color:#fff}
+.gc-t{display:flex;gap:12px;align-items:flex-start}.gc-t h2{flex:1;margin:0;font-size:21px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.gc-x{flex:none;min-width:42px;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}.gc-x:hover{background:rgba(255,255,255,.2)}
+.gc-s{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:13.5px;color:#DCEBE2;align-items:center}.gc-s .etq{color:#fff;border-color:rgba(255,255,255,.55)}
+.gc-p{display:flex;align-items:center;gap:16px;margin-top:10px}.gc-p>b{font-size:36px;line-height:1;font-weight:700}
+.gc-ba{flex:1;display:flex;gap:3px;height:9px}.gc-ba span{flex:var(--w);border-radius:3px;background:rgba(100,116,139,.32);overflow:hidden}.gc-ba i{display:block;height:100%;background:#2A7F50}
+.gc-p .gc-ba{height:15px}.gc-p .gc-ba span{background:rgba(255,255,255,.24)}.gc-p .gc-ba i{background:#7BE0A3}.gc-fn{display:flex;gap:3px;margin-top:4px;font-size:12.5px}.gc-fn span{flex:var(--w);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc-tb{display:flex;gap:2px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.gc-tb button{flex:none;border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:600;padding:9px 13px;border-radius:8px 8px 0 0;cursor:pointer}.gc-tb button:hover{background:rgba(255,255,255,.17)}.gc-tb button.on{background:var(--surface);color:var(--hi)}
+.gc-c{padding:16px 20px 22px}.gc-g{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.gc-as{display:flex;flex-direction:column;gap:12px}.gc-nx{padding:14px;border-radius:10px;background:color-mix(in srgb,#0B5CD7 15%,var(--surface))}.gc-nx.tr{background:color-mix(in srgb,#C62828 18%,var(--surface))}.gc-nx small{font-size:13px;color:var(--muted)}.gc-nx h3{margin:2px 0 6px;font-size:18px;line-height:1.25;color:var(--hi)}.gc-nx p{margin:0;font-size:14px}
+.gc-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gc-as>.btn{justify-content:center}
+.gc-f{display:flex;align-items:baseline;gap:10px;width:100%;margin:12px 0 6px;padding:5px 8px;border:0;border-radius:7px;background:none;color:var(--hi);font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}.gc-f:first-child{margin-top:0}.gc-f:hover{background:color-mix(in srgb,#0B5CD7 14%,var(--surface))}.gc-f span{margin-left:auto;font-size:13.5px;font-weight:500;color:var(--muted)}
+.gc-a{border:1px solid var(--line2);border-radius:8px;margin-bottom:6px;background:var(--surface)}.gc-a.at{border-color:#0B5CD7;box-shadow:inset 0 0 0 1px #0B5CD7}.gc-a.na{opacity:.6}
+.gc-al{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px}.gc-a.at>.gc-al{background:color-mix(in srgb,#0B5CD7 15%,var(--surface))}
+.gc-ck{flex:none;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--muted);background:none;color:#fff;font:inherit;font-weight:700;line-height:1;cursor:pointer}.gc-ck:hover{border-color:#2A7F50;background:rgba(42,127,80,.35)}.gc-ck.f{background:#2A7F50;border-color:#2A7F50}.gc-ck.e{border-color:#0B5CD7;background:conic-gradient(#0B5CD7 var(--v),transparent 0)}
+.gc-n{flex:1;border:0;background:none;color:var(--hi);font:inherit;font-size:14.5px;font-weight:600;text-align:left;padding:3px 0;cursor:pointer}.gc-n:hover{color:#0B5CD7}.gc-n small{display:block;font-size:13px;font-weight:400;color:var(--muted)}.gc-a.f .gc-n{font-weight:500;color:var(--muted)}
+.gc-d{padding:4px 12px 14px 48px}.gc-d>p{margin:0 0 8px;font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.gc-li{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:14px}.gc-li input[type=checkbox]{width:17px;height:17px;flex:none;margin:0}.gc-li label{flex:1}
+.gc-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin-top:10px}.gc-2 label,.gc-l{display:block;font-size:13px;font-weight:600;color:var(--hi)}.gc-2 input:not([type=checkbox]),.gc-2 select,.gc-in{width:100%;margin-top:4px;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--hi)}
+.gc-px{font-size:13px;padding:5px 8px;border-radius:6px;background:color-mix(in srgb,#0B5CD7 13%,var(--surface));color:var(--hi)}.gc-px.tr{background:color-mix(in srgb,#C62828 18%,var(--surface))}
+.gc-pr{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.gc-q h3{display:flex;align-items:center;gap:9px;margin:18px 0 8px;font-size:16.5px}
+@media(max-width:900px){.gc-g{grid-template-columns:1fr}.gc-as{order:-1}.gc-d{padding-left:14px}}@media(max-width:560px){.gc-ov{padding:0}.gc-box{max-height:100%;height:100%;border-radius:0}.gc-h{position:static}.gc-fn{display:none}.gc-t h2{font-size:18px}}
+
 /* ===== cabeçalhos compactos (todas as telas): mesma informação, menos altura ===== */
 :root:root .page-h{margin-bottom:8px;gap:6px 12px;align-items:center}
 :root:root .page-h>div:first-child{display:flex;align-items:baseline;gap:2px 12px;flex-wrap:wrap;min-width:0;flex:1 1 320px}
@@ -2657,7 +2685,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v111 · 28/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v112 · 29/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -2750,7 +2778,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
         <button type="button" class="btn sm" id="demFLimpar">Limpar filtros</button></div></details>
       <div id="demResumo"></div>
       <div class="dm-dir"><span class="note" id="demFCont"></span>
-        <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div>
+        <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro</button><button type="button" class="btn sm" data-dem-vis="acoes" title="A próxima ação de cada projeto, por GP">Ações</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div>
         <details class="dem-ms" id="demMais"><summary>Mais</summary><div class="dem-ms-b"><div id="demPrio"></div>
           <button type="button" class="btn" id="demSetLote" hidden title="Ajustar o setor de cada demanda pela lista oficial">Ajustar setores</button>
           <button type="button" class="btn" id="demAtualizar" title="A tela também atualiza sozinha a cada 3 minutos">Atualizar</button><span class="note" id="demStatus" style="margin:0"></span></div></details></div></div>
@@ -2847,6 +2875,7 @@ body.dem-ro #v-demandas .cam-btns,body.dem-ro #v-demandas .cam-chip.vazio,body.d
   </aside>
 </div>
 
+<div id="gCard" class="gc-ov" hidden><div class="gc-box" role="dialog" aria-modal="true" aria-label="Gestão do projeto"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div id="spPainel" class="sp-painel" hidden>
@@ -3751,6 +3780,7 @@ try { autor = localStorage.getItem(AUTOR_KEY) || ""; } catch(e) {}
 function salvar(){
   rows.forEach(numerarTarefas);
   autoMover();
+  gcAcompanhar();
   const ok = salvarLocal();
   if (typeof spAgendar === "function") spAgendar();
   return ok;
@@ -4668,11 +4698,210 @@ $("v-emails").addEventListener("change", e => {
   if (rg) { cfg.regras[rg.dataset.regra] = rg.checked; salvarFila(); toast(`Regra ${rg.checked ? "ativada" : "desativada"}.`); }
 });
 
+/* ================= GESTÃO DENTRO DO CARD (v112) =================
+   O card não tem cópia de nada: ele abre a própria seção da Gestão (#v-gestao-projeto) dentro de uma janela em Demandas.
+   Ações = tarefas do projeto, travas = pontos de atenção, dados = ficha. O que muda aqui já é o dado da Gestão, e vice-versa. */
+let gcPid = "", gcVolta = null, gcAnt = "visao", gcSair = false;
+const gcExp = new Set(), gcUlt = new WeakMap();
+const GC_ABAS = [["acoes", "Ações"], ["ficha", "Dados do projeto"], ["docs", "Documentos"], ["entregas", "Pontos de atenção"], ["equipe", "Equipe"], ["comunicacao", "Comunicação"], ["report", "Status report"], ["kanban", "Kanban"], ["gantt", "Gantt"]];
+const GC_ORD = {jce: 0, tec: 0, pronta: 1, dev: 2, homol: 3, prod: 4}, GC_FASE_COL = {dev: "2.1 Desenvolvimento", homol: "3.0 Homologação (UAT)", prod: "5.0 Pós-Implementação"}, GC_MAC = {jce: 0, pronta: 0, dev: 1, homol: 2, prod: 3}, GC_PESO = {iniciacao: 25, execucao: 45, homologacao: 15, encerramento: 15};
+const gcEmailGp = r => String(emailGerente(r) || "").toLowerCase();
+const gcVivas = r => r.tarefas.filter(t => t.bucket !== "cancelado"), gcNum = t => { const [a, b] = String(t.numero || "9.99").split("."); return (+a || 9) * 1000 + (+b || 0); };
+const gcOrd = ts => ts.slice().sort((a, b) => FASES_MACRO.findIndex(f => f.key === a.fase) - FASES_MACRO.findIndex(f => f.key === b.fase) || gcNum(a) - gcNum(b));
+const gcTrava = r => (r.pontos || []).find(x => x.trava && x.status !== "Resolvido") || null;
+function gcProxima(r){ const l = gcOrd(gcVivas(r).filter(t => t.bucket !== "concluido")); return l.find(t => t.bucket === "execucao") || l[0] || null; }
+const gcBarra = r => `<div class="gc-ba" role="img" aria-label="${progProjeto(r) || 0}% concluído">${FASES_MACRO.map(f => { const l = gcVivas(r).filter(t => t.fase === f.key); return l.length ? `<span style="--w:${l.length}" title="${esc(f.nome)}: ${l.filter(t => t.bucket === "concluido").length} de ${l.length} ações"><i style="width:${progLista(l) || 0}%"></i></span>` : ""; }).join("") || "<span style=\"--w:1\"></span>"}</div>`;
+/* coluna que as ações indicam */
+function gcColAuto(r){
+  const l = gcVivas(r); if (!l.length || isConcluido(r)) return "";
+  const pend = f => l.some(t => t.fase === f && t.bucket !== "concluido" && !(t.doc === "FORM01" || t.origem === "guia:ini:0" || t.origem === "guia:ini:1")); /* TAP e pasta são automáticas: não contam */
+  if (pend("iniciacao")) return "jce";
+  if (pend("execucao")) return l.some(t => t.fase === "execucao" && (t.bucket !== "backlog" || t.atividades.some(a => a.feito))) ? "dev" : "pronta";
+  return pend("homologacao") ? "homol" : "prod";
+}
+function gcBase(r){ if (!gcUlt.has(r)) gcUlt.set(r, gcColAuto(r)); }
+/* a cada gravação feita por esta pessoa (no card ou na Gestão): se as ações passaram de etapa, a fase e a coluna acompanham */
+function gcAcompanhar(){
+  rows.forEach(r => {
+    if (!r.demanda || !gcUlt.has(r)) return;
+    const a = gcUlt.get(r), n = gcColAuto(r); if (a === n) return;
+    gcUlt.set(r, n); if (!a || !n || GC_ORD[n] <= GC_ORD[a] || !podeEditar()) return; /* só avança; voltar de etapa é decisão de quem gerencia */
+    const it = demItens.find(x => demIdDe(x) === String(r.demanda)), o = it ? demPqInfo(it) : null, atual = o && o.aprov && !o.trava ? o.col : "", mr = FASES_MACRO.findIndex(f => f.key === faseMacro(r.Fase));
+    if (GC_MAC[n] > mr) { const nf = GC_FASE_COL[n], ant = r.Fase; r.Fase = nf; registrar(r, `Fase acompanhou as ações: ${ant || "vazia"} → ${nf}`); }
+    if (atual && GC_ORD[n] > GC_ORD[atual]) {
+      setTimeout(() => { if (perfil() === "admin") demEtqMudar({op: "az", id: String(r.demanda), c: n, f: o.fx || 0, em: new Date().toISOString(), por: (sessao && sessao.nome) || "", m: faseMacro(r.Fase)}); if (gcPid === String(r.ID) && !gcDigitando()) renderGestaoProjeto(gcPid); toast(`${progProjeto(r) || 0}% · card em "${AZ_NOME[n]}"`); }, 0);
+    }
+  });
+}
+/* ---------- abrir, fechar e rota ---------- */
+function gcAbrir(r, aba){
+  if (!r) return;
+  if (!projAcesso(r)) { toast("Você não faz parte da equipe deste projeto. Peça ao gerente ou ao administrador para incluir você."); return; }
+  if (demSel) { demSel = null; demRenderDetalhe(); }
+  if (!gcPid) gcAnt = pVisao === "acoes" ? "visao" : pVisao;
+  gcExp.clear(); gcPid = String(r.ID); pVisao = aba || "acoes"; novoForm = null;
+  const px = gcProxima(r); if (px && px.fase === "execucao") gcExp.add(px.id);
+  const bx = $("gCard").firstElementChild; bx.appendChild($("v-gestao-projeto")); $("gCard").hidden = false; document.body.classList.add("gc-on");
+  renderGestaoProjeto(gcPid); bx.scrollTop = 0; const x = bx.querySelector(".gc-x"); if (x) x.focus();
+}
+function gcDesmontar(){
+  if (!gcPid) return;
+  const v = $("v-gestao-projeto"); v.innerHTML = ""; $("v-gerentes").before(v);
+  $("gCard").hidden = true; document.body.classList.remove("gc-on"); gcPid = ""; pVisao = gcAnt; novoForm = null; closeDrawer();
+}
+function gcFechar(){ gcDesmontar(); demRenderTabela(); }
+function gcRota(){
+  const h = location.hash;
+  if (/^#\/demandas/.test(h)) return false;
+  const p = gcPid || (gcVolta && gcVolta.pid) || "";
+  if (p && !gcSair && h.split("/").slice(0, 3).join("/") === "#/gestao/" + p) { /* telas que "voltam para a Gestão" voltam para o card */
+    const tid = h.split("/")[3] || "", aba = ["acoes", "ficha", "docs", "entregas", "equipe", "comunicacao", "report", "kanban", "gantt"].includes(pVisao) ? pVisao : "acoes";
+    if (gcPid) gcDesmontar();
+    gcVolta = {pid: p, aba, tid}; location.replace("#/demandas"); return true;
+  }
+  gcSair = false;
+  if (gcPid) { gcVolta = /^#\/(guia\/form|editar)\//.test(h) ? {pid: gcPid, aba: pVisao, tid: ""} : null; gcDesmontar(); }
+  else if (gcVolta && !/^#\/(guia\/form|editar)\//.test(h)) gcVolta = null;
+  return false;
+}
+const gcDigitando = () => { const a = document.activeElement; return !!(a && a.matches && a.matches("input:not([type=checkbox]),textarea,select") && a.closest("#gCard")); };
+function gcDepoisRota(view){
+  if (view !== "demandas") return;
+  if (gcPid) { if (!achar(gcPid)) gcDesmontar(); else if (!gcDigitando()) renderGestaoProjeto(gcPid); return; }
+  if (gcVolta) { const g = gcVolta, r = achar(g.pid); gcVolta = null; if (r) { gcAbrir(r, g.aba); if (g.tid && acharTarefa(r, g.tid)) openDrawer(r.ID, g.tid); } }
+}
+/* ---------- desenho ---------- */
+function gcPintar(r, corpo){
+  const bx = $("gCard").firstElementChild, y = bx.scrollTop, foco = bx.contains(document.activeElement) ? document.activeElement.id : "", tb0 = bx.querySelector(".gc-tb"), tx = tb0 ? tb0.scrollLeft : 0;
+  const it = demItens.find(x => demIdDe(x) === String(r.demanda || "")), o = it ? demPqInfo(it) : null, fs = FASES_MACRO.map(f => [f, gcVivas(r).filter(t => t.fase === f.key).length]).filter(x => x[1]);
+  const pts = eaPontosAuto(r).length + (r.pontos || []).filter(x => x.status !== "Resolvido").length;
+  $("v-gestao-projeto").innerHTML = `<div class="gc-h"><div class="gc-t"><h2>${r.demanda ? esc(r.demanda) + " · " : ""}${esc(r["Título"])}</h2><button type="button" class="gc-x" data-gc-fechar aria-label="Fechar">✕</button></div>
+    <div class="gc-s">${o && o.aprov ? `<span>${esc(AZ_NOME[o.col] || "")}</span><span>${o.fx ? "Prioridade " + o.fx : "Sem prioridade"}</span>` : ""}<span>Projeto #${esc(r.ID)}</span><span>${esc(r.Fase || "Sem fase")}</span><span>${esc(r["Nome do Programa"] || "Sem programa")}</span>${it ? etqHtml(it) : ""}</div>
+    <div class="gc-p"><b>${progProjeto(r) || 0}%</b><div style="flex:1">${gcBarra(r)}<div class="gc-fn">${fs.map(([f, n]) => `<span style="--w:${n}">${esc(f.nome)}</span>`).join("")}</div></div></div>
+    <div class="gc-tb" role="tablist">${GC_ABAS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${pVisao === k}" class="${pVisao === k ? "on" : ""}" data-pvisao="${k}">${t}${k === "entregas" && pts ? ` (${pts})` : ""}</button>`).join("")}${it ? `<button type="button" data-gc-solic="${esc(it.id)}">Solicitação</button>` : ""}</div></div>
+    <div class="gc-c">${pVisao === "acoes" ? "" : semDadosBanner(r)}${corpo}</div>`;
+  bx.scrollTop = y; const tb = bx.querySelector(".gc-tb"); tb.scrollLeft = tx;
+  if (foco && $(foco) && bx.contains($(foco))) $(foco).focus({preventScroll: true});
+}
+function gcLinha(r, t, px, ed){
+  const ef = efetivo(t), v = progTarefa(t), ab = gcExp.has(t.id), at = t.atividades, fd = t.doc ? guiaForm(t.doc) : null, sd = fd ? flxEstadoDoc(r, fd).txt.toLowerCase() : "", pode = podeEditarTarefa(t);
+  const meta = [t.responsavel ? nomeDe(t.responsavel) : "", ef === "concluido" ? (t.fimReal ? "feita em " + dataBR(t.fimReal) : "feita") : ef === "cancelado" ? "não se aplica" : t.fimPrevisto ? (ef === "atraso" ? "venceu em " : "até ") + dataBR(t.fimPrevisto) : "sem prazo", fd ? `${fd.n}: ${sd}` : "", at.length ? `${at.filter(a => a.feito).length} de ${at.length} entregas` : ""].filter(Boolean).join(" · ");
+  return `<div class="gc-a ${ef === "concluido" ? "f" : ef === "cancelado" ? "na" : ""}${px && px.id === t.id ? " at" : ""}"><div class="gc-al"><button type="button" class="gc-ck ${ef === "concluido" ? "f" : ef === "execucao" || ef === "atraso" ? "e" : ""}" style="--v:${v}%" data-gc="ck|${esc(t.id)}" aria-label="${ef === "concluido" ? "Reabrir" : "Concluir"}: ${esc(t.nome)}"${pode ? "" : " disabled"}>${ef === "concluido" ? "✓" : ""}</button>
+    <button type="button" class="gc-n" data-gc="ex|${esc(t.id)}" aria-expanded="${ab}">${esc(t.numero ? t.numero + " " : "")}${esc(t.nome)}<small>${esc(meta)}</small></button>${ef === "atraso" ? `<span class="pq-tag r">Atrasada</span>` : ef === "execucao" ? `<span class="pq-tag" style="background:#0B5CD7">${v}%</span>` : ""}</div>
+    ${ab ? `<div class="gc-d">${t.descricao ? `<p>${esc(t.descricao)}</p>` : ""}${at.map(a => { const pd = pendentesDe(r, a.dependencias, t); return `<div class="gc-li"><input type="checkbox" id="gca-${esc(a.id)}" data-gc-at="${esc(t.id)}|${esc(a.id)}"${a.feito ? " checked" : ""}${pode && !(pd.length && !a.feito) ? "" : " disabled"}><label for="gca-${esc(a.id)}">${esc(a.texto)}${pd.length && !a.feito ? ` <small class="note">aguarda ${esc(pd.map(x => x.texto).join(", "))}</small>` : ""}</label>${ed ? `<button type="button" class="etq-x" data-gc="atx|${esc(t.id)}|${esc(a.id)}" aria-label="Remover ${esc(a.texto)}">✕</button>` : ""}</div>`; }).join("")}
+      ${pode ? `<input class="gc-in" id="gcn-${esc(t.id)}" data-gc-nova="${esc(t.id)}" placeholder="Nova entrega (Enter para incluir)" aria-label="Nova entrega">` : ""}
+      ${pode ? `<div class="gc-2"><label>Responsável${acPessoaHtml(`data-gc-f="${esc(t.id)}|responsavel"`, t.responsavel)}</label><label>Início<input type="date" id="gci-${esc(t.id)}" data-gc-f="${esc(t.id)}|inicio" value="${esc(t.inicio || "")}"></label><label>Prazo<input type="date" id="gcp-${esc(t.id)}" data-gc-f="${esc(t.id)}|fimPrevisto" value="${esc(t.fimPrevisto || "")}"></label></div>` : ""}
+      <div class="gc-bt">${pode ? gcBotoes(r, t, ef) : ""}${fd && t.doc !== "FORM01" ? `<a class="btn sm" href="#/guia/form/${esc(t.doc)}/${esc(r.ID)}">Abrir documento</a>` : ""}<button type="button" class="btn sm" data-gc="det|${esc(t.id)}">Todos os detalhes</button></div></div>` : ""}</div>`;
+}
+const gcBotoes = (r, t, ef) => ef === "concluido" || ef === "cancelado" ? `<button type="button" class="btn sm" data-gc="ck|${esc(t.id)}">${ef === "concluido" ? "Reabrir" : "Voltar a valer"}</button>` : `${ef === "backlog" ? `<button type="button" class="btn sm primary" data-gc="ini|${esc(t.id)}">Iniciar</button>` : ""}<button type="button" class="btn sm${ef === "backlog" ? "" : " primary"}" data-gc="ck|${esc(t.id)}">Concluir</button><button type="button" class="btn sm" data-gc="na|${esc(t.id)}">Não se aplica</button>`;
+function gcAcoesHtml(r){
+  const px = gcProxima(r), ed = podeEditar(), tv = gcTrava(r), conc = isConcluido(r);
+  const fases = FASES_MACRO.map(f => {
+    const l = gcOrd(r.tarefas.filter(t => t.fase === f.key)), v = l.filter(t => t.bucket !== "cancelado"), ok = v.filter(t => t.bucket === "concluido").length, tudo = l.length && ok === v.length, k = (tudo ? "a:" : "f:") + f.key, fe = tudo ? !gcExp.has(k) : gcExp.has(k);
+    return `<button type="button" class="gc-f" data-gc="ex|${k}" aria-expanded="${!fe}">${fe ? "▸" : "▾"} ${esc(f.nome)}${tudo ? " ✓" : ""}<span>${ok} de ${v.length} · ${progLista(l) ?? 0}%</span></button>${fe ? "" : l.map(t => gcLinha(r, t, tv || conc ? null : px, ed)).join("") || `<p class="note" style="margin:0 8px 6px">Nenhuma ação nesta fase.</p>`}`;
+  }).join("");
+  const ef = px ? efetivo(px) : "", fd = px && px.doc && px.doc !== "FORM01" ? guiaForm(px.doc) : null, sem = gcVivas(r).filter(t => t.bucket !== "concluido" && (!t.inicio || !t.fimPrevisto)).length;
+  const topo = conc ? `<div class="gc-nx"><small>Situação</small><h3>Projeto encerrado</h3></div>`
+    : tv ? `<div class="gc-nx tr"><small>Travado em ${esc(AZ_NOME[tv.trava] || "")}${tv.em ? ` desde ${dataBR(String(tv.em).slice(0, 10))}` : ""}</small><h3>${esc(tv.titulo)}</h3>${ed ? `<button type="button" class="btn primary" data-gc="solta">Resolvido, destravar</button>` : ""}</div>`
+    : px ? `<div class="gc-nx"><small>Próxima ação</small><h3>${esc(px.nome)}</h3><p>${esc((px.descricao || "").split("\n")[0])}</p><div class="gc-bt">${podeEditarTarefa(px) ? (ef === "backlog" ? `<button type="button" class="btn primary" data-gc="ini|${esc(px.id)}">Iniciar</button>` : `<button type="button" class="btn primary" data-gc="ck|${esc(px.id)}">Concluir ação</button>`) : ""}${fd ? `<a class="btn" href="#/guia/form/${esc(px.doc)}/${esc(r.ID)}">Abrir documento</a>` : ""}${ed ? `<button type="button" class="btn" data-gc="trava">Travar</button>` : ""}</div></div>`
+    : `<div class="gc-nx"><small>${r.tarefas.length ? "Todas as ações foram feitas" : "Este projeto ainda não tem ações"}</small><h3>${r.tarefas.length ? "Encerrar o projeto" : "Criar as ações prontas"}</h3>${ed ? (r.tarefas.length ? `<button type="button" class="btn primary" data-gc="encerra">Encerrar projeto</button>` : `<button type="button" class="btn primary" data-gc="cria">Criar as 14 ações</button>`) : ""}</div>`;
+  return `<div class="gc-g"><div>${fases}${ed && !conc ? `<div class="gc-2" style="align-items:end"><label>Nova ação<input id="gcNovaN" data-gc-novan placeholder="Ex.: Treinar a equipe"></label><label>Fase<select id="gcNovaF">${FASES_MACRO.map(f => `<option value="${f.key}"${f.key === faseMacro(r.Fase) ? " selected" : ""}>${esc(f.nome)}</option>`).join("")}</select></label><button type="button" class="btn" data-gc="nova">Incluir</button></div>` : ""}</div>
+    <aside class="gc-as">${topo}<div class="note" style="margin:0;font-size:14px;line-height:1.7">GP: <b>${esc(r["Responsável TI"] || "não definido")}</b><br>Situação: <b>${esc(statusLabel(r.Status) || "—")}</b><br>Período: <b>${esc(dataBR(r.Inicio) || "—")} a ${esc(dataBR(r.Fim) || "—")}</b></div>
+    ${ed && !conc && sem ? `<button type="button" class="btn" data-gc="prazos">Distribuir prazos (${sem} sem data)</button>` : ""}${ed ? `<button type="button" class="btn" data-gran-abrir="${esc(r.ID)}">Atas de reunião</button><button type="button" class="btn" data-eq-abrir="${esc(r.ID)}">Quem acessa o projeto</button>` : ""}${ed && !conc && px ? `<button type="button" class="btn" data-gc="encerra">Encerrar projeto</button>` : ed && conc ? `<button type="button" class="btn" data-gc="reabre">Reabrir projeto</button>` : ""}</aside></div>`;
+}
+const GC_DADOS = ["Responsável TI", "Analista Funcional", "Nome do Programa", "Solicitante", "Departamento", "Categoria", "Frente", "Benefício estratégico", "Status", "Fase", "Inicio", "Fim", "Valor Orçado R$", "Realizado R$"], GC_ROT = {"Responsável TI": "GP (Responsável TI)", Inicio: "Início", Fim: "Fim previsto", "Valor Orçado R$": "Valor orçado (R$)", "Realizado R$": "Realizado (R$)"};
+function gcDadosHtml(r){
+  const ed = podeEditar();
+  const inp = c => { const a = `data-gc-c="${esc(c)}" aria-label="${esc(GC_ROT[c] || c)}"`, v = r[c] || "";
+    return !ed ? `<div style="font-weight:400;margin-top:4px">${esc(DATE_COLS.includes(c) ? dataBR(v) : c === "Status" ? statusLabel(v) : v) || "—"}</div>` : CAD_CAMPO[c] ? cadSelectHtml(CAD_CAMPO[c], v, a) : LISTAS[c] ? listaSelectHtml(c, v, a) : c === "Fase" ? faseSelectHtml(v, a) : c === "Status" ? `<select ${a}>${STATUS_OPTS.map(x => `<option value="${esc(x)}"${x === v ? " selected" : ""}>${esc(statusLabel(x))}</option>`).join("")}</select>` : `<input ${a} ${DATE_COLS.includes(c) ? `type="date"` : `type="text" inputmode="decimal"`} value="${esc(v)}">`; };
+  return `<div class="gc-2" style="margin:0">${GC_DADOS.map(c => `<label>${esc(GC_ROT[c] || c)}${inp(c)}</label>`).join("")}</div><h3 style="margin:20px 0 8px;font-size:16px">Histórico de alterações</h3>${historicoHtml(r)}`;
+}
+/* ---------- fila de ações por GP ---------- */
+function gcFilaHtml(lista){
+  const l = lista.map(demPqInfo).filter(o => o.aprov && o.proj && !o.conc), g = {}; l.forEach(o => { gcBase(o.proj); (g[o.gp || "Sem GP definido"] = g[o.gp || "Sem GP definido"] || []).push(o); });
+  const at = l.filter(o => gcVivas(o.proj).some(t => efetivo(t) === "atraso")).length, tr = l.filter(o => o.trava).length, sp = l.filter(o => { const p = gcProxima(o.proj); return p && !p.fimPrevisto; }).length, fora = lista.map(demPqInfo).filter(o => o.aprov && !o.proj && !o.conc).length;
+  return `<div class="gc-q"><p style="margin:0;font-size:16.5px;font-weight:600">${l.length} projetos com uma próxima ação cada: ${at} com atraso, ${tr} travados e ${sp} sem prazo.</p>${fora ? `<p class="note" style="margin:4px 0 0">${fora} aprovadas ainda não têm projeto aberto e por isso não aparecem aqui.</p>` : ""}${Object.keys(g).sort((a, b) => (a === "Sem GP definido") - (b === "Sem GP definido") || a.localeCompare(b, "pt-BR")).map(k => `<h3><span class="az-av">${esc(k === "Sem GP definido" ? "?" : azIni(k))}</span>${esc(k)} (${g[k].length})</h3><div class="tbl-wrap"><table class="dir-tb"><thead><tr><th style="width:34%">Projeto</th><th style="width:34%">Próxima ação</th><th>Prazo</th><th>Avanço</th></tr></thead><tbody>${g[k].map(o => [o, gcProxima(o.proj)]).sort((a, b) => ((a[1] && a[1].fimPrevisto) || "9").localeCompare((b[1] && b[1].fimPrevisto) || "9")).map(([o, p]) => `<tr class="dem-linha" style="cursor:pointer" data-gc-abrir="${esc(o.proj.ID)}"><td><b>#${esc(o.id)}</b> ${esc(demTxt(o.it.campos.Title))}</td><td>${o.trava ? `<span class="pq-tag r">Travado</span> ${esc(o.trava.titulo)}` : p ? esc(p.nome) : "Encerrar projeto"}</td><td>${p && p.fimPrevisto ? dataBR(p.fimPrevisto) + (efetivo(p) === "atraso" ? ` <span class="pq-tag r">Atrasada</span>` : "") : "—"}</td><td>${progProjeto(o.proj) || 0}%</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
+}
+/* ---------- mudanças: sempre pelo mesmo caminho da Gestão ---------- */
+function gcFaz(r, fn, txt){
+  const p0 = progProjeto(r) || 0; gcBase(r); if (fn() === false) { renderGestaoProjeto(r.ID); return; }
+  if (txt) registrar(r, txt); salvar(); renderGestaoProjeto(r.ID); const p1 = progProjeto(r) || 0; if (p0 !== p1) toast(`Avanço: ${p0}% → ${p1}%`);
+}
+function gcPrazos(r){
+  if (!r.Inicio || !r.Fim) { toast("Preencha o início e o fim previsto do projeto."); pVisao = "ficha"; renderGestaoProjeto(r.ID); return; }
+  const l = gcOrd(gcVivas(r).filter(t => t.bucket !== "concluido")), falta = l.filter(t => !t.inicio || !t.fimPrevisto), h = hojeISO(), ini = r.Inicio > h ? r.Inicio : h; if (r.Fim <= ini) { toast("O fim previsto do projeto já passou. Ajuste a data em Dados do projeto."); pVisao = "ficha"; renderGestaoProjeto(r.ID); return; }
+  dlgConfirm(`Distribuir os prazos?\n\n${falta.length} ações sem data recebem início e prazo entre ${dataBR(ini)} e ${dataBR(r.Fim)}. Quem não tem responsável fica com o GP. As datas já preenchidas não mudam.`, {ok: "Distribuir prazos", perigo: false}).then(sim => {
+    if (!sim) return;
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, d0 = toDate(ini), T = Math.round((toDate(r.Fim) - d0) / 864e5), q = {}; l.forEach(t => { q[t.fase] = (q[t.fase] || 0) + 1; });
+    const tot = Object.keys(q).reduce((s, k) => s + GC_PESO[k], 0) || 1, gp = gcEmailGp(r); let ac = 0, ant = ini;
+    gcFaz(r, () => { l.forEach(t => { ac += GC_PESO[t.fase] / q[t.fase] / tot; const d = new Date(d0); d.setDate(d.getDate() + Math.round(T * Math.min(1, ac))); if (d.getDay() === 6) d.setDate(d.getDate() - 1); else if (d.getDay() === 0) d.setDate(d.getDate() - 2); let fim = iso(d); if (fim < ant) fim = ant; if (!t.inicio || !t.fimPrevisto) { const i = t.inicio || (t.fimPrevisto && t.fimPrevisto < ant ? t.fimPrevisto : ant), f = t.fimPrevisto || (fim < i ? i : fim); t.inicio = i; t.fimPrevisto = f; } if (!t.responsavel && gp) t.responsavel = gp; ant = fim; }); }, `Prazos distribuídos em ${falta.length} ações, de ${dataBR(ini)} a ${dataBR(r.Fim)}`);
+  });
+}
+function gcAcao(r, ac, tid, x){
+  const t = tid && acharTarefa(r, tid);
+  if (ac === "ex") { gcExp.has(tid) ? gcExp.delete(tid) : gcExp.add(tid); renderGestaoProjeto(r.ID); return; }
+  if (ac === "det") { openDrawer(r.ID, tid); return; }
+  if (t ? !podeEditarTarefa(t) : !podeEditar()) { bloqueado(); return; }
+  if (ac === "ck") {
+    if (t.bucket === "concluido" || t.bucket === "cancelado") { gcFaz(r, () => { t.fimReal = ""; setBucket(t, bucketPorDatas(t)); }, `Ação reaberta: ${t.nome}`); return; }
+    gcFaz(r, () => { if (!t.responsavel) { const e = gcEmailGp(r); if (e) t.responsavel = e; } if (!t.inicio) t.inicio = hojeISO(); if (!t.fimPrevisto) t.fimPrevisto = t.inicio > hojeISO() ? t.inicio : hojeISO(); setAndamento(t, "Concluído"); gcExp.delete(t.id); }, `Ação concluída: ${t.nome}`);
+  } else if (ac === "ini") {
+    if (!t.responsavel) { const e = gcEmailGp(r); if (e) t.responsavel = e; }
+    if (!t.inicio || t.inicio > hojeISO()) t.inicio = hojeISO();
+    const m = motivoBloqueioArraste(t, "execucao");
+    if (m) { gcExp.add(t.id); gcExp.delete("f:" + t.fase); salvar(); renderGestaoProjeto(r.ID); toast(!t.fimPrevisto && t.responsavel ? "Defina o prazo para iniciar esta ação." : m); const el = $("gcp-" + t.id); if (el && !t.fimPrevisto) el.focus(); return; }
+    gcFaz(r, () => setBucket(t, "execucao"), `Ação iniciada: ${t.nome}`);
+  } else if (ac === "na") gcFaz(r, () => setBucket(t, "cancelado"), `Ação não se aplica: ${t.nome}`);
+  else if (ac === "atx") gcFaz(r, () => { t.atividades = t.atividades.filter(a => a.id !== x); });
+  else if (ac === "nova") { const n = $("gcNovaN"), v = n.value.trim(), f = $("gcNovaF").value; if (!v) { n.focus(); return; } n.value = ""; gcFaz(r, () => { flxNovoCard(r, f, v, {responsavel: gcEmailGp(r)}); gcExp.delete("f:" + f); }, `Nova ação: ${v}`); }
+  else if (ac === "cria") gcFaz(r, () => fluxoIniciar(r));
+  else if (ac === "prazos") gcPrazos(r);
+  else if (ac === "solta") { const p = gcTrava(r); if (p) gcFaz(r, () => { p.status = "Resolvido"; p.resolvidoEm = new Date().toISOString(); }, `Card destravado: ${p.titulo}`); demRenderTabela(); }
+  else if (ac === "trava") flxModal(`<form id="gcTrava" class="pq-mv"><h3>O que está travando?</h3><label>Depende de quem<select id="gcTt" style="width:100%"><option value="jce">JCE (área, decisão, informação)</option><option value="tec">Técnico (sistema, acesso, fornecedor)</option></select></label><label>Motivo<textarea id="gcTm" maxlength="160" required></textarea></label><p class="note" style="margin:8px 0 0">O card vai para a coluna de pendência e o motivo entra em Pontos de atenção na Gestão. Ao destravar, ele volta para o lugar.</p><div class="flx-acts"><button class="btn primary">Travar</button><button type="button" class="btn" data-dem-fechar>Cancelar</button></div></form>`);
+  else if (ac === "encerra") { const f = gcVivas(r).filter(z => z.bucket !== "concluido").length; dlgConfirm(`${flxTermoPend(r) ? FLX_AVISO_ENC : "Encerrar o projeto?"}\n\n${f ? `Ainda há ${f} ${f === 1 ? "ação pendente" : "ações pendentes"}. ` : ""}O status passa para Concluído e a fase para 6.0.`, {ok: "Encerrar projeto", perigo: false}).then(sim => { if (sim && mudarCampoProjeto(r, "Status", "5.Concluído", true)) { toast("Projeto encerrado."); renderGestaoProjeto(r.ID); demRenderTabela(); } }); }
+  else if (ac === "reabre") { mudarCampoProjeto(r, "Status", "1.Em linha", true); toast("Projeto reaberto."); renderGestaoProjeto(r.ID); demRenderTabela(); }
+}
+document.addEventListener("click", e => {
+  const q = z => e.target.closest && e.target.closest(z); let b;
+  if (b = q("[data-gc-abrir]")) { document.querySelectorAll(".pq-menu").forEach(x => x.remove()); gcAbrir(achar(b.dataset.gcAbrir)); return; }
+  if (b = q("[data-gc-solic]")) { document.querySelectorAll(".pq-menu").forEach(x => x.remove()); const id = b.dataset.gcSolic; if (gcPid) gcFechar(); demSel = id; demRenderTabela(); demRenderDetalhe(); return; }
+  if (!gcPid) return;
+  if (q("[data-gc-fechar]") || e.target.id === "gCard") { gcFechar(); return; }
+  if (b = q("[data-gc]")) { const r = achar(gcPid), [ac, tid, x] = b.dataset.gc.split("|"); if (r) gcAcao(r, ac, tid, x); return; }
+  if ((b = q("#gCard a[href]")) && new RegExp("^#/gestao/" + gcPid + "/.").test(b.getAttribute("href"))) { e.preventDefault(); openDrawer(gcPid, b.getAttribute("href").split("/")[3]); }
+});
+document.addEventListener("change", e => {
+  if (!gcPid || !e.target.closest || !e.target.closest("#gCard")) return;
+  const r = achar(gcPid), d = e.target.dataset, v = e.target.value; if (!r) return;
+  if (d.gcAt) { const [tid, aid] = d.gcAt.split("|"), t = acharTarefa(r, tid), a = t && t.atividades.find(x => x.id === aid); if (!a) return; if (!podeEditarTarefa(t)) { bloqueado(); return; } gcFaz(r, () => { a.feito = e.target.checked; }, `${e.target.checked ? "Entrega concluída" : "Entrega reaberta"}: ${a.texto} (${t.nome})`); }
+  else if (d.gcF) { const [tid, f] = d.gcF.split("|"), t = acharTarefa(r, tid); if (!t) return; if (!podeEditarTarefa(t)) { bloqueado(); return; } if ((t[f] || "") !== v) gcFaz(r, () => applyField(t, f, v)); }
+  else if (d.gcC) {
+    if (!podeEditar()) { bloqueado(); return; } const c = d.gcC, nv = DATE_COLS.includes(c) ? parseData(v) : v.trim();
+    if ((c === "Inicio" && nv && r.Fim && nv > r.Fim) || (c === "Fim" && nv && r.Inicio && nv < r.Inicio)) { toast("O fim previsto não pode ser antes do início."); renderGestaoProjeto(r.ID); return; }
+    const vai = () => { gcBase(r); if (mudarCampoProjeto(r, c, nv, true)) toast(`${GC_ROT[c] || c} atualizado, aqui e na Gestão.`); renderGestaoProjeto(r.ID); };
+    if (((c === "Status" && st5(nv)) || (c === "Fase" && fase6(nv))) && !isConcluido(r)) dlgConfirm(`${flxTermoPend(r) ? FLX_AVISO_ENC : "Encerrar o projeto?"}\n\nO projeto passa para Concluído.`, {ok: "Encerrar projeto", perigo: false}).then(sim => sim ? vai() : renderGestaoProjeto(r.ID)); else vai();
+  }
+});
+document.addEventListener("keydown", e => {
+  if (!gcPid) return;
+  if (e.key === "Escape") { const m = $("flxModal"); if ((m && !m.hidden) || document.querySelector(".dlg-ov") || !$("drawer").hidden || !$("rdrawer").hidden) return; gcFechar(); return; }
+  if (e.key !== "Enter" || !e.target.closest || !e.target.closest("#gCard")) return;
+  if (e.target.id === "gcNovaN") { e.preventDefault(); gcAcao(achar(gcPid), "nova"); return; }
+  const tid = e.target.dataset && e.target.dataset.gcNova; if (!tid) return;
+  e.preventDefault(); const r = achar(gcPid), t = acharTarefa(r, tid), v = e.target.value.trim(); if (!v || !t) return; e.target.value = "";
+  gcFaz(r, () => { t.atividades.push({id: uid(), texto: v, feito: false}); }, `Nova entrega: ${v} (${t.nome})`); const n = $("gcn-" + tid); if (n) n.focus();
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "gcTrava") return; e.preventDefault(); const r = achar(gcPid), m = $("gcTm").value.trim(), k = $("gcTt").value; if (!r || !m) return; if (!podeEditar()) { bloqueado(); return; }
+  flxFechar(); gcFaz(r, () => { (r.pontos = r.pontos || []).push({id: uid(), em: new Date().toISOString(), por: (sessao && sessao.nome) || autor || "", origem: "", fonte: "Card da demanda", titulo: m, desc: "", tipo: "Dependência", impacto: "Alto", status: "Aberto", prazo: "", resp: "", acao: "", trava: k}); }, `Card travado (${AZ_NOME[k]}): ${m}`); demRenderTabela();
+});
+
 /* ================= ROTEADOR ================= */
 const fasesFechadas = new Set(), fasesVaziasAbertas = new Set();
 let rotaMantemY = false, rotaHashAtual = "", rotaYForcado = null;
 function route(){
   if (!sessao) { try { fcpOcultar(); } catch (e) {} mostrarLogin(); return; }
+  if (gcRota()) return;
   /* a mesma tela redesenhada (salvar, filtrar, abrir/fechar painel) mantém a rolagem; só uma tela diferente começa no topo */
   const manter = rotaMantemY || (rotaHashAtual !== "" && rotaHashAtual === location.hash); rotaMantemY = false;
   const yAnt = manter && rotaYForcado != null ? rotaYForcado : window.scrollY; rotaYForcado = null;
@@ -4733,6 +4962,7 @@ function route(){
   document.querySelectorAll(".view.active .page-h p").forEach(p => { if (!p.title) p.title = p.textContent; });
   homeAjustar();
   try { fcpSync(view, id); } catch (e) { console.error(e); }
+  gcDepoisRota(view);
   if (view === "gestao-projeto" && idTarefa && acharTarefa(achar(id), idTarefa)) openDrawer(id, idTarefa);
 }
 
@@ -6832,11 +7062,14 @@ function renderGestaoProjeto(id){
   const p = progProjeto(r);
   const n = r.tarefas.filter(t => efetivo(t) !== "cancelado").length;
   let corpo;
-  if (!["visao","kanban","gantt","equipe","docs","comunicacao","report","ficha","entregas"].includes(pVisao)) pVisao = "visao";
-  if (pVisao === "visao") {
+  if (r) gcBase(r);
+  if (gcPid ? !GC_ABAS.some(a => a[0] === pVisao) : !["visao","kanban","gantt","equipe","docs","comunicacao","report","ficha","entregas"].includes(pVisao)) pVisao = gcPid ? "acoes" : "visao";
+  if (pVisao === "acoes") {
+    corpo = gcAcoesHtml(r);
+  } else if (pVisao === "visao") {
     corpo = visaoGeralHtml(r);
   } else if (pVisao === "ficha") {
-    corpo = fichaTabHtml(r);
+    corpo = gcPid ? gcDadosHtml(r) : fichaTabHtml(r);
   } else if (pVisao === "equipe") {
     corpo = equipeTabHtml(r);
   } else if (pVisao === "comunicacao") {
@@ -6874,7 +7107,8 @@ function renderGestaoProjeto(id){
   } else {
     corpo = flxBannerKanban(r) + FASES_MACRO.map(f => faseHtml(r, f)).join("");
   }
-  $("v-gestao-projeto").innerHTML = `
+  if (gcPid) gcPintar(r, corpo);
+  else $("v-gestao-projeto").innerHTML = `
     <div class="crumb">${isConcluido(r) ? `<a href="#/concluidos">Projetos concluídos</a>` : `<a href="#/gestao">Catálogo de projetos</a>`} / ${esc(r["Título"])}</div>
     ${gpHeroHtml(r, p)}
     <div class="gp-lay">${gpNavHtml(r)}<div class="gp-main" id="gpMain">${semDadosBanner(r)}${corpo}</div></div>`;
@@ -7032,6 +7266,7 @@ $("v-gestao-projeto").addEventListener("click", e => {
   }
 });
 function currentProjId(){
+  if (gcPid) return gcPid;
   const h = location.hash.replace(/^#\/?/, "").split("/");
   return h[1] || "";
 }
@@ -8172,42 +8407,8 @@ function demIndContagem(dim){
   l.forEach((x, i) => x.c = dim === "status" ? demCorStatus(x.l) : dim === "mes" ? "#2B8DA3" : DEM_CORES[i % DEM_CORES.length]);
   return l;
 }
-function demIndBarras(dim){
-  let l = demIndContagem(dim);
-  if (dim === "setor") l = l.filter((x, i) => i < 10 || demIndSel.setor.has(x.l));
-  const sel = demIndSel[dim], max = Math.max(1, ...l.map(x => x.n));
-  const tot = l.reduce((a, x) => a + x.n, 0);
-  if (!l.length) return `<p class="note">Sem dados.</p>`;
-  return l.map(x => {
-    const on = sel.has(x.l), dim_ = sel.size && !on;
-    const pct = tot ? Math.round(x.n / tot * 100) : 0;
-    return `<button type="button" class="ig-row${on ? " on" : ""}${dim_ ? " off" : ""}${x.n ? "" : " zero"}" data-ig="${dim}" data-igv="${esc(x.l)}" title="${esc(x.l)}: ${x.n} (${pct}%). Clique para filtrar os demais gráficos">
-      <span class="ig-l">${esc(x.l)}</span><span class="ig-t"><i style="width:${Math.round(x.n / max * 100)}%;background:${x.c}"></i></span><b>${x.n}</b><small>${pct}%</small></button>`;
-  }).join("");
-}
-function demIndRender(){
-  const el = $("demInd"); if (!el) return;
-  el.innerHTML = ""; return; /* indicadores analíticos fora da tela (v107) */
-  const ativos = DEM_IND_DIMS.filter(([d]) => demIndSel[d].size);
-  const sub = demItens.filter(it => demIndPassa(it, ""));
-  const total = demItens.length, n = sub.length;
-  const atr = sub.filter(demAtrasado).length, acao = sub.filter(it => DEM_ACAO_PMO.includes(demStatus(it))).length;
-  const enc = sub.filter(demFinal).length;
-  const chips = ativos.map(([d, nome]) => [...demIndSel[d]].map(v => `<button type="button" class="ig-chip" data-igx="${d}" data-igv="${esc(v)}" title="Remover este filtro"><small>${esc(nome)}:</small> ${esc(v)} <b>✕</b></button>`).join("")).join("");
-  const temPrio = demItens.some(it => demTxt(demValor(it, "prio")));
-  const dims = DEM_IND_DIMS.filter(([d]) => d !== "prio" || temPrio);
-  const lista = ativos.length ? `<div class="ig-lista"><h4>Demandas nesta seleção (${n})</h4>${sub.slice(0, 12).map(it => `<a href="#" class="ig-dem" data-dem-ir="${esc(String(it.id))}"><b>${esc(demTxt(it.campos.Title) || "(sem título)")}</b><span>${esc(demSetorTxt(it) || "—")} · ${esc(demTxt(demValor(it, "tipo")) || "—")} · ${esc(demStatus(it) || "—")}</span></a>`).join("") || `<p class="note">Nenhuma demanda combina com esses filtros.</p>`}${n > 12 ? `<p class="note">E mais ${n - 12}. Use a tabela abaixo para ver todas.</p>` : ""}</div>` : "";
-  el.innerHTML = `<details class="dem-ind dem-ind2"${demIndAberto ? " open" : ""}><summary>Indicadores analíticos · clique para cruzar (status, tipo, setor, mês, benefício)</summary>
-    <div class="ig-top">
-      <div class="ig-kpi"><b>${n}</b><span>${ativos.length ? `de ${total} demandas (${total ? Math.round(n / total * 100) : 0}%)` : "demandas"}</span></div>
-      <div class="ig-kpi"><b style="color:var(--st1)">${acao}</b><span>aguardam o PMO</span></div>
-      <div class="ig-kpi"><b style="color:var(--st3)">${atr}</b><span>em atraso</span></div>
-      <div class="ig-kpi"><b style="color:var(--st4)">${enc}</b><span>encerradas</span></div>
-      <div class="ig-flt">${chips || `<span class="note">Clique em qualquer barra (ex.: um benefício) para ver os outros gráficos só com essas demandas. Clique de novo para tirar.</span>`}${ativos.length ? `<button type="button" class="btn sm" data-igclr>Limpar filtros</button>` : ""}</div>
-    </div>
-    <div class="ig-grid">${dims.map(([d, nome]) => `<div class="ig-card${d === "mes" ? " ig-mes" : ""}"><h4>${nome}${demIndSel[d].size ? ` <em>${demIndSel[d].size} filtro(s)</em>` : ""}</h4>${demIndBarras(d)}</div>`).join("")}</div>
-    ${lista}</details>`;
-}
+function demRenderClassif(){ demRenderTabela(); } /* a visão por camada saiu da tela (v111) */
+function demIndRender(){ const el = $("demInd"); if (el) el.innerHTML = ""; } /* indicadores analíticos fora da tela (v107) */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ig]"), x = e.target.closest("[data-igx]"), c = e.target.closest("[data-igclr]");
   if (!b && !x && !c) return;
@@ -8304,7 +8505,7 @@ function demEtqAplicar(){
   demEtqPend.forEach(p => {
     if (p.op === "nova") { if (!demEtq.lista.some(t => t.n === p.n)) demEtq.lista.push({n: p.n, c: p.c}); }
     else if (p.op === "exclui") { demEtq.lista = demEtq.lista.filter(t => t.n !== p.n); Object.keys(demEtq.dem).forEach(k => { demEtq.dem[k] = demEtq.dem[k].filter(x => x !== p.n); if (!demEtq.dem[k].length) delete demEtq.dem[k]; }); }
-    else if (p.op === "az") { (demEtq.az || (demEtq.az = {}))[p.id] = {c: p.c, f: p.f, em: p.em, por: p.por}; }
+    else if (p.op === "az") { (demEtq.az || (demEtq.az = {}))[p.id] = Object.assign({c: p.c, f: p.f, em: p.em, por: p.por}, p.m ? {m: p.m} : {}); }
     else { const l = (demEtq.dem[p.id] || []).filter(x => x !== p.n); if (p.op === "poe") l.push(p.n); if (l.length) demEtq.dem[p.id] = l; else delete demEtq.dem[p.id]; }
   });
   try { localStorage.setItem(DEM_ETQ_KEY, JSON.stringify(demEtq)); } catch (e) {}
@@ -8320,7 +8521,7 @@ async function demEtqMudar(...ops){
     let onde = "";
     while (demEtqSujo) {
       demEtqSujo = false; let foi = [], salvo = null;
-      onde = await demCfgSalvar(() => { demEtqAplicar(); foi = demEtqPend.filter(p => p.ate === Infinity); salvo = etqCopia(demEtq); });
+      onde = await demCfgSalvar(() => { demEtqAplicar(); Object.entries(demEtq.az || {}).forEach(([id, a]) => { if (a.m) return; const pj = rows.find(x => String(x.demanda || "") === id); if (pj) a.m = faseMacro(pj.Fase); }); foi = demEtqPend.filter(p => p.ate === Infinity); salvo = etqCopia(demEtq); });
       demEtqBase = salvo; foi.forEach(p => { p.ate = Date.now() + 120000; });
     }
     toast(`${ops[0].op === "az" ? "Quadro gravado" : "Tags gravadas"}${onde === "sp" ? "." : " só neste navegador; conecte ao SharePoint para valer para todos."}`);
@@ -8662,21 +8863,6 @@ function demPreencherFiltros(){
 function demCritTags(n, max){
   return n.itens.slice(0, max || 3).map(x => `<span class="dkb-crit${x.fonte === "texto" ? " tx" : ""}" title="${x.fonte === "ia" ? "Avaliado pelo Claude: " + demNotaTxt(x.pts) + " de " + x.peso : x.fonte === "campo" ? "Benefício estratégico informado" : "Citado no texto da solicitação (meio peso)"}">${esc(x.nome)}${x.fonte === "ia" && x.pts < x.peso ? " ½" : ""}</span>`).join("") + (n.itens.length > (max || 3) ? `<span class="dkb-crit tx">+${n.itens.length - (max || 3)}</span>` : "");
 }
-function demCardHtml(it){
-  const c = it.campos, st = demStatus(it), n = demNota(it), cat = demCategoria(it), d = demDias(it), f = demFaixaIt(it), rc = f !== demFaixaCalc(it) || n.manual;
-  const setor = demSetorTxt(it), tipo = demTxt(demValor(it, "tipo"));
-  return `<button type="button" class="dkb-card${demSel === it.id ? " on" : ""}" data-dem="${esc(it.id)}">
-    <span class="dkb-sc ${f}" title="Prioridade ${DEM_FAIXA_TXT[f]}${rc ? " (reclassificada pelo PMO; calculada: " + DEM_FAIXA_TXT[demFaixaCalc(it)] + ")" : ""}"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}${rc ? " ✎" : ""}</small></span>
-    <span class="dkb-body">
-      <span class="dkb-top">#${esc(c.ID || it.id)} · ${esc(cat.nome)}${!n.ia && demQualidade(it, n).conf === "baixa" ? ` <span class="dem-tag atr" title="Respostas genéricas ou sem quantificação: confira antes de priorizar">dados fracos</span>` : ""}${demAtrasado(it) ? ` <span class="dem-tag atr">atrasada</span>` : ""}${demPendenteFluxo(it) ? ` <span class="dem-tag">e-mail pendente</span>` : ""}</span>
-      <span class="dkb-t">${esc(demTxt(c.Title) || "—")}</span>
-      ${demCamCardHtml(it) ? `<span class="dkb-cam">${demCamCardHtml(it)}</span>` : ""}
-      <span class="dkb-m">${esc([setor, tipo].filter(Boolean).join(" · ") || "—")}${d == null ? "" : ` · ${d}d no status`}</span>
-      <span class="dkb-chips">${demCritTags(n, 2) || `<span class="dkb-crit tx">sem critério</span>`}</span>
-      ${demVincHtml(it)}
-    </span>
-  </button>`;
-}
 /* Demanda aprovada ↔ projeto do portal: o vínculo fica no projeto (DadosApp), que o PMO pode gravar */
 const DEM_VINC_ST = ["Aprovado", "Convertido em Projeto", "Convertido em Melhoria"];
 const demIdDe = it => String((it.campos && it.campos.ID) || it.id);
@@ -8796,7 +8982,9 @@ function demPqInfo(it){
     o.macro = proj ? (isConcluido(proj) ? "concluido" : faseMacro(proj.Fase)) : (man.fase || "iniciacao");
     const ini = AZ_INI[id], az = (demEtq.az || {})[id] || (ini ? {c: ini[0], f: ini[1]} : null);
     o.conc = o.macro === "concluido";
-    o.col = o.conc ? "prod" : az && AZ_NOME[az.c] ? az.c : AZ_DA_FASE[o.macro] || "jce";
+    o.trava = proj && !o.conc ? gcTrava(proj) : null;
+    /* a fase do projeto mudou na Gestão depois que o card foi posicionado: o card acompanha */
+    o.col = o.conc ? "prod" : o.trava ? o.trava.trava : az && AZ_NOME[az.c] && !(az.m && proj && az.m !== o.macro) ? az.c : AZ_DA_FASE[o.macro] || "jce";
     o.fx = az && +az.f >= 1 && +az.f <= 5 ? +az.f : 0;
   } else if (st === "Pré escopo (Em Análise)") o.col = "pre";
   else if (st === "Backlog") o.col = "backlog";
@@ -8811,6 +8999,7 @@ function demPqCard(o){
   if (o.aprov) {
     if (o.gp) corpo += `<div class="az-l"><span class="az-av" aria-hidden="true">${esc(azIni(o.gp))}</span><span class="v" title="GP: ${esc(o.gp)}">${esc(o.gp)}</span></div>`;
     else corpo += l("GP", "não definido");
+    if (proj) { gcBase(proj); const px = gcProxima(proj), pc = progProjeto(proj) || 0; corpo += `<div class="gc-pr">${gcBarra(proj)}${pc}%</div>` + (o.trava ? `<div class="gc-px tr"><b>Travado:</b> ${esc(o.trava.titulo)}</div>` : o.conc ? "" : px ? `<div class="gc-px"><b>Próxima:</b> ${esc(px.nome)}${px.fimPrevisto ? " · " + dataBR(px.fimPrevisto).slice(0, 5) : ""}</div>` : ""); }
     if (proj) { const sl = statusLabel(proj.Status) || "—", dc = /atras/i.test(sl) ? "#C62828" : /alert|paral/i.test(sl) ? "#D98200" : /linha|conclu/i.test(sl) ? "#1F7A47" : "#8A94A6"; corpo += `<div class="az-l"><i class="az-dot" style="--dc:${dc}"></i><span class="v" title="Projeto: ${esc(sl)} · fase ${esc(proj.Fase || "—")} · ${Math.round(progProjeto(proj) || 0)}%">${esc(sl)} · ${esc(proj.Fase || "—")}</span></div>`; }
     corpo += l("Demandante", demSetorTxt(it) || demAbertaPor(it) || "—", dem);
     corpo += `<div class="az-l"><span class="pq-prog" style="background:${o.cor}" title="Programa: ${esc(o.prog || "sem programa")}">${esc(o.prog || "Sem programa")}</span></div>`;
@@ -8881,7 +9070,7 @@ function pqMenu(el, it){
   const o = demPqInfo(it), atual = o.aba !== "main" ? "ocultos|" + o.col : o.aprov ? "az|" + o.col + "|" : "main|" + o.col;
   const b = (ch, n, on) => `<button type="button" data-pq-ir="${esc(ch)}" data-pq-id="${esc(it.id)}"${ch === atual || on ? " disabled" : ""}>${esc(n)}</button>`;
   const p = document.createElement("div"); p.className = "pq-menu";
-  p.innerHTML = (o.proj ? `<button type="button" data-pq-abrir="${esc(o.proj.ID)}">Abrir gestão do projeto</button>` : "") + (o.aprov ? `<button type="button" data-dem-vinc="${esc(it.id)}">${o.proj ? "Vínculo com o projeto" : "Vincular projeto"}</button>` : "")
+  p.innerHTML = (o.proj ? `<button type="button" data-gc-abrir="${esc(o.proj.ID)}">Abrir o card do projeto</button><button type="button" data-gc-solic="${esc(it.id)}">Ver solicitação e decisão</button>` : "") + (o.aprov ? `<button type="button" data-dem-vinc="${esc(it.id)}">${o.proj ? "Vínculo com o projeto" : "Vincular projeto"}</button>` : "")
     + (o.aprov && !o.conc && o.col !== "prod" ? `<b>Prioridade</b><div class="az-pr">${[1, 2, 3, 4, 5].map(f => b(`az|${o.col}|${f}`, f, o.fx === f)).join("")}</div>` : "")
     + `<b>${o.aprov ? "Mover para" : "Decidir"}</b>` + b("main|pre", "Pré-escopo") + b("main|backlog", "Backlog") + `<b>Aprovados</b>` + AZ_COLS.map(([k, n]) => b(`az|${k}|`, n)).join("") + (o.aprov && !o.conc ? b("main|concluido", o.proj ? "Encerrar projeto" : "Marcar como concluída") : "")
     + `<b>Fora do quadro</b>` + PQ_OCULTAS.map(c => b("ocultos|" + c, c.replace(" (Pendente Usuário)", ""))).join("");
@@ -8918,7 +9107,10 @@ async function pqMover(it, chave){
   if (d.status === o.st && d.az) {
     if (o.conc) { if (d.az.c !== "prod") toast("Este projeto já está encerrado. Para voltar, mude a fase dele na Gestão."); return; }
     const a = (demEtq.az || {})[id]; if (d.az.c === o.col && d.az.f === (o.fx || 0) && a) return;
-    demEtqMudar(Object.assign({op: "az", id, em: new Date().toISOString(), por: (sessao && sessao.nome) || ""}, d.az)); return;
+    if (o.trava && d.az.c !== o.col) { toast("Este card está travado. Destrave dentro do card para mover."); return; }
+    const nf = GC_FASE_COL[d.az.c];
+    if (o.proj && nf && d.az.c !== o.col && faseMacro(o.proj.Fase) !== faseMacro(nf)) { mudarCampoProjeto(o.proj, "Fase", nf, true); toast(`Fase na Gestão: ${nf}`); }
+    demEtqMudar(Object.assign({op: "az", id, em: new Date().toISOString(), por: (sessao && sessao.nome) || "", m: o.proj ? faseMacro(o.proj.Fase) : ""}, d.az)); return;
   }
   if (d.status === o.st) {
     if (!d.fase || d.fase === o.macro) return;
@@ -9973,55 +10165,6 @@ let demCF = {proto: "", setor: "", tipo: "", cam: "", faixa: "", busca: ""};
 document.addEventListener("input", e => { const f = e.target.closest("[data-cf]"); if (!f || f.tagName !== "INPUT") return; demCF[f.dataset.cf] = f.value; demRenderClassif(); const n = document.querySelector('[data-cf="busca"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
 document.addEventListener("change", e => { const f = e.target.closest("[data-cf]"); if (!f || f.tagName !== "SELECT") return; demCF[f.dataset.cf] = f.value; demRenderClassif(); });
 document.addEventListener("click", e => { if (e.target.closest("[data-cf-clr]")) { demCF = {proto: "", setor: "", tipo: "", cam: "", faixa: "", busca: ""}; demRenderClassif(); } });
-function demRenderClassif(){
-  const abertas = demItens.filter(it => CAM_ST.includes(demStatus(it)));
-  const filaTodas = abertas.filter(it => demPre(it)).sort((a, b) => (!!demCamDe(a) - !!demCamDe(b)) || (demNota(b).pts - demNota(a).pts));
-  const pend = filaTodas.filter(it => !demCamDe(it)).length;
-  const cf = demCF, qb = demNorm(cf.busca);
-  const fila = filaTodas;
-  const passaCF = it => {
-    if (cf.proto && (demProto(it) || "ind") !== cf.proto) return false;
-    if (cf.setor && (demSetorTxt(it) || "Não informado") !== cf.setor) return false;
-    if (cf.tipo && (demTxt(demValor(it, "tipo")) || "Não informado") !== cf.tipo) return false;
-    if (cf.faixa && demFaixaIt(it) !== cf.faixa) return false;
-    if (qb && !demNorm("#" + demIdDe(it) + " " + demTxt(it.campos.Title)).includes(qb)) return false;
-    return true;
-  };
-  const abertasF = abertas.filter(passaCF);
-  const opts = (lista, atual, todos) => `<option value="">${todos}</option>` + lista.map(v => `<option value="${esc(v)}"${v === atual ? " selected" : ""}>${esc(v)}</option>`).join("");
-  const setores = [...new Set(abertas.map(it => demSetorTxt(it) || "Não informado"))].sort((a, b) => a.localeCompare(b));
-  const tipos = [...new Set(abertas.map(it => demTxt(demValor(it, "tipo")) || "Não informado"))].sort((a, b) => a.localeCompare(b));
-  const nFil = Object.entries(cf).filter(([, v]) => v).length;
-  const barra = `<div class="cam-flt"><input type="search" data-cf="busca" placeholder="Buscar demanda…" value="${esc(cf.busca)}">
-    <select data-cf="proto"><option value="">Protótipo: todos</option><option value="sim"${cf.proto === "sim" ? " selected" : ""}>Com protótipo</option><option value="nao"${cf.proto === "nao" ? " selected" : ""}>Sem protótipo</option><option value="ind"${cf.proto === "ind" ? " selected" : ""}>Protótipo não identificado</option></select>
-    <select data-cf="setor">${opts(setores, cf.setor, "Setor: todos")}</select>
-    <select data-cf="tipo">${opts(tipos, cf.tipo, "Tipo: todos")}</select>
-    <select data-cf="faixa"><option value="">Nota: todas</option>${["a", "m", "b", "n"].map(f => `<option value="${f}"${cf.faixa === f ? " selected" : ""}>${esc((DEM_FAIXA_TXT[f] || f))}</option>`).join("")}</select>
-    ${nFil ? `<button type="button" class="btn sm" data-cf-clr>Limpar filtros</button>` : ""}<span class="note" style="margin:0">${abertasF.length} de ${abertas.length} demandas</span></div>`;
-  const linha = (it, i) => { const n = demNota(it), k = demCamDe(it), f = demFaixaIt(it);
-    return `<tr class="${k ? "ok" : ""}"><td class="num">${i + 1}</td><td><a href="#" class="cam-ir" data-dem-ir="${esc(it.id)}">#${esc(demIdDe(it))} ${esc(demTxt(it.campos.Title) || "—")}</a><br><small class="note" style="margin:0">${esc([demSetorTxt(it), demTxt(demValor(it, "tipo")), demCategoria(it).nome].filter(Boolean).join(" · "))}${demDias(it) == null ? "" : " · " + demDias(it) + "d em pré escopo"}</small></td>
-      <td class="cam-solic">${esc(demAbertaPor(it)) || "<span class=\"note\" style=\"margin:0\">—</span>"}</td>
-      <td><span class="dkb-sc ${f}" style="display:inline-flex"><b>${n.pts ? demNotaTxt(n.pts) : "–"}</b><small>${DEM_FAIXA_TXT[f]}</small></span></td><td><button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button></td><td>${demProtoChip(it)}</td><td class="cam-crit"><div class="cam-tags">${demCritTags(n, 4) || `<span class="note" style="margin:0">sem critério</span>`}</div></td>
-      <td>${perfil() !== "admin" ? (k ? camChip(k.c, k.em) : "—") : ""}<div class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b${k && k.c === c ? " on" : ""}" data-cam-set="${c}" data-cam-id="${esc(demIdDe(it))}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${k && k.c === c ? "Clique de novo para tirar a camada" : CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</div>${k ? `<small class="note" style="margin:2px 0 0;display:block">em ${demDataBR(k.em)}</small>` : ""}</td></tr>`; };
-  const lane = c => { const its = abertasF.filter(it => (demCamDe(it) || {}).c === c && !demBk(it)).sort((a, b) => demNota(b).pts - demNota(a).pts);
-    return `<div class="cam-lane"><div class="cam-lh" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}"><span><b>Camada ${c}</b><small>${CAM_TXT[c]}</small></span><b>${its.length}</b></div>
-      ${its.map(it => camCardHtml(it, CAM_COR[c][0], demDataBR(demCamDe(it).em).slice(0, 5))).join("") || `<p class="note" style="margin:6px">Nenhuma demanda.</p>`}</div>`; };
-  const laneBk = () => { const its = abertasF.filter(demBk).sort((a, b) => (((demCamDe(a) || {}).c || 9) - ((demCamDe(b) || {}).c || 9)) || (demNota(b).pts - demNota(a).pts));
-    return `<div class="cam-lane"><div class="cam-lh" style="--cc:#5E6A80;--cb:#EEF0F4"><span><b>Backlog</b><small>Demandas em backlog, com a camada</small></span><b>${its.length}</b></div>
-      ${its.map(it => camCardHtml(it, "#8590A2", "", false, true)).join("") || `<p class="note" style="margin:6px">Nenhuma demanda em backlog.</p>`}</div>`; };
-  const demBk = it => /^backlog/i.test(demStatus(it));
-  const semCam = abertas.filter(it => !demPre(it) && !demBk(it) && !demCamDe(it));
-  const camCardHtml = (it, cor, data, cls, chip) => { const st = demStatus(it), id = demIdDe(it);
-    return `<div class="cam-card" role="button" tabindex="0" data-dem-ir="${esc(it.id)}" style="--cc:${cor}"><span class="cam-ct">#${esc(id)} ${esc(demTxt(it.campos.Title) || "—")}</span><span class="cam-cm"><i class="dem-dot" style="background:${demCorStatus(st)}"></i>${esc(st)} · ${demNota(it).pts ? demNotaTxt(demNota(it).pts) + " pts" : "sem pontos"}${data ? " · " + data : ""}</span><span class="cam-px">${demProtoChip(it)}</span>${demVincHtml(it)}
-      <span class="cam-ca">${chip ? demCamCardHtml(it) : ""}<button type="button" class="btn sm" data-dem-resumo="${esc(it.id)}" title="Resumo da solicitação">Analisar</button>${cls && perfil() === "admin" ? `<span class="cam-btns sm">${[1, 2, 3, 4].map(c => `<button type="button" class="cam-b" data-cam-set="${c}" data-cam-id="${esc(id)}" style="--cc:${CAM_COR[c][0]};--cb:${CAM_COR[c][1]}" title="${CAM_TXT[c]}"><b>C${c}</b></button>`).join("")}</span>` : ""}</span></div>`; };
-  $("demTabela").innerHTML = `<section class="card cam-fila"><div class="cam-fh"><div><h3 style="margin:0">Pré escopo para classificar</h3><p class="note" style="margin:2px 0 0">Ordenadas pela nota da plataforma. ${pend ? `<b>${pend}</b> sem camada.` : "Todas classificadas."} Clique no título para abrir o card.</p></div></div>
-      ${fila.length ? `<div class="tbl-wrap"><table class="dir-tb cam-tb"><thead><tr><th>#</th><th>Demanda</th><th>Aberta por</th><th>Nota</th><th>Análise</th><th>Protótipo</th><th>Critérios</th><th>Camada</th></tr></thead><tbody>${fila.map(linha).join("")}</tbody></table></div>` : `<p class="note">Nenhuma demanda em pré escopo.</p>`}</section>
-    <h3 style="margin:18px 0 8px">Camadas de prioridade</h3>
-    ${barra}
-    <div class="cam-board">${[1, 2, 3, 4].map(lane).join("")}${laneBk()}</div>
-    ${semCam.length && perfil() === "admin" ? `<p class="note" style="margin:10px 0 0">${semCam.length} demanda(s) aprovada(s) ou aguardando ainda sem camada: no Kanban, clique em <b>+ camada</b> no card para classificar.</p>` : ""}`;
-  demProtoCarregar(abertas);
-}
 
 /* ===== Reuniões do Granola → cards do projeto =====
    Quem fez a reunião envia as notas por e-mail (Granola › ••• › Send notes via email) para projetos@jcesa.com.br; o fluxo PTI-06 grava na lista ReunioesGranola do SharePoint.
@@ -10300,11 +10443,6 @@ document.addEventListener("change", async e => {
   try { const ok = await demSetorSalvar({[s.dataset.setId]: s.value}); toast(`Setor da demanda #${s.dataset.setId} ${s.value ? "definido: " + s.value : "removido"}${ok === "local" ? " (salvo só neste navegador)" : ""}.`); demPreencherFiltros(); demRenderTabela(); if (demSel) demRenderDetalhe(); }
   catch (er) { toast("Não foi possível salvar: " + (er.message || er)); }
 });
-function demCamAvisoHtml(){
-  if (perfil() !== "admin") return "";
-  const n = demItens.filter(it => demPre(it) && !demCamDe(it)).length;
-  return n ? `<div class="cam-aviso"><span><b>${n} demanda(s) em pré escopo</b> sem camada de prioridade.</span><button type="button" class="btn sm primary" data-dem-vis="classif">Classificar agora</button></div>` : "";
-}
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-cam-set]");
   if (s) { e.preventDefault(); e.stopPropagation(); if (perfil() !== "admin") return; document.querySelectorAll(".cam-pop").forEach(x => x.remove()); const atual = (demCam[s.dataset.camId] || {}).c, nova = +s.dataset.camSet; demCamDefinir(s.dataset.camId, nova && atual === nova ? 0 : nova); return; }
@@ -10395,8 +10533,8 @@ function demRenderTabela(){
   etqFiltroPintar();
   if (cF) cF.textContent = `${nF} de ${demItens.length} demanda(s)`;
   document.querySelectorAll("[data-dem-vis]").forEach(b => b.classList.toggle("on", b.dataset.demVis === demVis));
-  if (demVis === "classif") return demRenderClassif();
   if (demVis === "kanban") { const pos = pqRolagem(); const l = demFiltrados(true); /* canceladas sempre entram: ficam na aba Ocultos */ $("demTabela").innerHTML = (l.length ? demRenderKanban(l) : `<p class="note" style="margin:0">Nenhuma demanda encontrada.</p>`); pqRolagem(pos); return; }
+  if (demVis === "acoes") { $("demTabela").innerHTML = gcFilaHtml(demFiltrados(true)); return; }
   return demRenderLista();
 }
 function demRenderLista(){
@@ -10704,7 +10842,8 @@ $("demTabela").addEventListener("click", e => {
   const dt = e.target.closest("[data-dem-det]");
   const l = e.target.closest("[data-dem]");
   if (!l) return;
-  if (!dt) { const it = demItens.find(x => String(x.id) === l.dataset.dem), r = it && DEM_VINC_ST.includes(demStatus(it)) ? demProjDe(it) : null; if (r) { pVisao = "kanban"; location.hash = "#/gestao/" + r.ID; return; } }
+  if (!dt) { const it = demItens.find(x => String(x.id) === l.dataset.dem), r = it && DEM_VINC_ST.includes(demStatus(it)) ? demProjDe(it) : null; if (r) { gcAbrir(r); return; } }
+  { const it = demItens.find(x => String(x.id) === l.dataset.dem), r = it && DEM_VINC_ST.includes(demStatus(it)) ? demProjDe(it) : null; if (r && projAcesso(r)) { gcAbrir(r); return; } }
   demSel = demSel === l.dataset.dem ? null : l.dataset.dem;
   demRenderTabela();
   demRenderDetalhe();
@@ -15361,7 +15500,8 @@ document.addEventListener("submit", e => {
   const novo = criarProjetoNovo(v);
   if (dm) { novo.demanda = demIdDe(dm); registrar(novo, `Projeto aberto a partir da demanda #${novo.demanda} (aprovada)`); flxTapDaDemanda(novo, dm); salvar(); setTimeout(() => pastaCriarDaDemanda(novo, dm, v.Categoria === "Melhoria" ? "MELHORIA" : "PROJETOS"), 200); }
   flxFechar(); renderBase();
-  toast(`Projeto #${novo.ID} criado. Abra a Gestão para carregar a solicitação.`);
+  if (dm && /^#\/demandas/.test(location.hash)) { toast(`Projeto #${novo.ID} criado com as ações prontas.`); setTimeout(() => { if (!gcPid) gcAbrir(novo); }, 400); }
+  else toast(`Projeto #${novo.ID} criado. Abra a Gestão para carregar a solicitação.`);
 });
 $("btnRestaurar").addEventListener("click", () => {
   if (spLigado() || spFonte() || !SEED.length) { toast("Os dados ficam no SharePoint; não há o que restaurar aqui."); return; }
