@@ -2524,6 +2524,7 @@ body:has(#v-demandas.active) .topbar{margin:-14px 0 2px;padding-bottom:0;border-
 .dm-tag:hover,.dm-tag[aria-pressed=true]{background:#0B5CD7;border-color:#0B5CD7;color:#fff}.dm-tag:hover small,.dm-tag[aria-pressed=true] small{color:#fff}
 .dm-dir{margin-left:auto;display:flex;align-items:center;gap:8px}.dm-dir .note{margin:0;font-size:12px}
 #v-demandas .dm-cab .dem-ms>summary{padding:6px 12px;font-weight:600;background:var(--surface);border-color:var(--line2)}#v-demandas .dm-cab .dem-ms>summary:hover{background:#0B5CD7;border-color:#0B5CD7;color:#fff}
+.dm-ord{font:inherit;font-size:13px;padding:7px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--hi);cursor:pointer}.dm-ord:hover{border-color:#0B5CD7}
 #demFiltros>.dem-ms-b{width:300px;max-height:70vh;display:grid;gap:8px;z-index:60}#demFiltros select{width:100%;max-width:none;font:inherit;font-size:13px;padding:7px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--hi)}
 #demFiltros .dem-ms .dem-ms-b{position:static;box-shadow:none;max-height:none;min-width:0;margin-top:6px}
 #demMais>.dem-ms-b{left:auto;right:0;display:grid;gap:8px;z-index:60}#demMais #demPrio{display:grid;gap:8px}#demMais .btn{width:100%;justify-content:center}
@@ -2706,7 +2707,7 @@ body.gc-on .drawer{z-index:95}
 </aside>
 
 <main>
-  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v114 · 29/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
+  <div class="topbar"><span class="top-ver" title="Versão publicada do portal">v115 · 30/12/2026</span><div class="top-portal"><b>Portal <i>PMO</i></b><span>JCE SA · Gestão de Projetos de TI</span></div><div class="zoom-ctl" id="zoomCtl" role="group" aria-label="Tamanho da tela"></div><div id="spPill"></div><div class="topuser" id="topUser"></div></div>
   <!-- HOME -->
   <section id="v-home" class="view"></section>
 
@@ -2797,6 +2798,7 @@ body.gc-on .drawer{z-index:95}
         <label><input type="checkbox" id="demFAtr"> Só atrasadas</label>
         <label title="No quadro elas já aparecem na aba Ocultos"><input type="checkbox" id="demFEnc"> Mostrar canceladas e convertidas na lista</label>
         <button type="button" class="btn sm" id="demFLimpar">Limpar filtros</button></div></details>
+      <select id="demOrd" class="dm-ord" aria-label="Ordenar os cards" title="Ordem dos cards dentro de cada coluna"><option value="nota">Ordenar: maior nota</option><option value="antiga">Ordenar: entrada mais antiga</option><option value="nova">Ordenar: entrada mais nova</option></select>
       <div id="demResumo"></div>
       <div class="dm-dir"><span class="note" id="demFCont"></span>
         <div class="dem-vis"><button type="button" class="btn sm on" data-dem-vis="kanban">Quadro</button><button type="button" class="btn sm" data-dem-vis="acoes" title="A próxima ação de cada projeto, por GP">Ações</button><button type="button" class="btn sm" data-dem-vis="lista">Lista</button></div>
@@ -8817,13 +8819,15 @@ function demCatAuto(it){
   return best;
 }
 function demCategoria(it){ const m = ((demRec(it) || {}).cat || demTxt(demValor(it, "cat"))).trim(); return m ? {nome: m, auto: false} : {nome: demCatAuto(it), auto: true}; }
-/* Ordem dos cards no Kanban: pela nota (padrão) ou pela camada (C1 → C4, sem camada por último; empate pela nota) */
+/* Ordem dos cards no Quadro e na Lista: maior nota (padrão) ou data de entrada da solicitação; a escolha fica neste navegador */
 let demKbOrd = "nota";
+try { const v = localStorage.getItem("portal_pmo_dem_ordem"); if (v === "antiga" || v === "nova") demKbOrd = v; } catch (e) {}
 function demOrdKb(a, b){
-  if (demKbOrd === "camada") { const ca = (demCamDe(a) || {}).c || 9, cb = (demCamDe(b) || {}).c || 9; if (ca !== cb) return ca - cb; }
-  return demOrdenar(a, b);
+  if (demKbOrd === "nota") return demOrdenar(a, b);
+  const t = x => { const d = Date.parse(x.criado); return isNaN(d) ? null : d; }, ta = t(a), tb = t(b);
+  if (ta == null || tb == null) return (ta == null) - (tb == null); /* sem data vai para o fim */
+  return (ta - tb || +demIdDe(a) - +demIdDe(b)) * (demKbOrd === "nova" ? -1 : 1);
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-kb-ord]"); if (!b) return; demKbOrd = b.dataset.kbOrd; try { localStorage.setItem("portal_pmo_dem_kb_ord", demKbOrd); } catch (er) {} demRenderTabela(); });
 function demOrdenar(a, b){
   const na = demNota(a), nb = demNota(b);
   const ra = DEM_FAIXA_RANK[demFaixaIt(a)], rb = DEM_FAIXA_RANK[demFaixaIt(b)];
@@ -9045,6 +9049,7 @@ function demPqCard(o){
     const d = demDias(it);
     corpo = l("", dem) + (d == null ? "" : l("", (d === 0 ? "Chegou hoje" : `Há ${d} ${d === 1 ? "dia" : "dias"} nesta etapa`) + (demAtrasado(it) ? " · atrasada" : "")));
   }
+  if (demKbOrd !== "nota") corpo = l("Entrada", demDataBR(it.criado), "Solicitação aberta em " + demDataBR(it.criado)) + corpo;
   const cam = o.aprov ? "" : demCamCardHtml(it), fr = !o.aprov && !n.ia && demQualidade(it, n).conf === "baixa" ? `<span class="etq" title="Respostas genéricas ou sem quantificação">Dados fracos</span>` : "";
   const ep = demPendenteFluxo(it) ? `<span class="etq" title="O Fluxo 2 ainda não registrou esta decisão">E-mail pendente</span>` : "";
   return `<div class="pq-card az-card${demSel === it.id ? " on" : ""}" style="--pc:${o.aprov ? o.cor : ({a: "#C4320A", m: "#A15C07", b: "#1F7A47"})[f] || "#8A94A6"}" role="button" tabindex="0" data-dem="${esc(it.id)}" data-dem-det="1"${adm ? ` draggable="true" data-pq-arr="${esc(it.id)}"` : ""}>
@@ -10162,7 +10167,7 @@ function demRenderTabela(){
   return demRenderLista();
 }
 function demRenderLista(){
-  const lista = demFiltrados().sort(demOrdenar);
+  const lista = demFiltrados().sort(demOrdKb);
   $("demTabela").innerHTML = lista.length
     ? `<div class="tbl-wrap dl-wrap"><table class="dir-tb dl-tb"><colgroup><col style="width:52px"><col><col style="width:64px"><col style="width:22%"><col style="width:130px"><col style="width:185px"><col style="width:170px"><col style="width:160px"><col style="width:92px"><col style="width:56px"></colgroup>
       <thead><tr><th>ID</th><th>Título</th><th>Pontos</th><th>Critérios</th><th>Categoria</th><th>Status</th><th>Programa</th><th>Setor</th><th>Criada em</th><th>PDF</th></tr></thead><tbody>${lista.map(it => {
@@ -10446,6 +10451,8 @@ document.addEventListener("click", e => {
   demFStOff = b.dataset.demSt === "nenhum" ? new Set(sts) : new Set();
   demRenderTabela();
 });
+$("demOrd").value = demKbOrd;
+$("demOrd").addEventListener("change", e => { demKbOrd = e.target.value; try { localStorage.setItem("portal_pmo_dem_ordem", demKbOrd); } catch (er) {} demRenderTabela(); });
 $("demFFaixa").addEventListener("change", e => { demFFaixa = e.target.value; demRenderTabela(); });
 $("demFTipo").addEventListener("change", e => { demFTipo = e.target.value; demRenderTabela(); });
 $("demFAtr").addEventListener("change", e => { demFAtr = e.target.checked; demRenderTabela(); });
